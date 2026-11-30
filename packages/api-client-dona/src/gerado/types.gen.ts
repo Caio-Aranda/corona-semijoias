@@ -2204,10 +2204,12 @@ export type NotaDeRemessa = {
 export type NotaDeRemessaControllerItemDaNota = {
     codigo?: string;
     nome?: string;
+    precoEmGuarani?: string;
     precoRemessa?: string;
     produtoId?: string;
     quantidade?: number;
     subtotal?: string;
+    subtotalEmGuarani?: string;
     tamTon?: string;
 };
 
