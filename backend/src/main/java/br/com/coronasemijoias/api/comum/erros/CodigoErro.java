@@ -305,8 +305,8 @@ public enum CodigoErro {
 
     /** Passar para outro representante uma maleta que já teve movimento (HTTP 409; ADR-0010, adendo). */
     MALETA_COM_MOVIMENTO_NAO_PASSA(
-            "Esta maleta já teve movimento.",
-            "Esta maleta já teve movimento. Cancele-a ou receba as peças de volta e monte uma maleta nova."),
+            "Esta maleta já teve venda ou devolução.",
+            "Esta maleta já teve venda, devolução ou nota de cliente. Cancele-a ou receba as peças de volta e monte uma maleta nova."),
 
     /** Só maleta enviada pode ser passada: rascunho e cancelada não (HTTP 409). */
     MALETA_NAO_ENVIADA_NAO_PASSA(

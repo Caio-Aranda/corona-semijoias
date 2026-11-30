@@ -104,7 +104,7 @@ export const ERROS_EM_ESPANHOL: Record<string, string> = {
   MALETA_JA_MOVIMENTADA:
     'Esta maleta ya tuvo piezas devueltas o vendidas y no se puede cancelar. Deshaga las devoluciones antes, si fue un error.',
   MALETA_COM_MOVIMENTO_NAO_PASSA:
-    'Esta maleta ya tuvo movimiento. Cancélela o devuelva las piezas y arme una maleta nueva.',
+    'Esta maleta ya tuvo venta, devolución o nota de cliente. Cancélela o devuelva las piezas y arme una maleta nueva.',
   MALETA_NAO_ENVIADA_NAO_PASSA:
     'Solo se puede pasar a otro representante una maleta enviada. Actualice la pantalla y revise la maleta.',
   MALETA_MESMO_REPRESENTANTE: 'Esta maleta ya es de este representante. Elija otro representante.',
