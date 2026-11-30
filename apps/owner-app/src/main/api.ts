@@ -73,6 +73,7 @@ import {
   excluirRascunhoDeRemessa,
   listarMaletasEmAbertoDoVendedor,
   cancelarRemessa,
+  passarMaleta,
   desfazerDevolucaoDaMaleta,
   devolverPecasDaMaleta,
   verConferenciaDaMaleta,
@@ -841,6 +842,20 @@ async function executarMaleta(
     case 'maletas.cancelar':
       return executar(() =>
         cancelarRemessa({ ...base, path: { id: pedido.id }, body: { motivo: pedido.motivo } }),
+      );
+    case 'maletas.passar':
+      return executar(
+        () =>
+          passarMaleta({
+            ...base,
+            path: { id: pedido.id },
+            body: {
+              novaRemessaId: pedido.novaRemessaId,
+              vendedorId: pedido.vendedorId,
+              ...(pedido.motivo ? { motivo: pedido.motivo } : {}),
+            },
+          }),
+        true,
       );
   }
 }

@@ -33,6 +33,21 @@ describe('conferência dos dados das maletas', () => {
     }
   });
 
+  it('passar pede a maleta, o id da nova e o representante; o motivo é opcional', () => {
+    const base = { id: ID, novaRemessaId: OUTRO, vendedorId: ID };
+    expect(conferirParametros('maletas.passar', base)).not.toBeNull();
+    expect(conferirParametros('maletas.passar', { ...base, motivo: 'Desistiu' })).not.toBeNull();
+    for (const ruim of [
+      { id: ID, vendedorId: ID },
+      { ...base, novaRemessaId: 'x' },
+      { ...base, vendedorId: '' },
+      { ...base, motivo: 'x'.repeat(201) },
+      { ...base, precoCusto: 1 },
+    ]) {
+      expect(conferirParametros('maletas.passar', ruim)).toBeNull();
+    }
+  });
+
   it('colocar peça pede quantidade inteira de 1 em diante e a versão', () => {
     const base = { id: ID, produtoId: OUTRO, version: 2 };
     expect(conferirParametros('maletas.colocarPeca', { ...base, quantidade: 3 })).not.toBeNull();

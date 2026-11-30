@@ -562,6 +562,7 @@ export function conferirParametros(
     case 'maletas.excluir':
     case 'maletas.enviar':
     case 'maletas.emAberto':
+    case 'maletas.passar':
     case 'maletas.saldo':
     case 'maletas.conferencia':
     case 'maletas.devolver':
