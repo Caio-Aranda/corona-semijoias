@@ -7638,6 +7638,12 @@
           "nome" : {
             "type" : "string"
           },
+          "precoEmGuarani" : {
+            "example" : "123.45",
+            "format" : "decimal",
+            "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
+            "type" : "string"
+          },
           "precoRemessa" : {
             "example" : "123.45",
             "format" : "decimal",
@@ -7653,6 +7659,12 @@
             "type" : "integer"
           },
           "subtotal" : {
+            "example" : "123.45",
+            "format" : "decimal",
+            "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
+            "type" : "string"
+          },
+          "subtotalEmGuarani" : {
             "example" : "123.45",
             "format" : "decimal",
             "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
