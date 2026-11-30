@@ -200,3 +200,77 @@ describe('conferência dos dados do consignado (a dona só lê e bipa o fechamen
     }
   });
 });
+
+describe('a dona registra e corrige a cliente de um representante (§23.5)', () => {
+  const foto = (n = 10) => new Uint8Array(n).fill(1);
+  const cadastro = {
+    nome: 'Rosa',
+    telefone: '0983',
+    enderecoLogradouro: 'Calle',
+    enderecoNumero: '1',
+    enderecoBairro: 'Centro',
+    enderecoCidade: 'Pedro Juan',
+    enderecoUf: 'Amambay',
+    comissaoPercentual: '30',
+  };
+  const novo = {
+    ...cadastro,
+    id: ID,
+    vendedorId: OUTRO,
+    foto: foto(),
+    fotoDocumentoFrente: foto(),
+    fotoDocumentoVerso: foto(),
+  };
+
+  it('registrar: leva id, representante, cadastro e as três fotos', () => {
+    expect(conferirParametros('consignado.clienteRegistrar', novo)).toEqual({
+      operacao: 'consignado.clienteRegistrar',
+      id: ID,
+      vendedorId: OUTRO,
+      dados: cadastro,
+      foto: novo.foto,
+      fotoDocumentoFrente: novo.fotoDocumentoFrente,
+      fotoDocumentoVerso: novo.fotoDocumentoVerso,
+    });
+    for (const ruim of [
+      { ...novo, vendedorId: 'x' },
+      { ...novo, foto: undefined },
+      { ...novo, foto: new Uint8Array(0) },
+      { ...novo, foto: foto(10 * 1024 * 1024 + 1) },
+      { ...novo, foto: 'texto' },
+      { ...novo, nome: 1 },
+      { ...novo, nome: 'x'.repeat(201) },
+      { ...novo, extra: 1 },
+    ]) {
+      expect(conferirParametros('consignado.clienteRegistrar', ruim)).toBeNull();
+    }
+  });
+
+  it('corrigir leva a versão lida; trocar foto leva o tipo e os bytes', () => {
+    const corrigir = { ...cadastro, id: ID, version: 3 };
+    expect(conferirParametros('consignado.clienteCorrigir', corrigir)).toEqual({
+      operacao: 'consignado.clienteCorrigir',
+      id: ID,
+      version: 3,
+      dados: cadastro,
+    });
+    expect(conferirParametros('consignado.clienteCorrigir', { ...cadastro, id: ID })).toBeNull();
+    expect(
+      conferirParametros('consignado.clienteCorrigir', { ...corrigir, vendedorId: OUTRO }),
+    ).toBeNull();
+    const troca = { id: ID, tipo: 'documento-frente', bytes: foto() };
+    expect(conferirParametros('consignado.clienteTrocarFoto', troca)).toEqual({
+      operacao: 'consignado.clienteTrocarFoto',
+      ...troca,
+    });
+    expect(
+      conferirParametros('consignado.clienteTrocarFoto', { ...troca, tipo: 'outro' }),
+    ).toBeNull();
+    for (const op of [
+      'consignado.clienteCadastro',
+      'consignado.clientesDoRepresentante',
+    ] as const) {
+      expect(conferirParametros(op, { id: ID })).toEqual({ operacao: op, id: ID });
+    }
+  });
+});

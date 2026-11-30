@@ -780,6 +780,7 @@ Importação com nome de arquivo inválido, foto duplicada, arquivo corrompido, 
 
 ## 22. Histórico de mudanças
 
+- **v1.39, 30/11/2026:** §23.5: a dona também cadastra a cliente do consignado no Corona Gestão, escolhendo o representante, e depois corrige o cadastro e troca as fotos (edição otimista e auditoria); a cliente chega ao Corona Vendas daquele representante pelo pull (ADR-0016, item 4, adendo de 30/11/2026).
 - **v1.38, 25/11/2026 (proposta):** §23: o acerto da nota com a revendedora (o Cliente do consignado) passa a ter a comissão decidida pela **meta** (40% se o VD da nota, em Guarani pela cotação do acerto, chegar a Gs. 700.000; 30% abaixo), e a Data do retorno sugerida passa a ser saída + N dias (padrão 45); meta, percentuais e dias configuráveis pela dona. O acerto da §7.4 continua escondido e não muda. Aguarda aprovação (nova §23.13; ADR-0016, adendo de 25/11/2026; plano em `docs/planos/acerto-45-dias.md`).
 - **v1.37, 24/11/2026:** §13: a C12 confere também a maleta FECHADA (leva 9) e não acusa a peça negativa que tem o alerta `PECA_SEM_SALDO_NA_MALETA` (a saída da nota aceita acima do saldo, ADR-0016 dúvida D4), como a K5.
 - **v1.36, 24/11/2026:** §7.5: em Contas a pagar e Contas a receber, o "Valor" mostra Dólar e Guarani pela cotação do dia da compra ou da venda e o "Já pago" pela cotação de cada pagamento, somados (o servidor calcula); o "Falta" continua pela cotação de hoje (ADR-0006, itens 7 e 10; achado M3 da revisão de 23/11).
@@ -991,6 +992,14 @@ Cada representante tem a sua lista (o Corona Gestão vê todos; o Corona Vendas 
 - As fotos são **arquivos** (como as de produto, §20; nunca binário no PostgreSQL). Tiradas sem internet ficam no computador e sobem quando houver conexão; a falta de envio da foto **nunca trava** a nota nem o acerto.
 - A maleta **não** é campo do cadastro: o cadastro só **mostra** de quais maletas o cliente está com peças agora, a **pendência atual** e o **histórico de notas**, e tem o botão **Lançar pagamento** (§23.8).
 - Fotos do cliente e do documento são dados pessoais: só o representante dono do cliente e a dona veem.
+
+**Cadastro pela dona (30/11/2026).** A dona também cadastra a cliente do consignado, no Corona Gestão (Consignado › Clientes dos representantes), porque recebe os documentos dela pelo WhatsApp.
+
+- A dona **escolhe o representante responsável** (obrigatório, só os ativos). Depois de gravado, o representante da cliente não muda (como em todo cadastro de cliente).
+- Valem as mesmas regras do cadastro do representante: nome, telefone ou WhatsApp, rua, número, bairro, cidade, estado, comissão de 0% a 40% e as **três fotos** (cliente, frente e verso do documento), escolhidas de arquivo. No cadastro pela dona, que é feito com internet, o servidor exige as três fotos e grava o cadastro e as fotos juntos: ou entra tudo, ou nada.
+- Documento repetido na lista do mesmo representante **avisa e não barra**: a tela avisa e o servidor gera o mesmo alerta "possível cadastro repetido".
+- A dona pode **corrigir o cadastro** depois e **trocar cada foto**. A correção usa edição otimista (se o cadastro mudou depois que a tela o leu, nada é gravado e a tela pede para abrir de novo) e cada criação, correção e troca de foto entra na auditoria. Nada é apagado; a foto antiga continua guardada.
+- A cliente chega ao Corona Vendas **daquele representante** pelo recebimento normal (pull), com as fotos baixadas depois. Nenhum outro representante a recebe.
 
 ### 23.6 Saída de peças (Novo Pedido)
 

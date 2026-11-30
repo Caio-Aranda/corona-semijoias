@@ -267,6 +267,11 @@ export type CategoriasDoCaixaDaDonaControllerCategoria = {
     tipo?: string;
 };
 
+export type ClienteRegistrada = {
+    id?: string;
+    version?: number;
+};
+
 export type ClientesDaDonaControllerPedido = {
     comissaoPercentual?: string;
     comoConheceu?: string;
@@ -772,6 +777,27 @@ export type ConversaoResposta = {
     valorEmReais?: string;
 };
 
+export type CorrecaoDaCliente = {
+    comissaoPercentual?: string;
+    comoConheceu?: string;
+    documento?: string;
+    documentoTipo?: string;
+    enderecoBairro?: string;
+    enderecoCep?: string;
+    enderecoCidade?: string;
+    enderecoComplemento?: string;
+    enderecoLogradouro?: string;
+    enderecoNumero?: string;
+    enderecoUf?: string;
+    indicadoPorClienteId?: string;
+    indicadoPorNome?: string;
+    nome?: string;
+    observacoes?: string;
+    telefone?: string;
+    version?: number;
+    whatsapp?: string;
+};
+
 export type CotacaoDaNota = {
     data?: string;
     dolar?: string;
@@ -928,6 +954,12 @@ export type Devolucao = {
 
 export type DevolucoesDaDonaControllerPedidoDeRevisao = {
     observacao?: string;
+};
+
+export type DoRepresentante = {
+    documento?: string;
+    id?: string;
+    nome?: string;
 };
 
 export type DocumentoDoVendedorResposta = {
@@ -2204,6 +2236,31 @@ export type NotaResumo = {
     valorDx?: string;
     vdGuarani?: number;
     vendedorId?: string;
+};
+
+export type NovaClienteDaDona = {
+    comissaoPercentual?: string;
+    comoConheceu?: string;
+    documento?: string;
+    documentoTipo?: string;
+    enderecoBairro?: string;
+    enderecoCep?: string;
+    enderecoCidade?: string;
+    enderecoComplemento?: string;
+    enderecoLogradouro?: string;
+    enderecoNumero?: string;
+    enderecoUf?: string;
+    foto?: string;
+    fotoDocumentoFrente?: string;
+    fotoDocumentoVerso?: string;
+    id?: string;
+    indicadoPorClienteId?: string;
+    indicadoPorNome?: string;
+    nome?: string;
+    observacoes?: string;
+    telefone?: string;
+    vendedorId?: string;
+    whatsapp?: string;
 };
 
 export type NovaCotacaoPedido = {
@@ -5293,6 +5350,59 @@ export type MarcarAlertaDoConsignadoComoVistoResponses = {
 
 export type MarcarAlertaDoConsignadoComoVistoResponse = MarcarAlertaDoConsignadoComoVistoResponses[keyof MarcarAlertaDoConsignadoComoVistoResponses];
 
+export type RegistrarClienteDoConsignadoData = {
+    body: NovaClienteDaDona;
+    path?: never;
+    query?: never;
+    url: '/api/dona/consignado/clientes';
+};
+
+export type RegistrarClienteDoConsignadoResponses = {
+    /**
+     * OK
+     */
+    200: ClienteRegistrada;
+};
+
+export type RegistrarClienteDoConsignadoResponse = RegistrarClienteDoConsignadoResponses[keyof RegistrarClienteDoConsignadoResponses];
+
+export type CorrigirClienteDoConsignadoData = {
+    body: CorrecaoDaCliente;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/dona/consignado/clientes/{id}';
+};
+
+export type CorrigirClienteDoConsignadoResponses = {
+    /**
+     * OK
+     */
+    200: ClienteRegistrada;
+};
+
+export type CorrigirClienteDoConsignadoResponse = CorrigirClienteDoConsignadoResponses[keyof CorrigirClienteDoConsignadoResponses];
+
+export type TrocarFotoDaClienteDoConsignadoData = {
+    body: string;
+    path: {
+        id: string;
+        tipo: string;
+    };
+    query?: never;
+    url: '/api/dona/consignado/clientes/{id}/fotos/{tipo}';
+};
+
+export type TrocarFotoDaClienteDoConsignadoResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type TrocarFotoDaClienteDoConsignadoResponse = TrocarFotoDaClienteDoConsignadoResponses[keyof TrocarFotoDaClienteDoConsignadoResponses];
+
 export type ConferirConsignadoData = {
     body?: never;
     path?: never;
@@ -5308,6 +5418,24 @@ export type ConferirConsignadoResponses = {
 };
 
 export type ConferirConsignadoResponse = ConferirConsignadoResponses[keyof ConferirConsignadoResponses];
+
+export type ListarClientesDoRepresentanteData = {
+    body?: never;
+    path: {
+        vendedorId: string;
+    };
+    query?: never;
+    url: '/api/dona/consignado/representantes/{vendedorId}/clientes';
+};
+
+export type ListarClientesDoRepresentanteResponses = {
+    /**
+     * OK
+     */
+    200: Array<DoRepresentante>;
+};
+
+export type ListarClientesDoRepresentanteResponse = ListarClientesDoRepresentanteResponses[keyof ListarClientesDoRepresentanteResponses];
 
 export type ListarContasAPagarData = {
     body?: never;

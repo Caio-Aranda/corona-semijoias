@@ -835,6 +835,19 @@
         },
         "type" : "object"
       },
+      "ClienteRegistrada" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "ClientesDaDonaControllerPedido" : {
         "properties" : {
           "comissaoPercentual" : {
@@ -2590,6 +2603,70 @@
         },
         "type" : "object"
       },
+      "CorrecaoDaCliente" : {
+        "properties" : {
+          "comissaoPercentual" : {
+            "example" : "123.45",
+            "format" : "decimal",
+            "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
+            "type" : "string"
+          },
+          "comoConheceu" : {
+            "type" : "string"
+          },
+          "documento" : {
+            "type" : "string"
+          },
+          "documentoTipo" : {
+            "type" : "string"
+          },
+          "enderecoBairro" : {
+            "type" : "string"
+          },
+          "enderecoCep" : {
+            "type" : "string"
+          },
+          "enderecoCidade" : {
+            "type" : "string"
+          },
+          "enderecoComplemento" : {
+            "type" : "string"
+          },
+          "enderecoLogradouro" : {
+            "type" : "string"
+          },
+          "enderecoNumero" : {
+            "type" : "string"
+          },
+          "enderecoUf" : {
+            "type" : "string"
+          },
+          "indicadoPorClienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "indicadoPorNome" : {
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "observacoes" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "whatsapp" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "CotacaoDaNota" : {
         "properties" : {
           "data" : {
@@ -3113,6 +3190,21 @@
       "DevolucoesDaDonaControllerPedidoDeRevisao" : {
         "properties" : {
           "observacao" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DoRepresentante" : {
+        "properties" : {
+          "documento" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
             "type" : "string"
           }
         },
@@ -7658,6 +7750,86 @@
           },
           "vendedorId" : {
             "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "NovaClienteDaDona" : {
+        "properties" : {
+          "comissaoPercentual" : {
+            "example" : "123.45",
+            "format" : "decimal",
+            "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
+            "type" : "string"
+          },
+          "comoConheceu" : {
+            "type" : "string"
+          },
+          "documento" : {
+            "type" : "string"
+          },
+          "documentoTipo" : {
+            "type" : "string"
+          },
+          "enderecoBairro" : {
+            "type" : "string"
+          },
+          "enderecoCep" : {
+            "type" : "string"
+          },
+          "enderecoCidade" : {
+            "type" : "string"
+          },
+          "enderecoComplemento" : {
+            "type" : "string"
+          },
+          "enderecoLogradouro" : {
+            "type" : "string"
+          },
+          "enderecoNumero" : {
+            "type" : "string"
+          },
+          "enderecoUf" : {
+            "type" : "string"
+          },
+          "foto" : {
+            "format" : "byte",
+            "type" : "string"
+          },
+          "fotoDocumentoFrente" : {
+            "format" : "byte",
+            "type" : "string"
+          },
+          "fotoDocumentoVerso" : {
+            "format" : "byte",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "indicadoPorClienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "indicadoPorNome" : {
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "observacoes" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          },
+          "vendedorId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "whatsapp" : {
             "type" : "string"
           }
         },
@@ -16255,6 +16427,124 @@
         "tags" : [ "consignado-da-dona-controller" ]
       }
     },
+    "/api/dona/consignado/clientes" : {
+      "post" : {
+        "description" : "Obrigatórios: representante ativo, nome, telefone ou WhatsApp, rua, número, bairro, cidade, estado e as três fotos. Comissão de 0 a 40. Documento repetido é aceito com alerta. O id vem do aplicativo: repetir o mesmo pedido é inofensivo (200).",
+        "operationId" : "registrarClienteDoConsignado",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NovaClienteDaDona"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClienteRegistrada"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Registrar a cliente de um representante",
+        "tags" : [ "clientes-do-consignado-da-dona-controller" ]
+      }
+    },
+    "/api/dona/consignado/clientes/{id}" : {
+      "put" : {
+        "description" : "Mande a version que a tela leu; se o cadastro mudou depois, volta 409. O representante não muda.",
+        "operationId" : "corrigirClienteDoConsignado",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrecaoDaCliente"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClienteRegistrada"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Corrigir o cadastro da cliente de um representante",
+        "tags" : [ "clientes-do-consignado-da-dona-controller" ]
+      }
+    },
+    "/api/dona/consignado/clientes/{id}/fotos/{tipo}" : {
+      "put" : {
+        "description" : "O corpo é a imagem (JPG, PNG ou WebP). tipo: cliente, documento-frente ou documento-verso.",
+        "operationId" : "trocarFotoDaClienteDoConsignado",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "tipo",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "format" : "byte",
+                "type" : "string"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Trocar uma foto da cliente",
+        "tags" : [ "clientes-do-consignado-da-dona-controller" ]
+      }
+    },
     "/api/dona/consignado/conciliacoes" : {
       "get" : {
         "description" : "Dez conferências (K1 a K10) sobre o banco; cada uma lista o que não bate. Vazio = tudo certo.",
@@ -16276,6 +16566,41 @@
         } ],
         "summary" : "Conciliações do consignado (só leitura)",
         "tags" : [ "consignado-da-dona-controller" ]
+      }
+    },
+    "/api/dona/consignado/representantes/{vendedorId}/clientes" : {
+      "get" : {
+        "description" : "Nome e documento, para escolher quem indicou e avisar documento repetido.",
+        "operationId" : "listarClientesDoRepresentante",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "vendedorId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DoRepresentante"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Clientes ativos de um representante",
+        "tags" : [ "clientes-do-consignado-da-dona-controller" ]
       }
     },
     "/api/dona/contas-a-pagar" : {

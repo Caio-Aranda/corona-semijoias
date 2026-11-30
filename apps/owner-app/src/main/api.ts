@@ -256,6 +256,11 @@ import {
 } from '@corona/api-client-dona';
 import {
   baixarFotoDoCliente,
+  corrigirClienteDoConsignado,
+  ver7,
+  listarClientesDoRepresentante,
+  registrarClienteDoConsignado,
+  trocarFotoDaClienteDoConsignado,
   concluirFechamentoDaMaleta,
   registrarVoltasDaMaletaFechada,
   pagarCobrancaDaMaleta,
@@ -568,6 +573,8 @@ async function executarVendedor(
     }
   }
 }
+
+const emBase64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64');
 
 const TIPOS_DE_FOTO: Record<string, string> = {
   jpg: 'image/jpeg',
@@ -922,6 +929,47 @@ async function executarConsignado(
       return executar(() => verNotaDoConsignado({ ...base, path: { id: pedido.id } }));
     case 'consignado.cliente':
       return executar(() => verSituacaoDoClienteDoConsignado({ ...base, path: { id: pedido.id } }));
+    case 'consignado.clientesDoRepresentante':
+      return executar(() =>
+        listarClientesDoRepresentante({ ...base, path: { vendedorId: pedido.id } }),
+      );
+    case 'consignado.clienteCadastro':
+      return executar(() => ver7({ ...base, path: { id: pedido.id } }));
+    case 'consignado.clienteRegistrar':
+      return executar(
+        () =>
+          registrarClienteDoConsignado({
+            ...base,
+            body: {
+              id: pedido.id,
+              vendedorId: pedido.vendedorId,
+              ...pedido.dados,
+              foto: emBase64(pedido.foto),
+              fotoDocumentoFrente: emBase64(pedido.fotoDocumentoFrente),
+              fotoDocumentoVerso: emBase64(pedido.fotoDocumentoVerso),
+            },
+          }),
+        true,
+      );
+    case 'consignado.clienteCorrigir':
+      return executar(() =>
+        corrigirClienteDoConsignado({
+          ...base,
+          path: { id: pedido.id },
+          body: { version: pedido.version, ...pedido.dados },
+        }),
+      );
+    case 'consignado.clienteTrocarFoto':
+      // A foto vai como bytes, não como texto: sem a conversão para JSON do cliente gerado.
+      return executar(() =>
+        trocarFotoDaClienteDoConsignado({
+          client,
+          headers: { ...headers, 'Content-Type': 'application/octet-stream' },
+          path: { id: pedido.id, tipo: pedido.tipo },
+          body: pedido.bytes,
+          bodySerializer: null,
+        } as never),
+      );
     case 'consignado.alertas':
       return executar(() =>
         listarAlertasDoConsignado({ ...base, query: { soNaoVistos: pedido.soNaoVistos } }),
