@@ -658,6 +658,11 @@ export function conferirParametros(
     case 'consignado.nota':
     case 'consignado.cliente':
     case 'consignado.fotoDoCliente':
+    case 'consignado.clientesDoRepresentante':
+    case 'consignado.clienteCadastro':
+    case 'consignado.clienteRegistrar':
+    case 'consignado.clienteCorrigir':
+    case 'consignado.clienteTrocarFoto':
     case 'consignado.alertas':
     case 'consignado.alertaVisto':
     case 'consignado.configuracao':

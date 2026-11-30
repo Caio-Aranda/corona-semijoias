@@ -7,9 +7,13 @@ import br.com.coronasemijoias.api.comum.erros.CodigoErro;
 import br.com.coronasemijoias.api.comum.erros.ErroDaApi;
 import br.com.coronasemijoias.api.comum.persistencia.OrigemDoDispositivo;
 import br.com.coronasemijoias.api.consignado.CalculoDoAcertoDaNota;
+import br.com.coronasemijoias.api.consignado.FotosDosClientes;
+import br.com.coronasemijoias.api.consignado.FotosDosClientes.TipoDeFoto;
 import br.com.coronasemijoias.api.consignado.ServicoDeAlertasDoConsignado;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +30,10 @@ import org.springframework.transaction.annotation.Transactional;
  * ESPECIFICACAO §23.5): documento livre, endereço, indicação, comissão do cliente (0% a 40%) e os hashes das três fotos
  * (os arquivos sobem à parte, por {@code FotosDosClientes}). O servidor exige nome, endereço (rua, número, bairro, cidade,
  * UF) e telefone ou WhatsApp; as fotos NÃO são exigidas aqui (a falta de envio nunca trava a nota). Documento repetido é
- * aceito com alerta. O cliente nasce com o representante como responsável e só ele o altera.
+ * aceito com alerta. O cliente nasce com o representante como responsável; quem o altera é ele ou a dona.
+ *
+ * <p>Cadastro pela dona (§23.5, 30/11/2026): as MESMAS regras, com o representante escolhido por ela, as três fotos junto
+ * (obrigatórias, na mesma transação) e a correção com a {@code version} que a tela leu.
  */
 @Service
 public class ClientesDoConsignado {
@@ -77,13 +84,15 @@ public class ClientesDoConsignado {
     private final ServicoDeAuditoria auditoria;
     private final OrigemDoDispositivo origem;
     private final ServicoDeAlertasDoConsignado alertas;
+    private final FotosDosClientes fotos;
 
     public ClientesDoConsignado(JdbcTemplate jdbc, ServicoDeAuditoria auditoria, OrigemDoDispositivo origem,
-            ServicoDeAlertasDoConsignado alertas) {
+            ServicoDeAlertasDoConsignado alertas, FotosDosClientes fotos) {
         this.jdbc = jdbc;
         this.auditoria = auditoria;
         this.origem = origem;
         this.alertas = alertas;
+        this.fotos = fotos;
     }
 
     /** @return {@code true} se o cliente já existia com os mesmos dados (reenvio inofensivo) */
@@ -93,6 +102,85 @@ public class ClientesDoConsignado {
             throw Validacoes.recusar("cliente", "Informe os dados do cliente.");
         }
         UUID id = Validacoes.idDoPedido(p.id());
+        Map<String, Object> colunas = conferir(p, vendedorId, null);
+        VendedorAtivo.exigir(jdbc, vendedorId);
+        return inserir(id, vendedorId, usuarioId, aparelho, colunas, "CLIENTE_CRIADO_PELO_VENDEDOR");
+    }
+
+    /** Um cliente na lista de um representante, para a dona escolher quem indicou e ver documento repetido. */
+    public record DoRepresentante(UUID id, String nome, String documento) {
+    }
+
+    /** Os clientes ativos de um representante, por nome. */
+    @Transactional(readOnly = true)
+    public List<DoRepresentante> doRepresentante(UUID vendedorId) {
+        return jdbc.query("""
+                SELECT id, nome, documento FROM corona.clientes
+                 WHERE vendedor_responsavel_id = ? AND deleted_at IS NULL AND ativo ORDER BY lower(nome), id""",
+                (rs, i) -> new DoRepresentante(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3)), vendedorId);
+    }
+
+    /**
+     * A dona registra a cliente de um representante ativo, com as três fotos: o cadastro e os arquivos entram juntos ou não
+     * entram. Os hashes de {@code p} são ignorados (o servidor calcula dos arquivos).
+     *
+     * @return {@code true} se já existia com os mesmos dados (a tela mandou de novo)
+     */
+    @Transactional
+    public boolean criarPelaDona(UUID usuarioId, UUID vendedorId, Novo p, byte[] foto, byte[] frente, byte[] verso) {
+        UUID id = Validacoes.idDoPedido(p.id());
+        Boolean ativo = vendedorId == null ? null : jdbc.query(
+                "SELECT ativo FROM corona.vendedores WHERE id = ? AND deleted_at IS NULL",
+                rs -> rs.next() ? rs.getBoolean(1) : null, vendedorId);
+        if (!Boolean.TRUE.equals(ativo)) {
+            throw Validacoes.recusar("vendedorResponsavelId", "Escolha um representante ativo.");
+        }
+        Map<TipoDeFoto, byte[]> arquivos = new LinkedHashMap<>();
+        arquivos.put(TipoDeFoto.CLIENTE, foto);
+        arquivos.put(TipoDeFoto.DOCUMENTO_FRENTE, frente);
+        arquivos.put(TipoDeFoto.DOCUMENTO_VERSO, verso);
+        arquivos.forEach((tipo, bytes) -> {
+            if (bytes == null || bytes.length == 0) {
+                throw Validacoes.recusar("foto", "Escolha as três fotos: a do cliente e a frente e o verso do documento.");
+            }
+        });
+        Map<String, Object> colunas = conferir(p, vendedorId, null);
+        colunas.put("foto_hash", FotosDosClientes.sha256(foto));
+        colunas.put("foto_documento_frente_hash", FotosDosClientes.sha256(frente));
+        colunas.put("foto_documento_verso_hash", FotosDosClientes.sha256(verso));
+        boolean ja = inserir(id, vendedorId, usuarioId, null, colunas, "CLIENTE_CRIADO_PELA_DONA");
+        arquivos.forEach((tipo, bytes) -> fotos.guardar(vendedorId, id, tipo, bytes));
+        return ja;
+    }
+
+    /**
+     * A dona corrige o cadastro inteiro (o formulário dela), com a versão que a tela leu. O representante, as fotos (rota
+     * própria) e a data de nascimento que não vier ficam como estão.
+     */
+    @Transactional
+    public void alterarPelaDona(UUID usuarioId, UUID clienteId, Integer versao, Novo p) {
+        int lida = Validacoes.versaoDoPedido(versao);
+        Map<String, Object> atual = travar(clienteId);
+        UUID vendedorId = (UUID) atual.get("vendedor_responsavel_id");
+        if (vendedorId == null) {
+            throw new ErroDaApi(HttpStatus.NOT_FOUND, CodigoErro.CADASTRO_NAO_ENCONTRADO);
+        }
+        if (((Number) atual.get("version")).intValue() != lida) {
+            throw new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.CADASTRO_ALTERADO);
+        }
+        if (clienteId.equals(p.indicadoPorClienteId())) {
+            throw Validacoes.recusar("indicadoPorClienteId", "Escolha outro cliente em Indicado por.");
+        }
+        Map<String, Object> colunas = conferir(p, vendedorId, (UUID) atual.get("indicado_por_cliente_id"));
+        colunas.keySet().removeIf(c -> c.startsWith("foto_"));
+        if (p.dataNascimento() == null) {
+            colunas.remove("data_nascimento");
+        }
+        gravarDiferencas(clienteId, vendedorId, usuarioId, null, atual, colunas, "CLIENTE_ALTERADO_PELA_DONA");
+    }
+
+    /** Confere o cadastro inteiro e devolve o valor de cada coluna, na ordem do INSERT. */
+    private Map<String, Object> conferir(Novo p, UUID vendedorId, UUID indicadorJaGravado) {
         String nome = obrigatorio(p.nome(), "nome", "Informe o nome do cliente.", 200);
         String telefone = limitado(p.telefone(), "telefone", 30);
         String whatsapp = limitado(p.whatsapp(), "whatsapp", 30);
@@ -114,24 +202,46 @@ public class ClientesDoConsignado {
             throw Validacoes.recusar("indicadoPorNome", "Escolha o cliente que indicou ou escreva o nome, não os dois.");
         }
         String indicadoPorNome = limitado(p.indicadoPorNome(), "indicadoPorNome", 200);
-        if (p.indicadoPorClienteId() != null) {
+        if (p.indicadoPorClienteId() != null && !p.indicadoPorClienteId().equals(indicadorJaGravado)) {
             exigirClienteDele(p.indicadoPorClienteId(), vendedorId);
         }
-        String foto = hash(p.fotoHash(), "fotoHash");
-        String frente = hash(p.fotoDocumentoFrenteHash(), "fotoDocumentoFrenteHash");
-        String verso = hash(p.fotoDocumentoVersoHash(), "fotoDocumentoVersoHash");
         LocalDate nascimento = p.dataNascimento();
         if (nascimento != null && (nascimento.isAfter(LocalDate.now().plusDays(1)) || nascimento.getYear() < 1900)) {
             throw Validacoes.recusar("dataNascimento", "Confira a data de nascimento.");
         }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("nome", nome);
+        m.put("documento", documento);
+        m.put("documento_tipo", tipo);
+        m.put("data_nascimento", nascimento);
+        m.put("telefone", telefone);
+        m.put("whatsapp", whatsapp);
+        m.put("endereco_logradouro", rua);
+        m.put("endereco_numero", numero);
+        m.put("endereco_complemento", limitado(p.enderecoComplemento(), "enderecoComplemento", 100));
+        m.put("endereco_bairro", bairro);
+        m.put("endereco_cidade", cidade);
+        m.put("endereco_uf", uf);
+        m.put("endereco_cep", limitado(p.enderecoCep(), "enderecoCep", 20));
+        m.put("indicado_por_cliente_id", p.indicadoPorClienteId());
+        m.put("indicado_por_nome", indicadoPorNome);
+        m.put("como_conheceu", limitado(p.comoConheceu(), "comoConheceu", 200));
+        m.put("comissao_percentual", comissao);
+        m.put("observacoes", limitado(p.observacoes(), "observacoes", 2000));
+        m.put("foto_hash", hash(p.fotoHash(), "fotoHash"));
+        m.put("foto_documento_frente_hash", hash(p.fotoDocumentoFrenteHash(), "fotoDocumentoFrenteHash"));
+        m.put("foto_documento_verso_hash", hash(p.fotoDocumentoVersoHash(), "fotoDocumentoVersoHash"));
+        return m;
+    }
 
-        VendedorAtivo.exigir(jdbc, vendedorId);
+    private boolean inserir(UUID id, UUID vendedorId, UUID usuarioId, UUID aparelho, Map<String, Object> colunas, String acao) {
         List<Map<String, Object>> existente = jdbc.queryForList(
                 "SELECT nome, documento, telefone, vendedor_responsavel_id, deleted_at FROM corona.clientes WHERE id = ?", id);
         if (!existente.isEmpty()) {
             Map<String, Object> e = existente.get(0);
-            boolean igual = e.get("deleted_at") == null && vendedorId.equals(e.get("vendedor_responsavel_id")) && nome.equals(e.get("nome"))
-                    && Objects.equals(documento, e.get("documento")) && Objects.equals(telefone, e.get("telefone"));
+            boolean igual = e.get("deleted_at") == null && vendedorId.equals(e.get("vendedor_responsavel_id"))
+                    && colunas.get("nome").equals(e.get("nome")) && Objects.equals(colunas.get("documento"), e.get("documento"))
+                    && Objects.equals(colunas.get("telefone"), e.get("telefone"));
             if (!igual) {
                 throw new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.CLIENTE_JA_REGISTRADO_DIFERENTE);
             }
@@ -140,18 +250,15 @@ public class ClientesDoConsignado {
         if (aparelho != null) {
             origem.definirNaTransacaoAtual(aparelho);
         }
-        jdbc.update("""
-                INSERT INTO corona.clientes (id, nome, documento, documento_tipo, data_nascimento, telefone, whatsapp,
-                    endereco_logradouro, endereco_numero, endereco_complemento, endereco_bairro, endereco_cidade, endereco_uf,
-                    endereco_cep, indicado_por_cliente_id, indicado_por_nome, como_conheceu, comissao_percentual, observacoes,
-                    foto_hash, foto_documento_frente_hash, foto_documento_verso_hash, vendedor_responsavel_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", id, nome, documento, tipo, nascimento,
-                telefone, whatsapp, rua, numero, limitado(p.enderecoComplemento(), "enderecoComplemento", 100), bairro, cidade, uf,
-                limitado(p.enderecoCep(), "enderecoCep", 20), p.indicadoPorClienteId(), indicadoPorNome,
-                limitado(p.comoConheceu(), "comoConheceu", 200), comissao, limitado(p.observacoes(), "observacoes", 2000), foto, frente,
-                verso, vendedorId);
-        alertarDocumentoRepetido(vendedorId, id, documento);
-        auditoria.registrar(Ator.usuario(usuarioId), "CLIENTE_CRIADO_PELO_VENDEDOR", "clientes", id, null,
+        List<Object> valores = new ArrayList<>();
+        valores.add(id);
+        valores.addAll(colunas.values());
+        valores.add(vendedorId);
+        // Os nomes das colunas vêm só de conferir(), nunca do pedido.
+        jdbc.update("INSERT INTO corona.clientes (id, " + String.join(", ", colunas.keySet()) + ", vendedor_responsavel_id) VALUES ("
+                + String.join(", ", Collections.nCopies(valores.size(), "?")) + ")", valores.toArray());
+        alertarDocumentoRepetido(vendedorId, id, (String) colunas.get("documento"));
+        auditoria.registrar(Ator.usuario(usuarioId), acao, "clientes", id, null,
                 Map.of("vendedor_id", vendedorId.toString(), "formato", 2));
         return false;
     }
@@ -162,52 +269,56 @@ public class ClientesDoConsignado {
         if (clienteId == null || campos == null || campos.isEmpty()) {
             throw Validacoes.recusar("cliente", "Informe o cliente e o que mudou.");
         }
-        List<Map<String, Object>> achado = jdbc.queryForList(
-                "SELECT * FROM corona.clientes WHERE id = ? AND deleted_at IS NULL FOR UPDATE", clienteId);
-        if (achado.isEmpty()) {
-            throw new ErroDaApi(HttpStatus.NOT_FOUND, CodigoErro.CADASTRO_NAO_ENCONTRADO);
-        }
-        Map<String, Object> atual = achado.get(0);
+        Map<String, Object> atual = travar(clienteId);
         if (!vendedorId.equals(atual.get("vendedor_responsavel_id"))) {
             throw new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.CLIENTE_DE_OUTRO_VENDEDOR);
         }
         VendedorAtivo.exigir(jdbc, vendedorId);
-        Map<String, Object> novos = new LinkedHashMap<>();
-        Map<String, Object> antes = new LinkedHashMap<>();
+        Map<String, Object> colunas = new LinkedHashMap<>();
         for (Map.Entry<String, Alteracao> e : campos.entrySet()) {
             String coluna = CAMPOS.get(e.getKey());
             if (coluna == null || e.getValue() == null) {
                 continue;
             }
-            Object novo = valor(e.getKey(), e.getValue().depois(), vendedorId);
+            colunas.put(coluna, valor(e.getKey(), e.getValue().depois(), vendedorId));
+        }
+        gravarDiferencas(clienteId, vendedorId, usuarioId, aparelho, atual, colunas, "CLIENTE_ALTERADO_PELO_VENDEDOR");
+    }
+
+    private Map<String, Object> travar(UUID clienteId) {
+        List<Map<String, Object>> achado = jdbc.queryForList(
+                "SELECT * FROM corona.clientes WHERE id = ? AND deleted_at IS NULL FOR UPDATE", clienteId);
+        if (achado.isEmpty()) {
+            throw new ErroDaApi(HttpStatus.NOT_FOUND, CodigoErro.CADASTRO_NAO_ENCONTRADO);
+        }
+        return achado.get(0);
+    }
+
+    /** Grava só o que mudou, com a auditoria do antes e do depois. Os nomes de coluna vêm sempre do servidor. */
+    private void gravarDiferencas(UUID clienteId, UUID vendedorId, UUID usuarioId, UUID aparelho, Map<String, Object> atual,
+            Map<String, Object> colunas, String acao) {
+        Map<String, Object> novos = new LinkedHashMap<>();
+        Map<String, Object> antes = new LinkedHashMap<>();
+        colunas.forEach((coluna, novo) -> {
             Object noBanco = atual.get(coluna) instanceof java.sql.Date d ? d.toLocalDate() : atual.get(coluna);
             boolean igual = noBanco instanceof BigDecimal b && novo instanceof BigDecimal n ? b.compareTo(n) == 0 : Objects.equals(noBanco, novo);
             if (!igual) {
                 novos.put(coluna, novo);
                 antes.put(coluna, noBanco == null ? null : noBanco.toString());
             }
-        }
+        });
         if (novos.isEmpty()) {
             return;
         }
         if (aparelho != null) {
             origem.definirNaTransacaoAtual(aparelho);
         }
-        StringBuilder sql = new StringBuilder("UPDATE corona.clientes SET ");
-        List<Object> valores = new java.util.ArrayList<>();
-        for (Map.Entry<String, Object> n : novos.entrySet()) {
-            if (!valores.isEmpty()) {
-                sql.append(", ");
-            }
-            sql.append(n.getKey()).append(" = ?");
-            valores.add(n.getValue());
-        }
-        sql.append(" WHERE id = ?");
+        List<Object> valores = new ArrayList<>(novos.values());
         valores.add(clienteId);
-        jdbc.update(sql.toString(), valores.toArray());
+        jdbc.update("UPDATE corona.clientes SET " + String.join(" = ?, ", novos.keySet()) + " = ? WHERE id = ?", valores.toArray());
         Map<String, Object> depois = new LinkedHashMap<>();
         novos.forEach((k, v) -> depois.put(k, v == null ? null : v.toString()));
-        auditoria.registrar(Ator.usuario(usuarioId), "CLIENTE_ALTERADO_PELO_VENDEDOR", "clientes", clienteId, antes, depois);
+        auditoria.registrar(Ator.usuario(usuarioId), acao, "clientes", clienteId, antes, depois);
         if (novos.containsKey("documento")) {
             alertarDocumentoRepetido(vendedorId, clienteId, (String) novos.get("documento"));
         }
