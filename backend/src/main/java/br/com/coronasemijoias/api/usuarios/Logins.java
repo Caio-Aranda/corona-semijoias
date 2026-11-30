@@ -1,5 +1,8 @@
 package br.com.coronasemijoias.api.usuarios;
 
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -12,7 +15,40 @@ public final class Logins {
      */
     private static final Pattern FORMATO_DE_CRIACAO = Pattern.compile("^[a-z0-9][a-z0-9.]{1,38}[a-z0-9]$");
 
+    /** Tamanho máximo do login sugerido: deixa 2 caracteres dos 40 para o número que desempata. */
+    public static final int TAMANHO_DA_SUGESTAO = 38;
+
     private Logins() {
+    }
+
+    /**
+     * Login sugerido para um nome (acesso do representante): primeiro nome, ponto e a segunda palavra do
+     * nome (o primeiro sobrenome), sem acento, em minúsculas e só com letras e números. Vem vazio se não dá
+     * para formar um login no formato de criação (quem chama escolhe outro ponto de partida).
+     */
+    public static String sugerir(String nome) {
+        if (nome == null) {
+            return "";
+        }
+        String semAcento = Normalizer.normalize(nome, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        List<String> palavras = new ArrayList<>();
+        for (String palavra : semAcento.toLowerCase(Locale.ROOT).split("\\s+")) {
+            String limpa = palavra.replaceAll("[^a-z0-9]", "");
+            if (!limpa.isEmpty()) {
+                palavras.add(limpa);
+            }
+        }
+        if (palavras.isEmpty()) {
+            return "";
+        }
+        String sugestao = palavras.size() > 1 ? palavras.get(0) + "." + palavras.get(1) : palavras.get(0);
+        if (sugestao.length() > TAMANHO_DA_SUGESTAO) {
+            sugestao = sugestao.substring(0, TAMANHO_DA_SUGESTAO);
+        }
+        while (sugestao.endsWith(".")) {
+            sugestao = sugestao.substring(0, sugestao.length() - 1);
+        }
+        return temFormatoParaCriar(sugestao) ? sugestao : "";
     }
 
     public static String normalizar(String login) {
