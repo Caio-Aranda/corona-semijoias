@@ -323,6 +323,8 @@ export const ES_TEXTOS_DE_CONSIGNADO: NoMesmoFormato<typeof PT_TEXTOS_DE_CONSIGN
       fotoCliente: 'Foto del cliente',
       fotoFrente: 'Foto del documento (frente)',
       fotoVerso: 'Foto del documento (dorso)',
+      escolher: 'Elegir un archivo',
+      escolherDe: (qual: string) => `Elegir un archivo: ${qual}`,
       fotoEscolhida: 'Foto elegida.',
       jaTemFoto: 'Ya tiene foto. Elija un archivo solo si quiere cambiarla.',
       preparando: 'Preparando la foto...',

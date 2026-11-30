@@ -1,5 +1,5 @@
 import { Aviso, Botao, Campo, EstadoDaLista } from '@corona/ui';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type {
   CampoDaCliente,
   DadosDaCliente,
@@ -400,7 +400,6 @@ export function FormularioDaCliente({
               {TIPOS_DAS_FOTOS.map(({ tipo, rotulo }) => (
                 <FotoDeArquivo
                   key={tipo}
-                  id={`cliente-foto-${tipo}`}
                   rotulo={editar ? rotulo() : `${rotulo()} *`}
                   bytes={fotos[tipo]}
                   jaTem={temFoto[tipo]}
@@ -430,13 +429,11 @@ export function FormularioDaCliente({
 
 /** Uma foto escolhida de arquivo, com a miniatura do que vai ser enviado. */
 function FotoDeArquivo({
-  id,
   rotulo,
   bytes,
   jaTem,
   aoEscolher,
 }: {
-  id: string;
   rotulo: string;
   bytes: Uint8Array | undefined;
   jaTem: boolean;
@@ -444,6 +441,7 @@ function FotoDeArquivo({
 }) {
   const [estado, setEstado] = useState<'parada' | 'preparando' | 'nao-serve'>('parada');
   const [url, setUrl] = useState<string | null>(null);
+  const entrada = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!bytes) {
@@ -465,18 +463,23 @@ function FotoDeArquivo({
 
   return (
     <div className="gestao-foto-do-cliente">
-      <div className="cs-campo">
-        <label htmlFor={id}>{rotulo}</label>
-        <input
-          id={id}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => {
-            void escolher(e.target.files?.[0]);
-            e.target.value = '';
-          }}
-        />
-      </div>
+      <p className="gestao-texto">
+        <strong>{rotulo}</strong>
+      </p>
+      <input
+        ref={entrada}
+        type="file"
+        hidden
+        accept="image/jpeg,image/png,image/webp"
+        aria-label={rotulo}
+        onChange={(e) => {
+          void escolher(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+      <Botao aria-label={T.escolherDe(rotulo)} onClick={() => entrada.current?.click()}>
+        {T.escolher}
+      </Botao>
       {estado === 'preparando' ? <p role="status">{T.preparando}</p> : null}
       {estado === 'nao-serve' ? <Aviso tipo="erro">{T.arquivoNaoServe}</Aviso> : null}
       {url ? (

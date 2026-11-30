@@ -328,6 +328,8 @@ export const PT_TEXTOS_DE_CONSIGNADO = {
       fotoCliente: 'Foto do cliente',
       fotoFrente: 'Foto do documento (frente)',
       fotoVerso: 'Foto do documento (verso)',
+      escolher: 'Escolher arquivo',
+      escolherDe: (qual: string) => `Escolher arquivo: ${qual}`,
       fotoEscolhida: 'Foto escolhida.',
       jaTemFoto: 'Já tem foto. Escolha um arquivo só se quiser trocar.',
       preparando: 'Preparando a foto...',
