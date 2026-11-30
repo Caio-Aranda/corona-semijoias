@@ -303,6 +303,21 @@ public enum CodigoErro {
             "Esta maleta já teve peças devolvidas ou vendidas.",
             "Esta maleta já teve peças devolvidas ou vendidas e não pode ser cancelada. Desfaça as devoluções antes, se foi engano."),
 
+    /** Passar para outro representante uma maleta que já teve movimento (HTTP 409; ADR-0010, adendo). */
+    MALETA_COM_MOVIMENTO_NAO_PASSA(
+            "Esta maleta já teve movimento.",
+            "Esta maleta já teve movimento. Cancele-a ou receba as peças de volta e monte uma maleta nova."),
+
+    /** Só maleta enviada pode ser passada: rascunho e cancelada não (HTTP 409). */
+    MALETA_NAO_ENVIADA_NAO_PASSA(
+            "Só dá para passar uma maleta enviada.",
+            "Só dá para passar para outro representante uma maleta enviada. Atualize a tela e confira a maleta."),
+
+    /** Passar a maleta para quem já está com ela (HTTP 409). */
+    MALETA_MESMO_REPRESENTANTE(
+            "Esta maleta já é deste representante.",
+            "Esta maleta já é deste representante. Escolha outro representante."),
+
     /** Excluir uma peça que ainda está com um representante numa maleta enviada (HTTP 409). */
     PECA_ESTA_EM_MALETA(
             "Esta peça está numa maleta.",

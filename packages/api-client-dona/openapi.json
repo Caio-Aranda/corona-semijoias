@@ -9169,6 +9169,22 @@
         },
         "type" : "object"
       },
+      "PedidoDePassar" : {
+        "properties" : {
+          "motivo" : {
+            "type" : "string"
+          },
+          "novaRemessaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vendedorId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "PedidoDePrevia" : {
         "properties" : {
           "nomes" : {
@@ -12375,6 +12391,18 @@
         },
         "type" : "object"
       },
+      "RespostaDaOrigem" : {
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "RespostaDaRemessa" : {
         "properties" : {
           "avisos" : {
@@ -12403,6 +12431,9 @@
               "$ref" : "#/components/schemas/RemessasDaDonaControllerRespostaDoItem"
             },
             "type" : "array"
+          },
+          "passadaPara" : {
+            "$ref" : "#/components/schemas/RespostaDoDestino"
           },
           "pracaId" : {
             "format" : "uuid",
@@ -12434,6 +12465,9 @@
             "format" : "decimal",
             "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
             "type" : "string"
+          },
+          "vemDaMaleta" : {
+            "$ref" : "#/components/schemas/RespostaDaOrigem"
           },
           "vendedorId" : {
             "format" : "uuid",
@@ -12509,6 +12543,21 @@
               "$ref" : "#/components/schemas/PecasEmMaletasDoVendedor"
             },
             "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "RespostaDoDestino" : {
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vendedorNome" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -26392,6 +26441,48 @@
         } ],
         "summary" : "Dados da nota da maleta (para imprimir)",
         "tags" : [ "nota-de-remessa-controller" ]
+      }
+    },
+    "/api/dona/remessas/{id}/passar" : {
+      "post" : {
+        "description" : "Só maleta enviada e sem movimento. Numa transação só: cancela a original (o estoque volta) e envia uma maleta nova, com o id do aplicativo (novaRemessaId), as mesmas peças e quantidades, para o outro representante, com as regras do envio (ativo, restrição, limite, preço de hoje). Responde a maleta nova: 201 na primeira vez, 200 no reenvio; 409 com movimento, mesmo representante, outro uso do id ou recusa do envio.",
+        "operationId" : "passarMaleta",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PedidoDePassar"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RespostaDaRemessa"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Passar a maleta para outro representante",
+        "tags" : [ "maleta-da-dona-controller" ]
       }
     },
     "/api/dona/restricoes" : {
