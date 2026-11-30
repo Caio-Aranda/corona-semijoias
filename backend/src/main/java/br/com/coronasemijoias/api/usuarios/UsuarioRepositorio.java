@@ -14,6 +14,9 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario, UUID> {
     /** Busca pelo login já normalizado ({@link Logins#normalizar(String)}). */
     Optional<Usuario> findByLogin(String login);
 
+    /** O usuário ligado a um representante (no máximo um), o mais antigo se houver mais de um. */
+    Optional<Usuario> findFirstByVendedorIdOrderByCreatedAt(UUID vendedorId);
+
     boolean existsByPerfil(String perfil);
 
     /**

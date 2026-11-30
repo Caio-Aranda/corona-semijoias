@@ -22,8 +22,8 @@ describe('o Corona Gestão não usa nada do Corona Vendas (ADR-0003)', () => {
     expect(doApp.length).toBeGreaterThan(10);
   });
 
-  it('nenhum arquivo cita seller-app, api-client-vendedor ou o Corona Vendas', () => {
-    const proibidos = /seller-app|api-client-vendedor|Corona Vendas/;
+  it('nenhum arquivo cita seller-app ou api-client-vendedor (o nome do produto Corona Vendas aparece nos textos da tela desde a #323: "Acesso ao Corona Vendas")', () => {
+    const proibidos = /seller-app|api-client-vendedor|@corona\/seller|from ['"].*corona-vendas/;
     const achados = doApp
       .filter((a) => !a.endsWith('package-lock.json'))
       .filter((a) => proibidos.test(readFileSync(a, 'utf8')))

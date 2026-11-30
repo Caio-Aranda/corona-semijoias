@@ -56,6 +56,8 @@ function montar(manipuladores: Record<string, Manipulador> = {}) {
     'usuarios.listar': () => pagina([]),
     'vendedores.listar': () => pagina([JOANA]),
     'vendedores.ver': () => ({ ok: true, dados: JOANA }),
+    'vendedores.acesso': () => ({ ok: true, dados: { existe: false } }),
+    'vendedores.loginSugerido': () => ({ ok: true, dados: { login: 'joana.souza' } }),
   };
   const todos = { ...padrao, ...manipuladores };
   const ponte: PonteDoCorona = {
@@ -370,29 +372,166 @@ describe('Representantes: ficha, aba Cadastro', () => {
     expect(screen.getByRole('button', { name: 'Reativar representante' })).toBeInTheDocument();
   });
 
-  it('mostra o acesso ligado ao representante só como informação', async () => {
-    const m = montar({
-      'usuarios.listar': () =>
-        pagina([
-          {
-            id: ID_REF,
-            version: 0,
-            nome: 'Joana',
-            login: 'joana',
-            perfil: 'VENDEDOR',
-            vendedorId: ID_V,
-            ativo: true,
-          },
-        ]),
-    });
+  const ACESSO_DA_JOANA = {
+    existe: true,
+    usuarioId: ID_REF,
+    login: 'joana',
+    ativo: true,
+    trocaDeSenhaObrigatoria: true,
+    senhaTemporariaVenceEm: '2026-12-07T15:00:00Z',
+  };
+
+  it('mostra o quadro "Acesso ao Corona Vendas": usuário, situação e até quando vale a senha temporária', async () => {
+    const m = montar({ 'vendedores.acesso': () => ({ ok: true, dados: ACESSO_DA_JOANA }) });
     await abrirFicha(m);
-    expect(await screen.findByText(/Usuário joana\./)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Acesso ao Corona Vendas' }),
+    ).toBeInTheDocument();
+    const quadro = screen.getByRole('region', { name: 'Acesso ao Corona Vendas' });
+    expect(within(quadro).getByText('joana')).toBeInTheDocument();
+    expect(within(quadro).getByText(/Senha temporária, vale até 07\/12\/2026/)).toBeInTheDocument();
+    expect(ultima(m, 'vendedores.acesso')).toEqual({ id: ID_V });
+    // Com o acesso existente, a prévia do usuário novo não aparece.
+    expect(screen.queryByLabelText('Será criado o acesso: usuário')).toBeNull();
   });
 
-  it('sem acesso ligado, diz onde criar', async () => {
-    const m = montar();
+  it('acesso com senha própria e inativo é dito com todas as letras', async () => {
+    const m = montar({
+      'vendedores.acesso': () => ({
+        ok: true,
+        dados: { ...ACESSO_DA_JOANA, ativo: false, trocaDeSenhaObrigatoria: false },
+      }),
+    });
     await abrirFicha(m);
-    expect(await screen.findByText(/ainda não tem acesso/)).toBeInTheDocument();
+    const quadro = await screen.findByRole('region', { name: 'Acesso ao Corona Vendas' });
+    expect(
+      await within(quadro).findByText(/Inativo \(a pessoa não consegue entrar\)/),
+    ).toBeInTheDocument();
+    expect(within(quadro).getByText(/já criou a senha dela/)).toBeInTheDocument();
+  });
+
+  it('"Nova senha temporária" pede confirmação, mostra a senha uma vez e copia a mensagem do WhatsApp', async () => {
+    const m = montar({
+      'vendedores.acesso': () => ({ ok: true, dados: ACESSO_DA_JOANA }),
+      'usuarios.redefinirSenha': () => ({
+        ok: true,
+        dados: {
+          id: ID_REF,
+          nome: 'Joana Souza',
+          login: 'joana',
+          perfil: 'VENDEDOR',
+          senhaTemporaria: 'Segredo2026ab',
+          senhaTemporariaVenceEm: '2026-12-08T15:00:00Z',
+        },
+      }),
+    });
+    const u = await abrirFicha(m);
+    const quadro = await screen.findByRole('region', { name: 'Acesso ao Corona Vendas' });
+    await u.click(await within(quadro).findByRole('button', { name: 'Nova senha temporária' }));
+    expect(
+      await screen.findByText('Criar nova senha temporária para Joana Souza?'),
+    ).toBeInTheDocument();
+    expect(m.chamadas.some((c) => c.operacao === 'usuarios.redefinirSenha')).toBe(false);
+    await u.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Criar senha temporária' }),
+    );
+
+    expect(await screen.findByTestId('senha-temporaria')).toHaveTextContent('Segredo2026ab');
+    expect(ultima(m, 'usuarios.redefinirSenha')).toEqual({ id: ID_REF });
+    expect(screen.getByText('Usuário: joana')).toBeInTheDocument();
+
+    await u.click(screen.getByRole('button', { name: 'Copiar senha' }));
+    expect(await navigator.clipboard.readText()).toBe('Segredo2026ab');
+    await u.click(screen.getByRole('button', { name: 'Copiar mensagem para o WhatsApp' }));
+    const mensagem = await navigator.clipboard.readText();
+    expect(mensagem).toContain('Oi, Joana!');
+    expect(mensagem).toContain('Usuário: joana');
+    expect(mensagem).toContain('Senha temporária: Segredo2026ab');
+    expect(mensagem).toContain('o programa pede para você criar a sua senha');
+    expect(mensagem).not.toContain('http');
+
+    await u.click(screen.getByRole('button', { name: 'Já anotei, fechar' }));
+    expect(screen.queryByTestId('senha-temporaria')).toBeNull();
+  });
+
+  it('sem acesso e sem documento: avisa o que falta e o botão leva ao campo', async () => {
+    const m = montar();
+    const u = await abrirFicha(m);
+    const quadro = await screen.findByRole('region', { name: 'Acesso ao Corona Vendas' });
+    expect(
+      await within(quadro).findByText(
+        'Para criar o acesso ao Corona Vendas, complete o telefone e o documento.',
+      ),
+    ).toBeInTheDocument();
+    // O mesmo aviso aparece dentro do formulário, junto do botão para os campos.
+    const botoes = screen.getAllByRole('button', { name: 'Ir para os campos' });
+    expect(botoes).toHaveLength(2);
+    await u.click(botoes[0]!);
+    await waitFor(() => expect(screen.getByLabelText('RG ou inscrição estadual')).toHaveFocus());
+  });
+
+  it('completando telefone e documento aparece o usuário que será criado; a dona pode mudar e ele vai no pedido', async () => {
+    const m = montar({
+      'vendedores.editar': (p) => ({
+        ok: true,
+        dados: {
+          ...JOANA,
+          ...(p.parametros as object),
+          version: 4,
+          acesso: {
+            login: 'joana.s',
+            senhaTemporaria: 'Nascida2026zz',
+            venceEm: '2026-12-07T15:00:00Z',
+          },
+        },
+      }),
+    });
+    const u = await abrirFicha(m);
+    await u.type(screen.getByLabelText('RG ou inscrição estadual'), '1234567');
+    const campo = await screen.findByLabelText('Será criado o acesso: usuário');
+    await waitFor(() => expect(campo).toHaveValue('joana.souza'));
+    expect(ultima(m, 'vendedores.loginSugerido')).toEqual({ nome: 'Joana Souza' });
+    await u.clear(campo);
+    await u.type(campo, 'joana.s');
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    expect(await screen.findByTestId('senha-temporaria')).toHaveTextContent('Nascida2026zz');
+    expect(ultima(m, 'vendedores.editar')).toMatchObject({
+      id: ID_V,
+      rgIe: '1234567',
+      loginDoAcesso: 'joana.s',
+    });
+    expect(screen.getByText('Usuário: joana.s')).toBeInTheDocument();
+    // A senha não fica na ficha: depois de fechar, sai da tela.
+    await u.click(screen.getByRole('button', { name: 'Já anotei, fechar' }));
+    expect(screen.queryByText('Nascida2026zz')).toBeNull();
+  });
+
+  it('o cadastro sem telefone e documento é salvo sem login e sem senha', async () => {
+    const m = montar({
+      'vendedores.criar': (p) => ({
+        ok: true,
+        dados: {
+          ...JOANA,
+          nome: (p.parametros as { nome: string }).nome,
+          telefone1: null,
+          version: 0,
+        },
+      }),
+    });
+    const u = userEvent.setup();
+    render(<App ponte={m.ponte} />);
+    await u.click(await screen.findByRole('button', { name: 'Representantes' }));
+    await u.click(await screen.findByRole('button', { name: 'Novo representante' }));
+    await u.type(await screen.findByLabelText('Nome do representante'), 'Maletas listas');
+    await u.type(screen.getByLabelText('Limite de consignação'), '100,00');
+    expect(
+      screen.getByText('Para criar o acesso ao Corona Vendas, complete o telefone e o documento.'),
+    ).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+    await screen.findByText(/foi cadastrado/);
+    expect(ultima(m, 'vendedores.criar')).not.toHaveProperty('loginDoAcesso');
+    expect(screen.queryByTestId('senha-temporaria')).toBeNull();
   });
 });
 

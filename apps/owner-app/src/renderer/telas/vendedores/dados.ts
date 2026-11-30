@@ -2,6 +2,7 @@
 import type { CampoDaApi } from '../../../shared/cadastros';
 import { centavosDeTexto, formatarReais, lerReaisDigitados } from '../../nucleo/moedas';
 import { TEXTOS } from '../../textos';
+import { dataDeBrasilia } from '../usuarios/dados';
 
 const T = TEXTOS.vendedores;
 
@@ -34,7 +35,9 @@ export function lerRegistro(bruto: unknown): Registro {
 }
 
 export function lerVendedor(bruto: unknown): Vendedor | null {
-  const o = objeto(bruto);
+  // A resposta de salvar traz o `acesso` com a senha temporária: ele não fica no cadastro guardado na tela.
+  const o = { ...objeto(bruto) };
+  delete o.acesso;
   if (typeof o.id !== 'string' || typeof o.nome !== 'string') return null;
   return {
     ...o,
@@ -187,4 +190,61 @@ export function limiteDaLista(v: Vendedor): string {
 
 export function telefoneDaLista(v: Vendedor): string {
   return texto(v, 'telefone1') || texto(v, 'whatsapp') || texto(v, 'telefone2');
+}
+
+/** O acesso que acabou de nascer (ou a senha nova): a senha só existe nesta resposta. */
+export interface AcessoNovo {
+  login: string;
+  senha: string;
+  /** dd/mm/aaaa */
+  validaAte: string | null;
+}
+
+/** O `acesso` da resposta de salvar o representante; vem só quando o acesso acabou de nascer. */
+export function lerAcessoNovo(bruto: unknown): AcessoNovo | null {
+  const a = objeto(objeto(bruto).acesso);
+  if (typeof a.login !== 'string' || typeof a.senhaTemporaria !== 'string' || !a.senhaTemporaria) {
+    return null;
+  }
+  return {
+    login: a.login,
+    senha: a.senhaTemporaria,
+    validaAte: typeof a.venceEm === 'string' ? dataDeBrasilia(a.venceEm) : null,
+  };
+}
+
+/** O acesso do representante como a ficha mostra (nunca tem a senha). */
+export interface AcessoDaFicha {
+  existe: boolean;
+  usuarioId: string | null;
+  login: string;
+  ativo: boolean;
+  senhaTemporaria: boolean;
+  /** dd/mm/aaaa */
+  validaAte: string | null;
+}
+
+export function lerAcessoDaFicha(bruto: unknown): AcessoDaFicha {
+  const a = objeto(bruto);
+  return {
+    existe: a.existe === true,
+    usuarioId: typeof a.usuarioId === 'string' ? a.usuarioId : null,
+    login: typeof a.login === 'string' ? a.login : '',
+    ativo: a.ativo !== false,
+    senhaTemporaria: a.trocaDeSenhaObrigatoria === true,
+    validaAte:
+      typeof a.senhaTemporariaVenceEm === 'string'
+        ? dataDeBrasilia(a.senhaTemporariaVenceEm)
+        : null,
+  };
+}
+
+const preenchido = (v: unknown): boolean => typeof v === 'string' && v.trim() !== '';
+
+/** O que falta para o acesso nascer: telefone (telefone1 ou WhatsApp) e documento (CPF/CNPJ ou RG/cédula). */
+export function oQueFalta(v: Record<string, unknown>): { telefone: boolean; documento: boolean } {
+  return {
+    telefone: !(preenchido(v.telefone1) || preenchido(v.whatsapp)),
+    documento: !(preenchido(v.cpfCnpj) || preenchido(v.rgIe)),
+  };
 }

@@ -395,6 +395,23 @@ export const PT_TEXTOS = {
       copiada: 'Senha copiada.',
       naoCopiou: 'Não foi possível copiar. Anote a senha à mão.',
       fechar: 'Já anotei, fechar',
+      usuario: (login: string) => `Usuário: ${login}`,
+      copiarMensagem: 'Copiar mensagem para o WhatsApp',
+      mensagemCopiada: 'Mensagem copiada. Cole na conversa do WhatsApp.',
+      mensagem: (nome: string, login: string, senha: string) =>
+        `Oi, ${nome}! Seu acesso ao Corona Vendas está pronto.\nUsuário: ${login}\nSenha temporária: ${senha}\nNa primeira vez, o programa pede para você criar a sua senha.`,
+    },
+    trocarLogin: {
+      botao: 'Alterar o usuário',
+      titulo: (nome: string) => `Alterar o usuário de ${nome}`,
+      campo: 'Usuário novo',
+      ajuda: 'Só letras sem acento, números e ponto; tudo em minúscula.',
+      confirmar: 'Alterar o usuário',
+      obrigatorio: 'Escreva o usuário novo.',
+      feito: (login: string) =>
+        `Daqui para a frente, entra com o usuário ${login}. A senha não muda.`,
+      feitoProprio: (login: string) =>
+        `Daqui para a frente, você entra com o usuário ${login}. A senha não muda. Da próxima vez que entrar, use o usuário novo.`,
     },
     confirmar: {
       desativarTitulo: (nome: string) => `Inativar ${nome}?`,

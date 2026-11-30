@@ -96,6 +96,8 @@ import {
   gravarObservacoes,
   gravarTrabalho,
   inativar as inativarVendedor,
+  acessoDoRepresentante,
+  loginSugeridoDoAcesso,
   listar1 as listarDocumentos,
   listarReferencias,
   reativar as reativarVendedor,
@@ -250,6 +252,7 @@ import {
   reativar6,
   reativar7,
   redefinirSenha,
+  trocarLogin,
   renovar,
   sair,
   trocarSenha,
@@ -502,6 +505,10 @@ async function executarVendedor(
       return executar(() => inativarVendedor({ ...base, path: { id: pedido.id } }));
     case 'vendedores.reativar':
       return executar(() => reativarVendedor({ ...base, path: { id: pedido.id } }));
+    case 'vendedores.acesso':
+      return executar(() => acessoDoRepresentante({ ...base, path: { id: pedido.id } }));
+    case 'vendedores.loginSugerido':
+      return executar(() => loginSugeridoDoAcesso({ ...base, query: { nome: pedido.nome } }));
     case 'vendedores.aba.ver':
       return executar(() => ROTAS_DAS_ABAS[pedido.aba].ver({ ...base, path: { id: pedido.id } }));
     case 'vendedores.aba.gravar':
@@ -1651,6 +1658,10 @@ export function criarApiDoGestao(opcoes: OpcoesDaApi): ApiDoGestao {
           return executar(() => reativar1({ client, headers, path: { id: pedido.id } }));
         case 'usuarios.redefinirSenha':
           return executar(() => redefinirSenha({ client, headers, path: { id: pedido.id } }));
+        case 'usuarios.trocarLogin': {
+          const { id, ...corpo } = pedido.troca;
+          return executar(() => trocarLogin({ client, headers, path: { id }, body: corpo }));
+        }
         case 'cotacao.hoje':
           return executar(() => hoje({ client, headers }));
         case 'cotacao.dia':

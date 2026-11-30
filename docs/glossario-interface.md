@@ -388,6 +388,20 @@ Se a dona esquece a própria senha e não há outro administrador, vale o comand
 
 Quando a dona cria o usuário ou redefine a senha, a senha temporária aparece **uma única vez**. Texto da tela (a tela vem na Fase 1): "Anote esta senha agora. Ela não aparece de novo."
 
+**Acesso ao Corona Vendas junto com o representante (issue #323, 30/11/2026)**
+
+No cadastro do representante o acesso nasce sozinho quando há telefone e documento. Textos da tela (PT / ES):
+
+- Quadro da ficha: **Acesso ao Corona Vendas** / **Acceso al Corona Vendas**, com **Usuário** (Usuario), **Situação** (Estado) e o botão **Nova senha temporária** / **Nueva contraseña temporal**.
+- Antes de salvar: **Será criado o acesso: usuário** / **Se va a crear el acceso: usuario**, com o campo editável.
+- Se falta algo: "Para criar o acesso ao Corona Vendas, complete o telefone e o documento." / "Para crear el acceso al Corona Vendas, complete el teléfono y la cédula.", com o botão **Ir para os campos** / **Ir a los campos**.
+- Depois de salvar, a senha temporária aparece uma vez, com **Copiar senha** / **Copiar contraseña** e **Copiar mensagem para o WhatsApp** / **Copiar mensaje para WhatsApp**. A mensagem copiada traz o nome, o usuário, a senha temporária e "Na primeira vez, o programa pede para você criar a sua senha." (ES: "La primera vez el programa te pide crear tu contraseña."). Ainda não leva o link do instalador.
+- O rótulo do documento em espanhol é **RG o cédula (CI)**. O aviso "Confira o CPF ou o CNPJ: o número não parece estar certo." sai em espanhol como "Revise el CPF o el CNPJ: el número no parece estar correcto.".
+
+**Trocar o usuário (issue #322, 30/11/2026)**
+
+Na edição do usuário, o botão **Alterar o usuário** / **Cambiar el usuario** abre a janela com o campo **Usuário novo** / **Usuario nuevo** e a ajuda "Só letras sem acento, números e ponto; tudo em minúscula." / "Solo letras sin acento, números y punto; todo en minúscula.". Ao confirmar: "Daqui para a frente, entra com o usuário X. A senha não muda." / "Desde ahora entra con el usuario X. La contraseña no cambia."; se for o próprio usuário da dona, avisa que da próxima vez entra com o novo. Usuário repetido ou fora do formato usam os textos de "Cadastro de usuário pela dona", acima.
+
 **Aplicativo errado para o perfil**
 
 Dona no app do vendedor:

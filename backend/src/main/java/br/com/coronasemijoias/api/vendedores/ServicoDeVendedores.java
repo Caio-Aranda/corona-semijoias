@@ -7,6 +7,10 @@ import br.com.coronasemijoias.api.cadastros.Mensagens;
 import br.com.coronasemijoias.api.cadastros.ServicoDeCadastro;
 import br.com.coronasemijoias.api.cadastros.Validacoes;
 import br.com.coronasemijoias.api.usuarios.GestaoDeUsuarios;
+import br.com.coronasemijoias.api.usuarios.ServicoDeUsuarios;
+import br.com.coronasemijoias.api.usuarios.ServicoDeUsuarios.UsuarioComSenhaTemporaria;
+import br.com.coronasemijoias.api.usuarios.Usuario;
+import java.util.Optional;
 import br.com.coronasemijoias.api.vendedores.Vendedor.Dados;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -31,11 +35,13 @@ public class ServicoDeVendedores extends ServicoDeCadastro<Vendedor> {
     private final JdbcTemplate jdbc;
 
     private final GestaoDeUsuarios usuarios;
+    private final ServicoDeUsuarios servicoDeUsuarios;
     private final ServicoDeAuditoria auditoria;
 
     public ServicoDeVendedores(RepositorioDeVendedores vendedores, Clock relogio, JdbcTemplate jdbc,
-            GestaoDeUsuarios usuarios, ServicoDeAuditoria auditoria) {
+            GestaoDeUsuarios usuarios, ServicoDeUsuarios servicoDeUsuarios, ServicoDeAuditoria auditoria) {
         super(vendedores, relogio);
+        this.servicoDeUsuarios = servicoDeUsuarios;
         this.auditoria = auditoria;
         this.vendedores = vendedores;
         this.jdbc = jdbc;
@@ -74,9 +80,50 @@ public class ServicoDeVendedores extends ServicoDeCadastro<Vendedor> {
         }
     }
 
+    /** O cadastro salvo e, só se o acesso ao Corona Vendas acabou de nascer, o acesso com a senha temporária (única vez). */
+    public record Salvo(Vendedor vendedor, UsuarioComSenhaTemporaria acesso) {
+    }
+
+    /**
+     * Cadastra o representante e, na mesma transação, cria o acesso ao Corona Vendas se ele tem telefone e
+     * documento (issue #323). {@code loginDoAcesso} é o que a dona escolheu na tela; vazio usa o sugerido.
+     */
     @Transactional
-    public Vendedor criar(Dados d, UUID cadastradoPor) {
-        return gravarNovo(new Vendedor(conferir(d), cadastradoPor));
+    public Salvo criar(Dados d, UUID cadastradoPor, String loginDoAcesso) {
+        Vendedor criado = gravarNovo(new Vendedor(conferir(d), cadastradoPor));
+        return new Salvo(criado, criarAcessoSeCouber(criado, loginDoAcesso, cadastradoPor));
+    }
+
+    /** Login que o acesso ganharia agora, para a tela mostrar antes de salvar (livre, com número se preciso). */
+    @Transactional(readOnly = true)
+    public String loginSugerido(String nome) {
+        return servicoDeUsuarios.sugerirLoginLivre(nome);
+    }
+
+    /** Tem telefone ({@code telefone1} ou {@code whatsapp}) E documento (CPF/CNPJ ou RG/cédula)? */
+    public static boolean temTelefoneEDocumento(Vendedor v) {
+        boolean telefone = preenchido(v.getTelefone1()) || preenchido(v.getWhatsapp());
+        boolean documento = preenchido(v.getCpfCnpj()) || preenchido(v.getRgIe());
+        return telefone && documento;
+    }
+
+    private static boolean preenchido(String texto) {
+        return texto != null && !texto.isBlank();
+    }
+
+    /** Só cria se o representante está ativo, tem telefone e documento e ainda não tem usuário (nem desativado). */
+    private UsuarioComSenhaTemporaria criarAcessoSeCouber(Vendedor v, String loginDoAcesso, UUID quem) {
+        if (!v.isAtivo() || !temTelefoneEDocumento(v) || servicoDeUsuarios.representanteTemAcesso(v.getId())) {
+            return null;
+        }
+        return servicoDeUsuarios.criarAcessoDoRepresentante(v.getId(), v.getNome(), loginDoAcesso, quem);
+    }
+
+    /** O acesso do representante como a ficha mostra (nunca a senha). */
+    @Transactional(readOnly = true)
+    public Optional<Usuario> acessoDe(UUID id) {
+        obter(id);
+        return servicoDeUsuarios.acessoDoRepresentante(id);
     }
 
     /**
@@ -84,7 +131,7 @@ public class ServicoDeVendedores extends ServicoDeCadastro<Vendedor> {
      * transação, com a restrição de antes e a de depois; a regra não muda.
      */
     @Transactional
-    public Vendedor editar(UUID id, Integer versao, Dados d, UUID quem) {
+    public Salvo editar(UUID id, Integer versao, Dados d, UUID quem, String loginDoAcesso) {
         Dados conferidos = conferir(d);
         UUID restricaoAntes = obter(id).getRestricaoId();
         Vendedor editado = editarComVersao(id, Validacoes.versaoDoPedido(versao), vendedor -> vendedor.alterar(conferidos));
@@ -92,7 +139,7 @@ public class ServicoDeVendedores extends ServicoDeCadastro<Vendedor> {
             auditoria.registrar(Ator.usuario(quem), "VENDEDOR_RESTRICAO_ALTERADA", "vendedores", id,
                     Map.of("restricao", nomeDaRestricao(restricaoAntes)), Map.of("restricao", nomeDaRestricao(conferidos.restricaoId())));
         }
-        return editado;
+        return new Salvo(editado, criarAcessoSeCouber(editado, loginDoAcesso, quem));
     }
 
     private String nomeDaRestricao(UUID restricaoId) {

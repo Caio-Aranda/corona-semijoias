@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { OperacaoDaApi, PonteDoCorona, ResultadoDeChamada } from '../../shared/ponte';
-import { mensagemDaApi } from '../idioma/erros';
+import { mensagemDaApi, mensagemDeCampo } from '../idioma/erros';
 import { TEXTOS } from '../textos';
 
 /** Quanto esperar antes de tentar de novo sozinho quando a internet cai. */
@@ -30,7 +30,7 @@ export interface ErroDaTela {
 /** O que a tela mostra para uma chamada que não deu certo. */
 export function traduzirErro(r: Extract<ResultadoDeChamada, { ok: false }>): ErroDaTela {
   const campos: Record<string, string> = {};
-  for (const c of r.campos ?? []) campos[c.campo] ??= c.mensagem;
+  for (const c of r.campos ?? []) campos[c.campo] ??= mensagemDeCampo(c.mensagem);
   const base = {
     campos,
     ...(r.status === undefined ? {} : { status: r.status }),

@@ -30,6 +30,21 @@ export type AcertoLido = {
     vdGuarani?: number;
 };
 
+export type AcessoCriado = {
+    login?: string;
+    senhaTemporaria?: string;
+    venceEm?: string;
+};
+
+export type AcessoDaFicha = {
+    ativo?: boolean;
+    existe?: boolean;
+    login?: string;
+    senhaTemporariaVenceEm?: string;
+    trocaDeSenhaObrigatoria?: boolean;
+    usuarioId?: string;
+};
+
 export type AlertaLido = {
     criadoEm?: string;
     detalhe?: string;
@@ -2128,6 +2143,10 @@ export type LinhaSemCodigoDeBarras = {
     temCodigoDoFornecedor?: boolean;
 };
 
+export type LoginSugerido = {
+    login?: string;
+};
+
 export type MaletaDaDonaControllerPedidoDaLinha = {
     id?: string;
     produtoId?: string;
@@ -2732,6 +2751,11 @@ export type PedidoDeSituacao = {
 export type PedidoDeTransferencia = {
     id?: string;
     vendedorId?: string;
+};
+
+export type PedidoDeTrocaDeLogin = {
+    login: string;
+    version: number;
 };
 
 export type PedidoDeTrocaDeSenha = {
@@ -4062,6 +4086,7 @@ export type VendedoresDaDonaControllerPedido = {
     estrangeiro?: boolean;
     facebook?: string;
     limiteConsignacao?: string;
+    loginDoAcesso?: string;
     naturalidade?: string;
     nome: string;
     outrasMidias?: string;
@@ -4078,6 +4103,7 @@ export type VendedoresDaDonaControllerPedido = {
 };
 
 export type VendedoresDaDonaControllerResposta = {
+    acesso?: AcessoCriado;
     ativo?: boolean;
     cadastradoPor?: string;
     codigo?: number;
@@ -9367,6 +9393,24 @@ export type DesativarResponses = {
 
 export type DesativarResponse = DesativarResponses[keyof DesativarResponses];
 
+export type TrocarLoginData = {
+    body: PedidoDeTrocaDeLogin;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/dona/usuarios/{id}/login';
+};
+
+export type TrocarLoginResponses = {
+    /**
+     * OK
+     */
+    200: UsuariosDaDonaControllerResposta;
+};
+
+export type TrocarLoginResponse = TrocarLoginResponses[keyof TrocarLoginResponses];
+
 export type Reativar1Data = {
     body?: never;
     path: {
@@ -9476,6 +9520,24 @@ export type CriarResponses = {
 
 export type CriarResponse = CriarResponses[keyof CriarResponses];
 
+export type LoginSugeridoDoAcessoData = {
+    body?: never;
+    path?: never;
+    query?: {
+        nome?: string;
+    };
+    url: '/api/dona/vendedores/login-sugerido';
+};
+
+export type LoginSugeridoDoAcessoResponses = {
+    /**
+     * OK
+     */
+    200: LoginSugerido;
+};
+
+export type LoginSugeridoDoAcessoResponse = LoginSugeridoDoAcessoResponses[keyof LoginSugeridoDoAcessoResponses];
+
 export type ExcluirData = {
     body?: never;
     path: {
@@ -9527,6 +9589,24 @@ export type EditarResponses = {
 };
 
 export type EditarResponse = EditarResponses[keyof EditarResponses];
+
+export type AcessoDoRepresentanteData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/dona/vendedores/{id}/acesso';
+};
+
+export type AcessoDoRepresentanteResponses = {
+    /**
+     * OK
+     */
+    200: AcessoDaFicha;
+};
+
+export type AcessoDoRepresentanteResponse = AcessoDoRepresentanteResponses[keyof AcessoDoRepresentanteResponses];
 
 export type VerConjugeData = {
     body?: never;

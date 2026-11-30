@@ -1,10 +1,10 @@
-import { Aviso, Botao, Campo, RodapeDeAcoes } from '@corona/ui';
+import { Aviso, Botao, Campo, JanelaDeConfirmacao, RodapeDeAcoes } from '@corona/ui';
 import { useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { chamar, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
 import { TEXTOS } from '../../textos';
-import { lerSenhaCriada, lerVendedores, type SenhaCriada, type Usuario } from './dados';
+import { lerSenhaCriada, lerUsuario, lerVendedores, type SenhaCriada, type Usuario } from './dados';
 
 export interface FormularioDeUsuarioProps {
   ponte: PonteDoCorona;
@@ -18,6 +18,7 @@ export interface FormularioDeUsuarioProps {
 }
 
 const T = TEXTOS.usuarios.formulario;
+const TL = TEXTOS.usuarios.trocarLogin;
 
 /** Cadastro e edição de usuário. O primeiro campo já está com o cursor; Enter salva. */
 export function FormularioDeUsuario({
@@ -35,6 +36,14 @@ export function FormularioDeUsuario({
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const [locais, setLocais] = useState<Record<string, string>>({});
+  // O usuário (login) e a versão podem mudar pelo botão "Alterar o usuário", sem sair da tela.
+  const [loginAtual, setLoginAtual] = useState(usuario?.login ?? '');
+  const [versao, setVersao] = useState(usuario?.version ?? 0);
+  const [trocando, setTrocando] = useState(false);
+  const [loginNovo, setLoginNovo] = useState('');
+  const [erroDaTroca, setErroDaTroca] = useState<ErroDaTela | null>(null);
+  const [trocaEmCurso, setTrocaEmCurso] = useState(false);
+  const [avisoDaTroca, setAvisoDaTroca] = useState<string | null>(null);
 
   const vendedores = useBusca(() => chamar(ponte, 'vendedores.escolha'), 'vendedores');
   const lista = vendedores.dados ? lerVendedores(vendedores.dados) : [];
@@ -79,7 +88,7 @@ export function FormularioDeUsuario({
           id: usuario.id,
           nome: nome.trim(),
           perfil,
-          version: usuario.version,
+          version: versao,
           ...ligado,
         });
     setSalvando(false);
@@ -89,6 +98,46 @@ export function FormularioDeUsuario({
     }
     aoSalvar(nome.trim(), novo ? lerSenhaCriada(r.dados, nome.trim()) : null);
   }
+
+  async function trocarLogin() {
+    if (!usuario || trocaEmCurso) return;
+    if (!loginNovo.trim()) {
+      setErroDaTroca({
+        tipo: 'campos',
+        mensagem: TL.obrigatorio,
+        campos: { login: TL.obrigatorio },
+      });
+      return;
+    }
+    setTrocaEmCurso(true);
+    setErroDaTroca(null);
+    const r = await chamar(ponte, 'usuarios.trocarLogin', {
+      id: usuario.id,
+      login: loginNovo.trim(),
+      version: versao,
+    });
+    if (!r.ok) {
+      setTrocaEmCurso(false);
+      setErroDaTroca(r.erro);
+      return;
+    }
+    const trocado = lerUsuario(r.dados);
+    const novoLogin = trocado?.login ?? loginNovo.trim().toLowerCase();
+    if (trocado) setVersao(trocado.version);
+    setLoginAtual(novoLogin);
+    // Se foi o próprio login da dona, o aviso diz que da próxima vez ela entra com o novo.
+    const eu = await chamar<{ id?: unknown }>(ponte, 'eu');
+    const propria = eu.ok && eu.dados.id === usuario.id;
+    setTrocaEmCurso(false);
+    setTrocando(false);
+    setLoginNovo('');
+    setAvisoDaTroca(propria ? TL.feitoProprio(novoLogin) : TL.feito(novoLogin));
+  }
+
+  const erroDoLoginNovo =
+    erroDaTroca?.codigo === 'LOGIN_JA_USADO' || erroDaTroca?.codigo === 'LOGIN_FORA_DO_FORMATO'
+      ? erroDaTroca.mensagem
+      : (erroDaTroca?.campos.login ?? undefined);
 
   const semVendedor = perfil === 'VENDEDOR' && vendedores.dados !== null && lista.length === 0;
   // Mensagens de campos que esta tela não mostra (o servidor pode recusar outros): aparecem no topo.
@@ -118,7 +167,7 @@ export function FormularioDeUsuario({
       />
       <Campo
         rotulo={T.usuario}
-        value={novo ? login : usuario.login}
+        value={novo ? login : loginAtual}
         readOnly={!novo}
         autoComplete="off"
         autoCapitalize="none"
@@ -130,6 +179,20 @@ export function FormularioDeUsuario({
         {...(novo ? { ajuda: T.usuarioAjuda } : {})}
         {...(mensagem('login') ? { erro: mensagem('login') } : {})}
       />
+      {!novo ? (
+        <div>
+          <Botao
+            onClick={() => {
+              setLoginNovo('');
+              setErroDaTroca(null);
+              setTrocando(true);
+            }}
+          >
+            {TL.botao}
+          </Botao>
+        </div>
+      ) : null}
+      {avisoDaTroca ? <Aviso tipo="sucesso">{avisoDaTroca}</Aviso> : null}
       <div className={`cs-campo${mensagem('perfil') ? ' cs-campo--erro' : ''}`}>
         <label htmlFor="campo-acesso">{T.acesso}</label>
         <select
@@ -179,6 +242,34 @@ export function FormularioDeUsuario({
       ) : null}
       {vendedores.erro ? (
         <AvisoDeErro erro={vendedores.erro} aoTentarDeNovo={vendedores.recarregar} />
+      ) : null}
+      {trocando && usuario ? (
+        <JanelaDeConfirmacao
+          titulo={TL.titulo(usuario.nome)}
+          rotuloConfirmar={TL.confirmar}
+          rotuloCancelar={TEXTOS.formulario.cancelar}
+          ocupado={trocaEmCurso}
+          aoCancelar={() => setTrocando(false)}
+          aoConfirmar={() => void trocarLogin()}
+        >
+          {erroDaTroca && !erroDoLoginNovo ? (
+            <AvisoDeErro erro={erroDaTroca} aoAtualizar={aoAtualizar} />
+          ) : null}
+          <Campo
+            rotulo={TL.campo}
+            value={loginNovo}
+            autoFocus
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            ajuda={TL.ajuda}
+            onChange={(e) => {
+              setLoginNovo(e.target.value);
+              setErroDaTroca(null);
+            }}
+            {...(erroDoLoginNovo ? { erro: erroDoLoginNovo } : {})}
+          />
+        </JanelaDeConfirmacao>
       ) : null}
       <RodapeDeAcoes
         cancelar={<Botao onClick={aoCancelar}>{TEXTOS.formulario.cancelar}</Botao>}
