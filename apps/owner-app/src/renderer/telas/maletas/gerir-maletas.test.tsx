@@ -542,6 +542,146 @@ describe('Cancelar maleta', () => {
   });
 });
 
+describe('Passar para outro representante', () => {
+  const ID_OUTRO = '7b8e28ba-2fa1-41d3-b9a5-2c3a9a8f6b88';
+  const ID_NOVA = '8c9e28ba-2fa1-41d3-b9a5-2c3a9a8f6b99';
+  const representantes = () =>
+    pagina([
+      { id: ID_VEND, nome: 'Joana Representante', pracaId: ID_PRACA, ativo: true },
+      { id: ID_OUTRO, nome: 'Carla Nova', pracaId: ID_PRACA, ativo: true },
+      { id: ID_SEMANA, nome: 'Rita Inativa', pracaId: ID_PRACA, ativo: false },
+    ]);
+  const nova = {
+    ...maletaEnviada(),
+    id: ID_NOVA,
+    codigo: '0008',
+    vendedorId: ID_OUTRO,
+    vendedorNome: 'Carla Nova',
+    vemDaMaleta: { id: ID_MALETA, codigo: '0007' },
+  };
+  const BOTAO = 'Passar para outro representante';
+
+  async function abrirJanela(m: Montagem) {
+    const u = await abrirFicha(m);
+    await u.click(await screen.findByRole('button', { name: BOTAO }));
+    const dialogo = await screen.findByRole('alertdialog').catch(() => screen.getByRole('dialog'));
+    return { u, dialogo };
+  }
+
+  it('escolhe o representante, explica o que vai acontecer e mostra a maleta nova com a nota', async () => {
+    let passou = false;
+    const m = montar({
+      'vendedores.escolha': representantes,
+      'maletas.passar': () => {
+        passou = true;
+        return { ok: true, dados: nova };
+      },
+      'maletas.ver': () => ({
+        ok: true,
+        dados: passou
+          ? {
+              ...maletaEnviada('CANCELADA'),
+              passadaPara: { id: ID_NOVA, codigo: '0008', vendedorNome: 'Carla Nova' },
+            }
+          : maletaEnviada(),
+      }),
+      'maletas.nota': () => ({ ok: true, dados: { ...NOTA, codigo: '0008' } }),
+    });
+    const { u, dialogo } = await abrirJanela(m);
+    const lista = await within(dialogo).findByLabelText('Novo representante');
+    await waitFor(() => expect(within(lista).getByText('Carla Nova')).toBeTruthy());
+    // Só os ativos, menos quem já está com a maleta.
+    expect(within(lista).queryByText('Joana Representante')).toBeNull();
+    expect(within(lista).queryByText('Rita Inativa')).toBeNull();
+
+    await u.click(within(dialogo).getByRole('button', { name: 'Passar a maleta' }));
+    expect(await within(dialogo).findByText('Escolha o representante.')).toBeTruthy();
+    expect(chamadasDe(m, 'maletas.passar')).toHaveLength(0);
+
+    await u.selectOptions(lista, 'Carla Nova');
+    expect(
+      within(dialogo).getByText(
+        'A maleta 0007 fica cancelada e uma maleta nova é criada em nome de Carla Nova com as mesmas 3 peças. Não é preciso ler as peças de novo.',
+      ),
+    ).toBeTruthy();
+    await u.type(within(dialogo).getByLabelText('Motivo (se quiser)'), ' Desistiu ');
+    await u.click(within(dialogo).getByRole('button', { name: 'Passar a maleta' }));
+
+    expect(
+      await screen.findByText('Maleta passada para Carla Nova. Nova maleta 0008.'),
+    ).toBeTruthy();
+    const mandado = ultima(m, 'maletas.passar') as Record<string, string>;
+    expect(mandado).toEqual({
+      id: ID_MALETA,
+      novaRemessaId: mandado.novaRemessaId,
+      vendedorId: ID_OUTRO,
+      motivo: 'Desistiu',
+    });
+    expect(mandado.novaRemessaId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(await screen.findByText('Passada para Carla Nova (maleta 0008)')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: BOTAO })).toBeNull();
+
+    await u.click(screen.getByRole('button', { name: 'Imprimir nota: Carla Nova' }));
+    await waitFor(() => expect(entregues).toHaveLength(1));
+    expect(ultima(m, 'maletas.nota')).toEqual({ id: ID_NOVA });
+  });
+
+  it('a recusa do limite mostra o texto e o botão que abre os representantes', async () => {
+    const m = montar({
+      'vendedores.escolha': representantes,
+      'maletas.passar': () => ({
+        ok: false,
+        motivo: 'erro',
+        status: 409,
+        codigo: 'LIMITE_DE_CONSIGNACAO_EXCEDIDO',
+        mensagem: 'O valor desta maleta passa o limite do representante.',
+      }),
+    });
+    const { u, dialogo } = await abrirJanela(m);
+    const lista = await within(dialogo).findByLabelText('Novo representante');
+    await waitFor(() => expect(within(lista).getByText('Carla Nova')).toBeTruthy());
+    await u.selectOptions(lista, 'Carla Nova');
+    await u.click(within(dialogo).getByRole('button', { name: 'Passar a maleta' }));
+    expect(await within(dialogo).findByText(/passa o limite do representante/)).toBeTruthy();
+    expect(within(dialogo).getByText('Nada mudou: a maleta continua como estava.')).toBeTruthy();
+    expect(within(dialogo).getByRole('button', { name: 'Abrir representantes' })).toBeTruthy();
+
+    // Tentar de novo a mesma escolha manda o mesmo id (reenvio seguro).
+    await u.click(within(dialogo).getByRole('button', { name: 'Passar a maleta' }));
+    await waitFor(() => expect(chamadasDe(m, 'maletas.passar')).toHaveLength(2));
+    const [um, dois] = chamadasDe(m, 'maletas.passar').map(
+      (c) => (c.parametros as { novaRemessaId: string }).novaRemessaId,
+    );
+    expect(dois).toBe(um);
+  });
+
+  it('não aparece em maleta que já teve movimento nem em maleta conferida', async () => {
+    const comMovimento = montar({
+      'maletas.saldo': () => ({ ok: true, dados: saldoDaMaleta(1, true) }),
+    });
+    await abrirFicha(comMovimento);
+    await screen.findByText('Devolvida à dona');
+    expect(screen.queryByRole('button', { name: BOTAO })).toBeNull();
+  });
+
+  it('não aparece em maleta conferida', async () => {
+    const m = montar({ 'maletas.ver': () => ({ ok: true, dados: maletaEnviada('CONFERIDA') }) });
+    await abrirFicha(m);
+    expect(screen.queryByRole('button', { name: BOTAO })).toBeNull();
+  });
+
+  it('a maleta nova diz de qual maleta veio', async () => {
+    const m = montar({
+      'maletas.ver': () => ({
+        ok: true,
+        dados: { ...maletaEnviada(), vemDaMaleta: { id: ID_NOVA, codigo: '0002' } },
+      }),
+    });
+    await abrirFicha(m);
+    expect(await screen.findByText('Veio da maleta 0002')).toBeTruthy();
+  });
+});
+
 describe('Reposição', () => {
   it('cria uma maleta nova do tipo reposição, do mesmo representante, semana e praça', async () => {
     const m = montar({

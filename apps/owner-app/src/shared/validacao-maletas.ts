@@ -2,6 +2,7 @@
 import {
   MAXIMO_DA_QUANTIDADE_NA_MALETA,
   MAXIMO_DO_MOTIVO_DA_MALETA,
+  MAXIMO_DO_MOTIVO_DE_PASSAR,
   SITUACOES_DA_MALETA,
   TIPOS_DE_MALETA,
   type OperacaoDeMaletas,
@@ -59,7 +60,14 @@ export type ParametrosDeMaleta =
       estornoId: string;
       motivo: string;
     }
-  | { operacao: 'maletas.cancelar'; id: string; motivo: string };
+  | { operacao: 'maletas.cancelar'; id: string; motivo: string }
+  | {
+      operacao: 'maletas.passar';
+      id: string;
+      novaRemessaId: string;
+      vendedorId: string;
+      motivo?: string;
+    };
 
 function motivoValido(v: unknown): v is string {
   return typeof v === 'string' && v.trim() !== '' && v.length <= MAXIMO_DO_MOTIVO_DA_MALETA;
@@ -131,6 +139,19 @@ export function conferirMaleta(
       return soCom('id', 'motivo') && idValido(p.id) && motivoValido(p.motivo)
         ? { operacao, id: p.id, motivo: p.motivo.trim() }
         : null;
+    case 'maletas.passar': {
+      if (!soCom('id', 'novaRemessaId', 'vendedorId', 'motivo')) return null;
+      if (!idValido(p.id) || !idValido(p.novaRemessaId) || !idValido(p.vendedorId)) return null;
+      const m = p.motivo ?? '';
+      if (typeof m !== 'string' || m.length > MAXIMO_DO_MOTIVO_DE_PASSAR) return null;
+      return {
+        operacao,
+        id: p.id,
+        novaRemessaId: p.novaRemessaId,
+        vendedorId: p.vendedorId,
+        ...(m.trim() ? { motivo: m.trim() } : {}),
+      };
+    }
     case 'maletas.desfazerDevolucao':
       return soCom('id', 'devolucaoId', 'estornoId', 'motivo') &&
         idValido(p.id) &&

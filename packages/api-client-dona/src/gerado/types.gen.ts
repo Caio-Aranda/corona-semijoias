@@ -2690,6 +2690,12 @@ export type PedidoDeNome = {
     nome?: string;
 };
 
+export type PedidoDePassar = {
+    motivo?: string;
+    novaRemessaId?: string;
+    vendedorId?: string;
+};
+
 export type PedidoDePrevia = {
     nomes?: Array<string>;
 };
@@ -3615,6 +3621,11 @@ export type RespostaDaNaoAjustada = {
     produtoId?: string;
 };
 
+export type RespostaDaOrigem = {
+    codigo?: string;
+    id?: string;
+};
+
 export type RespostaDaRemessa = {
     avisos?: Array<string>;
     codigo?: string;
@@ -3622,6 +3633,7 @@ export type RespostaDaRemessa = {
     enviadaEm?: string;
     id?: string;
     itens?: Array<RemessasDaDonaControllerRespostaDoItem>;
+    passadaPara?: RespostaDoDestino;
     pracaId?: string;
     pracaNome?: string;
     semanaId?: string;
@@ -3630,6 +3642,7 @@ export type RespostaDaRemessa = {
     tipo?: string;
     totalPecas?: number;
     totalValor?: string;
+    vemDaMaleta?: RespostaDaOrigem;
     vendedorId?: string;
     vendedorNome?: string;
     version?: number;
@@ -3655,6 +3668,12 @@ export type RespostaDoAbaixoDoMinimo = {
     produto?: RespostaDoProduto;
     saldo?: number;
     vendedoresEmMaletas?: Array<PecasEmMaletasDoVendedor>;
+};
+
+export type RespostaDoDestino = {
+    codigo?: string;
+    id?: string;
+    vendedorNome?: string;
 };
 
 export type RespostaDoEmAberto = {
@@ -8871,6 +8890,24 @@ export type NotaDaRemessaResponses = {
 };
 
 export type NotaDaRemessaResponse = NotaDaRemessaResponses[keyof NotaDaRemessaResponses];
+
+export type PassarMaletaData = {
+    body: PedidoDePassar;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/dona/remessas/{id}/passar';
+};
+
+export type PassarMaletaResponses = {
+    /**
+     * OK
+     */
+    200: RespostaDaRemessa;
+};
+
+export type PassarMaletaResponse = PassarMaletaResponses[keyof PassarMaletaResponses];
 
 export type Listar4Data = {
     body?: never;

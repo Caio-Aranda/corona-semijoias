@@ -133,6 +133,15 @@ O app **nunca acessa o banco direto**, apenas a API. Segurança (ninguém tem a 
 - Gerar **nota de remessa em PDF** (itens, quantidades, preços, vendedor, semana, assinatura).
 - Cada maleta fica vinculada a **um dispositivo** só, para evitar que dois aparelhos vendam a mesma peça.
 
+**Passar a maleta para outro representante (30/11/2026; ADR-0010, adendo).** A maleta enviada continua imutável; a dona (só ADMIN) pode, numa operação só, passar a maleta que ainda não teve movimento para outro representante, sem ler as peças de novo.
+
+- **Quando pode:** maleta `ENVIADA`, em que o saldo de cada peça é o que foi enviado e **nenhum movimento** aconteceu depois do envio: nenhuma venda, devolução à dona (mesmo desfeita), nota do consignado, acerto, conferência do representante nem fechamento da maleta iniciado. Com movimento, recusa (409): "Esta maleta já teve movimento. Cancele-a ou receba as peças de volta e monte uma maleta nova." Rascunho e maleta cancelada também são recusados.
+- **Para quem:** representante ativo, diferente do atual, e que possa receber maleta como num envio normal (restrição, limite de consignação, acerto em andamento). A semana é a mesma da maleta (semana fechada recusa); a praça é a do novo representante; o tipo é o mesmo.
+- **O que acontece, tudo ou nada:** a maleta original é **cancelada** pelo mesmo caminho do cancelamento (estorno do envio), com o motivo "Pasada a <nome>" mais o motivo opcional da dona; nasce uma maleta nova, com o identificador (UUID) criado no aplicativo, as mesmas peças e quantidades, e ela é **enviada** pelo mesmo caminho do envio (baixa o estoque, congela os preços **de agora**, ganha código e número novos).
+- **Vínculo:** a maleta nova guarda de qual veio (`remessas.passada_de_id`). A ficha mostra "Viene de la maleta 0002" na nova e "Pasada a <nome> (maleta 0003)" na cancelada.
+- **Repetir o pedido** com o mesmo identificador da maleta nova devolve o mesmo resultado, sem fazer nada de novo. O ato fica na auditoria.
+- **Corona Vendas:** o representante antigo recebe a maleta como cancelada; o novo recebe a maleta nova.
+
 ### 7.2 Venda (app do vendedor, offline)
 
 > **Desde 18/11/2026 (v1.29), a §23 vale sobre esta seção no Corona Vendas.**
@@ -780,6 +789,7 @@ Importação com nome de arquivo inválido, foto duplicada, arquivo corrompido, 
 
 ## 22. Histórico de mudanças
 
+- **v1.40, 30/11/2026:** §7.1: passar a maleta enviada e sem movimento para outro representante numa operação só (cancela a original e envia uma nova com as mesmas peças); aprovada pelo responsável em 30/11/2026 (ADR-0010, adendo).
 - **v1.39, 30/11/2026:** §23.5: a dona também cadastra a cliente do consignado no Corona Gestão, escolhendo o representante, e depois corrige o cadastro e troca as fotos (edição otimista e auditoria); a cliente chega ao Corona Vendas daquele representante pelo pull (ADR-0016, item 4, adendo de 30/11/2026).
 - **v1.38, 25/11/2026 (proposta):** §23: o acerto da nota com a revendedora (o Cliente do consignado) passa a ter a comissão decidida pela **meta** (40% se o VD da nota, em Guarani pela cotação do acerto, chegar a Gs. 700.000; 30% abaixo), e a Data do retorno sugerida passa a ser saída + N dias (padrão 45); meta, percentuais e dias configuráveis pela dona. O acerto da §7.4 continua escondido e não muda. Aguarda aprovação (nova §23.13; ADR-0016, adendo de 25/11/2026; plano em `docs/planos/acerto-45-dias.md`).
 - **v1.37, 24/11/2026:** §13: a C12 confere também a maleta FECHADA (leva 9) e não acusa a peça negativa que tem o alerta `PECA_SEM_SALDO_NA_MALETA` (a saída da nota aceita acima do saldo, ADR-0016 dúvida D4), como a K5.

@@ -36,6 +36,10 @@ export interface Maleta {
   enviadaEm: string;
   itens: ItemDaMaleta[];
   avisos: string[];
+  /** Código da maleta de onde esta veio, quando foi passada de outro representante. */
+  vemDaMaleta: string;
+  /** A maleta nova que nasceu desta, quando esta foi passada para outro representante. */
+  passadaPara: { codigo: string; vendedorNome: string } | null;
 }
 
 export function lerMaleta(bruto: unknown): Maleta | null {
@@ -77,6 +81,14 @@ export function lerMaleta(bruto: unknown): Maleta | null {
     avisos: (Array.isArray(o.avisos) ? o.avisos : []).filter(
       (a): a is string => typeof a === 'string',
     ),
+    vemDaMaleta: texto(objeto(o.vemDaMaleta).codigo),
+    passadaPara:
+      typeof objeto(o.passadaPara).codigo === 'string'
+        ? {
+            codigo: texto(objeto(o.passadaPara).codigo),
+            vendedorNome: texto(objeto(o.passadaPara).vendedorNome),
+          }
+        : null,
   };
 }
 
