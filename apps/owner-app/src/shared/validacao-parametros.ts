@@ -59,6 +59,12 @@ export interface ParametrosDeUsuarioEditado {
   version: number;
 }
 
+export interface ParametrosDeLoginTrocado {
+  id: string;
+  login: string;
+  version: number;
+}
+
 export interface ParametrosDaLista {
   busca?: string;
   /** Só nos cadastros: ATIVOS (padrão do servidor), INATIVOS ou TODOS. */
@@ -83,7 +89,12 @@ export interface ParametrosDeCadastro {
 
 export type ParametrosDeVendedor =
   | { operacao: 'vendedores.listar'; lista: ParametrosDaLista; situacao?: string }
-  | { operacao: 'vendedores.ver' | 'vendedores.inativar' | 'vendedores.reativar'; id: string }
+  | {
+      operacao:
+        'vendedores.ver' | 'vendedores.inativar' | 'vendedores.reativar' | 'vendedores.acesso';
+      id: string;
+    }
+  | { operacao: 'vendedores.loginSugerido'; nome: string }
   | { operacao: 'vendedores.criar'; corpo: Record<string, unknown> }
   | { operacao: 'vendedores.editar'; id: string; corpo: Record<string, unknown> }
   | { operacao: 'vendedores.aba.ver'; id: string; aba: AbaDoVendedor }
@@ -147,6 +158,7 @@ export type ParametrosConferidos =
   | { operacao: 'usuarios.listar'; lista: ParametrosDaLista }
   | { operacao: 'usuarios.criar'; novo: ParametrosDeUsuarioNovo }
   | { operacao: 'usuarios.editar'; editado: ParametrosDeUsuarioEditado }
+  | { operacao: 'usuarios.trocarLogin'; troca: ParametrosDeLoginTrocado }
   | { operacao: 'usuarios.desativar' | 'usuarios.reativar' | 'usuarios.redefinirSenha'; id: string }
   | { operacao: 'cotacao.converter'; valorEmReais: string; data?: string }
   | { operacao: 'cotacao.dia'; data?: string }
@@ -342,7 +354,12 @@ function conferirVendedor(
     case 'vendedores.ver':
     case 'vendedores.inativar':
     case 'vendedores.reativar':
+    case 'vendedores.acesso':
       return soCom('id') && idValido(p.id) ? { operacao, id: p.id } : null;
+    case 'vendedores.loginSugerido':
+      return soCom('nome') && ehTexto(p.nome) && p.nome.length <= 200
+        ? { operacao, nome: p.nome }
+        : null;
     case 'vendedores.criar': {
       const corpo = corpoComVersao(CAMPOS_DO_VENDEDOR, p, false, []);
       return corpo ? { operacao, corpo } : null;
@@ -478,6 +495,13 @@ export function conferirParametros(
       if (vendedorId) editado.vendedorId = vendedorId;
       return { operacao, editado };
     }
+    case 'usuarios.trocarLogin': {
+      if (!ehTexto(p.id) || !UUID.test(p.id)) return null;
+      if (!ehTexto(p.login) || p.login.length > MAX_TEXTO) return null;
+      if (typeof p.version !== 'number' || !Number.isInteger(p.version) || p.version < 0)
+        return null;
+      return { operacao, troca: { id: p.id, login: p.login, version: p.version } };
+    }
     case 'usuarios.desativar':
     case 'usuarios.reativar':
     case 'usuarios.redefinirSenha':
@@ -520,6 +544,8 @@ export function conferirParametros(
     case 'vendedores.editar':
     case 'vendedores.inativar':
     case 'vendedores.reativar':
+    case 'vendedores.acesso':
+    case 'vendedores.loginSugerido':
     case 'vendedores.aba.ver':
     case 'vendedores.aba.gravar':
     case 'vendedores.referencias.listar':

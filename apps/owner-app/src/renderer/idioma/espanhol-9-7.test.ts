@@ -247,3 +247,31 @@ describe('Avisos da tela inicial em espanhol (tarefa 9.7)', () => {
     expect(avisoEmEspanhol(novo)).toEqual(novo);
   });
 });
+
+describe('Acesso ao Corona Vendas em espanhol (issue #323)', () => {
+  it('o aviso do CPF e o rótulo do documento saem em espanhol', async () => {
+    abrirEm('es');
+    const { mensagemDeCampo } = await import('./erros');
+    expect(mensagemDeCampo('Confira o CPF ou o CNPJ: o número não parece estar certo.')).toBe(
+      'Revise el CPF o el CNPJ: el número no parece estar correcto.',
+    );
+    expect(mensagemDeCampo('Outro texto')).toBe('Outro texto');
+    const { TEXTOS } = await import('../textos');
+    expect(TEXTOS.vendedores.rotulos.rgIe).toBe('RG o cédula (CI)');
+    expect(TEXTOS.vendedores.ficha.acesso.falta).toBe(
+      'Para crear el acceso al Corona Vendas, complete el teléfono y la cédula.',
+    );
+    expect(TEXTOS.usuarios.senha.mensagem('Olga', 'olga.rios', 'Abc123')).toContain(
+      'La primera vez el programa te pide crear tu contraseña.',
+    );
+    expect(TEXTOS.usuarios.trocarLogin.botao).toBe('Cambiar el usuario');
+    expect(PORTUGUES.test(TEXTOS.usuarios.trocarLogin.feito('lucy'))).toBe(false);
+  });
+
+  it('em português o aviso do CPF fica como o servidor mandou', async () => {
+    abrirEm('pt');
+    const { mensagemDeCampo } = await import('./erros');
+    const pt = 'Confira o CPF ou o CNPJ: o número não parece estar certo.';
+    expect(mensagemDeCampo(pt)).toBe(pt);
+  });
+});

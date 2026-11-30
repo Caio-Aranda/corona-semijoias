@@ -52,7 +52,7 @@ public class UsuariosDaDonaController {
     }
 
     /** Troca do login: o login novo (normalizado e conferido no servidor) e a {@code version} que a tela leu. */
-    public record PedidoDeLogin(
+    public record PedidoDeTrocaDeLogin(
             @NotNull(message = Mensagens.OBRIGATORIO) String login,
             @NotNull(message = Mensagens.OBRIGATORIO) Integer version) {
     }
@@ -139,7 +139,7 @@ public class UsuariosDaDonaController {
                     + "não pode ser de outra pessoa (409). Mande a version que a tela leu. A senha não muda e as sessões abertas "
                     + "continuam valendo.")
     @PutMapping("/{id}/login")
-    public Resposta trocarLogin(@PathVariable UUID id, @Valid @RequestBody PedidoDeLogin pedido,
+    public Resposta trocarLogin(@PathVariable UUID id, @Valid @RequestBody PedidoDeTrocaDeLogin pedido,
             @AuthenticationPrincipal UsuarioAutenticado quem) {
         return Resposta.de(gestao.trocarLogin(id, quem.id(), pedido.version(), pedido.login()));
     }

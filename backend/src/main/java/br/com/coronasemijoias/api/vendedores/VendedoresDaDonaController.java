@@ -143,14 +143,14 @@ public class VendedoresDaDonaController {
     @Operation(summary = "Login que o acesso ao Corona Vendas ganharia",
             description = "primeiroNome.sobrenome, sem acento, e com número no fim se já existir. Serve para a tela mostrar antes de salvar.")
     @GetMapping("/login-sugerido")
-    public LoginSugerido loginSugerido(@RequestParam(required = false) String nome) {
+    public LoginSugerido loginSugeridoDoAcesso(@RequestParam(required = false) String nome) {
         return new LoginSugerido(servico.loginSugerido(nome));
     }
 
     @Operation(summary = "Acesso do representante ao Corona Vendas",
             description = "Login e situação do acesso (existe, ativo, senha temporária e vencimento). Nunca traz a senha.")
     @GetMapping("/{id}/acesso")
-    public ResponseEntity<AcessoDaFicha> acesso(@PathVariable UUID id) {
+    public ResponseEntity<AcessoDaFicha> acessoDoRepresentante(@PathVariable UUID id) {
         AcessoDaFicha corpo = servico.acessoDe(id)
                 .map(u -> new AcessoDaFicha(true, u.getId(), u.getLogin(), u.isAtivo(), u.isTrocaDeSenhaObrigatoria(),
                         u.getSenhaTemporariaVenceEm()))

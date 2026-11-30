@@ -116,6 +116,46 @@
         },
         "type" : "object"
       },
+      "AcessoCriado" : {
+        "properties" : {
+          "login" : {
+            "type" : "string"
+          },
+          "senhaTemporaria" : {
+            "type" : "string"
+          },
+          "venceEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AcessoDaFicha" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "existe" : {
+            "type" : "boolean"
+          },
+          "login" : {
+            "type" : "string"
+          },
+          "senhaTemporariaVenceEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "trocaDeSenhaObrigatoria" : {
+            "type" : "boolean"
+          },
+          "usuarioId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AlertaLido" : {
         "properties" : {
           "criadoEm" : {
@@ -7401,6 +7441,14 @@
         },
         "type" : "object"
       },
+      "LoginSugerido" : {
+        "properties" : {
+          "login" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "MaletaDaDonaControllerPedidoDaLinha" : {
         "properties" : {
           "id" : {
@@ -9305,6 +9353,19 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "PedidoDeTrocaDeLogin" : {
+        "properties" : {
+          "login" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "login", "version" ],
         "type" : "object"
       },
       "PedidoDeTrocaDeSenha" : {
@@ -13813,6 +13874,11 @@
             "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
             "type" : "string"
           },
+          "loginDoAcesso" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
           "naturalidade" : {
             "maxLength" : 100,
             "minLength" : 0,
@@ -13878,6 +13944,9 @@
       },
       "VendedoresDaDonaControllerResposta" : {
         "properties" : {
+          "acesso" : {
+            "$ref" : "#/components/schemas/AcessoCriado"
+          },
           "ativo" : {
             "type" : "boolean"
           },
@@ -27399,6 +27468,48 @@
         "tags" : [ "usuarios-da-dona-controller" ]
       }
     },
+    "/api/dona/usuarios/{id}/login" : {
+      "put" : {
+        "description" : "Só a dona (ADMIN), inclusive no próprio login. O login novo é normalizado, tem o formato de criação e não pode ser de outra pessoa (409). Mande a version que a tela leu. A senha não muda e as sessões abertas continuam valendo.",
+        "operationId" : "trocarLogin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PedidoDeTrocaDeLogin"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuariosDaDonaControllerResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Trocar o login de um usuário",
+        "tags" : [ "usuarios-da-dona-controller" ]
+      }
+    },
     "/api/dona/usuarios/{id}/reativar" : {
       "post" : {
         "description" : "A pessoa volta a poder entrar com a senha que já tinha. As sessões antigas continuam encerradas.",
@@ -27590,7 +27701,7 @@
         "tags" : [ "vendedores-da-dona-controller" ]
       },
       "post" : {
-        "description" : "O código do vendedor é dado pelo servidor, em sequência. Limite e comissão começam em zero.",
+        "description" : "O código do vendedor é dado pelo servidor, em sequência. Limite e comissão começam em zero. Com telefone e documento, o acesso ao Corona Vendas nasce junto e a resposta traz `acesso` (login, senha temporária, vencimento) uma única vez.",
         "operationId" : "criar",
         "requestBody" : {
           "content" : {
@@ -27618,6 +27729,37 @@
           "bearer" : [ ]
         } ],
         "summary" : "Cadastrar vendedor",
+        "tags" : [ "vendedores-da-dona-controller" ]
+      }
+    },
+    "/api/dona/vendedores/login-sugerido" : {
+      "get" : {
+        "description" : "primeiroNome.sobrenome, sem acento, e com número no fim se já existir. Serve para a tela mostrar antes de salvar.",
+        "operationId" : "loginSugeridoDoAcesso",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "nome",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginSugerido"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Login que o acesso ao Corona Vendas ganharia",
         "tags" : [ "vendedores-da-dona-controller" ]
       }
     },
@@ -27674,7 +27816,7 @@
         "tags" : [ "vendedores-da-dona-controller" ]
       },
       "put" : {
-        "description" : "Mande a version que a tela leu; se outra pessoa alterou antes, volta 409.",
+        "description" : "Mande a version que a tela leu; se outra pessoa alterou antes, volta 409. Se o cadastro ganhou telefone e documento e ainda não tinha acesso, o acesso nasce agora e a resposta traz `acesso` uma única vez.",
         "operationId" : "editar",
         "parameters" : [ {
           "in" : "path",
@@ -27711,6 +27853,38 @@
           "bearer" : [ ]
         } ],
         "summary" : "Editar vendedor",
+        "tags" : [ "vendedores-da-dona-controller" ]
+      }
+    },
+    "/api/dona/vendedores/{id}/acesso" : {
+      "get" : {
+        "description" : "Login e situação do acesso (existe, ativo, senha temporária e vencimento). Nunca traz a senha.",
+        "operationId" : "acessoDoRepresentante",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcessoDaFicha"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Acesso do representante ao Corona Vendas",
         "tags" : [ "vendedores-da-dona-controller" ]
       }
     },

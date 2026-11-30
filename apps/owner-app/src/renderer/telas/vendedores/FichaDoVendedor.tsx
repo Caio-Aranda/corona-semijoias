@@ -2,16 +2,27 @@ import { Aviso, Botao, JanelaDeConfirmacao } from '@corona/ui';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
+import { SenhaTemporaria } from '../../componentes/SenhaTemporaria';
 import { chamar, chamarTodasAsPaginas, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
 import { useGuardaDeSaida } from '../../nucleo/guarda-de-saida';
 import { TEXTOS } from '../../textos';
-import { lerPaginaDeUsuarios } from '../usuarios/dados';
 import { AbaDaFicha } from './AbaDaFicha';
+import { AcessoNaFicha } from './AcessoNaFicha';
 import { AbaDocumentos } from './AbaDocumentos';
 import { AbaReferencias } from './AbaReferencias';
 import { ABAS_DA_FICHA, CAMPOS_DO_CADASTRO, type ChaveDaAba } from './campos';
-import { lerLista, lerVendedor, texto, type Registro, type Vendedor } from './dados';
+import {
+  lerAcessoDaFicha,
+  lerAcessoNovo,
+  lerLista,
+  lerVendedor,
+  texto,
+  type AcessoNovo,
+  type Registro,
+  type Vendedor,
+} from './dados';
 import { FormularioDeCampos, type OpcaoDaLista } from './FormularioDeCampos';
+import { PreviaDoAcesso } from './PreviaDoAcesso';
 
 const T = TEXTOS.vendedores;
 
@@ -47,6 +58,9 @@ export function FichaDoVendedor({ ponte, vendedorId, aoVoltar }: FichaDoVendedor
   const [executando, setExecutando] = useState(false);
   const [feito, setFeito] = useState<string | null>(null);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
+  const [acessoNovo, setAcessoNovo] = useState<(AcessoNovo & { nome: string }) | null>(null);
+  const [valoresDoCadastro, setValoresDoCadastro] = useState<Record<string, string>>({});
+  const loginDoAcesso = useRef('');
 
   const vendedor: Vendedor | null = atual ?? (lido.dados ? lerVendedor(lido.dados) : null);
   const novo = vendedorId === null && vendedor === null;
@@ -100,17 +114,18 @@ export function FichaDoVendedor({ ponte, vendedorId, aoVoltar }: FichaDoVendedor
     };
   }, [pracas.dados, restricoes.dados]);
 
-  const acesso = useBusca(
+  // O acesso ao Corona Vendas lido de novo a cada vez que o cadastro é salvo (ele pode ter nascido agora).
+  const acessoLido = useBusca(
     () =>
       vendedor
-        ? chamarTodasAsPaginas(ponte, 'usuarios.listar', { perfil: 'VENDEDOR' })
+        ? chamar(ponte, 'vendedores.acesso', { id: vendedor.id })
         : Promise.resolve({ ok: true as const, dados: null }),
-    `acesso|${vendedor?.id ?? 'nenhum'}`,
+    `acesso|${vendedor?.id ?? 'nenhum'}|${vendedor?.version ?? 0}`,
   );
-  const usuarioLigado =
-    vendedor && acesso.dados
-      ? (lerPaginaDeUsuarios(acesso.dados).itens.find((u) => u.vendedorId === vendedor.id) ?? null)
-      : null;
+  const acesso = acessoLido.dados ? lerAcessoDaFicha(acessoLido.dados) : null;
+  // A prévia do acesso só aparece enquanto ele não existe (e o cadastro está ativo).
+  const mostraPrevia =
+    (vendedor === null || (acesso !== null && !acesso.existe)) && vendedor?.ativo !== false;
 
   const marcar = useCallback((qual: string, sujo: boolean) => {
     const anterior = sujasRef.current;
@@ -130,6 +145,12 @@ export function FichaDoVendedor({ ponte, vendedorId, aoVoltar }: FichaDoVendedor
   );
   const haAlteracoes = useCallback(() => sujasRef.current.size > 0, []);
   useGuardaDeSaida(haAlteracoes);
+
+  function irParaOsCampos(campo: string) {
+    irParaAba('cadastro');
+    // O campo está na aba Cadastro, que acabou de ficar visível.
+    setTimeout(() => document.getElementById(`cad-${campo}`)?.focus(), 0);
+  }
 
   function irParaAba(nova: ChaveDaAba) {
     setAba(nova);
@@ -188,14 +209,32 @@ export function FichaDoVendedor({ ponte, vendedorId, aoVoltar }: FichaDoVendedor
           campos={CAMPOS_DO_CADASTRO}
           registro={registroDoCadastro}
           listas={listas}
-          salvar={(corpo, version) =>
-            vendedor
-              ? chamar(ponte, 'vendedores.editar', { ...corpo, id: vendedor.id, version })
-              : chamar(ponte, 'vendedores.criar', corpo)
+          salvar={(corpo, version) => {
+            const comLogin = loginDoAcesso.current
+              ? { ...corpo, loginDoAcesso: loginDoAcesso.current }
+              : corpo;
+            return vendedor
+              ? chamar(ponte, 'vendedores.editar', { ...comLogin, id: vendedor.id, version })
+              : chamar(ponte, 'vendedores.criar', comLogin);
+          }}
+          aoMudarValores={setValoresDoCadastro}
+          antesDoRodape={
+            mostraPrevia ? (
+              <PreviaDoAcesso
+                ponte={ponte}
+                valores={valoresDoCadastro}
+                aoMudarLogin={(login) => {
+                  loginDoAcesso.current = login;
+                }}
+                aoIrParaOsCampos={irParaOsCampos}
+              />
+            ) : null
           }
           aoSalvo={(resposta) => {
             const salvo = lerVendedor(resposta);
             if (salvo) setAtual(salvo);
+            const nascido = lerAcessoNovo(resposta);
+            setAcessoNovo(nascido ? { ...nascido, nome: salvo?.nome ?? '' } : null);
             setMudouAlgo(true);
             setErro(null);
             setFeito(
@@ -252,17 +291,32 @@ export function FichaDoVendedor({ ponte, vendedorId, aoVoltar }: FichaDoVendedor
       ) : (
         <p className="gestao-texto">{T.ficha.primeiroSalve}</p>
       )}
+      {acessoNovo ? (
+        <SenhaTemporaria
+          nome={acessoNovo.nome}
+          senha={acessoNovo.senha}
+          usuario={acessoNovo.login}
+          {...(acessoNovo.validaAte ? { validaAte: acessoNovo.validaAte } : {})}
+          mensagemParaWhatsApp={TEXTOS.usuarios.senha.mensagem(
+            acessoNovo.nome.trim().split(/\s+/)[0] ?? '',
+            acessoNovo.login,
+            acessoNovo.senha,
+          )}
+          aoFechar={() => setAcessoNovo(null)}
+        />
+      ) : null}
       {vendedor ? (
-        <p className="gestao-texto" aria-live="polite">
-          <strong>{T.ficha.acesso.titulo}:</strong>{' '}
-          {acesso.erro
-            ? T.ficha.acesso.erro
-            : acesso.dados === null
-              ? '...'
-              : usuarioLigado
-                ? T.ficha.acesso.com(usuarioLigado.login, usuarioLigado.ativo)
-                : T.ficha.acesso.sem}
-        </p>
+        <AcessoNaFicha
+          ponte={ponte}
+          nome={vendedor.nome}
+          salvo={vendedor}
+          cadastroSujo={cadastroSujo}
+          acesso={acesso}
+          erroDeLeitura={acessoLido.erro !== null}
+          aoRecarregar={acessoLido.recarregar}
+          aoNovaSenha={(nova) => setAcessoNovo({ ...nova, nome: vendedor.nome })}
+          aoIrParaOsCampos={irParaOsCampos}
+        />
       ) : null}
 
       {feito ? <Aviso tipo="sucesso">{feito}</Aviso> : null}

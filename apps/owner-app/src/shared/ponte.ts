@@ -25,6 +25,7 @@ export const OPERACOES_DA_API = [
   'usuarios.desativar',
   'usuarios.reativar',
   'usuarios.redefinirSenha',
+  'usuarios.trocarLogin',
   'cotacao.hoje',
   'cotacao.converter',
   'cotacao.dia',
