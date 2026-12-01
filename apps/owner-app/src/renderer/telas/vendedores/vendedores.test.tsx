@@ -112,6 +112,23 @@ describe('Representantes: lista', () => {
     expect(within(linha).getByText('Ativo')).toBeInTheDocument();
   });
 
+  it('mostra os representantes na ordem em que a API manda (pelo código), sem reordenar', async () => {
+    const m = montar({
+      'vendedores.listar': () =>
+        pagina([
+          { ...JOANA, id: ID_REF, codigo: 2, nome: 'Zilda' },
+          { ...JOANA, id: ID_DOC, codigo: 10, nome: 'Ana' },
+          { ...JOANA, codigo: 12 },
+        ]),
+    });
+    await abrirLista(m);
+    const nomes = screen
+      .getAllByRole('row')
+      .slice(1)
+      .map((linha) => within(linha).getAllByRole('cell')[1]?.textContent);
+    expect(nomes).toEqual(['Zilda', 'Ana', 'Joana Souza']);
+  });
+
   it('mostra o limite de cada representante: o valor, "Sem limite" ou "Limite não definido"', async () => {
     const m = montar({
       'vendedores.listar': () =>

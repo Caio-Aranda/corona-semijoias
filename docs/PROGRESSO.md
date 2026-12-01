@@ -638,3 +638,11 @@ Branch `fix/informes-de-maleta`. **Causa:** a tela do informe (e o Painel da sem
 Branch `fix/detalhes-do-dia-a-dia` (Refs #309). **Feito:** o aviso de limite ao montar a maleta aparece no alto da tela e junto de "Enviar maleta" (saiu de dentro do quadro do limite); no fechamento, a linha "Peças que voltaram depois" some quando é zero; guardar um representante novo volta para a lista com "X foi cadastrado." no alto. Quando o salvar cria o acesso ao Corona Vendas, a senha temporária aparece numa janela que só fecha pelo botão "Já anotei, fechar" (Esc, clique fora e Tab não saem dela) e só depois volta para a lista. Editar um representante não mudou.
 
 **Não feito:** sem versão nova e sem publicação (fica com a orquestradora); não conferido no aplicativo aberto, só por testes; as capturas do manual (`04-5`, `05-6`, `08-10`) continuam mostrando o jeito antigo.
+
+## Representantes pela ordem do código (pedido de 01/12/2026)
+
+Branch `fix/ordem-por-codigo`. **Feito:** a API passou a entregar os representantes pelo código, em ordem numérica crescente e com o id como desempate (antes, pelo nome); a paginação segue essa ordem. As caixas de escolha de representante do Corona Gestão (nova maleta, relatórios, filtros) continuam em ordem alfabética, agora ordenadas no app. Sem migração (o código já tem índice único) e sem mudança no Corona Vendas nem no sync.
+
+**Sem mudança:** Clientes não tem código; Maletas continua das mais novas para as mais antigas, de propósito (confirmar se é assim que deve ficar). O relatório "Representantes: limite e situação" segue pelo nome: a coluna dele se chama "Número", não "Código".
+
+**Não feito:** sem versão nova e sem publicação; não conferido no aplicativo aberto, só por testes. A ordem muda na tela quando o servidor for atualizado; a caixa de escolha por nome, quando o Corona Gestão novo for publicado.
