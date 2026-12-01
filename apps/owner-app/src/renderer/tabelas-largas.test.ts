@@ -1,0 +1,21 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+// A janela da loja é de 1366 x 768 (Revisão 2, item 3.2). O jsdom não mede largura, então o teste confere que as
+// regras que fazem as tabelas caberem continuam no CSS; a marcação da coluna é conferida no teste da Tabela.
+const css = readFileSync(new URL('./estilos.css', import.meta.url), 'utf8');
+
+describe('tabelas em telas de 1366 px', () => {
+  it('a coluna de ações fica presa à direita, com fundo próprio', () => {
+    const regra = /\.gestao-tela \.cs-tabela \.cs-acoes \{[^}]*\}/.exec(css)?.[0] ?? '';
+    expect(regra).toContain('position: sticky');
+    expect(regra).toContain('right: 0');
+    expect(regra).toContain('background');
+  });
+
+  it('em janela estreita as células têm menos respiro e o botão da linha pode quebrar o texto', () => {
+    const estreita = css.slice(css.indexOf('@media (max-width: 1440px)'));
+    expect(estreita).toContain('padding-left: 0.375rem');
+    expect(estreita).toContain('white-space: normal');
+  });
+});

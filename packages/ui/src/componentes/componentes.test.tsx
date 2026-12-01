@@ -35,6 +35,26 @@ describe('Botao', () => {
 });
 
 describe('Tabela', () => {
+  it.each(['acoes', '_abrir'])(
+    'marca a coluna de ações (%s) no cabeçalho e nas linhas, para a tela poder fixá-la à direita',
+    (chave) => {
+      render(
+        <Tabela
+          legenda="Notas"
+          colunas={[
+            { chave: 'nota', titulo: 'Nota' },
+            { chave, titulo: 'Ações' },
+          ]}
+          linhas={[{ nota: '0001', [chave]: <button type="button">Ver</button> }]}
+        />,
+      );
+      expect(screen.getByRole('columnheader', { name: 'Ações' })).toHaveClass('cs-acoes');
+      expect(screen.getByRole('cell', { name: 'Ver' })).toHaveClass('cs-acoes');
+      expect(screen.getByRole('columnheader', { name: 'Nota' })).not.toHaveClass('cs-acoes');
+      expect(screen.getByRole('cell', { name: '0001' })).not.toHaveClass('cs-acoes');
+    },
+  );
+
   it('mostra cabeçalhos e linhas', () => {
     render(
       <Tabela
