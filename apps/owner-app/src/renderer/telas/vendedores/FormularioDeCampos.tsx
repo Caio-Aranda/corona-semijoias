@@ -1,4 +1,4 @@
-import { Aviso, Botao, Campo } from '@corona/ui';
+import { Aviso, Botao, CaixaDeMarcar, Campo, useLevarAteOPrimeiroCampoComErro } from '@corona/ui';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { CampoDeDinheiro } from '../../componentes/CampoDeDinheiro';
@@ -64,6 +64,9 @@ export function FormularioDeCampos({
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const [locais, setLocais] = useState<Record<string, string>>({});
+  const [tentativas, setTentativas] = useState(0);
+  // Ao tentar salvar com erro, leva até o primeiro campo com erro (lista e área de texto também).
+  useLevarAteOPrimeiroCampoComErro([tentativas, erro]);
 
   const sujo = JSON.stringify(valores) !== JSON.stringify(salvos);
   // A função de aviso pode mudar a cada desenho da tela; o aviso só deve sair quando `sujo` muda.
@@ -98,6 +101,7 @@ export function FormularioDeCampos({
     if (salvando) return;
     const { corpo, erros } = montarCorpo(campos, valores);
     setLocais(erros);
+    setTentativas((n) => n + 1);
     if (Object.values(erros).some(Boolean)) return;
     setSalvando(true);
     setErro(null);
@@ -178,16 +182,13 @@ export function FormularioDeCampos({
       case 'sim-nao':
         return (
           <div key={id} className="cs-campo">
-            <label htmlFor={id}>
-              <input
-                id={id}
-                type="checkbox"
-                checked={valor === 'sim'}
-                autoFocus={foco}
-                onChange={(e) => mudar(c.nome, e.target.checked ? 'sim' : 'nao')}
-              />{' '}
-              {rotulo}
-            </label>
+            <CaixaDeMarcar
+              id={id}
+              rotulo={rotulo}
+              marcada={valor === 'sim'}
+              autoFocus={foco}
+              aoMudar={(marcada) => mudar(c.nome, marcada ? 'sim' : 'nao')}
+            />
           </div>
         );
       case 'area':

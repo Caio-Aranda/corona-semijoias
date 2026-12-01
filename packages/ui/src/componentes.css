@@ -112,6 +112,43 @@ body {
   color: var(--cor-texto);
   font: var(--texto-base) var(--fonte-dados);
 }
+/*
+ * Caixa de marcar: a caixa e o texto na mesma linha, lado a lado (CaixaDeMarcar).
+ * A caixa não herda o tamanho dos campos de texto (altura, margem interna e borda).
+ */
+.cs-marcar {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-minimo);
+  font-weight: 600;
+  cursor: pointer;
+}
+.cs-marcar input[type='checkbox'] {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  accent-color: var(--cor-ouro-escuro);
+}
+/* Qualquer caixa de marcar solta dentro de um campo (sem o componente) também não vira "campo de texto". */
+.cs-campo input[type='checkbox'],
+.cs-campo input[type='radio'] {
+  width: 1.375rem;
+  height: 1.375rem;
+  min-height: 0;
+  margin: 0 var(--espaco-2) 0 0;
+  padding: 0;
+  vertical-align: middle;
+}
+.cs-campo label:has(> input[type='checkbox']),
+.cs-campo label:has(> input[type='radio']) {
+  display: flex;
+  align-items: center;
+}
 .cs-campo--erro input,
 .cs-campo--erro select,
 .cs-campo--erro textarea {
@@ -128,6 +165,8 @@ body {
 }
 
 .cs-aviso {
+  /* Ao rolar até o aviso, deixa um respiro em cima (faixas fixas do alto não o cobrem). */
+  scroll-margin-top: 4rem;
   padding: var(--espaco-3) var(--espaco-4);
   border: 2px solid;
   border-radius: var(--raio-1);

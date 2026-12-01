@@ -1,4 +1,5 @@
-import { useId, useState, type InputHTMLAttributes } from 'react';
+import { useEffect, useId, useState, type InputHTMLAttributes } from 'react';
+import { levarAteOPrimeiroCampoComErro } from './levar-ate';
 
 export interface CampoProps extends InputHTMLAttributes<HTMLInputElement> {
   rotulo: string;
@@ -26,6 +27,10 @@ export function Campo({
   const idErro = `${idCampo}-erro`;
   const [visivel, setVisivel] = useState(false);
   const ehSenha = resto.type === 'password';
+  // Quando surge um erro (a pessoa tentou salvar), leva até o primeiro campo com erro da tela.
+  useEffect(() => {
+    if (erro) levarAteOPrimeiroCampoComErro();
+  }, [erro]);
   const descricao = [ajuda ? idAjuda : '', erro ? idErro : ''].filter(Boolean).join(' ');
   return (
     <div className={`cs-campo${erro ? ' cs-campo--erro' : ''}`}>

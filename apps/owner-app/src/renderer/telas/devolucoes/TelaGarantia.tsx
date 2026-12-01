@@ -1,4 +1,4 @@
-import { Aviso, Botao, Campo } from '@corona/ui';
+import { Aviso, Botao, CaixaDeMarcar, Campo } from '@corona/ui';
 import { useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
@@ -113,15 +113,12 @@ function Formulario({ ponte, inicial }: { ponte: PonteDoCorona; inicial: Garanti
           {...(tentou && limiteRuim ? { erro: T.erroValor } : {})}
         />
         <div className="cs-campo">
-          <label htmlFor="garantia-sem-limite">
-            <input
-              id="garantia-sem-limite"
-              type="checkbox"
-              checked={semLimite}
-              onChange={(e) => setSemLimite(e.target.checked)}
-            />{' '}
-            {T.semLimite}
-          </label>
+          <CaixaDeMarcar
+            id="garantia-sem-limite"
+            rotulo={T.semLimite}
+            marcada={semLimite}
+            aoMudar={setSemLimite}
+          />
         </div>
       </div>
       <div>
@@ -138,15 +135,12 @@ function Formulario({ ponte, inicial }: { ponte: PonteDoCorona; inicial: Garanti
           {...(tentou && aprovacaoRuim ? { erro: T.erroValor } : {})}
         />
         <div className="cs-campo">
-          <label htmlFor="garantia-sem-aprovacao">
-            <input
-              id="garantia-sem-aprovacao"
-              type="checkbox"
-              checked={semAprovacao}
-              onChange={(e) => setSemAprovacao(e.target.checked)}
-            />{' '}
-            {T.naoAprovarAntes}
-          </label>
+          <CaixaDeMarcar
+            id="garantia-sem-aprovacao"
+            rotulo={T.naoAprovarAntes}
+            marcada={semAprovacao}
+            aoMudar={setSemAprovacao}
+          />
         </div>
       </div>
       <Campo

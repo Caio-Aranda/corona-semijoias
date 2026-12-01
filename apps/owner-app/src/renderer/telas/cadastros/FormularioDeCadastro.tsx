@@ -1,4 +1,11 @@
-import { Aviso, Botao, Campo, RodapeDeAcoes } from '@corona/ui';
+import {
+  Aviso,
+  Botao,
+  CaixaDeMarcar,
+  Campo,
+  RodapeDeAcoes,
+  useLevarAteOPrimeiroCampoComErro,
+} from '@corona/ui';
 import { useState, type FormEvent } from 'react';
 import { ACEITA_ID_NO_APP } from '../../../shared/cadastros';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -38,6 +45,9 @@ export function FormularioDeCadastro({
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const [locais, setLocais] = useState<Record<string, string>>({});
+  const [tentativas, setTentativas] = useState(0);
+  // Ao tentar salvar com erro, leva até o primeiro campo com erro (lista e área de texto também).
+  useLevarAteOPrimeiroCampoComErro([tentativas, erro]);
 
   const precisaDeVendedor = definicao.campos.some((c) => c.tipo === 'vendedor');
   const vendedores = useBusca(
@@ -115,6 +125,7 @@ export function FormularioDeCadastro({
       }
     }
     setLocais(faltas);
+    setTentativas((n) => n + 1);
     if (Object.values(faltas).some(Boolean)) return;
 
     setSalvando(true);
@@ -211,16 +222,13 @@ export function FormularioDeCadastro({
       case 'sim-nao':
         return (
           <div key={id} className="cs-campo">
-            <label htmlFor={id}>
-              <input
-                id={id}
-                type="checkbox"
-                checked={valor === 'sim'}
-                autoFocus={primeiro}
-                onChange={(e) => mudar(c, e.target.checked ? 'sim' : 'nao')}
-              />{' '}
-              {c.rotulo}
-            </label>
+            <CaixaDeMarcar
+              id={id}
+              rotulo={c.rotulo}
+              marcada={valor === 'sim'}
+              autoFocus={primeiro}
+              aoMudar={(marcada) => mudar(c, marcada ? 'sim' : 'nao')}
+            />
           </div>
         );
       case 'area':
