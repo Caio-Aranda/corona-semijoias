@@ -21,7 +21,9 @@ interface RepositorioDeProdutos extends RepositorioDeCadastro<Produto> {
               and (lower(p.nome) like :texto or lower(coalesce(p.referencia, '')) like :texto
                    or exists (select 1 from corona.produto_codigos c
                               where c.produto_id = p.id and c.deleted_at is null and lower(c.codigo) like :texto))
-            order by lower(p.nome), p.id""",
+            order by (select k.codigo from corona.produto_codigos k where k.produto_id = p.id and k.deleted_at is null
+                      order by k.principal desc, k.created_at limit 1) collate corona.codigo_natural nulls last,
+                     p.created_at desc, p.id""",
             countQuery = """
             select count(*) from corona.produtos p
             where p.deleted_at is null

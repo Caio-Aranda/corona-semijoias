@@ -41,12 +41,12 @@ public class CategoriasDoCaixaDaDonaController {
     }
 
     @Operation(operationId = "listarCategoriasDoCaixa", summary = "Categorias do caixa",
-            description = "Todas as categorias, as do sistema primeiro e depois por nome, com a situação (ativa ou inativa).")
+            description = "Todas as categorias, as do sistema primeiro e depois da última criada para a primeira, com a situação (ativa ou inativa).")
     @GetMapping
     public List<Categoria> listar() {
         return jdbc.query("""
                 SELECT id, nome, tipo, ativo, sistema FROM corona.categorias_caixa WHERE deleted_at IS NULL
-                 ORDER BY sistema DESC, lower(nome)""", (rs, n) -> new Categoria(rs.getObject("id", UUID.class), rs.getString("nome"),
+                 ORDER BY sistema DESC, created_at DESC, id DESC""", (rs, n) -> new Categoria(rs.getObject("id", UUID.class), rs.getString("nome"),
                 rs.getString("tipo"), rs.getBoolean("ativo"), rs.getBoolean("sistema")));
     }
 

@@ -1,3 +1,4 @@
+import { ordenarPorCodigo } from '@corona/shared/ordem';
 import { Aviso, Botao, EstadoDaLista, JanelaDeConfirmacao } from '@corona/ui';
 import { useRef, useState } from 'react';
 import { MAXIMO_DO_MOTIVO, type DecisaoDaFalta } from '../../../shared/consignado';
@@ -76,8 +77,7 @@ function EscolherMaleta({
     );
     for (const r of respostas) if (!r.ok) return { ok: false, erro: r.erro };
     const todas = respostas.flatMap((r) => (r.ok ? lerPaginaDeMaletas(r.dados) : []));
-    todas.sort((a, b) => b.enviadaEm.localeCompare(a.enviadaEm));
-    return { ok: true, dados: todas };
+    return { ok: true, dados: ordenarPorCodigo(todas, (m) => m.codigo) };
   }, 'fechamento-maletas');
   const maletas = busca.dados ?? [];
 

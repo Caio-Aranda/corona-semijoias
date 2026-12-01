@@ -639,10 +639,14 @@ Branch `fix/detalhes-do-dia-a-dia` (Refs #309). **Feito:** o aviso de limite ao 
 
 **Não feito:** sem versão nova e sem publicação (fica com a orquestradora); não conferido no aplicativo aberto, só por testes; as capturas do manual (`04-5`, `05-6`, `08-10`) continuam mostrando o jeito antigo.
 
-## Representantes pela ordem do código (pedido de 01/12/2026)
+## Ordem das listas nos dois apps (pedido de 01/12/2026)
 
-Branch `fix/ordem-por-codigo`. **Feito:** a API passou a entregar os representantes pelo código, em ordem numérica crescente e com o id como desempate (antes, pelo nome); a paginação segue essa ordem. As caixas de escolha de representante do Corona Gestão (nova maleta, relatórios, filtros) continuam em ordem alfabética, agora ordenadas no app. Sem migração (o código já tem índice único) e sem mudança no Corona Vendas nem no sync.
+Branch `fix/ordem-das-listas`. Regra na especificação, §19 (v1.42).
 
-**Sem mudança:** Clientes não tem código; Maletas continua das mais novas para as mais antigas, de propósito (confirmar se é assim que deve ficar). O relatório "Representantes: limite e situação" segue pelo nome: a coluna dele se chama "Número", não "Código".
+**Feito, pelo código (menor no topo):** representantes (tela e relatório de cadastro), maletas (lista, rascunhos, fechamento da maleta; no Vendas, lista e escolha de maleta), peças (lista, estoque, contagem, sem foto, relatórios de cadastro), restrições, e as peças dentro da maleta e da compra (no Vendas, também dentro do pedido e da nota).
 
-**Não feito:** sem versão nova e sem publicação; não conferido no aplicativo aberto, só por testes. A ordem muda na tela quando o servidor for atualizado; a caixa de escolha por nome, quando o Corona Gestão novo for publicado.
+**Feito, o último cadastrado no topo:** clientes (nos dois apps), fornecedores, categorias, praças, usuários, categorias do caixa (as do sistema seguem primeiro), referências e documentos do representante, movimentos da maleta.
+
+**Sem mudança:** conteúdo recebido pelo Vendas, sync e rotas `/api/vendedor` (a de clientes tem teto de linhas: mudar a ordem mudaria quais chegam; o app atual não a usa nas telas). Caixas de escolha seguem por nome. Migração nova `V065` (só a colação de ordenação).
+
+**Não feito:** sem versão nova e sem publicação; não conferido no aplicativo aberto, só por testes. Publicar o Corona Gestão junto com o servidor, senão as caixas de escolha do Gestão antigo passam a vir na ordem nova.

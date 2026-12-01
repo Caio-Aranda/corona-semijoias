@@ -66,7 +66,8 @@ public class RelatorioDeProdutosSemFoto {
                        (SELECT c.codigo FROM corona.produto_codigos c
                         WHERE c.produto_id = p.id AND c.deleted_at IS NULL
                         ORDER BY c.principal DESC, c.created_at LIMIT 1) AS codigo_principal
-                """ + filtro + " ORDER BY lower(p.nome), p.id LIMIT :limite OFFSET :inicio", parametros,
+                """ + filtro + " ORDER BY (SELECT k.codigo FROM corona.produto_codigos k WHERE k.produto_id = p.id AND k.deleted_at IS NULL"
+                + " ORDER BY k.principal DESC, k.created_at LIMIT 1) COLLATE corona.codigo_natural NULLS LAST, p.created_at DESC, p.id LIMIT :limite OFFSET :inicio", parametros,
                 (rs, n) -> new Item(rs.getObject("id", UUID.class), rs.getString("nome"), rs.getString("referencia"),
                         rs.getString("codigo_principal"), rs.getObject("categoria_id", UUID.class),
                         rs.getObject("fornecedor_id", UUID.class), rs.getBoolean("ativo")));

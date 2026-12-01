@@ -180,7 +180,7 @@ public class ConsultasDeInventario {
         List<Object> comPagina = new ArrayList<>(args);
         comPagina.add(pedida.getPageSize());
         comPagina.add(pedida.getOffset());
-        List<Item> itens = jdbc.query(COLUNAS + de + onde + " ORDER BY lower(p.nome), p.id LIMIT ? OFFSET ?",
+        List<Item> itens = jdbc.query(COLUNAS + de + onde + " ORDER BY " + CODIGO_PRINCIPAL + " COLLATE corona.codigo_natural NULLS LAST, p.created_at DESC, p.id LIMIT ? OFFSET ?",
                 (rs, n) -> item(rs), comPagina.toArray());
         return new PageImpl<>(itens, pedida, total == null ? 0 : total);
     }
@@ -193,11 +193,14 @@ public class ConsultasDeInventario {
                 .stream().findFirst().orElseThrow(() -> new ErroDaApi(HttpStatus.NOT_FOUND, CodigoErro.CONTAGEM_NAO_ENCONTRADA));
     }
 
+    private static final String CODIGO_PRINCIPAL = """
+            (SELECT c.codigo FROM corona.produto_codigos c
+              WHERE c.produto_id = p.id AND c.principal AND c.deleted_at IS NULL LIMIT 1)""";
+
     private static final String COLUNAS = """
             SELECT p.id AS produto_id, p.nome AS produto_nome, p.referencia, p.estoque_minimo, p.ativo, p.foto_principal_hash,
                    p.estoque_atual, i.esperado, i.contado, i.movimento_id,
-                   (SELECT c.codigo FROM corona.produto_codigos c
-                     WHERE c.produto_id = p.id AND c.principal AND c.deleted_at IS NULL LIMIT 1) AS codigo""";
+            """ + CODIGO_PRINCIPAL + " AS codigo";
 
     private static Item item(ResultSet rs) throws SQLException {
         ProdutoResumo produto = new ProdutoResumo(rs.getObject("produto_id", UUID.class), rs.getString("produto_nome"),

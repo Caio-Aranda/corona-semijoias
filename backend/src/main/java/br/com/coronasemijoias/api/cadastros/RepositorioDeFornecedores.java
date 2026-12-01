@@ -13,6 +13,6 @@ interface RepositorioDeFornecedores extends RepositorioDeCadastro<Fornecedor> {
             where f.deletedAt is null and f.ativo in :situacoes
               and (lower(f.razaoSocial) like :texto or f.cnpj like :documento
                    or lower(coalesce(f.contatoNome, '')) like :texto)
-            order by lower(f.razaoSocial), f.id""")
+            order by f.createdAt desc, f.id desc""")
     Page<Fornecedor> buscar(@Param("texto") String texto, @Param("documento") String documento, @Param("situacoes") List<Boolean> situacoes, Pageable pagina);
 }

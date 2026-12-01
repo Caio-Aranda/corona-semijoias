@@ -356,7 +356,7 @@ export const listar14 = <ThrowOnError extends boolean = false>(options?: Options
 /**
  * Categorias do caixa
  *
- * Todas as categorias, as do sistema primeiro e depois por nome, com a situação (ativa ou inativa).
+ * Todas as categorias, as do sistema primeiro e depois da última criada para a primeira, com a situação (ativa ou inativa).
  */
 export const listarCategoriasDoCaixa = <ThrowOnError extends boolean = false>(options?: Options<ListarCategoriasDoCaixaData, ThrowOnError>): RequestResult<ListarCategoriasDoCaixaResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListarCategoriasDoCaixaResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

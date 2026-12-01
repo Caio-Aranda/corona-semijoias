@@ -11,6 +11,6 @@ interface RepositorioDeCategorias extends RepositorioDeCadastro<Categoria> {
     @Query("""
             select c from Categoria c
             where c.deletedAt is null and c.ativo in :situacoes and lower(c.nome) like :texto
-            order by lower(c.nome), c.id""")
+            order by c.createdAt desc, c.id desc""")
     Page<Categoria> buscar(@Param("texto") String texto, @Param("situacoes") List<Boolean> situacoes, Pageable pagina);
 }
