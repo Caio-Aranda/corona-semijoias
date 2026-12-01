@@ -1,8 +1,10 @@
 import { Aviso, Botao } from '@corona/ui';
 import { useState } from 'react';
+import type { PonteDoCorona } from '../../shared/ponte';
 import { TEXTOS } from '../textos';
 
 export interface SenhaTemporariaProps {
+  ponte: PonteDoCorona;
   nome: string;
   /** Vem da API uma única vez. Fica só na memória desta tela: nunca em disco nem em registro. */
   senha: string;
@@ -20,6 +22,7 @@ export interface SenhaTemporariaProps {
  * de tela e a apaga ao fechar; sair da tela também a descarta, porque o estado some junto.
  */
 export function SenhaTemporaria({
+  ponte,
   nome,
   senha,
   validaAte,
@@ -30,19 +33,9 @@ export function SenhaTemporaria({
   const [copia, setCopia] = useState<'nao' | 'sim' | 'mensagem' | 'falhou'>('nao');
   const t = TEXTOS.usuarios.senha;
 
-  async function copiar() {
+  async function copiar(texto: string, deuCerto: 'sim' | 'mensagem') {
     try {
-      await navigator.clipboard.writeText(senha);
-      setCopia('sim');
-    } catch {
-      setCopia('falhou');
-    }
-  }
-
-  async function copiarMensagem() {
-    try {
-      await navigator.clipboard.writeText(mensagemParaWhatsApp ?? '');
-      setCopia('mensagem');
+      setCopia((await ponte.copiarTexto?.(texto)) ? deuCerto : 'falhou');
     } catch {
       setCopia('falhou');
     }
@@ -61,9 +54,11 @@ export function SenhaTemporaria({
       <p className="gestao-texto">{t.entregar(nome)}</p>
       {validaAte ? <p className="gestao-texto">{t.validade(validaAte)}</p> : null}
       <div className="gestao-senha__acoes">
-        <Botao onClick={() => void copiar()}>{t.copiar}</Botao>
+        <Botao onClick={() => void copiar(senha, 'sim')}>{t.copiar}</Botao>
         {mensagemParaWhatsApp ? (
-          <Botao onClick={() => void copiarMensagem()}>{t.copiarMensagem}</Botao>
+          <Botao onClick={() => void copiar(mensagemParaWhatsApp, 'mensagem')}>
+            {t.copiarMensagem}
+          </Botao>
         ) : null}
         <Botao variante="primario" onClick={aoFechar}>
           {t.fechar}

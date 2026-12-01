@@ -639,6 +639,12 @@ Branch `fix/detalhes-do-dia-a-dia` (Refs #309). **Feito:** o aviso de limite ao 
 
 **Não feito:** sem versão nova e sem publicação (fica com a orquestradora); não conferido no aplicativo aberto, só por testes; as capturas do manual (`04-5`, `05-6`, `08-10`) continuam mostrando o jeito antigo.
 
+## "Copiar senha" não copiava no Corona Gestão (defeito em produção, 01/12/2026)
+
+Branch `fix/copiar-senha`. **Causa:** o processo principal nega todas as permissões do Chromium, e `navigator.clipboard.writeText` pede `clipboard-sanitized-write` (conferido num Electron de verdade: `NotAllowedError: Write permission denied`). Os testes da tela passavam porque o jsdom não tem permissões. **Feito:** os botões "Copiar senha" e "Copiar mensagem para o WhatsApp" (ficha do representante, janela da senha e Usuários) copiam pelo processo principal, por um canal novo da ponte que só escreve texto, até 2.000 caracteres, e só atende a janela do app; as permissões continuam negadas. Uma varredura proíbe `navigator.clipboard` na tela, e um e2e clica nos dois botões e lê a área de transferência do Windows.
+
+**Não feito:** sem versão nova e sem publicação (fica com a orquestradora).
+
 ## Ordem das listas nos dois apps (pedido de 01/12/2026)
 
 Branch `fix/ordem-das-listas`. Regra na especificação, §19 (v1.42).

@@ -58,6 +58,14 @@ describe('tokens fora da tela', () => {
     expect(achados).toEqual([]);
   });
 
+  it('a tela copia só pela ponte: a permissão do navegador é negada e a cópia falharia', () => {
+    const achados = daTela
+      .filter((a) => !a.endsWith('.test.tsx'))
+      .filter((a) => /navigator\.clipboard/.test(readFileSync(a, 'utf8')))
+      .map((a) => relative(raizDoApp, a));
+    expect(achados).toEqual([]);
+  });
+
   it('a tela não importa o cliente da API nem o processo principal', () => {
     const achados = daTela
       .filter((a) => /\.(ts|tsx)$/.test(a) && !a.endsWith('.test.tsx'))
