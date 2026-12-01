@@ -8,6 +8,7 @@ import type {
   PonteDoCorona,
   ResultadoDeChamada,
 } from '../../../shared/ponte';
+import { conferirParametros } from '../../../shared/validacao-parametros';
 import { App } from '../../App';
 
 const entregues: { nome: string; tipo: string; bytes: Uint8Array }[] = [];
@@ -126,6 +127,10 @@ function montar(manipuladores: Record<string, Manipulador> = {}) {
     ),
     chamarApi: vi.fn(async (pedido: PedidoDeChamada) => {
       chamadas.push(pedido);
+      // Como o processo principal: pedido que não passa na conferência não chega à API.
+      if (!conferirParametros(pedido.operacao, pedido.parametros)) {
+        return { ok: false as const, motivo: 'erro' as const };
+      }
       const m = todos[pedido.operacao];
       return m ? m(pedido) : { ok: false as const, motivo: 'erro' as const };
     }),
@@ -168,6 +173,11 @@ describe('Painel da semana (tarefa 8.8)', () => {
     expect(screen.getByRole('tab', { name: 'Totais' })).toBeInTheDocument();
     // Primeira chamada: sem filtros, o servidor escolhe a semana de hoje.
     expect(doPainel(m)[0]).toEqual({});
+  });
+
+  it('o filtro de semana traz as semanas cadastradas', async () => {
+    await abrir(montar());
+    expect(await screen.findByRole('option', { name: 'Semana 46' })).toBeInTheDocument();
   });
 
   it('mostra o que o servidor mandou nas três moedas, sem recalcular, e avisa da prévia', async () => {
