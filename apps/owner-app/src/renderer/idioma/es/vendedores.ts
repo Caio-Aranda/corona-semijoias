@@ -212,6 +212,7 @@ export const ES_TEXTOS_DE_VENDEDORES: NoMesmoFormato<typeof PT_TEXTOS_DE_VENDEDO
   },
   feito: {
     criado: (nome: string) => `${nome} fue registrado. Ahora puede completar las otras pestañas.`,
+    cadastrado: (nome: string) => `${nome} fue registrado.`,
     editado: (nome: string) => `Se guardaron los datos de ${nome}.`,
     abaSalva: 'Se guardaron los datos de esta pestaña.',
     desativado: (nome: string) => `${nome} fue inactivado.`,

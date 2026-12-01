@@ -398,6 +398,38 @@ describe('Fechamento da maleta (§23.10)', () => {
     expect(conclusao.decisoes[0]).toMatchObject({ decisao: 'PERDA_DA_LOJA', motivo: 'Quebrou' });
   });
 
+  it('C2: sem peça para ler, a linha do zero não aparece (só o que ainda está com clientes)', async () => {
+    const base = leitura('CONCLUIDO');
+    const m = montar({
+      'maletas.listar': (p) =>
+        (p.parametros as { status: string }).status === 'FECHADA'
+          ? pagina([maleta('FECHADA')])
+          : pagina([]),
+      'fechamento.ler': () => ({
+        ok: true,
+        dados: {
+          ...base,
+          pecas: [
+            {
+              produtoId: ID_ANEL,
+              nome: 'Anel Solitário',
+              comClientes: 1,
+              diferenca: -1,
+              paraLerDepois: 0,
+              aindaComClientes: [],
+            },
+          ],
+        },
+      }),
+      'relatorios.cadastros': () => ({ ok: true, dados: RELATORIO }),
+    });
+    const u = await abrirPeloMenu(m, T.menu.fechamento);
+    await u.selectOptions(await screen.findByLabelText(T.fechamento.escolher), ID_MALETA);
+    await u.click(screen.getByRole('button', { name: T.fechamento.abrir }));
+    expect(await screen.findByText(T.fechamento.depois.aindaComClientes(1))).toBeInTheDocument();
+    expect(screen.queryByText(T.fechamento.depois.paraLer(0))).toBeNull();
+  });
+
   it('C2: na maleta fechada, lê as peças que voltaram depois e mostra as faltas registradas', async () => {
     const base = leitura('CONCLUIDO');
     const m = montar({

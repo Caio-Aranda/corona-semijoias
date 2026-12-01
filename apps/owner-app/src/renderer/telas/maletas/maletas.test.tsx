@@ -365,6 +365,29 @@ describe('Montagem pelo leitor', () => {
     expect(within(limite).getByText('Sobra').nextSibling?.textContent).toBe('R$ 230,00');
   });
 
+  it('ao passar do limite, o aviso aparece no alto da tela e junto de "Enviar maleta"', async () => {
+    const m = montar({
+      'maletas.emAberto': () => ({
+        ok: true,
+        dados: { limite: 250, valorEmAberto: 200, limiteRestante: 50, maletas: [] },
+      }),
+    });
+    const u = await comecarMaleta(m);
+    await ler(u, '0012');
+    await screen.findByText('Anel Solitário entrou na maleta.');
+    const avisos = await screen.findAllByText(/Esta maleta passa do limite em R\$ 20,00\./);
+    expect(avisos).toHaveLength(2);
+    const [alto, embaixo] = avisos as [HTMLElement, HTMLElement];
+    const antes = Node.DOCUMENT_POSITION_FOLLOWING;
+    const leitor = screen.getByLabelText('Código da peça ou nome');
+    expect(alto.compareDocumentPosition(leitor) & antes).toBeTruthy();
+    const limite = screen.getByRole('region', { name: 'Limite do representante' });
+    expect(limite.compareDocumentPosition(embaixo) & antes).toBeTruthy();
+    const enviar = screen.getByRole('button', { name: 'Enviar maleta' });
+    expect(embaixo.compareDocumentPosition(enviar) & antes).toBeTruthy();
+    expect(limite).not.toContainElement(embaixo);
+  });
+
   it('representante com "Sem limite" marcado não mostra sobra', async () => {
     const m = montar({
       'maletas.emAberto': () => ({
