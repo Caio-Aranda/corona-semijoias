@@ -88,6 +88,8 @@ export interface Celula {
   numero?: boolean;
   /** Número que a tela mostra com a moeda na frente (Fechamento da maleta); o Excel formata, o CSV leva só o número. */
   moeda?: 'US$' | 'Gs.';
+  /** Dinheiro numa coluna sem "(R$)" no título (as tabelas a mais): o Excel mostra com 2 casas. */
+  centavos?: boolean;
 }
 
 export interface Grade {
@@ -99,6 +101,8 @@ export interface Grade {
   rodape: Celula[][];
   /** Aviso de rodapé do PDF (a cotação), se houver. */
   cotacao: string | null;
+  /** Nome da aba no Excel, quando a grade é uma tabela a mais (até 31 letras). */
+  aba?: string;
 }
 
 const texto = (v: string): Celula => ({ v });

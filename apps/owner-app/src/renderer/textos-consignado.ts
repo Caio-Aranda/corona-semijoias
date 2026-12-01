@@ -111,8 +111,10 @@ export const PT_TEXTOS_DE_CONSIGNADO = {
         `Nesta maleta, pago: ${pago}; falta pagar: ${falta}.`,
       totalPagoDasMaletas: (falta: string) => `Falta pagar somando todas as maletas: ${falta}.`,
     },
-    /** A tabela das faltas que vai só no PDF do relatório (depois das duas partes). */
+    /** A tabela das faltas que vai nos arquivos do relatório (depois das duas partes). */
     pdfDasFaltas: {
+      /** Nome da aba no Excel. */
+      aba: 'Faltas',
       titulo: 'Faltas registradas no fechamento',
       colunas: ['Peça', 'Quantidade', 'Preço da maleta', 'Valor', 'Decisão', 'Motivo'],
       decisoes: {
@@ -278,7 +280,76 @@ export const PT_TEXTOS_DE_CONSIGNADO = {
   clientes: {
     titulo: 'Clientes dos representantes',
     ajuda:
-      'Cada representante tem a sua lista de clientes. Aqui você vê o cadastro, as fotos, a comissão, o que o cliente deve e as notas dele. Só leitura: o cadastro é feito no aplicativo do representante.',
+      'Cada representante tem a sua lista de clientes. Aqui você vê o cadastro, as fotos, a comissão, o que o cliente deve e as notas dele. Você também pode cadastrar um cliente para um representante e corrigir o cadastro; ele aparece no computador do representante quando ele se conectar à internet.',
+    registrar: 'Cadastrar cliente',
+    alterar: 'Alterar o cadastro',
+    formulario: {
+      tituloNovo: 'Cadastrar cliente',
+      tituloEditar: 'Alterar o cadastro',
+      voltar: 'Voltar sem salvar',
+      obrigatorios: 'Os campos com * são obrigatórios.',
+      representante: 'Representante',
+      escolhaRepresentante: 'Escolha o representante',
+      representanteAjuda: 'É quem atende este cliente. Depois de salvar, o representante não muda.',
+      semRepresentante:
+        'Ainda não há representante ativo. Cadastre o representante (ou ative o que já existe) para cadastrar o cliente dele.',
+      cadastrarRepresentante: 'Cadastrar representante',
+      nome: 'Nome completo',
+      telefone: 'Telefone ou WhatsApp',
+      whatsapp: 'WhatsApp (se for outro número)',
+      enderecoLogradouro: 'Rua',
+      enderecoNumero: 'Número',
+      enderecoComplemento: 'Complemento',
+      enderecoBairro: 'Bairro',
+      enderecoCidade: 'Cidade',
+      enderecoUf: 'Estado',
+      enderecoCep: 'CEP',
+      documentoTipo: 'Tipo de documento',
+      tiposDeDocumento: {
+        CPF: 'CPF',
+        RG: 'RG',
+        CI: 'CI (Paraguai)',
+        OUTRO: 'Outro',
+      } as Record<string, string>,
+      documento: 'Documento (CPF ou outro)',
+      documentoRepetido: (nome: string) =>
+        `Atenção: este representante já tem um cliente com este documento (${nome}). Confira antes de salvar. O cadastro não é barrado.`,
+      indicadoPor: 'Indicado por',
+      indicadoPorAjuda:
+        'Escolha um cliente do representante ou escreva o nome. Os dois ao mesmo tempo, não.',
+      indicadoPorCliente: 'Cliente já cadastrado',
+      indicadoPorNome: 'Ou escreva o nome',
+      nenhumIndicado: 'Ninguém',
+      comoConheceu: 'Como conheceu',
+      comissao: 'Comissão %',
+      comissaoAjuda: 'De 0 a 40. Em branco, vale 30.',
+      observacoes: 'Observações',
+      fotos: 'Fotos',
+      fotosAjuda:
+        'Salve no computador as fotos que chegaram pelo WhatsApp e escolha cada uma aqui.',
+      fotoCliente: 'Foto do cliente',
+      fotoFrente: 'Foto do documento (frente)',
+      fotoVerso: 'Foto do documento (verso)',
+      escolher: 'Escolher arquivo',
+      escolherDe: (qual: string) => `Escolher arquivo: ${qual}`,
+      fotoEscolhida: 'Foto escolhida.',
+      jaTemFoto: 'Já tem foto. Escolha um arquivo só se quiser trocar.',
+      preparando: 'Preparando a foto...',
+      arquivoNaoServe: 'Este arquivo não é uma foto. Escolha um arquivo JPG, PNG ou WebP.',
+      faltaRepresentante: 'Escolha o representante.',
+      faltaObrigatorio:
+        'Preencha o nome, o telefone ou WhatsApp, a rua, o número, o bairro, a cidade e o estado.',
+      faltaFoto: 'Faltam fotos: escolha a do cliente e a frente e o verso do documento.',
+      comissaoInvalida: 'A comissão do cliente vai de 0% a 40%.',
+      fotoNaoSubiu:
+        'O cadastro foi salvo, mas a foto não subiu. Confira a internet e clique em salvar de novo.',
+      salvar: 'Salvar o cliente',
+      salvando: 'Salvando...',
+      carregando: 'Carregando o cadastro...',
+      salvo:
+        'Cliente cadastrado. Ele aparece no computador do representante quando ele se conectar à internet.',
+      atualizado: 'Cadastro salvo.',
+    },
     buscar: 'Nome do cliente',
     buscando: 'Procurando...',
     legenda: 'Clientes',

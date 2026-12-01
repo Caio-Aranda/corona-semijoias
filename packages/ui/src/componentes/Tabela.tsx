@@ -7,6 +7,14 @@ export interface ColunaDaTabela {
   numerica?: boolean;
 }
 
+/** As colunas dos botões da linha são reconhecidas pela chave; a tela pode fixá-las à direita pelo CSS. */
+const CHAVES_DE_ACOES: readonly string[] = ['acoes', '_abrir'];
+
+function classeDaColuna(c: ColunaDaTabela): string | undefined {
+  if (CHAVES_DE_ACOES.includes(c.chave)) return 'cs-acoes';
+  return c.numerica ? 'cs-numero' : undefined;
+}
+
 export interface TabelaProps {
   /** Descreve o que a tabela mostra; também ajuda leitores de tela. */
   legenda: string;
@@ -32,7 +40,7 @@ export function Tabela({
       <thead>
         <tr>
           {colunas.map((c) => (
-            <th key={c.chave} scope="col" className={c.numerica ? 'cs-numero' : undefined}>
+            <th key={c.chave} scope="col" className={classeDaColuna(c)}>
               {c.titulo}
             </th>
           ))}
@@ -47,7 +55,7 @@ export function Tabela({
           linhas.map((linha, i) => (
             <tr key={i}>
               {colunas.map((c) => (
-                <td key={c.chave} className={c.numerica ? 'cs-numero' : undefined}>
+                <td key={c.chave} className={classeDaColuna(c)}>
                   {linha[c.chave]}
                 </td>
               ))}

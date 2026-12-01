@@ -11,6 +11,8 @@ export const OPERACOES_DE_VENDEDORES = [
   'vendedores.editar',
   'vendedores.inativar',
   'vendedores.reativar',
+  'vendedores.acesso',
+  'vendedores.loginSugerido',
   'vendedores.aba.ver',
   'vendedores.aba.gravar',
   'vendedores.referencias.listar',
@@ -47,6 +49,8 @@ export const CAMPOS_DO_VENDEDOR: readonly CampoDaApi[] = [
   { nome: 'semLimite', tipo: 'booleano' },
   { nome: 'restricaoId', tipo: 'uuid' },
   { nome: 'pracaId', tipo: 'uuid' },
+  /** Login do acesso ao Corona Vendas que nasce com o cadastro (a dona pode editar); vazio usa o sugerido. */
+  { nome: 'loginDoAcesso', tipo: 'texto', max: 60 },
 ];
 
 export const ABAS_DO_VENDEDOR = [

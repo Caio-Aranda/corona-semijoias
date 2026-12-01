@@ -45,11 +45,31 @@ export const PT_TEXTOS_DE_VENDEDORES = {
     carregando: 'Buscando os dados...',
     salveAntes: 'Salve ou descarte as alterações antes de mudar a situação.',
     acesso: {
-      titulo: 'Acesso ao sistema',
-      com: (usuario: string, ativo: boolean) =>
-        `Usuário ${usuario}${ativo ? '' : ' (inativo)'}. O acesso é criado e mudado em Pessoas → Usuários.`,
-      sem: 'Este representante ainda não tem acesso. Crie o acesso em Pessoas → Usuários.',
+      titulo: 'Acesso ao Corona Vendas',
+      buscando: 'Buscando o acesso...',
       erro: 'Não foi possível ver o acesso deste representante agora.',
+      usuario: 'Usuário',
+      situacao: 'Situação',
+      ativo: 'Ativo',
+      inativo: 'Inativo (a pessoa não consegue entrar)',
+      senhaTemporaria: (venceEm: string) =>
+        `Senha temporária, vale até ${venceEm}. A pessoa cria a senha dela na primeira vez que entrar.`,
+      senhaPropria: 'A pessoa já criou a senha dela.',
+      novaSenha: 'Nova senha temporária',
+      novaSenhaTitulo: (nome: string) => `Criar nova senha temporária para ${nome}?`,
+      novaSenhaTexto: (nome: string) =>
+        `A senha atual de ${nome} deixa de valer e, se ela estiver com o programa aberto, sai do sistema agora. Será criada uma senha temporária nova, que aparece uma única vez.`,
+      criarSenha: 'Criar senha temporária',
+      voltar: 'Voltar',
+      sem: 'Este representante ainda não tem acesso ao Corona Vendas.',
+      falta: 'Para criar o acesso ao Corona Vendas, complete o telefone e o documento.',
+      irParaOsCampos: 'Ir para os campos',
+      salveAntes: 'Salve ou descarte as alterações antes de criar uma senha nova.',
+    },
+    previa: {
+      usuario: 'Será criado o acesso: usuário',
+      ajuda: 'Só letras sem acento, números e ponto; tudo em minúscula. Se quiser, mude.',
+      buscando: 'Buscando o usuário do acesso...',
     },
   },
   abas: {
@@ -196,6 +216,7 @@ export const PT_TEXTOS_DE_VENDEDORES = {
   },
   feito: {
     criado: (nome: string) => `${nome} foi cadastrado. Agora você pode preencher as outras abas.`,
+    cadastrado: (nome: string) => `${nome} foi cadastrado.`,
     editado: (nome: string) => `Os dados de ${nome} foram salvos.`,
     abaSalva: 'Os dados desta aba foram salvos.',
     desativado: (nome: string) => `${nome} foi inativado.`,

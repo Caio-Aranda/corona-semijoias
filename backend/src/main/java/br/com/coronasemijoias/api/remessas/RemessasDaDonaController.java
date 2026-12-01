@@ -2,9 +2,11 @@ package br.com.coronasemijoias.api.remessas;
 
 import br.com.coronasemijoias.api.cadastros.Pagina;
 import br.com.coronasemijoias.api.fotos.FotosDosProdutosController.FotoPrincipal;
+import br.com.coronasemijoias.api.remessas.ConsultasDeRemessas.Destino;
 import br.com.coronasemijoias.api.remessas.ConsultasDeRemessas.Detalhe;
 import br.com.coronasemijoias.api.remessas.ConsultasDeRemessas.Filtro;
 import br.com.coronasemijoias.api.remessas.ConsultasDeRemessas.Item;
+import br.com.coronasemijoias.api.remessas.ConsultasDeRemessas.Origem;
 import br.com.coronasemijoias.api.remessas.ConsultasDeRemessas.Produto;
 import br.com.coronasemijoias.api.remessas.ConsultasDeRemessas.Resumo;
 import br.com.coronasemijoias.api.remessas.ServicoDeRemessas.PedidoDeRascunho;
@@ -71,15 +73,31 @@ public class RemessasDaDonaController {
         }
     }
 
+    public record RespostaDaOrigem(UUID id, String codigo) {
+
+        static RespostaDaOrigem de(Origem o) {
+            return o == null ? null : new RespostaDaOrigem(o.id(), o.codigo());
+        }
+    }
+
+    public record RespostaDoDestino(UUID id, String codigo, String vendedorNome) {
+
+        static RespostaDoDestino de(Destino d) {
+            return d == null ? null : new RespostaDoDestino(d.id(), d.codigo(), d.vendedorNome());
+        }
+    }
+
     public record RespostaDaRemessa(UUID id, String codigo, int version, UUID vendedorId, String vendedorNome, UUID semanaId,
             int semanaNumero, UUID pracaId, String pracaNome, String tipo, String status, int totalPecas,
-            BigDecimal totalValor, Instant criadaEm, Instant enviadaEm, List<RespostaDoItem> itens, List<String> avisos) {
+            BigDecimal totalValor, Instant criadaEm, Instant enviadaEm, List<RespostaDoItem> itens, List<String> avisos,
+            RespostaDaOrigem vemDaMaleta, RespostaDoDestino passadaPara) {
 
         static RespostaDaRemessa de(Detalhe d) {
             Resumo r = d.resumo();
             return new RespostaDaRemessa(r.id(), r.codigo(), r.version(), r.vendedorId(), r.vendedorNome(), r.semanaId(), r.semanaNumero(),
                     r.pracaId(), r.pracaNome(), r.tipo(), r.status(), r.totalPecas(), r.totalValor(), r.criadaEm(),
-                    r.enviadaEm(), d.itens().stream().map(RespostaDoItem::de).toList(), d.avisos());
+                    r.enviadaEm(), d.itens().stream().map(RespostaDoItem::de).toList(), d.avisos(),
+                    RespostaDaOrigem.de(d.vemDaMaleta()), RespostaDoDestino.de(d.passadaPara()));
         }
     }
 

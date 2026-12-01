@@ -388,6 +388,20 @@ Se a dona esquece a própria senha e não há outro administrador, vale o comand
 
 Quando a dona cria o usuário ou redefine a senha, a senha temporária aparece **uma única vez**. Texto da tela (a tela vem na Fase 1): "Anote esta senha agora. Ela não aparece de novo."
 
+**Acesso ao Corona Vendas junto com o representante (issue #323, 30/11/2026)**
+
+No cadastro do representante o acesso nasce sozinho quando há telefone e documento. Textos da tela (PT / ES):
+
+- Quadro da ficha: **Acesso ao Corona Vendas** / **Acceso al Corona Vendas**, com **Usuário** (Usuario), **Situação** (Estado) e o botão **Nova senha temporária** / **Nueva contraseña temporal**.
+- Antes de salvar: **Será criado o acesso: usuário** / **Se va a crear el acceso: usuario**, com o campo editável.
+- Se falta algo: "Para criar o acesso ao Corona Vendas, complete o telefone e o documento." / "Para crear el acceso al Corona Vendas, complete el teléfono y la cédula.", com o botão **Ir para os campos** / **Ir a los campos**.
+- Depois de salvar, a senha temporária aparece uma vez, com **Copiar senha** / **Copiar contraseña** e **Copiar mensagem para o WhatsApp** / **Copiar mensaje para WhatsApp**. A mensagem copiada traz o nome, o usuário, a senha temporária e "Na primeira vez, o programa pede para você criar a sua senha." (ES: "La primera vez el programa te pide crear tu contraseña."). Ainda não leva o link do instalador.
+- O rótulo do documento em espanhol é **RG o cédula (CI)**. O aviso "Confira o CPF ou o CNPJ: o número não parece estar certo." sai em espanhol como "Revise el CPF o el CNPJ: el número no parece estar correcto.".
+
+**Trocar o usuário (issue #322, 30/11/2026)**
+
+Na edição do usuário, o botão **Alterar o usuário** / **Cambiar el usuario** abre a janela com o campo **Usuário novo** / **Usuario nuevo** e a ajuda "Só letras sem acento, números e ponto; tudo em minúscula." / "Solo letras sin acento, números y punto; todo en minúscula.". Ao confirmar: "Daqui para a frente, entra com o usuário X. A senha não muda." / "Desde ahora entra con el usuario X. La contraseña no cambia."; se for o próprio usuário da dona, avisa que da próxima vez entra com o novo. Usuário repetido ou fora do formato usam os textos de "Cadastro de usuário pela dona", acima.
+
 **Aplicativo errado para o perfil**
 
 Dona no app do vendedor:
@@ -1569,7 +1583,7 @@ O Corona Gestão segue a parte 20: **espanhol (padrão) e português**, com os b
 | nota de remessa | nota de envío |
 | Inativar / Reativar | Inactivar / Reactivar |
 
-O que o **servidor** monta em português (avisos da tela inicial, textos de campo recusado, algumas linhas de relatório) continua como a API manda; as mensagens de erro por código têm texto em espanhol. As planilhas de produtos e de compra aceitam os títulos de coluna nos dois idiomas.
+O que o **servidor** monta em português (avisos da tela inicial, textos de campo recusado, algumas linhas de relatório) continua como a API manda — exceto, nos relatórios, os rótulos dos totais e os valores fixos das linhas (situações, resultados, auditoria), que o Corona Gestão traduz na tela e nos arquivos (`idioma/es/valores-do-servidor.ts`; nomes e textos digitados ficam como vieram); as mensagens de erro por código têm texto em espanhol. As planilhas de produtos e de compra aceitam os títulos de coluna nos dois idiomas.
 
 ## Corona Gestão: Representante e o consignado ao cliente (tarefa 9.4; §23 e ADR-0016)
 
@@ -1600,6 +1614,7 @@ Estas linhas valem **sobre** as que dizem "na tela, sempre vendedor" (acima) **n
 - Falta e sobra em avisos separados, peça por peça (27/11/2026): "Faltam N peças em relação ao que devia estar na maleta:" com a lista "Nome: N peças"; "Sobram N peças em relação ao que devia estar na maleta. A sobra não volta ao estoque: confira se a peça é de outra maleta."
 - **O que fazer com cada peça que falta** (§23.10, item 1): para cada peça, **Cobrar do representante** (es: Cobrar al representante; ele fica devendo a peça, pelo preço da maleta) ou **Perda da loja** (es: Pérdida de la tienda; com **Motivo da perda**). Sem escolha: "Escolha o que fazer com cada peça que falta antes de concluir." Depois de concluir: **Faltas registradas no fechamento**, "Nome: N peças. Cobrar do representante: R$ X." ou "Nome: N peças. Perda da loja (motivo)."; e o total: "A cobrar de Joana nesta maleta: R$ X. Somando todas as maletas dele: R$ Y." No relatório: **A cobrar do representante nesta maleta**, **A cobrar do representante, somando todas as maletas** e **Peças que ficaram como perda da loja**.
 - **Receber a cobrança da falta** (§23.10, item 1a; es: Registrar pago): em cada falta cobrada, "Pago: R$ X" e "Falta pagar: R$ Y" e o botão **Registrar pagamento** (o valor já vem com o que falta; **Valor pago** em Real, Dólar ou Guarani; **Como pagou**: Dinheiro ou Transferência). Depois: "Pagamento registrado. Ele entrou no caixa." Cada pagamento mostra data, forma e valor, com o botão **Desfazer pagamento**, que pergunta "Desfazer este pagamento?" · "O pagamento sai do caixa e o valor volta a faltar. Diga o motivo: ele fica guardado." · **Motivo** · **Desfazer** e **Voltar**. Desfeito: "Desfeito: motivo". O total: "Nesta maleta, pago: R$ X; falta pagar: R$ Y." e "Falta pagar somando todas as maletas: R$ Z." No relatório: **Pago pelo representante nesta maleta**, **Falta pagar nesta maleta** e **Falta pagar, somando todas as maletas**.
+- **Faltas nos arquivos do relatório** (PDF, Excel e CSV): a tabela **Faltas registradas no fechamento** (es: Faltantes registrados en el cierre); no Excel ela fica na aba **Faltas** (es: Faltantes).
 - **Ler as peças que voltaram depois** (§23.10, item 3; es: Leer las piezas que volvieron después), na maleta já fechada: "Peças que voltaram depois: N para ler." e "Ainda com clientes: N."; botão **Devolver ao estoque**. Peça que ainda está com a cliente: "Esta peça ainda está com a cliente. Faça o acerto da nota antes de ler."
 - Maleta com situação **Fechada** (antes: Enviada, Conferida, Em acerto, Acertada, Cancelada, Em montagem).
 - **Valores por maleta:** o relatório diz "Os valores da maleta são divididos pelo vendido de cada maleta dentro da nota do cliente." (ADR-0016, item 14).

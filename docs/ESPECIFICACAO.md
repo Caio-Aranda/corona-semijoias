@@ -133,6 +133,15 @@ O app **nunca acessa o banco direto**, apenas a API. Segurança (ninguém tem a 
 - Gerar **nota de remessa em PDF** (itens, quantidades, preços, vendedor, semana, assinatura).
 - Cada maleta fica vinculada a **um dispositivo** só, para evitar que dois aparelhos vendam a mesma peça.
 
+**Passar a maleta para outro representante (30/11/2026; ADR-0010, adendo).** A maleta enviada continua imutável; a dona (só ADMIN) pode, numa operação só, passar a maleta que ainda não teve movimento para outro representante, sem ler as peças de novo.
+
+- **Quando pode:** maleta `ENVIADA`, em que o saldo de cada peça é o que foi enviado e **nenhum movimento** aconteceu depois do envio: nenhuma venda, devolução à dona (mesmo desfeita), nota do consignado, acerto, conferência do representante nem fechamento da maleta iniciado. Com movimento, recusa (409): "Esta maleta já teve venda, devolução ou nota de cliente. Cancele-a ou receba as peças de volta e monte uma maleta nova." Rascunho e maleta cancelada também são recusados.
+- **Para quem:** representante ativo, diferente do atual, e que possa receber maleta como num envio normal (restrição, limite de consignação, acerto em andamento). A semana é a mesma da maleta (semana fechada recusa); a praça é a do novo representante; o tipo é o mesmo.
+- **O que acontece, tudo ou nada:** a maleta original é **cancelada** pelo mesmo caminho do cancelamento (estorno do envio), com o motivo "Pasada a <nome>" mais o motivo opcional da dona; nasce uma maleta nova, com o identificador (UUID) criado no aplicativo, as mesmas peças e quantidades, e ela é **enviada** pelo mesmo caminho do envio (baixa o estoque, congela os preços **de agora**, ganha código e número novos).
+- **Vínculo:** a maleta nova guarda de qual veio (`remessas.passada_de_id`). A ficha mostra "Viene de la maleta 0002" na nova e "Pasada a <nome> (maleta 0003)" na cancelada.
+- **Repetir o pedido** com o mesmo identificador da maleta nova devolve o mesmo resultado, sem fazer nada de novo. O ato fica na auditoria.
+- **Corona Vendas:** o representante antigo recebe a maleta como cancelada; o novo recebe a maleta nova.
+
 ### 7.2 Venda (app do vendedor, offline)
 
 > **Desde 18/11/2026 (v1.29), a §23 vale sobre esta seção no Corona Vendas.**
@@ -435,6 +444,14 @@ O app é **offline-first**: lê e grava sempre no SQLite local, e um processo em
 - Senhas com **BCrypt**; JWT de acesso curto; **sessão longa (refresh token) de 30 dias, com rotação**, para login offline; **prazo máximo offline padrão de 10 dias**, configurável.
 - Ao esgotar o prazo máximo offline, as vendas guardadas **nunca se perdem**: o Corona Vendas bloqueia vendas novas, pede para conectar e envia tudo assim que houver internet.
 - A dona cria o usuário com **senha temporária** e a redefine quando preciso; a **troca da senha é obrigatória no primeiro acesso**. A senha temporária **vale 7 dias** a partir da criação ou da redefinição; vencida, não entra mais e a dona gera outra. A **senha definitiva** (do vendedor e da dona) **não expira**.
+- **O acesso nasce com o representante (30/11/2026, issue #323).** Cadastrar o representante (Personas › Representantes) já cria o acesso ao Corona Vendas, sem caixa para marcar, **só quando ele tem telefone (`telefone1` ou `whatsapp`) E documento (`cpfCnpj` ou `rgIe`; no Paraguai a cédula vai no RG)**. Vale ao criar e ao alterar: se faltava e foi completado, o acesso é criado na hora de salvar. Faltando um dos dois, o representante fica sem acesso (um cadastro usado só para guardar maletas continua funcionando) e a ficha avisa o que falta. Regras:
+  - o usuário (perfil VENDEDOR, ligado ao representante) é criado **na mesma transação** de salvar o representante, pelo mesmo serviço da tela de usuários (mesma regra de login e de senha); se o usuário falhar, o representante também não é salvo;
+  - o **login sugerido** é `primeironome.sobrenome` (o sobrenome é a segunda palavra do nome), sem acento, em minúsculas, só letras, números e ponto, no formato de criação do login; se já existir, acrescenta um número (`olga.fernandez2`). O formulário mostra o login antes de salvar e a dona pode editá-lo; login editado que já existe é recusado (409), sem sufixo automático;
+  - a **senha temporária** (7 dias, a mesma de qualquer usuário novo; troca obrigatória no primeiro acesso) aparece **uma única vez**, na resposta de salvar (`acesso: { login, senhaTemporaria, venceEm }`, só quando o acesso acabou de nascer); nunca é guardada de forma legível, só o hash, e nunca vai para log. Quem precisa de outra usa "Nueva contraseña temporal" na ficha (a redefinição que já existe para usuários, só ADMIN);
+  - o representante tem **no máximo um usuário**: se já existe um (mesmo desativado), nada é criado; representante inativo não ganha acesso;
+  - não há criação em massa para os representantes que já existem.
+- **Conta de dono pelo servidor (30/11/2026).** Além do comando que redefine a senha de uma administradora, o comando `criar-admin --login=<login> --nome="<nome>"` cria uma conta ADMIN (para o desenvolvedor), com senha temporária e troca obrigatória no primeiro acesso, mostrada uma vez no terminal. Recusa login repetido ou fora do formato e registra na auditoria com origem "comando" (ator "sistema (comando)").
+- **Trocar o login (30/11/2026, issue #322).** A dona (só ADMIN) pode trocar o login de qualquer usuário, inclusive o próprio (`PUT /api/dona/usuarios/{id}/login`, com `version`). O login novo é normalizado e tem o formato de criação; precisa ser único sem diferenciar maiúsculas (409 se for de outro). A senha não muda e as sessões abertas continuam valendo (o token não depende do login). Vai para a auditoria com o login antigo e o novo.
 - A senha nova tem **pelo menos 8 caracteres, com letras e números**, e é diferente da senha temporária.
 - Senha da própria dona: **outro admin** redefine. Se não houver outro admin, vale um **procedimento documentado no servidor** (comando de redefinição), sem e-mail.
 - Os dois apps enviam **cabeçalhos de versão e de tipo de app** desde a Fase 0.
@@ -780,6 +797,9 @@ Importação com nome de arquivo inválido, foto duplicada, arquivo corrompido, 
 
 ## 22. Histórico de mudanças
 
+- **v1.41, 30/11/2026:** §11: o acesso ao Corona Vendas nasce com o cadastro do representante (com telefone e documento), a senha temporária aparece uma vez, comando `criar-admin` e a dona pode trocar o login de um usuário (issues #323 e #322).
+- **v1.40, 30/11/2026:** §7.1: passar a maleta enviada e sem movimento para outro representante numa operação só (cancela a original e envia uma nova com as mesmas peças); aprovada pelo responsável em 30/11/2026 (ADR-0010, adendo).
+- **v1.39, 30/11/2026:** §23.5: a dona também cadastra a cliente do consignado no Corona Gestão, escolhendo o representante, e depois corrige o cadastro e troca as fotos (edição otimista e auditoria); a cliente chega ao Corona Vendas daquele representante pelo pull (ADR-0016, item 4, adendo de 30/11/2026).
 - **v1.38, 25/11/2026 (proposta):** §23: o acerto da nota com a revendedora (o Cliente do consignado) passa a ter a comissão decidida pela **meta** (40% se o VD da nota, em Guarani pela cotação do acerto, chegar a Gs. 700.000; 30% abaixo), e a Data do retorno sugerida passa a ser saída + N dias (padrão 45); meta, percentuais e dias configuráveis pela dona. O acerto da §7.4 continua escondido e não muda. Aguarda aprovação (nova §23.13; ADR-0016, adendo de 25/11/2026; plano em `docs/planos/acerto-45-dias.md`).
 - **v1.37, 24/11/2026:** §13: a C12 confere também a maleta FECHADA (leva 9) e não acusa a peça negativa que tem o alerta `PECA_SEM_SALDO_NA_MALETA` (a saída da nota aceita acima do saldo, ADR-0016 dúvida D4), como a K5.
 - **v1.36, 24/11/2026:** §7.5: em Contas a pagar e Contas a receber, o "Valor" mostra Dólar e Guarani pela cotação do dia da compra ou da venda e o "Já pago" pela cotação de cada pagamento, somados (o servidor calcula); o "Falta" continua pela cotação de hoje (ADR-0006, itens 7 e 10; achado M3 da revisão de 23/11).
@@ -991,6 +1011,14 @@ Cada representante tem a sua lista (o Corona Gestão vê todos; o Corona Vendas 
 - As fotos são **arquivos** (como as de produto, §20; nunca binário no PostgreSQL). Tiradas sem internet ficam no computador e sobem quando houver conexão; a falta de envio da foto **nunca trava** a nota nem o acerto.
 - A maleta **não** é campo do cadastro: o cadastro só **mostra** de quais maletas o cliente está com peças agora, a **pendência atual** e o **histórico de notas**, e tem o botão **Lançar pagamento** (§23.8).
 - Fotos do cliente e do documento são dados pessoais: só o representante dono do cliente e a dona veem.
+
+**Cadastro pela dona (30/11/2026).** A dona também cadastra a cliente do consignado, no Corona Gestão (Consignado › Clientes dos representantes), porque recebe os documentos dela pelo WhatsApp.
+
+- A dona **escolhe o representante responsável** (obrigatório, só os ativos). Depois de gravado, o representante da cliente não muda (como em todo cadastro de cliente).
+- Valem as mesmas regras do cadastro do representante: nome, telefone ou WhatsApp, rua, número, bairro, cidade, estado, comissão de 0% a 40% e as **três fotos** (cliente, frente e verso do documento), escolhidas de arquivo. No cadastro pela dona, que é feito com internet, o servidor exige as três fotos e grava o cadastro e as fotos juntos: ou entra tudo, ou nada.
+- Documento repetido na lista do mesmo representante **avisa e não barra**: a tela avisa e o servidor gera o mesmo alerta "possível cadastro repetido".
+- A dona pode **corrigir o cadastro** depois e **trocar cada foto**. A correção usa edição otimista (se o cadastro mudou depois que a tela o leu, nada é gravado e a tela pede para abrir de novo) e cada criação, correção e troca de foto entra na auditoria. Nada é apagado; a foto antiga continua guardada.
+- A cliente chega ao Corona Vendas **daquele representante** pelo recebimento normal (pull), com as fotos baixadas depois. Nenhum outro representante a recebe.
 
 ### 23.6 Saída de peças (Novo Pedido)
 

@@ -116,6 +116,46 @@
         },
         "type" : "object"
       },
+      "AcessoCriado" : {
+        "properties" : {
+          "login" : {
+            "type" : "string"
+          },
+          "senhaTemporaria" : {
+            "type" : "string"
+          },
+          "venceEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AcessoDaFicha" : {
+        "properties" : {
+          "ativo" : {
+            "type" : "boolean"
+          },
+          "existe" : {
+            "type" : "boolean"
+          },
+          "login" : {
+            "type" : "string"
+          },
+          "senhaTemporariaVenceEm" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "trocaDeSenhaObrigatoria" : {
+            "type" : "boolean"
+          },
+          "usuarioId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AlertaLido" : {
         "properties" : {
           "criadoEm" : {
@@ -831,6 +871,19 @@
           },
           "tipo" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ClienteRegistrada" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -2590,6 +2643,70 @@
         },
         "type" : "object"
       },
+      "CorrecaoDaCliente" : {
+        "properties" : {
+          "comissaoPercentual" : {
+            "example" : "123.45",
+            "format" : "decimal",
+            "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
+            "type" : "string"
+          },
+          "comoConheceu" : {
+            "type" : "string"
+          },
+          "documento" : {
+            "type" : "string"
+          },
+          "documentoTipo" : {
+            "type" : "string"
+          },
+          "enderecoBairro" : {
+            "type" : "string"
+          },
+          "enderecoCep" : {
+            "type" : "string"
+          },
+          "enderecoCidade" : {
+            "type" : "string"
+          },
+          "enderecoComplemento" : {
+            "type" : "string"
+          },
+          "enderecoLogradouro" : {
+            "type" : "string"
+          },
+          "enderecoNumero" : {
+            "type" : "string"
+          },
+          "enderecoUf" : {
+            "type" : "string"
+          },
+          "indicadoPorClienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "indicadoPorNome" : {
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "observacoes" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "whatsapp" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "CotacaoDaNota" : {
         "properties" : {
           "data" : {
@@ -3113,6 +3230,21 @@
       "DevolucoesDaDonaControllerPedidoDeRevisao" : {
         "properties" : {
           "observacao" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DoRepresentante" : {
+        "properties" : {
+          "documento" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "nome" : {
             "type" : "string"
           }
         },
@@ -7309,6 +7441,14 @@
         },
         "type" : "object"
       },
+      "LoginSugerido" : {
+        "properties" : {
+          "login" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "MaletaDaDonaControllerPedidoDaLinha" : {
         "properties" : {
           "id" : {
@@ -7546,6 +7686,12 @@
           "nome" : {
             "type" : "string"
           },
+          "precoEmGuarani" : {
+            "example" : "123.45",
+            "format" : "decimal",
+            "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
+            "type" : "string"
+          },
           "precoRemessa" : {
             "example" : "123.45",
             "format" : "decimal",
@@ -7561,6 +7707,12 @@
             "type" : "integer"
           },
           "subtotal" : {
+            "example" : "123.45",
+            "format" : "decimal",
+            "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
+            "type" : "string"
+          },
+          "subtotalEmGuarani" : {
             "example" : "123.45",
             "format" : "decimal",
             "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
@@ -7658,6 +7810,86 @@
           },
           "vendedorId" : {
             "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "NovaClienteDaDona" : {
+        "properties" : {
+          "comissaoPercentual" : {
+            "example" : "123.45",
+            "format" : "decimal",
+            "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
+            "type" : "string"
+          },
+          "comoConheceu" : {
+            "type" : "string"
+          },
+          "documento" : {
+            "type" : "string"
+          },
+          "documentoTipo" : {
+            "type" : "string"
+          },
+          "enderecoBairro" : {
+            "type" : "string"
+          },
+          "enderecoCep" : {
+            "type" : "string"
+          },
+          "enderecoCidade" : {
+            "type" : "string"
+          },
+          "enderecoComplemento" : {
+            "type" : "string"
+          },
+          "enderecoLogradouro" : {
+            "type" : "string"
+          },
+          "enderecoNumero" : {
+            "type" : "string"
+          },
+          "enderecoUf" : {
+            "type" : "string"
+          },
+          "foto" : {
+            "format" : "byte",
+            "type" : "string"
+          },
+          "fotoDocumentoFrente" : {
+            "format" : "byte",
+            "type" : "string"
+          },
+          "fotoDocumentoVerso" : {
+            "format" : "byte",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "indicadoPorClienteId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "indicadoPorNome" : {
+            "type" : "string"
+          },
+          "nome" : {
+            "type" : "string"
+          },
+          "observacoes" : {
+            "type" : "string"
+          },
+          "telefone" : {
+            "type" : "string"
+          },
+          "vendedorId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "whatsapp" : {
             "type" : "string"
           }
         },
@@ -8985,6 +9217,22 @@
         },
         "type" : "object"
       },
+      "PedidoDePassar" : {
+        "properties" : {
+          "motivo" : {
+            "type" : "string"
+          },
+          "novaRemessaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vendedorId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "PedidoDePrevia" : {
         "properties" : {
           "nomes" : {
@@ -9105,6 +9353,19 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "PedidoDeTrocaDeLogin" : {
+        "properties" : {
+          "login" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "login", "version" ],
         "type" : "object"
       },
       "PedidoDeTrocaDeSenha" : {
@@ -12191,6 +12452,18 @@
         },
         "type" : "object"
       },
+      "RespostaDaOrigem" : {
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "RespostaDaRemessa" : {
         "properties" : {
           "avisos" : {
@@ -12219,6 +12492,9 @@
               "$ref" : "#/components/schemas/RemessasDaDonaControllerRespostaDoItem"
             },
             "type" : "array"
+          },
+          "passadaPara" : {
+            "$ref" : "#/components/schemas/RespostaDoDestino"
           },
           "pracaId" : {
             "format" : "uuid",
@@ -12250,6 +12526,9 @@
             "format" : "decimal",
             "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
             "type" : "string"
+          },
+          "vemDaMaleta" : {
+            "$ref" : "#/components/schemas/RespostaDaOrigem"
           },
           "vendedorId" : {
             "format" : "uuid",
@@ -12325,6 +12604,21 @@
               "$ref" : "#/components/schemas/PecasEmMaletasDoVendedor"
             },
             "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "RespostaDoDestino" : {
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vendedorNome" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -13580,6 +13874,11 @@
             "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
             "type" : "string"
           },
+          "loginDoAcesso" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
           "naturalidade" : {
             "maxLength" : 100,
             "minLength" : 0,
@@ -13645,6 +13944,9 @@
       },
       "VendedoresDaDonaControllerResposta" : {
         "properties" : {
+          "acesso" : {
+            "$ref" : "#/components/schemas/AcessoCriado"
+          },
           "ativo" : {
             "type" : "boolean"
           },
@@ -16255,6 +16557,124 @@
         "tags" : [ "consignado-da-dona-controller" ]
       }
     },
+    "/api/dona/consignado/clientes" : {
+      "post" : {
+        "description" : "Obrigatórios: representante ativo, nome, telefone ou WhatsApp, rua, número, bairro, cidade, estado e as três fotos. Comissão de 0 a 40. Documento repetido é aceito com alerta. O id vem do aplicativo: repetir o mesmo pedido é inofensivo (200).",
+        "operationId" : "registrarClienteDoConsignado",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NovaClienteDaDona"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClienteRegistrada"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Registrar a cliente de um representante",
+        "tags" : [ "clientes-do-consignado-da-dona-controller" ]
+      }
+    },
+    "/api/dona/consignado/clientes/{id}" : {
+      "put" : {
+        "description" : "Mande a version que a tela leu; se o cadastro mudou depois, volta 409. O representante não muda.",
+        "operationId" : "corrigirClienteDoConsignado",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CorrecaoDaCliente"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClienteRegistrada"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Corrigir o cadastro da cliente de um representante",
+        "tags" : [ "clientes-do-consignado-da-dona-controller" ]
+      }
+    },
+    "/api/dona/consignado/clientes/{id}/fotos/{tipo}" : {
+      "put" : {
+        "description" : "O corpo é a imagem (JPG, PNG ou WebP). tipo: cliente, documento-frente ou documento-verso.",
+        "operationId" : "trocarFotoDaClienteDoConsignado",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "tipo",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "format" : "byte",
+                "type" : "string"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Trocar uma foto da cliente",
+        "tags" : [ "clientes-do-consignado-da-dona-controller" ]
+      }
+    },
     "/api/dona/consignado/conciliacoes" : {
       "get" : {
         "description" : "Dez conferências (K1 a K10) sobre o banco; cada uma lista o que não bate. Vazio = tudo certo.",
@@ -16276,6 +16696,41 @@
         } ],
         "summary" : "Conciliações do consignado (só leitura)",
         "tags" : [ "consignado-da-dona-controller" ]
+      }
+    },
+    "/api/dona/consignado/representantes/{vendedorId}/clientes" : {
+      "get" : {
+        "description" : "Nome e documento, para escolher quem indicou e avisar documento repetido.",
+        "operationId" : "listarClientesDoRepresentante",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "vendedorId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/DoRepresentante"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Clientes ativos de um representante",
+        "tags" : [ "clientes-do-consignado-da-dona-controller" ]
       }
     },
     "/api/dona/contas-a-pagar" : {
@@ -26057,6 +26512,48 @@
         "tags" : [ "nota-de-remessa-controller" ]
       }
     },
+    "/api/dona/remessas/{id}/passar" : {
+      "post" : {
+        "description" : "Só maleta enviada e sem movimento. Numa transação só: cancela a original (o estoque volta) e envia uma maleta nova, com o id do aplicativo (novaRemessaId), as mesmas peças e quantidades, para o outro representante, com as regras do envio (ativo, restrição, limite, preço de hoje). Responde a maleta nova: 201 na primeira vez, 200 no reenvio; 409 com movimento, mesmo representante, outro uso do id ou recusa do envio.",
+        "operationId" : "passarMaleta",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PedidoDePassar"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RespostaDaRemessa"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Passar a maleta para outro representante",
+        "tags" : [ "maleta-da-dona-controller" ]
+      }
+    },
     "/api/dona/restricoes" : {
       "get" : {
         "description" : "Busca pelo código ou pela descrição. A página começa em 0 (até 100 por página).",
@@ -26971,6 +27468,48 @@
         "tags" : [ "usuarios-da-dona-controller" ]
       }
     },
+    "/api/dona/usuarios/{id}/login" : {
+      "put" : {
+        "description" : "Só a dona (ADMIN), inclusive no próprio login. O login novo é normalizado, tem o formato de criação e não pode ser de outra pessoa (409). Mande a version que a tela leu. A senha não muda e as sessões abertas continuam valendo.",
+        "operationId" : "trocarLogin",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PedidoDeTrocaDeLogin"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsuariosDaDonaControllerResposta"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Trocar o login de um usuário",
+        "tags" : [ "usuarios-da-dona-controller" ]
+      }
+    },
     "/api/dona/usuarios/{id}/reativar" : {
       "post" : {
         "description" : "A pessoa volta a poder entrar com a senha que já tinha. As sessões antigas continuam encerradas.",
@@ -27162,7 +27701,7 @@
         "tags" : [ "vendedores-da-dona-controller" ]
       },
       "post" : {
-        "description" : "O código do vendedor é dado pelo servidor, em sequência. Limite e comissão começam em zero.",
+        "description" : "O código do vendedor é dado pelo servidor, em sequência. Limite e comissão começam em zero. Com telefone e documento, o acesso ao Corona Vendas nasce junto e a resposta traz `acesso` (login, senha temporária, vencimento) uma única vez.",
         "operationId" : "criar",
         "requestBody" : {
           "content" : {
@@ -27190,6 +27729,37 @@
           "bearer" : [ ]
         } ],
         "summary" : "Cadastrar vendedor",
+        "tags" : [ "vendedores-da-dona-controller" ]
+      }
+    },
+    "/api/dona/vendedores/login-sugerido" : {
+      "get" : {
+        "description" : "primeiroNome.sobrenome, sem acento, e com número no fim se já existir. Serve para a tela mostrar antes de salvar.",
+        "operationId" : "loginSugeridoDoAcesso",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "nome",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LoginSugerido"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Login que o acesso ao Corona Vendas ganharia",
         "tags" : [ "vendedores-da-dona-controller" ]
       }
     },
@@ -27246,7 +27816,7 @@
         "tags" : [ "vendedores-da-dona-controller" ]
       },
       "put" : {
-        "description" : "Mande a version que a tela leu; se outra pessoa alterou antes, volta 409.",
+        "description" : "Mande a version que a tela leu; se outra pessoa alterou antes, volta 409. Se o cadastro ganhou telefone e documento e ainda não tinha acesso, o acesso nasce agora e a resposta traz `acesso` uma única vez.",
         "operationId" : "editar",
         "parameters" : [ {
           "in" : "path",
@@ -27283,6 +27853,38 @@
           "bearer" : [ ]
         } ],
         "summary" : "Editar vendedor",
+        "tags" : [ "vendedores-da-dona-controller" ]
+      }
+    },
+    "/api/dona/vendedores/{id}/acesso" : {
+      "get" : {
+        "description" : "Login e situação do acesso (existe, ativo, senha temporária e vencimento). Nunca traz a senha.",
+        "operationId" : "acessoDoRepresentante",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AcessoDaFicha"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Acesso do representante ao Corona Vendas",
         "tags" : [ "vendedores-da-dona-controller" ]
       }
     },

@@ -40,6 +40,7 @@ Na tela: **Representante** e **Cliente** (§23.1, item 4). No banco e no código
 - **Documento repetido avisa, não barra** (§23.5): o app avisa ao digitar (procura nos clientes dele); o servidor aceita e gera alerta "possível cadastro repetido" (item 11). A coluna antiga `cpf` e o índice único `clientes_cpf_unico` (V030) ficam para os cadastros da dona; o Corona Vendas passa a gravar em `documento` (dúvida D7).
 - **Cada representante tem a sua lista.** Isto **reverte, para o Corona Vendas, a dúvida 3 do ADR-0013** (clientes da loja num diretório comum): o filtro de `clientes` no pull passa de `diretorioDaLoja` para `doVendedor("t.vendedor_responsavel_id = ?")`, com todas as colunas do cadastro (menos `cpf` de cadastros alheios, que nem chegam). A **Regra 2 do ADR-0013, item 5** volta a valer: gatilho em `clientes.vendedor_responsavel_id` grava `saidas_do_vendedor` para o antigo responsável. O banco local, na migração 9, apaga os clientes que não são do representante (o app conhece o próprio `vendedor_id`).
 - **Fotos do cliente** (item 9): arquivos, nunca binário no PostgreSQL.
+- **Adendo de 30/11/2026 (§23.5):** a dona também cria e corrige a cliente, no Corona Gestão, pelo mesmo serviço do representante (mesmas validações e o mesmo alerta de documento repetido). Ela escolhe o representante na criação (ativo); depois ele não muda (V049). No cadastro dela as três fotos vão junto, na mesma transação (a dona está sempre com internet), e a correção usa a `version` lida pela tela. Sem migração nova.
 
 ### 5. Nota (pedido)
 

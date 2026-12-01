@@ -36,13 +36,28 @@ Corona Gestão ── HTTPS :443 (certificado fixado) ──► proxy (nginx) �
 
 ## Rotina
 
-| O que                   | Comando (na pasta `deploy/`)                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Ver como está           | `docker compose ps` e `docker compose logs --tail 100 api`                                                                           |
-| Atualizar a API         | `git pull && docker compose up -d --build --wait`                                                                                    |
-| Reiniciar só a API      | `docker compose restart api`                                                                                                         |
-| Senha esquecida da dona | `docker compose exec api java -jar /app/corona-api.jar redefinir-senha-admin --login=LOGIN` (veja `docs/redefinir-senha-da-dona.md`) |
-| Entrar no banco         | `docker compose exec postgres psql -U "$DB_MIGRACAO_USER" -d "$DB_NAME"`                                                             |
+| O que                   | Comando (na pasta `deploy/`)                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ver como está           | `docker compose ps` e `docker compose logs --tail 100 api`                                                                                                                      |
+| Atualizar a API         | `git pull && docker compose up -d --build --wait`                                                                                                                               |
+| Reiniciar só a API      | `docker compose restart api`                                                                                                                                                    |
+| Senha esquecida da dona | `docker compose exec api java -jar /app/corona-api.jar redefinir-senha-admin --login=LOGIN` (veja `docs/redefinir-senha-da-dona.md`)                                            |
+| Criar uma conta de dono | `docker compose exec api java -jar /app/corona-api.jar criar-admin --login=LOGIN --nome="Nome Sobrenome"` (a senha temporária aparece uma vez no terminal; veja a seção abaixo) |
+| Entrar no banco         | `docker compose exec postgres psql -U "$DB_MIGRACAO_USER" -d "$DB_NAME"`                                                                                                        |
+
+### Criar uma conta de dono (`criar-admin`)
+
+Para o desenvolvedor (ou outra pessoa de confiança) ter a própria conta de dono no Corona Gestão, sem usar a da dona:
+
+```bash
+docker compose exec api java -jar /app/corona-api.jar criar-admin --login=maria.silva --nome="Maria Silva"
+```
+
+Cria o acesso de dono com **senha temporária** (vale 7 dias) e **troca obrigatória** no primeiro acesso, mostra a senha **uma única
+vez** no terminal (ela nunca vai para o registro nem fica guardada de forma legível) e registra na auditoria com o ator "sistema
+(comando)". Recusa login repetido (sem diferenciar maiúsculas) ou fora do formato (3 a 40 letras sem acento, números e ponto) e
+nome em branco. Como o `redefinir-senha-admin`, roda e para, sem abrir a porta da API. Códigos de saída: `0` criou; `1` recusado ou
+falhou; `2` faltou `--login` ou `--nome`.
 
 Nunca use `docker compose down -v` em produção: o `-v` **apaga o banco**.
 

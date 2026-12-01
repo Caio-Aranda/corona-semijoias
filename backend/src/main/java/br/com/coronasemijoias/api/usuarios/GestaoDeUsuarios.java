@@ -15,6 +15,7 @@ import java.util.Objects;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -108,6 +109,41 @@ public class GestaoDeUsuarios {
         auditoria.registrar(Ator.usuario(quem), "USUARIO_EDITADO", "usuarios", id, antes,
                 ServicoDeUsuarios.instantaneo(usuario));
         LOG.info("Usuário editado: login {}, perfil {}", usuario.getLogin(), usuario.getPerfil());
+        return usuario;
+    }
+
+    /**
+     * A dona troca o login de um usuário (issue #322), inclusive o próprio. O login novo é normalizado, tem o formato de
+     * criação e é único sem diferenciar maiúsculas. A senha não muda e as sessões abertas continuam valendo (o token não
+     * depende do login). Vai para a auditoria com o login de antes e o de depois.
+     */
+    @Transactional
+    public Usuario trocarLogin(UUID id, UUID quem, int versaoLida, String loginDigitado) {
+        Usuario usuario = obter(id);
+        if (!Objects.equals(usuario.getVersion(), versaoLida)) {
+            throw new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.CADASTRO_ALTERADO);
+        }
+        String novo = Logins.normalizar(loginDigitado);
+        if (!Logins.temFormatoParaCriar(novo)) {
+            throw new ErroDaApi(HttpStatus.BAD_REQUEST, CodigoErro.LOGIN_FORA_DO_FORMATO);
+        }
+        if (novo.equals(usuario.getLogin())) {
+            return usuario;
+        }
+        if (usuarios.findByLogin(novo).isPresent()) {
+            throw new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.LOGIN_JA_USADO);
+        }
+        Map<String, Object> antes = ServicoDeUsuarios.instantaneo(usuario);
+        usuario.trocarLogin(novo);
+        try {
+            usuarios.saveAndFlush(usuario);
+        } catch (DataIntegrityViolationException e) {
+            // Dois pedidos com o mesmo login ao mesmo tempo: o banco (login único) decide.
+            throw new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.LOGIN_JA_USADO);
+        }
+        auditoria.registrar(Ator.usuario(quem), "USUARIO_LOGIN_TROCADO", "usuarios", id, antes,
+                ServicoDeUsuarios.instantaneo(usuario));
+        LOG.info("Login trocado: de {} para {}", antes.get("login"), novo);
         return usuario;
     }
 

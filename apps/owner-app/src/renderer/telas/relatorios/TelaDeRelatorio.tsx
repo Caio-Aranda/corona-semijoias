@@ -248,7 +248,8 @@ async function carregarOpcoes(
     pedir('restricoes.listar', tem('restricao')),
     tem('vendedor') ? chamar(ponte, 'vendedores.escolha') : Promise.resolve(null),
     tem('usuario') ? chamarTodasAsPaginas(ponte, 'usuarios.listar') : Promise.resolve(null),
-    pedir('semanas.listar', tem('semana')),
+    // Semana não tem ativo/inativo: mandar "situacao" faz o pedido ser recusado antes de sair do computador.
+    tem('semana') ? chamarTodasAsPaginas(ponte, 'semanas.listar') : Promise.resolve(null),
   ]);
   for (const r of [cat, forn, praca, restr, vend, usu, sem]) {
     if (r && !r.ok) return r;
@@ -353,8 +354,8 @@ export interface TelaDeRelatorioProps {
   aoVoltar?: () => void;
   /** O texto do botão de voltar, quando a tela que abriu o relatório tem um nome melhor (ex.: "Escolher outra maleta"). */
   rotuloDoVoltar?: string;
-  /** Tabelas a mais que vão só no PDF, depois do relatório (ex.: as faltas do Fechamento da maleta). */
-  anexosDoPdf?: readonly Grade[];
+  /** Tabelas a mais que vão nos arquivos, depois do relatório (ex.: as faltas do Fechamento da maleta). */
+  anexos?: readonly Grade[];
   /** Conteúdo da tela que abriu o relatório (ex.: o Fechamento da maleta), logo abaixo da explicação. */
   aposOTitulo?: ReactNode;
   /** Relatórios de maleta: abre a ficha da maleta da linha (na tela Maletas). */
@@ -374,7 +375,7 @@ export function TelaDeRelatorio({
   fixo,
   aoVoltar,
   rotuloDoVoltar,
-  anexosDoPdf,
+  anexos,
   aposOTitulo,
   aoAbrirMaleta,
   filtrosIniciais,
@@ -552,18 +553,18 @@ export function TelaDeRelatorio({
         entregarArquivo(
           `${base}.csv`,
           'text/csv;charset=utf-8',
-          new TextEncoder().encode(gerarCsv(grade)),
+          new TextEncoder().encode(gerarCsv(grade, anexos)),
         );
         setAvisoDeArquivo({ tipo: 'sucesso', texto: T.exportar.pronto(`${base}.csv`) });
       } else if (formato === 'xlsx') {
         entregarArquivo(
           `${base}.xlsx`,
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          gerarXlsx(grade),
+          gerarXlsx(grade, anexos),
         );
         setAvisoDeArquivo({ tipo: 'sucesso', texto: T.exportar.pronto(`${base}.xlsx`) });
       } else {
-        entregarArquivo(`${base}.pdf`, 'application/pdf', gerarPdf(grade, anexosDoPdf ?? []));
+        entregarArquivo(`${base}.pdf`, 'application/pdf', gerarPdf(grade, anexos));
         setAvisoDeArquivo({ tipo: 'sucesso', texto: T.exportar.pronto(`${base}.pdf`) });
       }
     } catch {

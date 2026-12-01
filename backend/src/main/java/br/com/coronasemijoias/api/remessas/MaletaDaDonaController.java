@@ -49,6 +49,9 @@ public class MaletaDaDonaController {
     public record PedidoDeEstorno(UUID id, String motivo) {
     }
 
+    public record PedidoDePassar(UUID novaRemessaId, UUID vendedorId, String motivo) {
+    }
+
     public record RespostaDaLinha(RespostaDaPeca produto, int enviada, int devolvida, int saldo, BigDecimal precoUnitario,
             BigDecimal valorEmAberto) {
 
@@ -100,8 +103,11 @@ public class MaletaDaDonaController {
     private final ServicoDaMaleta servico;
     private final ConsultasDaMaleta consultas;
     private final ConsultasDeRemessas remessas;
+    private final ServicoDePassarMaleta passagem;
 
-    public MaletaDaDonaController(ServicoDaMaleta servico, ConsultasDaMaleta consultas, ConsultasDeRemessas remessas) {
+    public MaletaDaDonaController(ServicoDaMaleta servico, ConsultasDaMaleta consultas, ConsultasDeRemessas remessas,
+            ServicoDePassarMaleta passagem) {
+        this.passagem = passagem;
         this.servico = servico;
         this.consultas = consultas;
         this.remessas = remessas;
@@ -139,6 +145,19 @@ public class MaletaDaDonaController {
             @AuthenticationPrincipal UsuarioAutenticado quem) {
         servico.cancelar(id, pedido.motivo(), quem.id());
         return RespostaDaRemessa.de(remessas.ver(id));
+    }
+
+    @Operation(operationId = "passarMaleta", summary = "Passar a maleta para outro representante",
+            description = "Só maleta enviada e sem movimento. Numa transação só: cancela a original (o estoque volta) e envia uma "
+                    + "maleta nova, com o id do aplicativo (novaRemessaId), as mesmas peças e quantidades, para o outro representante, "
+                    + "com as regras do envio (ativo, restrição, limite, preço de hoje). Responde a maleta nova: 201 na primeira vez, "
+                    + "200 no reenvio; 409 com movimento, mesmo representante, outro uso do id ou recusa do envio.")
+    @PostMapping("/{id}/passar")
+    public ResponseEntity<RespostaDaRemessa> passar(@PathVariable UUID id, @RequestBody PedidoDePassar pedido,
+            @AuthenticationPrincipal UsuarioAutenticado quem) {
+        var r = passagem.passar(id, pedido.novaRemessaId(), pedido.vendedorId(), pedido.motivo(), quem.id());
+        return ResponseEntity.status(r.jaExistia() ? HttpStatus.OK : HttpStatus.CREATED)
+                .body(RespostaDaRemessa.de(remessas.ver(r.remessaId())));
     }
 
     @Operation(operationId = "verMaletaDaRemessa", summary = "Ver o que há na maleta",

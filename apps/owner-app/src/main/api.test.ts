@@ -884,3 +884,51 @@ describe('API do Corona Gestão: rotas certas no cliente gerado', () => {
     );
   });
 });
+
+describe('cliente do consignado registrada pela dona (processo principal)', () => {
+  const id = '8f14e45f-ceea-4672-a1b9-3a1a0f7c4d11';
+
+  it('registrar manda as fotos em base64 no corpo', async () => {
+    const { pedidos, fetch } = falso([{ status: 201, corpo: { id, version: 1 } }]);
+    const api = criarApiDoGestao({ ...base, fetch });
+    const r = await api.executar('token', {
+      operacao: 'consignado.clienteRegistrar',
+      id,
+      vendedorId: id,
+      dados: { nome: 'Rosa', comissaoPercentual: '30' },
+      foto: new Uint8Array([255, 216, 255]),
+      fotoDocumentoFrente: new Uint8Array([1]),
+      fotoDocumentoVerso: new Uint8Array([2]),
+    });
+    expect(r.ok).toBe(true);
+    expect(pedidos[0]?.url).toBe('http://api.teste/api/dona/consignado/clientes');
+    expect(await pedidos[0]?.clone().json()).toEqual({
+      id,
+      vendedorId: id,
+      nome: 'Rosa',
+      comissaoPercentual: '30',
+      foto: '/9j/',
+      fotoDocumentoFrente: 'AQ==',
+      fotoDocumentoVerso: 'Ag==',
+    });
+  });
+
+  it('trocar a foto manda os bytes da imagem, não um texto', async () => {
+    const { pedidos, fetch } = falso([{ status: 200, corpo: {} }]);
+    const api = criarApiDoGestao({ ...base, fetch });
+    await api.executar('token', {
+      operacao: 'consignado.clienteTrocarFoto',
+      id,
+      tipo: 'documento-verso',
+      bytes: new Uint8Array([255, 216, 255, 7]),
+    });
+    expect(pedidos[0]?.method).toBe('PUT');
+    expect(pedidos[0]?.url).toBe(
+      `http://api.teste/api/dona/consignado/clientes/${id}/fotos/documento-verso`,
+    );
+    expect(pedidos[0]?.headers.get('Content-Type')).toBe('application/octet-stream');
+    expect(new Uint8Array(await pedidos[0]!.clone().arrayBuffer())).toEqual(
+      new Uint8Array([255, 216, 255, 7]),
+    );
+  });
+});

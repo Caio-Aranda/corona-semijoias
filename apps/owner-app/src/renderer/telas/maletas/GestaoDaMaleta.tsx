@@ -8,6 +8,7 @@ import { TEXTOS_DE_MALETAS } from '../../textos-maletas';
 import { dataNaTela } from '../cadastros/definicoes';
 import { BotaoImprimirNota } from './BotaoImprimirNota';
 import { Dinheiro } from './Dinheiro';
+import { PassarMaleta } from './PassarMaleta';
 import { PedirMotivo } from './PedirMotivo';
 import {
   lerConferenciaDaMaleta,
@@ -57,6 +58,8 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
   const [cancelando, setCancelando] = useState(false);
   const [desfazendo, setDesfazendo] = useState<MovimentoDaMaleta | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [passando, setPassando] = useState(false);
+  const [passada, setPassada] = useState<Maleta | null>(null);
   // O mesmo id vale para o mesmo movimento e motivo (reenvio seguro); motivo novo = id novo.
   const estorno = useRef({ chave: '', id: '' });
   const recarregar = () => setVersao((v) => v + 1);
@@ -75,6 +78,8 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
   const comOVendedor = maleta.status === 'ENVIADA' || maleta.status === 'CONFERIDA';
   const enviada = maleta.status === 'ENVIADA';
   const cancelada = maleta.status === 'CANCELADA';
+  // Só maleta enviada em que nada aconteceu (nem movimento desfeito) pode ir para outro representante.
+  const podePassar = enviada && saldo.movimentos.length === 0;
   const E = T.enviada;
   const nomeDoProduto = (produtoId: string) =>
     saldo.linhas.find((l) => l.produtoId === produtoId)?.nome ?? '';
@@ -90,6 +95,26 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
   return (
     <div>
       {aviso ? <Aviso tipo="sucesso">{aviso}</Aviso> : null}
+      {passada ? (
+        <>
+          <Aviso tipo="sucesso">{T.passar.feito(passada.vendedorNome, passada.codigo)}</Aviso>
+          <div className="gestao-acoes-da-linha">
+            <BotaoImprimirNota
+              ponte={ponte}
+              maletaId={passada.id}
+              vendedorNome={passada.vendedorNome}
+            />
+          </div>
+        </>
+      ) : null}
+      {maleta.vemDaMaleta ? (
+        <p className="gestao-texto">{T.passar.veioDa(maleta.vemDaMaleta)}</p>
+      ) : null}
+      {maleta.passadaPara ? (
+        <p className="gestao-texto">
+          {T.passar.passadaPara(maleta.passadaPara.vendedorNome, maleta.passadaPara.codigo)}
+        </p>
+      ) : null}
       {cancelada ? (
         <Aviso tipo="atencao">
           {F.canceladaAviso}
@@ -239,6 +264,9 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
                 {F.devolver}
               </Botao>
               <Botao onClick={() => aoRepor(maleta)}>{F.repor}</Botao>
+              {podePassar ? (
+                <Botao onClick={() => setPassando(true)}>{T.passar.botao}</Botao>
+              ) : null}
               {enviada ? <Botao onClick={() => setCancelando(true)}>{F.cancelar}</Botao> : null}
             </>
           ) : null}
@@ -252,6 +280,19 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
           <Botao onClick={aoVoltar}>{T.gerir.voltarAMaletas}</Botao>
         </div>
       </section>
+      {passando ? (
+        <PassarMaleta
+          ponte={ponte}
+          maleta={maleta}
+          aoFeito={(nova) => {
+            setPassando(false);
+            setAviso(null);
+            setPassada(nova);
+            recarregar();
+          }}
+          aoCancelar={() => setPassando(false)}
+        />
+      ) : null}
       {cancelando ? (
         <PedirMotivo
           titulo={T.cancelar.titulo}

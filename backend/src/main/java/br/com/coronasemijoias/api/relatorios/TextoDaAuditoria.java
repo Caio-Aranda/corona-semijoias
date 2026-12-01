@@ -32,6 +32,7 @@ final class TextoDaAuditoria {
                 "CREDITO_TRANSFERIDO", "Crédito transferido",
                 "REMESSA_RASCUNHO_CRIADO", "Maleta começada", "REMESSA_RASCUNHO_EXCLUIDO", "Maleta começada descartada",
                 "REMESSA_ENVIADA", "Maleta enviada", "REMESSA_CANCELADA", "Maleta cancelada",
+                "MALETA_PASSADA", "Maleta passada para outro representante",
                 "MALETA_DEVOLUCAO_REGISTRADA", "Devolução de maleta registrada", "MALETA_DEVOLUCAO_DESFEITA", "Devolução de maleta desfeita",
                 "MALETA_CONFERIDA", "Maleta conferida",
                 "ACERTO_INICIADO", "Acerto iniciado", "ACERTO_DESISTIDO", "Acerto desfeito", "ACERTO_FECHADO", "Acerto fechado",

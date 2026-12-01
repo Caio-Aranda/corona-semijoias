@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lerCsv, lerXlsx } from '../planilha';
 import { gerarCsv } from './csv';
-import { montarGrade, type PedidoDeExportacao } from './grade';
+import { montarGrade, type Grade, type PedidoDeExportacao } from './grade';
 import { gerarPdf, paraPdf, planejarColunas, quebrarTitulo } from './pdf';
 import { gerarXlsx } from './xlsx';
 
@@ -569,5 +569,65 @@ describe('Fechamento da maleta: Dólar e Guarani nos totais de dinheiro (9.8)', 
       ['100.00', '20.00', '100000'],
       ['100.00', '17.24', '135000'],
     ]);
+  });
+});
+
+describe('tabelas a mais no CSV e no Excel (as faltas do Fechamento da maleta)', () => {
+  const anexo: Grade = {
+    aba: 'Faltas',
+    cabecalho: ['Faltas registradas no fechamento', 'Maleta 0003'],
+    titulos: ['Peça', 'Quantidade', 'Valor', 'Motivo'],
+    numericas: [false, true, true, false],
+    linhas: [
+      [
+        { v: '=SOMA(A1)' },
+        { v: '2', numero: true },
+        { v: '1234.56', numero: true, centavos: true },
+        { v: 'Quebrou; "no chão"' },
+      ],
+    ],
+    rodape: [
+      [{ v: 'Total' }, { v: '' }, { v: '1234.56', numero: true, centavos: true }, { v: '' }],
+    ],
+    cotacao: null,
+  };
+  const texto = (b: Uint8Array) => new TextDecoder().decode(b);
+
+  it('o CSV põe cada uma no fim, depois de uma linha em branco e do título, sem virar fórmula', () => {
+    const grade = montarGrade(pedido());
+    const semAnexo = gerarCsv(grade);
+    expect(gerarCsv(grade, [anexo])).toBe(
+      semAnexo +
+        [
+          '',
+          'Faltas registradas no fechamento',
+          'Maleta 0003',
+          'Peça;Quantidade;Valor;Motivo',
+          `'=SOMA(A1);2;1234,56;"Quebrou; ""no chão"""`,
+          '',
+          'Total;;1234,56;',
+          '',
+        ].join('\r\n'),
+    );
+  });
+
+  it('o Excel põe cada uma numa aba, com o dinheiro em centavos e a quantidade inteira', () => {
+    const xlsx = texto(gerarXlsx(montarGrade(pedido()), [anexo]));
+    expect(xlsx).toContain('<sheet name="Faltas" sheetId="2" r:id="rId3"/>');
+    expect(xlsx).toContain('Target="worksheets/sheet2.xml"');
+    expect(xlsx).toContain('PartName="/xl/worksheets/sheet2.xml"');
+    const aba = xlsx.slice(xlsx.indexOf('xl/worksheets/sheet2.xml<?xml'));
+    expect(aba).toContain('<c r="B5" s="3"><v>2</v></c>');
+    expect(aba).toContain('<c r="C5" s="2"><v>1234.56</v></c>');
+    expect(aba).toContain('<c r="C7" s="4"><v>1234.56</v></c>');
+    expect(aba).toContain('=SOMA(A1)</t>');
+    expect(aba).not.toContain('<f>');
+  });
+
+  it('sem tabelas a mais, os arquivos ficam como eram: uma aba só', () => {
+    const grade = montarGrade(pedido());
+    expect(gerarCsv(grade, [])).toBe(gerarCsv(grade));
+    expect(gerarXlsx(grade, [])).toEqual(gerarXlsx(grade));
+    expect(texto(gerarXlsx(grade))).not.toContain('sheet2.xml');
   });
 });

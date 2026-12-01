@@ -145,6 +145,7 @@ export function TelaUsuarios({ ponte }: TelaUsuariosProps) {
 
       {senha ? (
         <SenhaTemporaria
+          ponte={ponte}
           nome={senha.nome}
           senha={senha.senha}
           {...(senha.validaAte ? { validaAte: senha.validaAte } : {})}

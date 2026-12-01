@@ -39,8 +39,12 @@ public class NotaDeRemessaController {
     public record Semana(UUID id, int numero, LocalDate inicio, LocalDate fim) {
     }
 
+    /**
+     * Uma peça da nota. {@code precoEmGuarani} e {@code subtotalEmGuarani} convertem o preço e o subtotal pela cotação do
+     * dia do envio, só para mostrar (o gravado é sempre o Real); vêm vazios quando não havia cotação.
+     */
     public record ItemDaNota(UUID produtoId, String codigo, String nome, String tamTon, int quantidade,
-            BigDecimal precoRemessa, BigDecimal subtotal) {
+            BigDecimal precoRemessa, BigDecimal subtotal, BigDecimal precoEmGuarani, BigDecimal subtotalEmGuarani) {
     }
 
     /** A cotação do dia do envio; {@code totalEmDolar} e {@code totalEmGuarani} convertem o total da nota. */
@@ -84,6 +88,8 @@ public class NotaDeRemessaController {
             // Rascunho, ou cancelada antes do envio (nunca teve nota): nada a imprimir.
             throw new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.NOTA_SO_DEPOIS_DO_ENVIO);
         }
+        Instant enviadaEm = enviada.toInstant();
+        Cotacao doEnvio = cotacoes.vigenteEm(enviadaEm).orElse(null);
         List<ItemDaNota> itens = jdbc.query("""
                 SELECT p.id, p.nome, p.tam_ton, i.qtd_enviada, i.preco_remessa,
                        (SELECT cd.codigo FROM corona.produto_codigos cd WHERE cd.produto_id = p.id AND cd.deleted_at IS NULL
@@ -92,14 +98,15 @@ public class NotaDeRemessaController {
                  WHERE i.remessa_id = ? AND i.deleted_at IS NULL ORDER BY lower(p.nome), p.id""", (rs, n) -> {
                     BigDecimal preco = Dinheiro.arredondar(rs.getBigDecimal("preco_remessa"));
                     int qtd = rs.getInt("qtd_enviada");
+                    BigDecimal subtotal = Dinheiro.precoDaLinha(preco, qtd);
                     return new ItemDaNota(rs.getObject("id", UUID.class), rs.getString("codigo"), rs.getString("nome"),
-                            rs.getString("tam_ton"), qtd,
-                            preco, Dinheiro.precoDaLinha(preco, qtd));
+                            rs.getString("tam_ton"), qtd, preco, subtotal,
+                            doEnvio == null ? null : doEnvio.emGuarani(preco),
+                            doEnvio == null ? null : doEnvio.emGuarani(subtotal));
                 }, id);
         int pecas = itens.stream().mapToInt(ItemDaNota::quantidade).sum();
         BigDecimal total = Dinheiro.arredondar(itens.stream().map(ItemDaNota::subtotal).reduce(BigDecimal.ZERO, BigDecimal::add));
-        Instant enviadaEm = enviada.toInstant();
-        CotacaoDaNota cotacao = cotacoes.vigenteEm(enviadaEm).map(c -> daNota(c, total)).orElse(null);
+        CotacaoDaNota cotacao = doEnvio == null ? null : daNota(doEnvio, total);
         return new NotaDeRemessa(LOJA, id, (String) r.get("codigo_da_maleta"), (String) r.get("numero"), (String) r.get("tipo"), status,
                 "CANCELADA".equals(status), (String) r.get("motivo_cancelamento"),
                 new Pessoa((UUID) r.get("vendedor_id"), ((Number) r.get("codigo")).intValue(), (String) r.get("vendedor")),
