@@ -1,4 +1,4 @@
-import { Botao, Campo, EstadoDaLista, Paginacao } from '@corona/ui';
+import { Aviso, Botao, Campo, EstadoDaLista, Paginacao } from '@corona/ui';
 import { useState, type FormEvent } from 'react';
 import { TIPOS_DO_FILTRO } from '../../../shared/estoque';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -6,7 +6,8 @@ import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { chamar, chamarTodasAsPaginas, useBusca } from '../../nucleo/chamadas';
 import { rotuloDoTipo } from '../../nucleo/estoque';
 import { TEXTOS_DE_ESTOQUE } from '../../textos-estoque';
-import { lerProduto } from '../produtos/dados';
+import { AcrescentarCodigoLido } from '../maletas/AcrescentarCodigoLido';
+import { lerProduto, type Produto } from '../produtos/dados';
 import { lerPaginaDeUsuarios } from '../usuarios/dados';
 import { DesfazerLancamento } from './DesfazerLancamento';
 import { TabelaDeLancamentos } from './TabelaDeLancamentos';
@@ -28,6 +29,7 @@ export function ListaDeLancamentos({ ponte }: ListaDeLancamentosProps) {
   const [codigo, setCodigo] = useState('');
   const [peca, setPeca] = useState<{ id: string; nome: string } | null>(null);
   const [pecaNaoAchada, setPecaNaoAchada] = useState<string | null>(null);
+  const [acrescentado, setAcrescentado] = useState<string | null>(null);
   const [pagina, setPagina] = useState(0);
   const [desfazendo, setDesfazendo] = useState<Lancamento | null>(null);
   const [recarga, setRecarga] = useState(0);
@@ -60,20 +62,28 @@ export function ListaDeLancamentos({ ponte }: ListaDeLancamentosProps) {
   const filtrando = de !== '' || ate !== '' || tipo !== '' || usuario !== '' || peca !== null;
   const listaDeUsuarios = usuarios.dados ? lerPaginaDeUsuarios(usuarios.dados).itens : [];
 
+  function filtrarPelaPeca(p: { id: string; nome: string }) {
+    setPeca({ id: p.id, nome: p.nome });
+    setPecaNaoAchada(null);
+    setCodigo('');
+    setPagina(0);
+  }
+
   async function procurarPeca(e: FormEvent) {
     e.preventDefault();
     const lido = codigo.trim();
     if (lido === '') return;
+    setAcrescentado(null);
     const r = await chamar(ponte, 'produtos.porCodigo', { codigo: lido });
     const p = r.ok ? lerProduto(r.dados) : null;
-    if (p) {
-      setPeca({ id: p.id, nome: p.nome });
-      setPecaNaoAchada(null);
-      setCodigo('');
-      setPagina(0);
-    } else {
-      setPecaNaoAchada(lido);
-    }
+    if (p) filtrarPelaPeca(p);
+    else setPecaNaoAchada(lido);
+  }
+
+  /** O código foi gravado na peça: filtra por ela como se o código tivesse sido lido. */
+  function aoAcrescentar(produto: Produto, frase: string) {
+    filtrarPelaPeca(produto);
+    setAcrescentado(frase);
   }
 
   return (
@@ -148,6 +158,13 @@ export function ListaDeLancamentos({ ponte }: ListaDeLancamentosProps) {
             {...(pecaNaoAchada ? { erro: T.filtros.pecaNaoAchada(pecaNaoAchada) } : {})}
           />
         </form>
+        {pecaNaoAchada ? (
+          <AcrescentarCodigoLido
+            ponte={ponte}
+            codigo={pecaNaoAchada}
+            aoAcrescentado={aoAcrescentar}
+          />
+        ) : null}
         {filtrando ? (
           <Botao
             onClick={() => {
@@ -164,6 +181,7 @@ export function ListaDeLancamentos({ ponte }: ListaDeLancamentosProps) {
           </Botao>
         ) : null}
       </div>
+      {acrescentado ? <Aviso tipo="sucesso">{acrescentado}</Aviso> : null}
       {peca ? (
         <p className="gestao-texto">
           {T.filtros.filtrandoPor(peca.nome)}{' '}

@@ -6,6 +6,8 @@ import { ImagemDoProduto } from '../../componentes/ImagemDoProduto';
 import { chamar, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
 import { conferirAjuste, quantidadeComSinal } from '../../nucleo/estoque';
 import { TEXTOS_DE_ESTOQUE } from '../../textos-estoque';
+import { AcrescentarCodigoLido } from '../maletas/AcrescentarCodigoLido';
+import type { Produto } from '../produtos/dados';
 import { CancelarContagem, FecharContagem } from './EncerrarContagem';
 import { ItensDaContagem } from './ItensDaContagem';
 import {
@@ -114,6 +116,10 @@ function Contando({
   const [lendo, setLendo] = useState(false);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const [mensagem, setMensagem] = useState<string | null>(null);
+  /** O código lido que não é de nenhuma peça, enquanto a dona pode acrescentá-lo a uma. */
+  const [semCadastro, setSemCadastro] = useState<string | null>(null);
+  const [acrescentando, setAcrescentando] = useState(false);
+  const [acrescentado, setAcrescentado] = useState<string | null>(null);
   const [ultimo, setUltimo] = useState<ItemDaContagem | null>(null);
   const [resumo, setResumo] = useState<ResumoDaContagem>(contagem.resumo);
   const [versao, setVersao] = useState(0);
@@ -125,19 +131,25 @@ function Contando({
 
   // O foco volta ao campo do leitor depois de cada leitura e quando as janelas fecham.
   useEffect(() => {
-    if (!lendo && !fechando && !cancelando) {
+    if (!lendo && !fechando && !cancelando && !acrescentando) {
       document.getElementById(ID_DO_CAMPO_DA_CONTAGEM)?.focus();
     }
-  }, [lendo, fechando, cancelando, mensagem, erro]);
+  }, [lendo, fechando, cancelando, acrescentando, mensagem, erro]);
 
-  async function ler(e: FormEvent) {
+  function ler(e: FormEvent) {
     e.preventDefault();
-    const codigo = texto.trim();
+    return lerCodigo(texto.trim());
+  }
+
+  async function lerCodigo(codigo: string) {
     if (codigo === '' || trava.current) return;
     trava.current = true;
     setLendo(true);
     setErro(null);
     setMensagem(null);
+    setSemCadastro(null);
+    setAcrescentando(false);
+    setAcrescentado(null);
     const id = pendente.current?.codigo === codigo ? pendente.current.id : crypto.randomUUID();
     pendente.current = { codigo, id };
     const r = await chamar(ponte, 'contagens.ler', { id: contagem.id, leituraId: id, codigo });
@@ -159,9 +171,23 @@ function Contando({
       // Recusa do servidor (código desconhecido, peça de fora): a próxima leitura é outra.
       if (r.erro.tipo !== 'sem-conexao') pendente.current = null;
       setErro(r.erro);
+      // O servidor também recusa a peça que não é da contagem: só oferece acrescentar se o código não é de nenhuma peça.
+      if (r.erro.status === 400 || r.erro.status === 422) {
+        const existe = await chamar(ponte, 'produtos.porCodigo', { codigo });
+        if (!existe.ok && existe.erro.status === 404) setSemCadastro(codigo);
+      }
     }
     trava.current = false;
     setLendo(false);
+  }
+
+  /** O código foi gravado na peça: a contagem segue como se o leitor tivesse lido o código. */
+  async function aoAcrescentar(_produto: Produto, frase: string) {
+    const codigo = semCadastro;
+    setSemCadastro(null);
+    setAcrescentando(false);
+    if (codigo) await lerCodigo(codigo);
+    setAcrescentado(frase);
   }
 
   function mudouContado(item: ItemDaContagem, resumoNovo: ResumoDaContagem, frase: string) {
@@ -205,7 +231,16 @@ function Contando({
             {mensagem}
           </p>
         ) : null}
+        {acrescentado ? <Aviso tipo="sucesso">{acrescentado}</Aviso> : null}
         {erro ? <AvisoDeErro erro={erro} aoTentarDeNovo={() => setErro(null)} /> : null}
+        {semCadastro ? (
+          <AcrescentarCodigoLido
+            ponte={ponte}
+            codigo={semCadastro}
+            aoMudarAberto={setAcrescentando}
+            aoAcrescentado={aoAcrescentar}
+          />
+        ) : null}
       </section>
       {ultimo ? (
         <PecaLida

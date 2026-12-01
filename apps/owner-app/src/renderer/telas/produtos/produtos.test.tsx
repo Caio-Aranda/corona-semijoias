@@ -820,4 +820,111 @@ describe('Produtos: consulta', () => {
       ),
     ).toBeInTheDocument();
   });
+
+  describe('código que ainda não é de nenhuma peça', () => {
+    const EAN_DE_FABRICA = '7890431546528';
+    const ACRESCENTAR = { name: 'Acrescentar este código a uma peça' };
+
+    function servidor(gravar?: Manipulador) {
+      return {
+        'produtos.listar': (p: PedidoDeChamada) =>
+          /anel/i.test(String((p.parametros as { busca?: string }).busca))
+            ? pagina([ANEL])
+            : pagina([ANEL, BRINCO]),
+        'produtos.codigos.gravar': (p: PedidoDeChamada): ResultadoDeChamada => {
+          if (gravar) return gravar(p) as ResultadoDeChamada;
+          const { codigos } = p.parametros as { codigos: Record<string, unknown>[] };
+          return {
+            ok: true,
+            dados: {
+              ...ANEL,
+              version: 4,
+              codigos: codigos.map((c, i) => ({ id: `n-${i}`, ...c })),
+            },
+          };
+        },
+      };
+    }
+
+    async function lerSemCadastro(m: ReturnType<typeof montar>) {
+      const u = await abrirLista(m);
+      await u.click(screen.getByRole('tab', { name: 'Consultar produto' }));
+      await u.type(await screen.findByLabelText('Código da peça'), `${EAN_DE_FABRICA}{Enter}`);
+      await screen.findByText(/Nenhum produto tem o código/);
+      return u;
+    }
+
+    async function procurarAnel(u: ReturnType<typeof userEvent.setup>) {
+      await u.click(screen.getByRole('button', ACRESCENTAR));
+      await u.type(screen.getByLabelText('Nome da peça ou código da etiqueta'), 'anel{Enter}');
+      await u.click(await screen.findByRole('button', { name: 'Escolher Anel Solitário' }));
+    }
+
+    it('só oferece acrescentar quando o código não acha a peça', async () => {
+      const m = montar({
+        ...servidor(),
+        'produtos.porCodigo': (p) =>
+          (p.parametros as { codigo: string }).codigo === '0012'
+            ? { ok: true, dados: ANEL }
+            : naoAchou,
+      });
+      const u = await abrirLista(m);
+      await u.click(screen.getByRole('tab', { name: 'Consultar produto' }));
+      await u.type(await screen.findByLabelText('Código da peça'), '0012{Enter}');
+      await screen.findByRole('heading', { name: 'Anel Solitário' });
+      expect(screen.queryByRole('button', ACRESCENTAR)).toBeNull();
+      await u.type(screen.getByLabelText('Código da peça'), `${EAN_DE_FABRICA}{Enter}`);
+      expect(await screen.findByRole('button', ACRESCENTAR)).toBeInTheDocument();
+    });
+
+    it('procura a peça, confirma, grava o código e abre o cadastro da peça', async () => {
+      const m = montar(servidor());
+      const u = await lerSemCadastro(m);
+      await procurarAnel(u);
+      expect(quantas(m, 'produtos.codigos.gravar')).toBe(0);
+      await u.click(screen.getByRole('button', { name: 'Sim, acrescentar' }));
+      await waitFor(() => expect(quantas(m, 'produtos.codigos.gravar')).toBe(1));
+      expect(ultima(m, 'produtos.codigos.gravar')).toEqual({
+        id: ID_P,
+        version: 3,
+        codigos: [
+          { id: ID_FOTO, codigo: '0012', tipo: 'LOJA', principal: true, ativo: true },
+          { codigo: EAN_DE_FABRICA, tipo: 'EAN13', principal: false, ativo: true },
+        ],
+      });
+      // Abriu a peça encontrada.
+      await waitFor(() => expect(screen.getByLabelText('Nome')).toHaveValue('Anel Solitário'));
+    });
+
+    it('código que já é de outra peça: mostra a mensagem do servidor e não abre a peça', async () => {
+      const m = montar(
+        servidor(() => ({
+          ok: false,
+          motivo: 'erro',
+          status: 409,
+          codigo: 'CODIGO_JA_USADO',
+          mensagem: `O código ${EAN_DE_FABRICA} já é usado pelo produto Brinco de Argola. Use outro código ou abra esse produto.`,
+        })),
+      );
+      const u = await lerSemCadastro(m);
+      await procurarAnel(u);
+      await u.click(screen.getByRole('button', { name: 'Sim, acrescentar' }));
+      expect(
+        await screen.findByText(/já é usado pelo produto Brinco de Argola/),
+      ).toBeInTheDocument();
+      expect(screen.queryByLabelText('Nome')).toBeNull();
+    });
+
+    it('"Voltar" deixa escolher outra peça e "Não acrescentar" fecha, sem gravar nada', async () => {
+      const m = montar(servidor());
+      const u = await lerSemCadastro(m);
+      await procurarAnel(u);
+      const painel = screen.getByRole('region', { name: /Acrescentar o código/ });
+      await u.click(within(painel).getByRole('button', { name: 'Voltar' }));
+      expect(await screen.findByRole('button', { name: 'Escolher Anel Solitário' })).toBeTruthy();
+      await u.click(screen.getByRole('button', { name: 'Não acrescentar' }));
+      expect(screen.queryByRole('region', { name: /Acrescentar o código/ })).toBeNull();
+      expect(quantas(m, 'produtos.codigos.gravar')).toBe(0);
+    });
+  });
 });

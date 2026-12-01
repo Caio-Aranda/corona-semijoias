@@ -996,3 +996,236 @@ describe('Textos das telas de estoque', () => {
     }
   });
 });
+
+describe('Código lido que ainda não é de nenhuma peça (estoque)', () => {
+  const EAN_DE_FABRICA = '7890431546528';
+  const ACRESCENTAR = { name: 'Acrescentar este código a uma peça' };
+  const jaUsado: ResultadoDeChamada = {
+    ok: false,
+    motivo: 'erro',
+    status: 409,
+    codigo: 'CODIGO_JA_USADO',
+    mensagem: `O código ${EAN_DE_FABRICA} já é usado pelo produto Brinco de Argola. Use outro código ou abra esse produto.`,
+  };
+
+  /** A dona procura "anel" e acha só o Anel Solitário; ao gravar, o servidor devolve a peça com o código novo. */
+  function servidor(gravar?: (p: PedidoDeChamada) => ResultadoDeChamada) {
+    let gravado = false;
+    return {
+      'produtos.listar': (p: PedidoDeChamada): ResultadoDeChamada =>
+        pagina(/anel/i.test(String((p.parametros as { busca?: string }).busca)) ? [CADASTRO] : []),
+      'produtos.porCodigo': (p: PedidoDeChamada): ResultadoDeChamada => {
+        const codigo = (p.parametros as { codigo: string }).codigo;
+        return codigo === '0012' || (gravado && codigo === EAN_DE_FABRICA)
+          ? { ok: true, dados: CADASTRO }
+          : { ok: false, motivo: 'erro', status: 404, mensagem: 'Não achou.' };
+      },
+      'produtos.codigos.gravar': (p: PedidoDeChamada): ResultadoDeChamada => {
+        if (gravar) return gravar(p);
+        gravado = true;
+        const { codigos } = p.parametros as { codigos: Record<string, unknown>[] };
+        return {
+          ok: true,
+          dados: {
+            ...CADASTRO,
+            version: 5,
+            codigos: codigos.map((c, i) => ({ id: `n-${i}`, ...c })),
+          },
+        };
+      },
+    };
+  }
+
+  async function procurarAnel(u: ReturnType<typeof userEvent.setup>) {
+    await u.click(await screen.findByRole('button', ACRESCENTAR));
+    await u.type(screen.getByLabelText('Nome da peça ou código da etiqueta'), 'anel{Enter}');
+    await u.click(await screen.findByRole('button', { name: 'Escolher Anel Solitário' }));
+  }
+
+  describe('contagem do estoque', () => {
+    /** O servidor da contagem recusa (400) o código que não é de peça nenhuma, até ele ser gravado. */
+    function contagemComServidor(gravar?: (p: PedidoDeChamada) => ResultadoDeChamada) {
+      const base = servidor(gravar);
+      let conhecido = false;
+      return montar({
+        ...base,
+        'produtos.codigos.gravar': (p) => {
+          const r = base['produtos.codigos.gravar'](p);
+          if (r.ok) conhecido = true;
+          return r;
+        },
+        'contagens.ler': (p) => {
+          const { codigo } = p.parametros as { codigo: string };
+          if (codigo === EAN_DE_FABRICA && !conhecido) {
+            return {
+              ok: false,
+              motivo: 'erro',
+              status: 400,
+              mensagem: 'Revise os dados.',
+              campos: [
+                {
+                  campo: 'codigo',
+                  mensagem: `Não encontramos nenhuma peça com o código ${codigo}. Confira o código ou cadastre a peça.`,
+                },
+              ],
+            };
+          }
+          return {
+            ok: true,
+            dados: { item: item({ contado: 5, diferenca: 0 }), resumo: resumo() },
+          };
+        },
+      });
+    }
+
+    async function lerSemCadastro(m: Montagem) {
+      const u = await comecarContagem(m);
+      await u.type(screen.getByLabelText('Código da peça'), `${EAN_DE_FABRICA}{Enter}`);
+      await screen.findByRole('button', ACRESCENTAR);
+      return u;
+    }
+
+    it('só oferece acrescentar quando o código não é de peça nenhuma', async () => {
+      const m = contagemComServidor();
+      const u = await comecarContagem(m);
+      await u.type(screen.getByLabelText('Código da peça'), '0012{Enter}');
+      await screen.findByText('Anel Solitário: agora são 5 peças contadas.');
+      expect(screen.queryByRole('button', ACRESCENTAR)).toBeNull();
+      await u.type(screen.getByLabelText('Código da peça'), `${EAN_DE_FABRICA}{Enter}`);
+      expect(await screen.findByRole('button', ACRESCENTAR)).toBeTruthy();
+    });
+
+    it('peça que existe mas não faz parte da contagem não ganha a oferta', async () => {
+      const m = montar({
+        ...servidor(),
+        'contagens.ler': () => ({
+          ok: false,
+          motivo: 'erro',
+          status: 400,
+          mensagem: 'Esta peça não faz parte desta contagem.',
+          campos: [{ campo: 'codigo', mensagem: 'Esta peça não faz parte desta contagem.' }],
+        }),
+      });
+      const u = await comecarContagem(m);
+      await u.type(screen.getByLabelText('Código da peça'), '0012{Enter}');
+      expect(
+        (await screen.findAllByText('Esta peça não faz parte desta contagem.')).length,
+      ).toBeGreaterThan(0);
+      expect(screen.queryByRole('button', ACRESCENTAR)).toBeNull();
+    });
+
+    it('procura a peça, confirma, grava o código e conta a peça como se tivesse sido lida', async () => {
+      const m = contagemComServidor();
+      const u = await lerSemCadastro(m);
+      await procurarAnel(u);
+      await u.click(screen.getByRole('button', { name: 'Sim, acrescentar' }));
+      await waitFor(() => expect(chamadasDe(m, 'produtos.codigos.gravar')).toHaveLength(1));
+      expect(ultima(m, 'produtos.codigos.gravar')).toEqual({
+        id: ID_P,
+        version: 4,
+        codigos: [
+          { id: ID_P, codigo: '0012', tipo: 'LOJA', principal: true, ativo: true },
+          { codigo: EAN_DE_FABRICA, tipo: 'EAN13', principal: false, ativo: true },
+        ],
+      });
+      expect(await screen.findByText('Anel Solitário: agora são 5 peças contadas.')).toBeTruthy();
+      const leituras = chamadasDe(m, 'contagens.ler').map(
+        (c) => c.parametros as { codigo: string; leituraId: string },
+      );
+      expect(leituras).toHaveLength(2);
+      expect(leituras[1]?.codigo).toBe(EAN_DE_FABRICA);
+      // A leitura depois de gravar é nova: não reaproveita o identificador da que foi recusada.
+      expect(leituras[1]?.leituraId).not.toBe(leituras[0]?.leituraId);
+      expect(
+        screen.getByText(`O código ${EAN_DE_FABRICA} agora é da peça Anel Solitário.`),
+      ).toBeTruthy();
+      expect(screen.queryByRole('button', ACRESCENTAR)).toBeNull();
+      expect(screen.queryByRole('region', { name: /Acrescentar o código/ })).toBeNull();
+    });
+
+    it('código que já é de outra peça: mostra a mensagem do servidor e não conta nada', async () => {
+      const m = contagemComServidor(() => jaUsado);
+      const u = await lerSemCadastro(m);
+      await procurarAnel(u);
+      await u.click(screen.getByRole('button', { name: 'Sim, acrescentar' }));
+      expect(await screen.findByText(/já é usado pelo produto Brinco de Argola/)).toBeTruthy();
+      expect(chamadasDe(m, 'contagens.ler')).toHaveLength(1);
+      expect(screen.queryByText(/agora são 5 peças contadas/)).toBeNull();
+    });
+
+    it('"Voltar" deixa escolher outra peça e "Não acrescentar" fecha, sem gravar nada', async () => {
+      const m = contagemComServidor();
+      const u = await lerSemCadastro(m);
+      await procurarAnel(u);
+      const painel = screen.getByRole('region', { name: /Acrescentar o código/ });
+      await u.click(within(painel).getByRole('button', { name: 'Voltar' }));
+      expect(await screen.findByRole('button', { name: 'Escolher Anel Solitário' })).toBeTruthy();
+      await u.click(screen.getByRole('button', { name: 'Não acrescentar' }));
+      expect(screen.queryByRole('region', { name: /Acrescentar o código/ })).toBeNull();
+      expect(chamadasDe(m, 'produtos.codigos.gravar')).toHaveLength(0);
+    });
+  });
+
+  describe('entradas e saídas: filtro por peça', () => {
+    async function lerSemCadastro(m: Montagem) {
+      const u = await ir(m, 'Entradas e saídas', 'Entradas e saídas');
+      await screen.findByRole('row', { name: /Venda no balcão/ });
+      await u.type(screen.getByLabelText('Peça (código)'), `${EAN_DE_FABRICA}{Enter}`);
+      await screen.findByRole('button', ACRESCENTAR);
+      return u;
+    }
+
+    it('só oferece acrescentar quando o código não acha a peça', async () => {
+      const m = montar(servidor());
+      const u = await ir(m, 'Entradas e saídas', 'Entradas e saídas');
+      await screen.findByRole('row', { name: /Venda no balcão/ });
+      await u.type(screen.getByLabelText('Peça (código)'), '0012{Enter}');
+      await screen.findByText('Só da peça: Anel Solitário.');
+      expect(screen.queryByRole('button', ACRESCENTAR)).toBeNull();
+      await u.type(screen.getByLabelText('Peça (código)'), `${EAN_DE_FABRICA}{Enter}`);
+      expect(await screen.findByRole('button', ACRESCENTAR)).toBeTruthy();
+    });
+
+    it('grava o código e filtra pela peça como se o código tivesse sido lido', async () => {
+      const m = montar(servidor());
+      const u = await lerSemCadastro(m);
+      await procurarAnel(u);
+      await u.click(screen.getByRole('button', { name: 'Sim, acrescentar' }));
+      await waitFor(() => expect(chamadasDe(m, 'produtos.codigos.gravar')).toHaveLength(1));
+      expect(ultima(m, 'produtos.codigos.gravar')).toMatchObject({
+        id: ID_P,
+        codigos: [
+          { codigo: '0012', tipo: 'LOJA' },
+          { codigo: EAN_DE_FABRICA, tipo: 'EAN13', principal: false },
+        ],
+      });
+      expect(await screen.findByText('Só da peça: Anel Solitário.')).toBeTruthy();
+      await waitFor(() =>
+        expect(ultima(m, 'estoque.lancamentos')).toMatchObject({ produtoId: ID_P }),
+      );
+      expect(screen.queryByRole('button', ACRESCENTAR)).toBeNull();
+      expect(screen.queryByRole('region', { name: /Acrescentar o código/ })).toBeNull();
+    });
+
+    it('código que já é de outra peça: mostra a mensagem do servidor e não filtra', async () => {
+      const m = montar(servidor(() => jaUsado));
+      const u = await lerSemCadastro(m);
+      await procurarAnel(u);
+      await u.click(screen.getByRole('button', { name: 'Sim, acrescentar' }));
+      expect(await screen.findByText(/já é usado pelo produto Brinco de Argola/)).toBeTruthy();
+      expect(screen.queryByText(/Só da peça/)).toBeNull();
+    });
+
+    it('"Voltar" deixa escolher outra peça e "Não acrescentar" fecha, sem gravar nada', async () => {
+      const m = montar(servidor());
+      const u = await lerSemCadastro(m);
+      await procurarAnel(u);
+      const painel = screen.getByRole('region', { name: /Acrescentar o código/ });
+      await u.click(within(painel).getByRole('button', { name: 'Voltar' }));
+      expect(await screen.findByRole('button', { name: 'Escolher Anel Solitário' })).toBeTruthy();
+      await u.click(screen.getByRole('button', { name: 'Não acrescentar' }));
+      expect(screen.queryByRole('region', { name: /Acrescentar o código/ })).toBeNull();
+      expect(chamadasDe(m, 'produtos.codigos.gravar')).toHaveLength(0);
+    });
+  });
+});
