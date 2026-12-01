@@ -15049,7 +15049,7 @@
     },
     "/api/dona/caixa/categorias" : {
       "get" : {
-        "description" : "Todas as categorias, as do sistema primeiro e depois por nome, com a situação (ativa ou inativa).",
+        "description" : "Todas as categorias, as do sistema primeiro e depois da última criada para a primeira, com a situação (ativa ou inativa).",
         "operationId" : "listarCategoriasDoCaixa",
         "responses" : {
           "200" : {

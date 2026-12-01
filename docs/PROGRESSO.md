@@ -644,3 +644,15 @@ Branch `fix/detalhes-do-dia-a-dia` (Refs #309). **Feito:** o aviso de limite ao 
 Branch `fix/copiar-senha`. **Causa:** o processo principal nega todas as permissões do Chromium, e `navigator.clipboard.writeText` pede `clipboard-sanitized-write` (conferido num Electron de verdade: `NotAllowedError: Write permission denied`). Os testes da tela passavam porque o jsdom não tem permissões. **Feito:** os botões "Copiar senha" e "Copiar mensagem para o WhatsApp" (ficha do representante, janela da senha e Usuários) copiam pelo processo principal, por um canal novo da ponte que só escreve texto, até 2.000 caracteres, e só atende a janela do app; as permissões continuam negadas. Uma varredura proíbe `navigator.clipboard` na tela, e um e2e clica nos dois botões e lê a área de transferência do Windows.
 
 **Não feito:** sem versão nova e sem publicação (fica com a orquestradora).
+
+## Ordem das listas nos dois apps (pedido de 01/12/2026)
+
+Branch `fix/ordem-das-listas`. Regra na especificação, §19 (v1.42).
+
+**Feito, pelo código (menor no topo):** representantes (tela e relatório de cadastro), maletas (lista, rascunhos, fechamento da maleta; no Vendas, lista e escolha de maleta), peças (lista, estoque, contagem, sem foto, relatórios de cadastro), restrições, e as peças dentro da maleta e da compra (no Vendas, também dentro do pedido e da nota).
+
+**Feito, o último cadastrado no topo:** clientes (nos dois apps), fornecedores, categorias, praças, usuários, categorias do caixa (as do sistema seguem primeiro), referências e documentos do representante, movimentos da maleta.
+
+**Sem mudança:** conteúdo recebido pelo Vendas, sync e rotas `/api/vendedor` (a de clientes tem teto de linhas: mudar a ordem mudaria quais chegam; o app atual não a usa nas telas). Caixas de escolha seguem por nome. Migração nova `V065` (só a colação de ordenação).
+
+**Não feito:** sem versão nova e sem publicação; não conferido no aplicativo aberto, só por testes. Publicar o Corona Gestão junto com o servidor, senão as caixas de escolha do Gestão antigo passam a vir na ordem nova.

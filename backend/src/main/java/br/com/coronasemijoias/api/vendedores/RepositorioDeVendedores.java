@@ -11,7 +11,8 @@ interface RepositorioDeVendedores extends RepositorioDeCadastro<Vendedor> {
 
     /**
      * Busca pelo nome, pelo código (número exato), pelo CPF ou CNPJ e pelos telefones, só entre as
-     * situações pedidas ({@code true} = ativo). Texto vazio traz todos.
+     * situações pedidas ({@code true} = ativo). Texto vazio traz todos. A lista vem pelo código, do menor
+     * para o maior.
      */
     @Query("""
             select v from Vendedor v
@@ -19,7 +20,7 @@ interface RepositorioDeVendedores extends RepositorioDeCadastro<Vendedor> {
               and (lower(v.nome) like :texto or v.cpfCnpj like :documento or cast(v.codigo as string) = :codigo
                    or lower(coalesce(v.telefone1, '')) like :texto or lower(coalesce(v.telefone2, '')) like :texto
                    or lower(coalesce(v.whatsapp, '')) like :texto)
-            order by lower(v.nome), v.id""")
+            order by v.codigo, v.id""")
     Page<Vendedor> buscar(@Param("texto") String texto, @Param("documento") String documento,
             @Param("codigo") String codigo, @Param("situacoes") List<Boolean> situacoes, Pageable pagina);
 }

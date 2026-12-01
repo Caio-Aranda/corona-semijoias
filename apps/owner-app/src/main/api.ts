@@ -387,6 +387,20 @@ async function executar<T>(
   }
 }
 
+/**
+ * A lista de representantes da API vem pelo código, que é a ordem da tela Representantes. Na caixa de
+ * escolha a dona procura pelo nome, então ela continua em ordem alfabética.
+ */
+function porNome<T>(resultado: Resultado<T>): Resultado<T> {
+  if (!resultado.ok) return resultado;
+  const dados = resultado.dados as { itens?: { nome?: string }[] } | undefined;
+  if (!Array.isArray(dados?.itens)) return resultado;
+  const itens = [...dados.itens].sort((a, b) =>
+    (a.nome ?? '').localeCompare(b.nome ?? '', 'pt-BR'),
+  );
+  return { ...resultado, dados: { ...dados, itens } as T };
+}
+
 type ChamadaGerada = (o: Record<string, unknown>) => Promise<RetornoDoCliente<unknown>>;
 
 /** As quatro rotas de cada cadastro, no cliente gerado (os números vêm da ordem do OpenAPI). */
@@ -1726,8 +1740,10 @@ export function criarApiDoGestao(opcoes: OpcoesDaApi): ApiDoGestao {
             }),
           );
         case 'vendedores.escolha':
-          return executar(() =>
-            listar({ client, headers, query: { situacao: 'ATIVOS', pagina: 0, tamanho: 100 } }),
+          return porNome(
+            await executar(() =>
+              listar({ client, headers, query: { situacao: 'ATIVOS', pagina: 0, tamanho: 100 } }),
+            ),
           );
         default:
           return { ok: false, falha: { tipo: 'resposta-invalida' } };

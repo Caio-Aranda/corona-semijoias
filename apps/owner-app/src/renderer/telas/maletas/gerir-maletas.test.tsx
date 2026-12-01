@@ -279,6 +279,48 @@ describe('Ficha da maleta', () => {
   });
 });
 
+describe('Ordem na ficha da maleta enviada', () => {
+  it('o movimento mais novo fica no topo e as peças vêm pelo código', async () => {
+    const base = saldoDaMaleta(0, false);
+    const peca = base.itens[0]!;
+    const movimento = (id: string, produtoNome: string, em: string) => ({
+      id,
+      tipo: 'DEVOLUCAO_DONA',
+      produtoId: ID_ANEL,
+      produtoNome,
+      quantidade: 1,
+      desfeito: false,
+      em,
+    });
+    const m = montar({
+      'maletas.saldo': () => ({
+        ok: true,
+        dados: {
+          ...base,
+          itens: [
+            { ...peca, produto: { ...peca.produto, id: ID_MOV, nome: 'Peça dez', codigo: '10' } },
+            { ...peca, produto: { ...peca.produto, nome: 'Peça dois', codigo: '2' } },
+          ],
+          movimentos: [
+            movimento(ID_MOV, 'Movimento antigo', '2026-11-11T10:00:00Z'),
+            movimento(
+              '99999999-9999-4999-8999-999999999999',
+              'Movimento novo',
+              '2026-11-12T10:00:00Z',
+            ),
+          ],
+        },
+      }),
+    });
+    await abrirFicha(m);
+    await screen.findByText('Peça dois', { selector: 'td' });
+    const nasCelulas = (padrao: RegExp) =>
+      screen.getAllByText(padrao, { selector: 'td' }).map((c) => c.textContent);
+    expect(nasCelulas(/^Peça (dez|dois)$/)).toEqual(['Peça dois', 'Peça dez']);
+    expect(nasCelulas(/^Movimento /)).toEqual(['Movimento novo', 'Movimento antigo']);
+  });
+});
+
 describe('Maleta já conferida pelo representante (Fase 4)', () => {
   it('continua com Devolver e Repor, não oferece Cancelar e mostra as vendas nos movimentos', async () => {
     const m = montar({

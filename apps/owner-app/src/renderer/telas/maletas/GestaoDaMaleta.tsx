@@ -1,3 +1,4 @@
+import { ordenarPorCodigo } from '@corona/shared/ordem';
 import { Aviso, Botao, Tabela } from '@corona/ui';
 import { useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -175,7 +176,7 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
             { chave: 'preco', titulo: F.colunas.preco, numerica: true },
             { chave: 'valor', titulo: F.colunas.valor, numerica: true },
           ]}
-          linhas={saldo.linhas.map((l) => ({
+          linhas={ordenarPorCodigo(saldo.linhas, (l) => l.codigo).map((l) => ({
             foto: (
               <ImagemDoProduto ponte={ponte} hash={l.fotoHash} tamanho="miniatura" nome={l.nome} />
             ),
@@ -203,7 +204,8 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
             { chave: 'oQueFoi', titulo: F.movimentos.colunas.oQueFoi },
             { chave: 'acoes', titulo: F.movimentos.colunas.acoes },
           ]}
-          linhas={saldo.movimentos.map((m) => {
+          // A API manda do mais antigo para o mais novo; na tela o mais novo fica no topo.
+          linhas={[...saldo.movimentos].reverse().map((m) => {
             const peca = m.produtoNome || nomeDoProduto(m.produtoId);
             const podeDesfazer = comOVendedor && m.tipo === 'DEVOLUCAO_DONA' && !m.estornaId;
             return {

@@ -11,6 +11,6 @@ interface RepositorioDePracas extends RepositorioDeCadastro<Praca> {
     @Query("""
             select p from Praca p
             where p.deletedAt is null and p.ativo in :situacoes and lower(p.nome) like :texto
-            order by lower(p.nome), p.id""")
+            order by p.createdAt desc, p.id desc""")
     Page<Praca> buscar(@Param("texto") String texto, @Param("situacoes") List<Boolean> situacoes, Pageable pagina);
 }

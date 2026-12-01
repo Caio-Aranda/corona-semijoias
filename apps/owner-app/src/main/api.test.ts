@@ -295,6 +295,36 @@ describe('API do Corona Gestão: representantes (processo principal)', () => {
   });
 });
 
+describe('API do Corona Gestão: escolha de representante', () => {
+  it('a caixa de escolha segue pelo nome, mesmo com a lista da API vindo pelo código', async () => {
+    const { fetch } = falso([
+      {
+        status: 200,
+        corpo: {
+          itens: [
+            { codigo: 1, nome: 'Lucia' },
+            { codigo: 2, nome: 'olga' },
+            { codigo: 3, nome: 'Silvia' },
+            { codigo: 6, nome: 'Catalino' },
+          ],
+          pagina: 0,
+          tamanho: 100,
+          total: 4,
+        },
+      },
+    ]);
+    const api = criarApiDoGestao({ ...base, fetch });
+    const r = await api.executar('tk', { operacao: 'vendedores.escolha' } as never);
+    expect(r).toMatchObject({
+      ok: true,
+      dados: {
+        itens: [{ nome: 'Catalino' }, { nome: 'Lucia' }, { nome: 'olga' }, { nome: 'Silvia' }],
+        total: 4,
+      },
+    });
+  });
+});
+
 describe('API do Corona Gestão: rotas certas no cliente gerado', () => {
   const ID = '8f14e45f-ceea-4672-a1b9-3a1a0f7c4d11';
   const PEDIDO = '9a14e45f-ceea-4672-a1b9-3a1a0f7c4d99';

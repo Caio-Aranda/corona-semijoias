@@ -137,7 +137,7 @@ public class ConsultasDeRemessas {
         List<Object> comPagina = new ArrayList<>(args);
         comPagina.add(pedida.getPageSize());
         comPagina.add(pedida.getOffset());
-        List<Resumo> itens = jdbc.query(RESUMO + onde + " ORDER BY r.created_at DESC, r.id DESC LIMIT ? OFFSET ?",
+        List<Resumo> itens = jdbc.query(RESUMO + onde + " ORDER BY r.codigo COLLATE corona.codigo_natural, r.id LIMIT ? OFFSET ?",
                 (rs, n) -> resumo(rs), comPagina.toArray());
         return new PageImpl<>(itens, pedida, total == null ? 0 : total);
     }

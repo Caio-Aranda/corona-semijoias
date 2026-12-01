@@ -1,3 +1,4 @@
+import { ordenarPorCodigo } from '@corona/shared/ordem';
 import { SaldoDaLoja } from '../../componentes/SaldoDaLoja';
 import { TEXTOS } from '../../textos';
 import { Aviso, Botao, JanelaDeConfirmacao, Tabela } from '@corona/ui';
@@ -316,7 +317,7 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
             { chave: 'subtotal', titulo: T.itens.colunas.subtotal, numerica: true },
             { chave: 'acoes', titulo: T.itens.colunas.acoes },
           ]}
-          linhas={maleta.itens.map((i) => ({
+          linhas={ordenarPorCodigo(maleta.itens, (i) => i.codigo).map((i) => ({
             foto: (
               <ImagemDoProduto ponte={ponte} hash={i.fotoHash} tamanho="miniatura" nome={i.nome} />
             ),

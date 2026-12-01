@@ -96,6 +96,27 @@ const TAMANHO_DA_PAGINA = 100;
 const PAGINAS_NO_MAXIMO = 50;
 
 /**
+ * Nas caixas de escolha a dona procura pelo nome. As telas de cadastro mostram a última criada primeiro (ordem da API),
+ * então a ordem alfabética das escolhas é posta aqui. As outras operações ficam na ordem da API.
+ */
+const NOME_NA_ESCOLHA: Partial<Record<OperacaoDaApi, string>> = {
+  'categorias.listar': 'nome',
+  'fornecedores.listar': 'razaoSocial',
+  'pracas.listar': 'nome',
+  'usuarios.listar': 'nome',
+};
+
+function emOrdemDeEscolha(operacao: OperacaoDaApi, itens: unknown[]): unknown[] {
+  const campo = NOME_NA_ESCOLHA[operacao];
+  if (!campo) return itens;
+  const nome = (item: unknown) => {
+    const valor = (item as Record<string, unknown> | null)?.[campo];
+    return typeof valor === 'string' ? valor : '';
+  };
+  return [...itens].sort((a, b) => nome(a).localeCompare(nome(b), 'pt-BR'));
+}
+
+/**
  * Para listas de escolha e listas curtas que precisam de tudo (fornecedores, categorias, praças, semanas...): pede a página 0
  * com 100 itens, como antes, e só continua pedindo as próximas quando o total passa de 100 (revisão de 23/11, achado B3: o 101º
  * fornecedor sumia de Receber compra). Devolve uma página só, com todos os itens.
@@ -127,7 +148,8 @@ export async function chamarTodasAsPaginas<T = unknown>(
     if (!Array.isArray(mais) || mais.length === 0) break;
     itens.push(...(mais as unknown[]));
   }
-  return { ok: true, dados: { ...p, itens, pagina: 0, tamanho: itens.length } as T };
+  const ordenados = emOrdemDeEscolha(operacao, itens);
+  return { ok: true, dados: { ...p, itens: ordenados, pagina: 0, tamanho: ordenados.length } as T };
 }
 
 export interface EstadoDaBusca<T> {

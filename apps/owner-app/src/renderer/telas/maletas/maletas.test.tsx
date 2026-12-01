@@ -281,6 +281,19 @@ describe('Montagem pelo leitor', () => {
     expect(screen.getByText('Peças na maleta').nextSibling?.textContent).toBe('2');
   });
 
+  it('as peças da maleta ficam pelo código, do menor para o maior', async () => {
+    const m = montar();
+    const u = await comecarMaleta(m);
+    await ler(u, 'b-7');
+    await screen.findByLabelText('Quantidade de Brinco de Argola');
+    await ler(u, '0012');
+    await screen.findByLabelText('Quantidade de Anel Solitário');
+    const quantidades = screen
+      .getAllByLabelText(/^Quantidade de /)
+      .map((campo) => campo.getAttribute('aria-label'));
+    expect(quantidades).toEqual(['Quantidade de Anel Solitário', 'Quantidade de Brinco de Argola']);
+  });
+
   it('código que não existe: "Peça não encontrada", sem cadastrar nada', async () => {
     const m = montar();
     const u = await comecarMaleta(m);

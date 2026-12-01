@@ -27,7 +27,7 @@ public interface UsuarioRepositorio extends JpaRepository<Usuario, UUID> {
             select u from Usuario u
             where u.ativo in :situacoes and (:perfil = '' or u.perfil = :perfil)
               and (lower(u.nome) like :texto or u.login like :texto)
-            order by lower(u.nome), u.id""")
+            order by u.createdAt desc, u.id desc""")
     Page<Usuario> buscar(@Param("texto") String texto, @Param("perfil") String perfil,
             @Param("situacoes") List<Boolean> situacoes, Pageable pagina);
 }

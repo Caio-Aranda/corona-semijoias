@@ -684,6 +684,16 @@ A dona não é da área de tecnologia. **Se ela não consegue usar sozinha, o si
 11. **Estado de conexão em palavras comuns** (app do vendedor): "Sem internet. Suas vendas estão salvas e serão enviadas quando você conectar." Nunca "fila de sincronização".
 12. **Consistência:** mesma posição de botões (Salvar, Cancelar, Voltar) e mesmos nomes em todas as telas. A organização das telas da referência (barra de botões no topo, filtros, abas) é mantida porque a equipe já a conhece.
 
+### Ordem das listas (decisão do responsável, 01/12/2026)
+
+Vale para os dois apps.
+
+- **Lista com código** (representantes, maletas, peças, restrições): o menor código no topo, contando os algarismos como número (2 antes de 10; a maleta "0003" é a 3). Peça sem código vai para o fim, da mais nova para a mais antiga.
+- **Lista sem código** (clientes, fornecedores, categorias, praças, usuários, referências): o último cadastrado no topo.
+- **No Corona Vendas, as clientes** seguem a ordem em que entraram no computador, porque o servidor não manda a data do cadastro.
+- **Caixas de escolha** (escolher um representante, uma categoria, um fornecedor) continuam em ordem alfabética.
+- **Continuam como estavam, porque a ordem serve ao uso:** contas a pagar e a receber (vencimento), débitos da cliente (ordem em que são pagos), extrato do caixa, envios não aceitos (ordem em que aconteceram), relatórios de totais e de ranking.
+
 ### App do vendedor: ainda mais simples
 
 Tela inicial com quatro botões grandes: **Vender**, **Minha maleta**, **Meus clientes**, **Meus números** (vendas, comissão, acerto). A venda é o fluxo mais enxuto do sistema: bipar, escolher o cliente, forma de pagamento, concluir.
@@ -797,6 +807,7 @@ Importação com nome de arquivo inválido, foto duplicada, arquivo corrompido, 
 
 ## 22. Histórico de mudanças
 
+- **v1.42, 01/12/2026:** §19: ordem das listas nos dois apps (código do menor para o maior; sem código, o último cadastrado primeiro).
 - **v1.41, 30/11/2026:** §11: o acesso ao Corona Vendas nasce com o cadastro do representante (com telefone e documento), a senha temporária aparece uma vez, comando `criar-admin` e a dona pode trocar o login de um usuário (issues #323 e #322).
 - **v1.40, 30/11/2026:** §7.1: passar a maleta enviada e sem movimento para outro representante numa operação só (cancela a original e envia uma nova com as mesmas peças); aprovada pelo responsável em 30/11/2026 (ADR-0010, adendo).
 - **v1.39, 30/11/2026:** §23.5: a dona também cadastra a cliente do consignado no Corona Gestão, escolhendo o representante, e depois corrige o cadastro e troca as fotos (edição otimista e auditoria); a cliente chega ao Corona Vendas daquele representante pelo pull (ADR-0016, item 4, adendo de 30/11/2026).

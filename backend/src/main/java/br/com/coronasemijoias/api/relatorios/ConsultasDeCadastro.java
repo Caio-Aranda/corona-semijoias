@@ -197,7 +197,7 @@ public class ConsultasDeCadastro {
                 v.ativo""", """
                 corona.vendedores v
                 LEFT JOIN corona.pracas pr ON pr.id = v.praca_id
-                LEFT JOIN corona.restricoes r ON r.id = v.restricao_id""", "lower(v.nome), v.id", List.of(
+                LEFT JOIN corona.restricoes r ON r.id = v.restricao_id""", "v.codigo, v.id", List.of(
                 contagem(TODOS, "Vendedores", null),
                 contagem("ativos", "Ativos", "v.ativo"),
                 contagem("inativos", "Inativos", "NOT v.ativo"),
@@ -230,7 +230,7 @@ public class ConsultasDeCadastro {
                 pr.nome AS praca, c.data_nascimento, c.ativo, c.created_at""", """
                 corona.clientes c
                 LEFT JOIN corona.vendedores v ON v.id = c.vendedor_responsavel_id
-                LEFT JOIN corona.pracas pr ON pr.id = v.praca_id""", "lower(c.nome), c.id", List.of(
+                LEFT JOIN corona.pracas pr ON pr.id = v.praca_id""", "c.created_at DESC, c.id DESC", List.of(
                 contagem(TODOS, "Clientes", null),
                 contagem("com-vendedor", "Com vendedor responsável", "c.vendedor_responsavel_id IS NOT NULL"),
                 contagem("sem-vendedor", "Sem vendedor responsável", "c.vendedor_responsavel_id IS NULL")));
@@ -258,7 +258,7 @@ public class ConsultasDeCadastro {
         Consulta c = new Consulta("""
                 f.id, f.razao_social, f.cnpj, f.contato_nome, f.telefone, f.endereco_cidade, f.endereco_uf,
                 (SELECT count(*) FROM corona.produtos p WHERE p.fornecedor_id = f.id AND p.deleted_at IS NULL
-                   AND p.ativo) AS produtos_ativos, f.ativo""", "corona.fornecedores f", "lower(f.razao_social), f.id", List.of(
+                   AND p.ativo) AS produtos_ativos, f.ativo""", "corona.fornecedores f", "f.created_at DESC, f.id DESC", List.of(
                 contagem(TODOS, "Fornecedores", null),
                 contagem("com-produtos", "Com produtos ativos", comProdutos),
                 contagem("sem-produtos", "Sem produtos ativos", "NOT " + comProdutos)));
@@ -279,6 +279,10 @@ public class ConsultasDeCadastro {
     private static final String CODIGO_PRINCIPAL = """
             (SELECT c.codigo FROM corona.produto_codigos c WHERE c.produto_id = p.id AND c.deleted_at IS NULL
              ORDER BY c.principal DESC, c.created_at LIMIT 1)""";
+
+    /** Pelo código principal, em ordem numérica; sem código, a última cadastrada primeiro. */
+    private static final String ORDEM_DAS_PECAS = CODIGO_PRINCIPAL
+            + " COLLATE corona.codigo_natural NULLS LAST, p.created_at DESC, p.id";
 
     private static final String BUSCA_DE_PRODUTO = """
             (lower(p.nome) LIKE :texto OR lower(coalesce(p.referencia, '')) LIKE :texto
@@ -326,7 +330,7 @@ public class ConsultasDeCadastro {
                 JOIN corona.categorias cat ON cat.id = p.categoria_id
                 LEFT JOIN corona.fornecedores forn ON forn.id = p.fornecedor_id
                 LEFT JOIN corona.produtos_custos pc ON pc.produto_id = p.id""",
-                "lower(p.nome), p.id", List.of(
+                ORDEM_DAS_PECAS, List.of(
                         contagem(TODOS, "Produtos", null),
                         contagem("ativos", "Ativos", "p.ativo"),
                         contagem("inativos", "Inativos", "NOT p.ativo"),
@@ -361,7 +365,7 @@ public class ConsultasDeCadastro {
                 """ + doFornecedor + " AS tem_codigo_do_fornecedor", """
                 corona.produtos p
                 JOIN corona.categorias cat ON cat.id = p.categoria_id
-                LEFT JOIN corona.fornecedores forn ON forn.id = p.fornecedor_id""", "lower(p.nome), p.id", List.of(
+                LEFT JOIN corona.fornecedores forn ON forn.id = p.fornecedor_id""", ORDEM_DAS_PECAS, List.of(
                 contagem(TODOS, "Produtos sem código de barras", null),
                 contagem("com-codigo-do-fornecedor", "Com código do fornecedor", doFornecedor),
                 contagem("so-codigo-da-loja", "Só com código da loja", "NOT " + doFornecedor)));

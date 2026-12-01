@@ -55,7 +55,7 @@ public class ServicoDeDocumentos {
     @Transactional(readOnly = true)
     public List<DocumentoDoVendedor.Resposta> listar(UUID vendedorId) {
         vendedores.obter(vendedorId);
-        return documentos.findByVendedorIdAndDeletedAtIsNullOrderByCreatedAtAscIdAsc(vendedorId).stream()
+        return documentos.findByVendedorIdAndDeletedAtIsNullOrderByCreatedAtDescIdDesc(vendedorId).stream()
                 .map(DocumentoDoVendedor::resposta).toList();
     }
 
