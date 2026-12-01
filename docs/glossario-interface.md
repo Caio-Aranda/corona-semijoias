@@ -45,6 +45,7 @@ Em 09/11/2026 o responsável resolveu as dúvidas que estavam abertas neste glos
 | código da loja | `produto_codigos`, tipo `LOJA` (COD) | O código que a loja imprime na própria etiqueta. Sequencial, interno. |
 | código do fornecedor | `produto_codigos`, tipo `FORNECEDOR` (COD Fábrica) | O código que o fornecedor deu à peça (letras e números). Pode haver o mesmo em fornecedores diferentes: a tela avisa e a dona decide. |
 | ler o código | bipar | O leitor "digita" o código. Na tela, sempre "ler o código" ("Leia o código de novo"). |
+| acrescentar o código a uma peça | `produto_codigos` | No Corona Gestão, quando o leitor lê um código que não é de nenhuma peça: o botão **Acrescentar este código a uma peça** leva a procurar a peça, confirmar ("Sim, acrescentar") e gravar o código como mais um dela. Na tela, "acrescentar", nunca "agregar" (em espanhol, "agregar"). |
 | Corona Gestão | app da dona (`owner-app`) | Nome do aplicativo da dona. Ícone diferente do Corona Vendas (§18). |
 | Corona Vendas | app do vendedor (`seller-app`) | Nome do aplicativo do vendedor. Ícone diferente do Corona Gestão (§18). |
 | praça | `pracas` | Região ou rota atendida pelo vendedor. |
@@ -1512,6 +1513,7 @@ Espanhol simples, de loja, no tom de `docs/perguntas-para-a-dona.md` (tratamento
 | receber (dinheiro do cliente) | cobrar |
 | conferir a maleta | controlar la maleta |
 | ler o código | leer el código |
+| acrescentar o código a uma peça | agregar el código a una pieza |
 | estornar | anular |
 | devolução | devolución |
 | troca | cambio |
