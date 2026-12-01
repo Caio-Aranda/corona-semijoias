@@ -153,7 +153,8 @@ public class ImportacaoDeFotos {
                 SELECT p.id, p.nome,
                        (SELECT c.codigo FROM corona.produto_codigos c
                         WHERE c.produto_id = p.id AND c.deleted_at IS NULL ORDER BY c.principal DESC, c.created_at LIMIT 1) AS codigo
-                """ + filtro + " ORDER BY lower(p.nome), p.id LIMIT " + LIMITE_DA_LISTA_DE_SEM_FOTO, p,
+                """ + filtro + " ORDER BY (SELECT k.codigo FROM corona.produto_codigos k WHERE k.produto_id = p.id AND k.deleted_at IS NULL"
+                + " ORDER BY k.principal DESC, k.created_at LIMIT 1) COLLATE corona.codigo_natural NULLS LAST, p.created_at DESC, p.id LIMIT " + LIMITE_DA_LISTA_DE_SEM_FOTO, p,
                 (rs, n) -> new ProdutoSemFoto(rs.getObject("id", UUID.class), rs.getString("nome"), rs.getString("codigo")));
         return new ProdutosSemFoto(total == null ? 0 : total, itens);
     }

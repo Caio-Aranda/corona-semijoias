@@ -74,7 +74,8 @@ const textoDe = (v: unknown): string =>
 async function carregarListas(ponte: PonteDoCorona) {
   const filtro = { situacao: 'TODOS' };
   const [semanas, vendedores, pracas] = await Promise.all([
-    chamarTodasAsPaginas<unknown>(ponte, 'semanas.listar', filtro),
+    // Semana não tem ativo/inativo: com "situacao" o pedido é recusado.
+    chamarTodasAsPaginas<unknown>(ponte, 'semanas.listar'),
     chamar<unknown>(ponte, 'vendedores.escolha'),
     chamarTodasAsPaginas<unknown>(ponte, 'pracas.listar', filtro),
   ]);

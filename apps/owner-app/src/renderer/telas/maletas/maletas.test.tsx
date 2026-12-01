@@ -281,6 +281,19 @@ describe('Montagem pelo leitor', () => {
     expect(screen.getByText('Peças na maleta').nextSibling?.textContent).toBe('2');
   });
 
+  it('as peças da maleta ficam pelo código, do menor para o maior', async () => {
+    const m = montar();
+    const u = await comecarMaleta(m);
+    await ler(u, 'b-7');
+    await screen.findByLabelText('Quantidade de Brinco de Argola');
+    await ler(u, '0012');
+    await screen.findByLabelText('Quantidade de Anel Solitário');
+    const quantidades = screen
+      .getAllByLabelText(/^Quantidade de /)
+      .map((campo) => campo.getAttribute('aria-label'));
+    expect(quantidades).toEqual(['Quantidade de Anel Solitário', 'Quantidade de Brinco de Argola']);
+  });
+
   it('código que não existe: "Peça não encontrada", sem cadastrar nada', async () => {
     const m = montar();
     const u = await comecarMaleta(m);
@@ -363,6 +376,29 @@ describe('Montagem pelo leitor', () => {
     expect(within(limite).getByText('Já está com ele').nextSibling?.textContent).toBe('R$ 200,00');
     expect(within(limite).getByText('Esta maleta').nextSibling?.textContent).toBe('R$ 70,00');
     expect(within(limite).getByText('Sobra').nextSibling?.textContent).toBe('R$ 230,00');
+  });
+
+  it('ao passar do limite, o aviso aparece no alto da tela e junto de "Enviar maleta"', async () => {
+    const m = montar({
+      'maletas.emAberto': () => ({
+        ok: true,
+        dados: { limite: 250, valorEmAberto: 200, limiteRestante: 50, maletas: [] },
+      }),
+    });
+    const u = await comecarMaleta(m);
+    await ler(u, '0012');
+    await screen.findByText('Anel Solitário entrou na maleta.');
+    const avisos = await screen.findAllByText(/Esta maleta passa do limite em R\$ 20,00\./);
+    expect(avisos).toHaveLength(2);
+    const [alto, embaixo] = avisos as [HTMLElement, HTMLElement];
+    const antes = Node.DOCUMENT_POSITION_FOLLOWING;
+    const leitor = screen.getByLabelText('Código da peça ou nome');
+    expect(alto.compareDocumentPosition(leitor) & antes).toBeTruthy();
+    const limite = screen.getByRole('region', { name: 'Limite do representante' });
+    expect(limite.compareDocumentPosition(embaixo) & antes).toBeTruthy();
+    const enviar = screen.getByRole('button', { name: 'Enviar maleta' });
+    expect(embaixo.compareDocumentPosition(enviar) & antes).toBeTruthy();
+    expect(limite).not.toContainElement(embaixo);
   });
 
   it('representante com "Sem limite" marcado não mostra sobra', async () => {

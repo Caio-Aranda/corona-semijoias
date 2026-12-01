@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.com.coronasemijoias.api.estoque.ServicoDeEstoque;
+import br.com.coronasemijoias.api.remessas.ServicoDePassarMaleta;
 import br.com.coronasemijoias.api.remessas.ServicoDeRemessas;
 import br.com.coronasemijoias.api.testes.TesteDeIntegracao;
 import br.com.coronasemijoias.api.testes.UsuariosDeTeste;
@@ -68,6 +69,9 @@ class PullDoVendedorTest extends TesteDeIntegracao {
 
     @Autowired
     ServicoDeVendas vendas;
+
+    @Autowired
+    ServicoDePassarMaleta passagem;
 
     private CenarioDeSync cenario() {
         return new CenarioDeSync(jdbc, usuarios, estoque, remessas, conferencias, vendas);
@@ -335,6 +339,40 @@ class PullDoVendedorTest extends TesteDeIntegracao {
         assertThat(venda.get("vendedor_id").asString()).isEqualTo(a.vendedorId().toString());
         // A peça é dos dois (esteve nas duas maletas): chega para A uma vez só.
         assertThat(copia.tem("produtos", peca)).isTrue();
+    }
+
+    @Test
+    void maletaPassadaChegaCanceladaAoAntigoENovaAoOutroRepresentante() throws Exception {
+        CenarioDeSync c = cenario();
+        UsuarioDeTeste antigo = usuarios.criarVendedor();
+        UsuarioDeTeste novo = usuarios.criarVendedor();
+        RequestPostProcessor doAntigo = como(antigo);
+        RequestPostProcessor doNovo = como(novo);
+        UUID peca = c.peca(new BigDecimal("40.00"), 10);
+        UUID original = c.maleta(antigo, Map.of(peca, 3));
+        Copia copiaAntiga = new Copia();
+        Copia copiaNova = new Copia();
+        receberTudo(doAntigo, copiaAntiga, 50, 2);
+        receberTudo(doNovo, copiaNova, 50, 2);
+        assertThat(copiaAntiga.linha("remessas", original).get("campos").get("status").asString()).isEqualTo("ENVIADA");
+        assertThat(copiaNova.tem("remessas", original)).isFalse();
+
+        UUID nova = UUID.randomUUID();
+        passagem.passar(original, nova, novo.vendedorId(), null, c.dona());
+        receberTudo(doAntigo, copiaAntiga, 3, 2);
+        receberTudo(doNovo, copiaNova, 3, 2);
+
+        assertThat(copiaAntiga.linha("remessas", original).get("campos").get("status").asString()).isEqualTo("CANCELADA");
+        assertThat(copiaAntiga.tem("remessas", nova)).isFalse();
+        assertThat(copiaNova.tem("remessas", original)).isFalse();
+        JsonNode maleta = copiaNova.linha("remessas", nova).get("campos");
+        assertThat(maleta.get("status").asString()).isEqualTo("ENVIADA");
+        assertThat(maleta.get("total_pecas").asInt()).isEqualTo(3);
+        // De onde a maleta veio é assunto só da dona.
+        assertThat(maleta.has("passada_de_id")).isFalse();
+        assertThat(copiaNova.tabelas.get("itens_remessa").values())
+                .singleElement().satisfies(i -> assertThat(i.get("campos").get("remessa_id").asString()).isEqualTo(nova.toString()));
+        assertThat(copiaNova.tem("produtos", peca)).isTrue();
     }
 
     // --- a rota ---

@@ -278,6 +278,13 @@
   border-radius: var(--raio-2);
 }
 
+.gestao-janela-senha {
+  width: 100%;
+  max-width: 480px;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
 .gestao-senha__valor {
   margin: 0;
   font:
@@ -835,4 +842,42 @@ dl.gestao-totais {
 }
 .gestao-escolha .cs-campo {
   margin: var(--espaco-2) 0 0;
+}
+
+/* Tabelas na janela da loja, 1366 x 768 (Revisão 2, item 3.2). Se ainda assim a tabela rolar para o lado, os botões da
+   linha continuam à vista, presos à direita. */
+.gestao-tela .cs-tabela .cs-acoes {
+  position: sticky;
+  right: 0;
+  background: var(--cor-fundo-suave);
+  box-shadow: inset 1px 0 0 var(--cor-borda);
+}
+
+/* Dentro de um cartão branco, a coluna presa acompanha o fundo do cartão. */
+.gestao-tela
+  :is(.gestao-cartao, .gestao-formulario, .gestao-painel__cartao)
+  .cs-tabela
+  td.cs-acoes {
+  background: var(--cor-fundo);
+}
+
+/* Só em janela estreita; em monitor grande a tabela continua como antes. Nada é escondido: menos respiro entre as
+   colunas, cabeçalho menor e o Real do mesmo tamanho do resto da linha (Dólar e Guarani continuam embaixo). */
+@media (max-width: 1440px) {
+  .gestao-tela .cs-tabela th,
+  .gestao-tela .cs-tabela td {
+    padding-left: 0.375rem;
+    padding-right: 0.375rem;
+  }
+  .gestao-tela .cs-tabela th {
+    font-size: var(--texto-pequeno);
+  }
+  .gestao-tela .cs-tabela .cs-valor__real {
+    font-size: var(--texto-base);
+  }
+  .gestao-tela .cs-tabela td .cs-botao {
+    padding-left: var(--espaco-3);
+    padding-right: var(--espaco-3);
+    white-space: normal;
+  }
 }

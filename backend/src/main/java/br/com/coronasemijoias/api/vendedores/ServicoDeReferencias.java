@@ -29,7 +29,7 @@ public class ServicoDeReferencias {
     @Transactional(readOnly = true)
     public List<ReferenciaDoVendedor.Resposta> listar(UUID vendedorId) {
         vendedores.obter(vendedorId);
-        return referencias.findByVendedorIdAndDeletedAtIsNullOrderByCreatedAtAscIdAsc(vendedorId).stream()
+        return referencias.findByVendedorIdAndDeletedAtIsNullOrderByCreatedAtDescIdDesc(vendedorId).stream()
                 .map(ReferenciaDoVendedor::resposta).toList();
     }
 

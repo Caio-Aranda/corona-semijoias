@@ -1,5 +1,6 @@
 package br.com.coronasemijoias.api;
 
+import br.com.coronasemijoias.api.usuarios.ComandoCriarAdministrador;
 import br.com.coronasemijoias.api.usuarios.ComandoRedefinirSenhaDeAdministrador;
 import java.io.Console;
 import java.util.TimeZone;
@@ -17,6 +18,10 @@ public class CoronaApiApplication {
         if (ComandoRedefinirSenhaDeAdministrador.ehEste(args)) {
             // Comando do servidor (ADR-0004, item 8): roda e sai, sem abrir a porta da API.
             System.exit(ComandoRedefinirSenhaDeAdministrador.rodar(args, System.out, CoronaApiApplication::perguntarLogin));
+        }
+        if (ComandoCriarAdministrador.ehEste(args)) {
+            // Comando do servidor: cria uma conta de dono, mostra a senha uma vez e sai, sem abrir a porta.
+            System.exit(ComandoCriarAdministrador.rodar(args, System.out));
         }
         SpringApplication.run(CoronaApiApplication.class, args);
     }

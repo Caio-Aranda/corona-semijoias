@@ -8,10 +8,15 @@ import org.springframework.data.repository.query.Param;
 
 interface RepositorioDeRestricoes extends RepositorioDeCadastro<Restricao> {
 
-    @Query("""
-            select r from Restricao r
-            where r.deletedAt is null and r.ativo in :situacoes
+    @Query(value = """
+            select r.* from corona.restricoes r
+            where r.deleted_at is null and r.ativo in (:situacoes)
               and (lower(r.codigo) like :texto or lower(r.descricao) like :texto)
-            order by lower(r.codigo), r.id""")
+            order by r.codigo collate corona.codigo_natural, r.id""",
+            countQuery = """
+            select count(*) from corona.restricoes r
+            where r.deleted_at is null and r.ativo in (:situacoes)
+              and (lower(r.codigo) like :texto or lower(r.descricao) like :texto)""",
+            nativeQuery = true)
     Page<Restricao> buscar(@Param("texto") String texto, @Param("situacoes") List<Boolean> situacoes, Pageable pagina);
 }

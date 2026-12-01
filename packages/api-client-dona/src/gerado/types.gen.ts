@@ -30,6 +30,21 @@ export type AcertoLido = {
     vdGuarani?: number;
 };
 
+export type AcessoCriado = {
+    login?: string;
+    senhaTemporaria?: string;
+    venceEm?: string;
+};
+
+export type AcessoDaFicha = {
+    ativo?: boolean;
+    existe?: boolean;
+    login?: string;
+    senhaTemporariaVenceEm?: string;
+    trocaDeSenhaObrigatoria?: boolean;
+    usuarioId?: string;
+};
+
 export type AlertaLido = {
     criadoEm?: string;
     detalhe?: string;
@@ -265,6 +280,11 @@ export type CategoriasDoCaixaDaDonaControllerCategoria = {
     nome?: string;
     sistema?: boolean;
     tipo?: string;
+};
+
+export type ClienteRegistrada = {
+    id?: string;
+    version?: number;
 };
 
 export type ClientesDaDonaControllerPedido = {
@@ -772,6 +792,27 @@ export type ConversaoResposta = {
     valorEmReais?: string;
 };
 
+export type CorrecaoDaCliente = {
+    comissaoPercentual?: string;
+    comoConheceu?: string;
+    documento?: string;
+    documentoTipo?: string;
+    enderecoBairro?: string;
+    enderecoCep?: string;
+    enderecoCidade?: string;
+    enderecoComplemento?: string;
+    enderecoLogradouro?: string;
+    enderecoNumero?: string;
+    enderecoUf?: string;
+    indicadoPorClienteId?: string;
+    indicadoPorNome?: string;
+    nome?: string;
+    observacoes?: string;
+    telefone?: string;
+    version?: number;
+    whatsapp?: string;
+};
+
 export type CotacaoDaNota = {
     data?: string;
     dolar?: string;
@@ -928,6 +969,12 @@ export type Devolucao = {
 
 export type DevolucoesDaDonaControllerPedidoDeRevisao = {
     observacao?: string;
+};
+
+export type DoRepresentante = {
+    documento?: string;
+    id?: string;
+    nome?: string;
 };
 
 export type DocumentoDoVendedorResposta = {
@@ -1246,35 +1293,7 @@ export type ItemFechado = {
     remessaId?: string;
 };
 
-export type JsonNode = {
-    array?: boolean;
-    bigDecimal?: boolean;
-    bigInteger?: boolean;
-    binary?: boolean;
-    boolean?: boolean;
-    container?: boolean;
-    double?: boolean;
-    embeddedValue?: boolean;
-    empty?: boolean;
-    float?: boolean;
-    floatingPointNumber?: boolean;
-    int?: boolean;
-    integralNumber?: boolean;
-    long?: boolean;
-    missingNode?: boolean;
-    nodeType?: 'ARRAY' | 'BINARY' | 'BOOLEAN' | 'MISSING' | 'NULL' | 'NUMBER' | 'OBJECT' | 'POJO' | 'STRING';
-    null?: boolean;
-    number?: boolean;
-    object?: boolean;
-    pojo?: boolean;
-    short?: boolean;
-    string?: boolean;
-    /**
-     * @deprecated
-     */
-    textual?: boolean;
-    valueNode?: boolean;
-};
+export type JsonNode = unknown;
 
 export type LeituraDaDona = {
     dispositivoId?: string;
@@ -2096,6 +2115,10 @@ export type LinhaSemCodigoDeBarras = {
     temCodigoDoFornecedor?: boolean;
 };
 
+export type LoginSugerido = {
+    login?: string;
+};
+
 export type MaletaDaDonaControllerPedidoDaLinha = {
     id?: string;
     produtoId?: string;
@@ -2172,10 +2195,12 @@ export type NotaDeRemessa = {
 export type NotaDeRemessaControllerItemDaNota = {
     codigo?: string;
     nome?: string;
+    precoEmGuarani?: string;
     precoRemessa?: string;
     produtoId?: string;
     quantidade?: number;
     subtotal?: string;
+    subtotalEmGuarani?: string;
     tamTon?: string;
 };
 
@@ -2204,6 +2229,31 @@ export type NotaResumo = {
     valorDx?: string;
     vdGuarani?: number;
     vendedorId?: string;
+};
+
+export type NovaClienteDaDona = {
+    comissaoPercentual?: string;
+    comoConheceu?: string;
+    documento?: string;
+    documentoTipo?: string;
+    enderecoBairro?: string;
+    enderecoCep?: string;
+    enderecoCidade?: string;
+    enderecoComplemento?: string;
+    enderecoLogradouro?: string;
+    enderecoNumero?: string;
+    enderecoUf?: string;
+    foto?: string;
+    fotoDocumentoFrente?: string;
+    fotoDocumentoVerso?: string;
+    id?: string;
+    indicadoPorClienteId?: string;
+    indicadoPorNome?: string;
+    nome?: string;
+    observacoes?: string;
+    telefone?: string;
+    vendedorId?: string;
+    whatsapp?: string;
 };
 
 export type NovaCotacaoPedido = {
@@ -2631,6 +2681,12 @@ export type PedidoDeNome = {
     nome?: string;
 };
 
+export type PedidoDePassar = {
+    motivo?: string;
+    novaRemessaId?: string;
+    vendedorId?: string;
+};
+
 export type PedidoDePrevia = {
     nomes?: Array<string>;
 };
@@ -2667,6 +2723,11 @@ export type PedidoDeSituacao = {
 export type PedidoDeTransferencia = {
     id?: string;
     vendedorId?: string;
+};
+
+export type PedidoDeTrocaDeLogin = {
+    login: string;
+    version: number;
 };
 
 export type PedidoDeTrocaDeSenha = {
@@ -3556,6 +3617,11 @@ export type RespostaDaNaoAjustada = {
     produtoId?: string;
 };
 
+export type RespostaDaOrigem = {
+    codigo?: string;
+    id?: string;
+};
+
 export type RespostaDaRemessa = {
     avisos?: Array<string>;
     codigo?: string;
@@ -3563,6 +3629,7 @@ export type RespostaDaRemessa = {
     enviadaEm?: string;
     id?: string;
     itens?: Array<RemessasDaDonaControllerRespostaDoItem>;
+    passadaPara?: RespostaDoDestino;
     pracaId?: string;
     pracaNome?: string;
     semanaId?: string;
@@ -3571,6 +3638,7 @@ export type RespostaDaRemessa = {
     tipo?: string;
     totalPecas?: number;
     totalValor?: string;
+    vemDaMaleta?: RespostaDaOrigem;
     vendedorId?: string;
     vendedorNome?: string;
     version?: number;
@@ -3596,6 +3664,12 @@ export type RespostaDoAbaixoDoMinimo = {
     produto?: RespostaDoProduto;
     saldo?: number;
     vendedoresEmMaletas?: Array<PecasEmMaletasDoVendedor>;
+};
+
+export type RespostaDoDestino = {
+    codigo?: string;
+    id?: string;
+    vendedorNome?: string;
 };
 
 export type RespostaDoEmAberto = {
@@ -3984,6 +4058,7 @@ export type VendedoresDaDonaControllerPedido = {
     estrangeiro?: boolean;
     facebook?: string;
     limiteConsignacao?: string;
+    loginDoAcesso?: string;
     naturalidade?: string;
     nome: string;
     outrasMidias?: string;
@@ -4000,6 +4075,7 @@ export type VendedoresDaDonaControllerPedido = {
 };
 
 export type VendedoresDaDonaControllerResposta = {
+    acesso?: AcessoCriado;
     ativo?: boolean;
     cadastradoPor?: string;
     codigo?: number;
@@ -5293,6 +5369,59 @@ export type MarcarAlertaDoConsignadoComoVistoResponses = {
 
 export type MarcarAlertaDoConsignadoComoVistoResponse = MarcarAlertaDoConsignadoComoVistoResponses[keyof MarcarAlertaDoConsignadoComoVistoResponses];
 
+export type RegistrarClienteDoConsignadoData = {
+    body: NovaClienteDaDona;
+    path?: never;
+    query?: never;
+    url: '/api/dona/consignado/clientes';
+};
+
+export type RegistrarClienteDoConsignadoResponses = {
+    /**
+     * OK
+     */
+    200: ClienteRegistrada;
+};
+
+export type RegistrarClienteDoConsignadoResponse = RegistrarClienteDoConsignadoResponses[keyof RegistrarClienteDoConsignadoResponses];
+
+export type CorrigirClienteDoConsignadoData = {
+    body: CorrecaoDaCliente;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/dona/consignado/clientes/{id}';
+};
+
+export type CorrigirClienteDoConsignadoResponses = {
+    /**
+     * OK
+     */
+    200: ClienteRegistrada;
+};
+
+export type CorrigirClienteDoConsignadoResponse = CorrigirClienteDoConsignadoResponses[keyof CorrigirClienteDoConsignadoResponses];
+
+export type TrocarFotoDaClienteDoConsignadoData = {
+    body: string;
+    path: {
+        id: string;
+        tipo: string;
+    };
+    query?: never;
+    url: '/api/dona/consignado/clientes/{id}/fotos/{tipo}';
+};
+
+export type TrocarFotoDaClienteDoConsignadoResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type TrocarFotoDaClienteDoConsignadoResponse = TrocarFotoDaClienteDoConsignadoResponses[keyof TrocarFotoDaClienteDoConsignadoResponses];
+
 export type ConferirConsignadoData = {
     body?: never;
     path?: never;
@@ -5308,6 +5437,24 @@ export type ConferirConsignadoResponses = {
 };
 
 export type ConferirConsignadoResponse = ConferirConsignadoResponses[keyof ConferirConsignadoResponses];
+
+export type ListarClientesDoRepresentanteData = {
+    body?: never;
+    path: {
+        vendedorId: string;
+    };
+    query?: never;
+    url: '/api/dona/consignado/representantes/{vendedorId}/clientes';
+};
+
+export type ListarClientesDoRepresentanteResponses = {
+    /**
+     * OK
+     */
+    200: Array<DoRepresentante>;
+};
+
+export type ListarClientesDoRepresentanteResponse = ListarClientesDoRepresentanteResponses[keyof ListarClientesDoRepresentanteResponses];
 
 export type ListarContasAPagarData = {
     body?: never;
@@ -8742,6 +8889,24 @@ export type NotaDaRemessaResponses = {
 
 export type NotaDaRemessaResponse = NotaDaRemessaResponses[keyof NotaDaRemessaResponses];
 
+export type PassarMaletaData = {
+    body: PedidoDePassar;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/dona/remessas/{id}/passar';
+};
+
+export type PassarMaletaResponses = {
+    /**
+     * OK
+     */
+    200: RespostaDaRemessa;
+};
+
+export type PassarMaletaResponse = PassarMaletaResponses[keyof PassarMaletaResponses];
+
 export type Listar4Data = {
     body?: never;
     path?: never;
@@ -9200,6 +9365,24 @@ export type DesativarResponses = {
 
 export type DesativarResponse = DesativarResponses[keyof DesativarResponses];
 
+export type TrocarLoginData = {
+    body: PedidoDeTrocaDeLogin;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/dona/usuarios/{id}/login';
+};
+
+export type TrocarLoginResponses = {
+    /**
+     * OK
+     */
+    200: UsuariosDaDonaControllerResposta;
+};
+
+export type TrocarLoginResponse = TrocarLoginResponses[keyof TrocarLoginResponses];
+
 export type Reativar1Data = {
     body?: never;
     path: {
@@ -9309,6 +9492,24 @@ export type CriarResponses = {
 
 export type CriarResponse = CriarResponses[keyof CriarResponses];
 
+export type LoginSugeridoDoAcessoData = {
+    body?: never;
+    path?: never;
+    query?: {
+        nome?: string;
+    };
+    url: '/api/dona/vendedores/login-sugerido';
+};
+
+export type LoginSugeridoDoAcessoResponses = {
+    /**
+     * OK
+     */
+    200: LoginSugerido;
+};
+
+export type LoginSugeridoDoAcessoResponse = LoginSugeridoDoAcessoResponses[keyof LoginSugeridoDoAcessoResponses];
+
 export type ExcluirData = {
     body?: never;
     path: {
@@ -9360,6 +9561,24 @@ export type EditarResponses = {
 };
 
 export type EditarResponse = EditarResponses[keyof EditarResponses];
+
+export type AcessoDoRepresentanteData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/dona/vendedores/{id}/acesso';
+};
+
+export type AcessoDoRepresentanteResponses = {
+    /**
+     * OK
+     */
+    200: AcessoDaFicha;
+};
+
+export type AcessoDoRepresentanteResponse = AcessoDoRepresentanteResponses[keyof AcessoDoRepresentanteResponses];
 
 export type VerConjugeData = {
     body?: never;

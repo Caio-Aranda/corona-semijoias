@@ -40,9 +40,10 @@ export function LancarNoCaixa({
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const trava = useRef(false);
 
-  const categorias = lerCategorias(categoriasBrutas).filter(
-    (c) => c.ativa && !c.sistema && c.tipo === tipo,
-  );
+  // Caixa de escolha: pelo nome (a tela de categorias é que mostra a última criada primeiro).
+  const categorias = lerCategorias(categoriasBrutas)
+    .filter((c) => c.ativa && !c.sistema && c.tipo === tipo)
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const semDescricao = descricao.trim() === '';
 
   async function lancar() {

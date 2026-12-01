@@ -490,6 +490,9 @@ class RelatoriosDeMaletaTest extends TesteDeIntegracao {
             assertThat(item.get("codigo").asString()).startsWith("R-");
             assertThat(dec(item.get("subtotal"))).isEqualByComparingTo(dec(item.get("precoRemessa")).multiply(BigDecimal.valueOf(item.get("quantidade").asInt())));
             assertThat(dec(item.get("precoRemessa"))).isIn(dec("50.00"), dec("30.00"));
+            // Cada peça também em Guaraní, pela cotação do dia do envio (só para mostrar; a cotação do cenário é Gs. 1.000).
+            assertThat(dec(item.get("precoEmGuarani"))).isEqualByComparingTo(dec(item.get("precoRemessa")).multiply(dec("1000")));
+            assertThat(dec(item.get("subtotalEmGuarani"))).isEqualByComparingTo(dec(item.get("subtotal")).multiply(dec("1000")));
         }
         // O Tam./Ton. do produto sai na nota (pendência do teste 9.10); peça sem Tam./Ton. vem vazia.
         long comTamTon = 0;
@@ -529,6 +532,8 @@ class RelatoriosDeMaletaTest extends TesteDeIntegracao {
         UUID r = enviada(Instant.parse("1990-01-10T12:00:00Z"), v, semana(), null, "NOVA", p, 1);
         JsonNode n = corpoDe(mvc.perform(get(REMESSAS + "/" + r + "/nota").with(usuarios.comoDona())).andExpect(status().isOk()));
         assertThat(n.get("cotacao").isNull()).isTrue();
+        assertThat(n.get("itens").get(0).get("precoEmGuarani").isNull()).isTrue();
+        assertThat(n.get("itens").get(0).get("subtotalEmGuarani").isNull()).isTrue();
         JsonNode linha = relatorio("remessas", "vendedorId", v.toString()).get("itens").get(0);
         assertThat(linha.get("valorEmDolar").isNull()).isTrue();
         assertThat(linha.get("valorEmGuarani").isNull()).isTrue();

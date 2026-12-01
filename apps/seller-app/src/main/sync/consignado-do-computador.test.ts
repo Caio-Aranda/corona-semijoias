@@ -1346,3 +1346,57 @@ describe('a comissão pela meta e os dias do retorno (Corona Vendas 1.3.0; §23.
     expect(nota(n).acerto?.comissaoPercentual).toBe('40.00');
   });
 });
+
+describe('ordem das listas (pedido de 01/12/2026)', () => {
+  function numerarAsMaletas(): void {
+    b.db.prepare("UPDATE remessas SET codigo = '0002' WHERE id = ?").run(maleta);
+    b.db.prepare("UPDATE remessas SET codigo = '0010' WHERE id = ?").run(outraMaleta);
+  }
+
+  it('clientes: o último cadastrado vem primeiro, e alterar um antigo não muda o lugar', () => {
+    const novo = (id: string, nome: string, version = 1) =>
+      aplicarLote(
+        b.db,
+        [
+          {
+            tabela: 'clientes',
+            id,
+            version,
+            deletedAt: null,
+            campos: { nome, vendedor_responsavel_id: idDeTeste(9) },
+          },
+        ],
+        { cursor: `c-${nome}` },
+      );
+    const zilda = idDeTeste(3);
+    novo(zilda, 'Zilda');
+    novo(idDeTeste(3), 'Bia');
+    novo(cliente, 'Vendedora Ana Maria', 2);
+    const lista = chamar<{ nome: string }[]>({ operacao: 'consignado.clientes', busca: '' });
+    expect(lista.map((c) => c.nome)).toEqual(['Bia', 'Zilda', 'Vendedora Ana Maria']);
+  });
+
+  it('maletas pelo código, do menor para o maior, e as peças também pelo código', () => {
+    numerarAsMaletas();
+    const trocar = b.db.prepare('UPDATE produto_codigos SET codigo = ? WHERE produto_id = ?');
+    trocar.run('A-10', produto.A);
+    trocar.run('A-2', produto.B);
+    const lista = chamar<MaletaDoConsignado[]>({ operacao: 'consignado.maletas' });
+    expect(lista.map((m) => m.codigo)).toEqual(['0002', '0010']);
+    expect(lista[0]?.pecas.map((p) => p.codigo)).toEqual(['A-2', 'A-10', 'C-1', 'D-1']);
+    const emPedido = chamar<PedidoEmMontagem>({ operacao: 'consignado.pedidoVer' });
+    expect(emPedido.maletas.map((m) => m.codigo)).toEqual(['0002', '0010']);
+  });
+
+  it('novo pedido e nota mostram as peças pelo código', () => {
+    chamar({ operacao: 'consignado.semanaNova', id: idDeTeste(10), numero: 64 });
+    chamar({ operacao: 'consignado.pedidoDefinir', clienteId: cliente, remessaId: maleta });
+    chamar({ operacao: 'consignado.pedidoBipar', codigo: 'C-1' });
+    chamar({ operacao: 'consignado.pedidoBipar', codigo: 'A-1' });
+    const montando = chamar<PedidoEmMontagem>({ operacao: 'consignado.pedidoVer' });
+    expect(montando.itens.map((i) => i.codigo)).toEqual(['A-1', 'C-1']);
+    const id = idDeTeste(6);
+    chamar({ operacao: 'consignado.pedidoFinalizar', id });
+    expect(nota(id).linhas.map((l) => l.codigo)).toEqual(['A-1', 'C-1']);
+  });
+});

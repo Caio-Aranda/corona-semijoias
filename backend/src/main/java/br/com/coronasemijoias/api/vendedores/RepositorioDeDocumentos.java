@@ -6,5 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 interface RepositorioDeDocumentos extends JpaRepository<DocumentoDoVendedor, UUID> {
 
-    List<DocumentoDoVendedor> findByVendedorIdAndDeletedAtIsNullOrderByCreatedAtAscIdAsc(UUID vendedorId);
+    List<DocumentoDoVendedor> findByVendedorIdAndDeletedAtIsNullOrderByCreatedAtDescIdDesc(UUID vendedorId);
 }

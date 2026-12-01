@@ -23,3 +23,14 @@ export function mensagemDaApi(r: {
   }
   return r.mensagem;
 }
+
+/** Textos de campo que o servidor manda em português e que a tela em espanhol traduz (pelo texto exato). */
+const CAMPOS_EM_ESPANHOL: Record<string, string> = {
+  'Confira o CPF ou o CNPJ: o número não parece estar certo.':
+    'Revise el CPF o el CNPJ: el número no parece estar correcto.',
+};
+
+/** A mensagem de um campo recusado: em espanhol, a tradução conhecida; senão, a que a API mandou. */
+export function mensagemDeCampo(mensagem: string): string {
+  return idiomaAtual() === 'es' ? (CAMPOS_EM_ESPANHOL[mensagem] ?? mensagem) : mensagem;
+}

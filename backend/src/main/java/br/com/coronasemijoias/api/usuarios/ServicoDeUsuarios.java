@@ -36,6 +36,9 @@ public class ServicoDeUsuarios {
     static final String PERFIL_ADMIN = "ADMIN";
     static final String PERFIL_VENDEDOR = "VENDEDOR";
 
+    /** Tamanho máximo do nome do usuário (o mesmo limite do cadastro de usuário). */
+    static final int TAMANHO_DO_NOME = 120;
+
     /** Um usuário e a senha temporária que acabou de ganhar (a única vez em que ela existe em texto). */
     public record UsuarioComSenhaTemporaria(Usuario usuario, String senhaTemporaria, Instant venceEm) {
 
@@ -83,6 +86,11 @@ public class ServicoDeUsuarios {
     @Transactional
     public UsuarioComSenhaTemporaria criar(String nome, String loginDigitado, String perfil, UUID vendedorId,
             UUID quemCriou) {
+        return criar(nome, loginDigitado, perfil, vendedorId, Ator.usuario(quemCriou));
+    }
+
+    private UsuarioComSenhaTemporaria criar(String nome, String loginDigitado, String perfil, UUID vendedorId,
+            Ator ator) {
         String login = Logins.normalizar(loginDigitado);
         if (!Logins.temFormatoParaCriar(login)) {
             throw new ErroDaApi(HttpStatus.BAD_REQUEST, CodigoErro.LOGIN_FORA_DO_FORMATO);
@@ -107,10 +115,90 @@ public class ServicoDeUsuarios {
             // Dois pedidos com o mesmo login ao mesmo tempo: o banco (login único) decide.
             throw new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.LOGIN_JA_USADO);
         }
-        auditoria.registrar(Ator.usuario(quemCriou), "USUARIO_CRIADO", "usuarios", usuario.getId(),
+        auditoria.registrar(ator, "USUARIO_CRIADO", "usuarios", usuario.getId(),
                 null, instantaneo(usuario));
         LOG.info("Usuário criado com senha temporária: login {}, perfil {}, vence em {}", login, perfil, venceEm);
         return new UsuarioComSenhaTemporaria(usuario, senha, venceEm);
+    }
+
+    /**
+     * Acesso ao Corona Vendas que nasce com o cadastro do representante (issue #323): usuário VENDEDOR ligado a ele,
+     * na transação de quem chamou. Sem {@code loginDigitado}, usa o login sugerido pelo nome (com número se já
+     * existir); com ele, vale o que a dona escreveu e, se já for de outra pessoa, recusa com 409.
+     */
+    @Transactional
+    public UsuarioComSenhaTemporaria criarAcessoDoRepresentante(UUID vendedorId, String nomeDoRepresentante,
+            String loginDigitado, UUID quemCriou) {
+        String login = loginDigitado == null || loginDigitado.isBlank()
+                ? sugerirLoginLivre(nomeDoRepresentante) : loginDigitado;
+        String nome = nomeDoRepresentante.strip();
+        if (nome.length() > TAMANHO_DO_NOME) {
+            nome = nome.substring(0, TAMANHO_DO_NOME).strip();
+        }
+        return criar(nome, login, PERFIL_VENDEDOR, vendedorId, Ator.usuario(quemCriou));
+    }
+
+    /** Se o representante já tem um usuário (ativo ou não): no máximo um por representante. */
+    @Transactional(readOnly = true)
+    public boolean representanteTemAcesso(UUID vendedorId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM corona.usuarios WHERE vendedor_id = ?)", Boolean.class, vendedorId));
+    }
+
+    /** O usuário do representante, se houver. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<Usuario> acessoDoRepresentante(UUID vendedorId) {
+        return usuarios.findFirstByVendedorIdOrderByCreatedAt(vendedorId);
+    }
+
+    /**
+     * Login sugerido para um nome que ainda não está em uso: {@code primeiro.sobrenome} e, se já existir,
+     * {@code primeiro.sobrenome2}, {@code 3}... Nome que não dá login parte de "representante".
+     */
+    @Transactional(readOnly = true)
+    public String sugerirLoginLivre(String nome) {
+        String base = Logins.sugerir(nome);
+        if (base.isEmpty()) {
+            base = "representante";
+        }
+        String candidato = base;
+        for (int numero = 2; usuarios.findByLogin(candidato).isPresent(); numero++) {
+            String sufixo = Integer.toString(numero);
+            int cabe = Math.min(base.length(), 40 - sufixo.length());
+            String inicio = base.substring(0, cabe);
+            while (inicio.endsWith(".")) {
+                inicio = inicio.substring(0, inicio.length() - 1);
+            }
+            candidato = inicio + sufixo;
+        }
+        return candidato;
+    }
+
+    /**
+     * Comando do servidor {@code criar-admin} (issue #323): administrador novo, com senha temporária e troca
+     * obrigatória. Quem chama mostra a senha no terminal; aqui só o log, sem a senha.
+     */
+    @Transactional
+    public UsuarioComSenhaTemporaria criarAdministradorPeloServidor(String loginDigitado, String nomeDigitado) {
+        String login = Logins.normalizar(loginDigitado);
+        if (!Logins.temFormatoParaCriar(login)) {
+            throw new RecusaDoComando("O login \"" + login + "\" não serve. Use de 3 a 40 letras sem acento, números "
+                    + "e ponto (por exemplo, maria.silva). Nada foi criado.");
+        }
+        if (nomeDigitado == null || nomeDigitado.isBlank()) {
+            throw new RecusaDoComando("Informe o nome da pessoa. Exemplo: --nome=\"Maria Silva\". Nada foi criado.");
+        }
+        if (usuarios.findByLogin(login).isPresent()) {
+            throw new RecusaDoComando("O login \"" + login + "\" já existe. Escolha outro. Nada foi criado.");
+        }
+        String nome = nomeDigitado.strip();
+        if (nome.length() > TAMANHO_DO_NOME) {
+            throw new RecusaDoComando("O nome tem mais de " + TAMANHO_DO_NOME + " letras. Use um nome mais curto. "
+                    + "Nada foi criado.");
+        }
+        UsuarioComSenhaTemporaria criado = criar(nome, login, PERFIL_ADMIN, null, Ator.PELO_SERVIDOR);
+        LOG.info("Administrador {} criado pelo servidor; a senha temporária vence em {}", login, criado.venceEm());
+        return criado;
     }
 
     /** Redefinição pela dona (rota). Ela não redefine a própria senha por aqui, para não se trancar fora. */

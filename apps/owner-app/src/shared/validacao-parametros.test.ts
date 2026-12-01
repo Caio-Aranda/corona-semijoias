@@ -34,6 +34,20 @@ describe('conferência dos dados de cada operação', () => {
     }
   });
 
+  it('trocar o login de um usuário', () => {
+    expect(
+      conferirParametros('usuarios.trocarLogin', { id: ID, login: 'lucy', version: 2 }),
+    ).toEqual({ operacao: 'usuarios.trocarLogin', troca: { id: ID, login: 'lucy', version: 2 } });
+    expect(
+      conferirParametros('usuarios.trocarLogin', { id: 'x', login: 'lucy', version: 2 }),
+    ).toBeNull();
+    expect(conferirParametros('usuarios.trocarLogin', { id: ID, login: 'lucy' })).toBeNull();
+    expect(
+      conferirParametros('usuarios.trocarLogin', { id: ID, login: 'lucy', version: -1 }),
+    ).toBeNull();
+    expect(conferirParametros('usuarios.trocarLogin', { id: ID, login: 7, version: 1 })).toBeNull();
+  });
+
   it('criar e editar usuário', () => {
     expect(
       conferirParametros('usuarios.criar', { nome: 'Ana', login: 'ana', perfil: 'ADMIN' }),

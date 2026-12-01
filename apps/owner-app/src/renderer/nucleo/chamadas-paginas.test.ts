@@ -52,6 +52,23 @@ describe('chamarTodasAsPaginas', () => {
     expect(pedidos.map((p) => p.pagina)).toEqual([0, 1, 2]);
   });
 
+  it('as caixas de escolha seguem pelo nome, mesmo com a API mandando o último cadastrado primeiro', async () => {
+    const itens = [{ nome: 'Pulseiras' }, { nome: 'anéis' }, { nome: 'Brincos' }];
+    const ponte = {
+      chamarApi: () =>
+        Promise.resolve({ ok: true, dados: { itens, total: 3, pagina: 0, tamanho: 100 } }),
+    } as unknown as PonteDoCorona;
+    for (const operacao of ['categorias.listar', 'pracas.listar'] as const) {
+      const r = await chamarTodasAsPaginas<{ itens: { nome: string }[] }>(ponte, operacao);
+      expect(r.ok && r.dados.itens.map((i) => i.nome)).toEqual(['anéis', 'Brincos', 'Pulseiras']);
+    }
+    const semanas = await chamarTodasAsPaginas<{ itens: { nome: string }[] }>(
+      ponte,
+      'semanas.listar',
+    );
+    expect(semanas.ok && semanas.dados.itens.map((i) => i.nome)).toEqual(itens.map((i) => i.nome));
+  });
+
   it('se uma página falha, devolve o erro (a tela mostra e tenta de novo)', async () => {
     const { ponte } = ponteCom(250, 1);
     const r = await chamarTodasAsPaginas(ponte, 'categorias.listar');

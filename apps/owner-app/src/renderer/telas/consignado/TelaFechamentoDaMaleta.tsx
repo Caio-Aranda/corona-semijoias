@@ -1,3 +1,4 @@
+import { ordenarPorCodigo } from '@corona/shared/ordem';
 import { Aviso, Botao, EstadoDaLista, JanelaDeConfirmacao } from '@corona/ui';
 import { useRef, useState } from 'react';
 import { MAXIMO_DO_MOTIVO, type DecisaoDaFalta } from '../../../shared/consignado';
@@ -76,8 +77,7 @@ function EscolherMaleta({
     );
     for (const r of respostas) if (!r.ok) return { ok: false, erro: r.erro };
     const todas = respostas.flatMap((r) => (r.ok ? lerPaginaDeMaletas(r.dados) : []));
-    todas.sort((a, b) => b.enviadaEm.localeCompare(a.enviadaEm));
-    return { ok: true, dados: todas };
+    return { ok: true, dados: ordenarPorCodigo(todas, (m) => m.codigo) };
   }, 'fechamento-maletas');
   const maletas = busca.dados ?? [];
 
@@ -208,7 +208,7 @@ function FechamentoAberto({
       fixo={{ filtro: 'remessaId', valor: maleta.id, texto: titulo }}
       aoVoltar={aoVoltar}
       rotuloDoVoltar={T.voltarParaLista}
-      anexosDoPdf={[gradeDasFaltas(dados, titulo)].filter((g) => g !== null)}
+      anexos={[gradeDasFaltas(dados, titulo)].filter((g) => g !== null)}
       aposOTitulo={
         <ControlesDoFechamento
           ponte={ponte}
@@ -409,7 +409,7 @@ function ControlesDoFechamento({
       {!emAndamento && (paraLerDepois > 0 || comClientes > 0) ? (
         <>
           <Aviso tipo={paraLerDepois > 0 ? 'atencao' : 'informacao'}>
-            <p>{T.depois.paraLer(paraLerDepois)}</p>
+            {paraLerDepois > 0 ? <p>{T.depois.paraLer(paraLerDepois)}</p> : null}
             <p>{T.depois.aindaComClientes(comClientes)}</p>
           </Aviso>
           <LeitorDaMaleta

@@ -130,3 +130,49 @@ test('exporta um relatório em CSV e o arquivo gerado tem a peça cadastrada', a
   expect(texto).toContain('Brinco E2E');
   expect(texto).toContain('E2E-0001');
 });
+
+// O Electron nega as permissões do navegador: só um programa de verdade mostra se o texto chega ao Windows.
+test('a senha temporária do representante e a mensagem do WhatsApp vão para a área de transferência', async () => {
+  const token = await tokenDaDona();
+  const vendedor = await chamarApi<{ id: string }>('POST', '/api/dona/vendedores', token, {
+    nome: 'Rosa Copia E2E',
+    semLimite: true,
+  });
+  await chamarApi('POST', '/api/dona/usuarios', token, {
+    login: 'rosa.copia',
+    nome: 'Rosa Copia E2E',
+    perfil: 'VENDEDOR',
+    vendedorId: vendedor.id,
+  });
+
+  sessao = await abrirOApp();
+  const { app, janela } = sessao;
+  const colar = () => app.evaluate(({ clipboard }) => clipboard.readText());
+  // A área de transferência é a do computador de quem roda o teste: o texto de antes volta no fim.
+  const antes = await colar();
+  try {
+    await entrar(janela, DONA.senhaNova);
+    await irPara(janela, 'pessoas/vendedores');
+    await janela
+      .getByRole('row', { name: /Rosa Copia E2E/ })
+      .getByRole('button', { name: 'Abrir cadastro' })
+      .click();
+    await janela.getByRole('button', { name: 'Nova senha temporária' }).click();
+    await janela
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Criar senha temporária' })
+      .click();
+    const senha = (await janela.getByTestId('senha-temporaria').textContent()) ?? '';
+    expect(senha.length).toBeGreaterThan(7);
+
+    await janela.getByRole('button', { name: 'Copiar senha' }).click();
+    await expect(janela.getByText('Senha copiada.')).toBeVisible();
+    expect(await colar()).toBe(senha);
+
+    await janela.getByRole('button', { name: 'Copiar mensagem para o WhatsApp' }).click();
+    await expect.poll(colar).toContain(`Senha temporária: ${senha}`);
+    expect(await colar()).toContain('Usuário: rosa.copia');
+  } finally {
+    await app.evaluate(({ clipboard }, texto) => clipboard.writeText(texto), antes);
+  }
+});

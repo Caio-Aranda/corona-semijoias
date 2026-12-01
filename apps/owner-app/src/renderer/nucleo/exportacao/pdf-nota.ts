@@ -51,6 +51,9 @@ export interface NotaParaPdf {
     quantidade: string;
     preco: string;
     subtotal: string;
+    /** O preço e o subtotal em Guaraní pela cotação do envio ("Gs. 5.900"); vazio sem cotação. */
+    precoGs: string;
+    subtotalGs: string;
   }[];
   totalPecas: string;
   totalValor: string;
@@ -65,6 +68,11 @@ function rotuloDaMaleta(nota: NotaParaPdf): string {
 function reais(valor: string): string {
   const c = centavosDeTexto(valor);
   return c === null ? valor : formatarReais(c);
+}
+
+function guaranis(valor: string): string {
+  const c = valor ? centavosDeTexto(valor) : null;
+  return c === null ? '' : formatarGuarani(c / 100n);
 }
 
 /** Quebra o texto em linhas que cabem na largura (por palavras; palavra enorme é cortada). */
@@ -94,7 +102,7 @@ export function quebrar(texto: string, largura: number, tamanho: number): string
 
 const larguraDe = (s: string, tamanho: number) => s.length * tamanho * LARGURA_DO_CARACTERE;
 
-type Linha = { celulas: string[]; altura: number };
+type Linha = { celulas: string[]; guarani: [string, string]; altura: number };
 
 export function gerarPdfDaNota(nota: NotaParaPdf): Uint8Array {
   // Linhas da tabela, já quebradas; a altura de cada uma depende do nome.
@@ -103,7 +111,8 @@ export function gerarPdfDaNota(nota: NotaParaPdf): Uint8Array {
     const tamTon = quebrar(i.tamTon, COLUNAS[2]!.largura - 6, CORPO);
     return {
       celulas: [i.codigo, nome.join('\n'), tamTon.join('\n'), i.quantidade, i.preco, i.subtotal],
-      altura: Math.max(nome.length, tamTon.length) * LINHA + 4,
+      guarani: [i.precoGs, i.subtotalGs],
+      altura: Math.max(nome.length, tamTon.length, i.precoGs || i.subtotalGs ? 2 : 1) * LINHA + 4,
     };
   });
 
@@ -200,6 +209,11 @@ export function gerarPdfDaNota(nota: NotaParaPdf): Uint8Array {
         const c = COLUNAS[i]!;
         aDireita(c.x + c.largura - 2, topo, l.celulas[i]!);
       }
+      // Embaixo do Real, o mesmo valor em Guaraní (letra menor), pela cotação do dia do envio.
+      l.guarani.forEach((g, k) => {
+        const c = COLUNAS[4 + k]!;
+        if (g) aDireita(c.x + c.largura - 2, topo - LINHA, g, false, 8);
+      });
       y -= l.altura;
       horizontais.push(y);
     }
@@ -265,6 +279,8 @@ export function lerNota(bruto: unknown): NotaParaPdf | null {
       quantidade: txt(x.quantidade),
       preco: reais(txt(x.precoRemessa)),
       subtotal: reais(txt(x.subtotal)),
+      precoGs: guaranis(txt(x.precoEmGuarani)),
+      subtotalGs: guaranis(txt(x.subtotalEmGuarani)),
     };
   });
   const cot = obj(n.cotacao);

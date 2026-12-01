@@ -699,6 +699,12 @@ export const RELATORIOS_EM_ESPANHOL: Record<string, string> = {
   'Última vez': 'Última vez',
   'Último envio': 'Último envío',
   'Último recebimento': 'Último cobro',
+  produto: 'producto',
+  produtos: 'productos',
+  fornecedor: 'proveedor',
+  fornecedores: 'proveedores',
+  parcela: 'cuota',
+  parcelas: 'cuotas',
 };
 
 /** Claves de la definición cuyo valor NO es un texto de pantalla (nombres de campo, códigos, tipos). */
@@ -718,6 +724,9 @@ const CLAVES_QUE_NO_SE_TRADUCEN = new Set([
   'dolar',
   'guarani',
   'data',
+  'filtros',
+  'totais',
+  'id',
 ]);
 
 /**
@@ -734,7 +743,14 @@ export function traducirDefinicion<T>(def: T, clave = ''): T {
   }
   if (typeof def === 'object' && def !== null) {
     const o = def as Record<string, unknown>;
-    for (const k of Object.keys(o)) o[k] = traducirDefinicion(o[k], k);
+    for (const k of Object.keys(o)) {
+      // Em `rotulosDosTotais` a chave é o nome de um total (há um total chamado "valor"): todo valor é texto.
+      if (k === 'rotulosDosTotais') {
+        const rotulos = o[k] as Record<string, string>;
+        for (const total of Object.keys(rotulos))
+          rotulos[total] = traducirDefinicion(rotulos[total]!);
+      } else o[k] = traducirDefinicion(o[k], k);
+    }
   }
   return def;
 }

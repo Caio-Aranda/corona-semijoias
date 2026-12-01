@@ -1,3 +1,4 @@
+import { ordenarPorCodigo } from '@corona/shared/ordem';
 import { percentualDe, situacaoDaNota, textoDePorcentagem } from '@corona/shared/consignado';
 import { diaEmBrasilia } from '../../shared/garantia';
 import type {
@@ -375,7 +376,7 @@ export class ConsultasDoConsignado {
           (dv.get(`${i.produto_id}|${i.remessa_id}`) ?? 0) + (i.qtd_dv ?? 0),
         );
     }
-    return linhasDaNota(db, nota.id).map((l) => {
+    const linhas = linhasDaNota(db, nota.id).map((l) => {
       const p = this.pecaDaTela(l.produtoId);
       const devolvido = dv.get(`${l.produtoId}|${l.remessaId}`) ?? 0;
       return {
@@ -394,6 +395,7 @@ export class ConsultasDoConsignado {
         subTotal: dinheiro(l.preco * BigInt(l.dx)),
       };
     });
+    return ordenarPorCodigo(linhas, (l) => l.codigo);
   }
 
   private valorDx(notaId: string): { itens: number; valor: bigint } {
@@ -791,12 +793,16 @@ export class ConsultasDoConsignado {
       notas: this.notas(texto, false),
       clientes: t === '' ? [] : this.clientes(texto).slice(0, 20),
       maletas:
-        t === ''
-          ? []
-          : maletasEmUso(this.db())
-              .map((id) => ({ id, codigo: codigoDaMaleta(this.db(), id) }))
-              .filter((m) => semAcento(m.codigo).includes(t)),
+        t === '' ? [] : this.maletasPeloCodigo().filter((m) => semAcento(m.codigo).includes(t)),
     };
+  }
+
+  /** As maletas em uso, para escolher: pelo código, do menor para o maior. */
+  private maletasPeloCodigo(): { id: string; codigo: string }[] {
+    return ordenarPorCodigo(
+      maletasEmUso(this.db()).map((id) => ({ id, codigo: codigoDaMaleta(this.db(), id) })),
+      (m) => m.codigo,
+    );
   }
 
   // --- clientes ---
@@ -813,6 +819,8 @@ export class ConsultasDoConsignado {
 
   private clientes(busca: string): ClienteDaLista[] {
     const db = this.db();
+    // A última cadastrada primeiro. O servidor não manda a data do cadastro, então vale a ordem em que a cliente entrou
+    // neste computador (rowid), que não muda quando o cadastro é alterado.
     // Sem diferenciar acento nem maiúscula ("jose" acha "José"): o filtro é feito aqui, não no SQL (o LIKE do SQLite não
     // conhece acento).
     const t = semAcento(busca.trim());
@@ -821,7 +829,7 @@ export class ConsultasDoConsignado {
       .prepare(
         `SELECT id, nome, documento, telefone, whatsapp, endereco_cidade, foto_hash FROM clientes
           WHERE deleted_at IS NULL AND ativo IS NOT 0
-          ORDER BY lower(nome), id`,
+          ORDER BY rowid DESC`,
       )
       .all() as {
       id: string;
@@ -943,13 +951,16 @@ export class ConsultasDoConsignado {
       pendencia: dinheiro(debitos.reduce((s, d) => (d.saldo > 0n ? s + d.saldo : s), 0n)),
       debitos: debitos.filter((d) => d.saldo > 0n).map((d) => this.debitoDaTela(d)),
       sobraAAplicar: dinheiro(sobraAAplicarDoCliente(this.db(), id)),
-      maletasAtuais: [...comCliente.entries()]
-        .filter(([, n]) => n > 0)
-        .map(([remessaId, pecas]) => ({
-          remessaId,
-          maleta: codigoDaMaleta(this.db(), remessaId),
-          pecas,
-        })),
+      maletasAtuais: ordenarPorCodigo(
+        [...comCliente.entries()]
+          .filter(([, n]) => n > 0)
+          .map(([remessaId, pecas]) => ({
+            remessaId,
+            maleta: codigoDaMaleta(this.db(), remessaId),
+            pecas,
+          })),
+        (m) => m.maleta,
+      ),
       pedidos,
       pagamentos,
     };
@@ -965,7 +976,7 @@ export class ConsultasDoConsignado {
           WHERE deleted_at IS NULL AND status IN ('ENVIADA', 'CONFERIDA', 'FECHADA', 'EM_ACERTO') ORDER BY enviada_em DESC, id`,
       )
       .all() as { id: string; status: string; enviada_em: string | null }[];
-    return remessas.map((r) => {
+    const lista = remessas.map((r) => {
       const itens = db
         .prepare(
           `SELECT produto_id, sum(qtd_enviada) AS enviada, max(preco_remessa) AS preco FROM itens_remessa
@@ -1012,19 +1023,20 @@ export class ConsultasDoConsignado {
         codigo: codigoDaMaleta(this.db(), r.id),
         enviadaEm: r.enviada_em,
         status: r.status,
-        pecas,
+        pecas: ordenarPorCodigo(pecas, (p) => p.codigo),
         totalEnviada: total('enviada'),
         totalComClientes: total('comClientes'),
         totalVendida: total('vendida'),
         totalDisponivel: total('disponivel'),
       };
     });
+    return ordenarPorCodigo(lista, (m) => m.codigo);
   }
 
   // --- Novo Pedido ---
 
   private itensDoPedido(r: RascunhoDoPedido): ItemDoPedido[] {
-    return r.itens.map((i) => {
+    const itens = r.itens.map((i) => {
       const p = this.pecaDaTela(i.produtoId);
       return {
         id: i.id,
@@ -1040,6 +1052,7 @@ export class ConsultasDoConsignado {
         subTotal: dinheiro(centavos(i.precoUnitario) * BigInt(i.quantidade)),
       };
     });
+    return ordenarPorCodigo(itens, (i) => i.codigo);
   }
 
   private pedido(): PedidoEmMontagem {
@@ -1062,7 +1075,7 @@ export class ConsultasDoConsignado {
       itens,
       totalDeItens: itens.reduce((s, i) => s + i.quantidade, 0),
       totalDx: dinheiro(itens.reduce((s, i) => s + centavos(i.subTotal), 0n)),
-      maletas: maletasEmUso(db).map((id) => ({ id, codigo: codigoDaMaleta(this.db(), id) })),
+      maletas: this.maletasPeloCodigo(),
     };
   }
 }

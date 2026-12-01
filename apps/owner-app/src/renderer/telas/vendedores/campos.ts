@@ -53,9 +53,9 @@ const ORDEM_DO_CADASTRO = [
   'restricaoId',
 ];
 
-export const CAMPOS_DO_CADASTRO: CampoDaFicha[] = comAjustes(daApi(CAMPOS_DO_VENDEDOR)).sort(
-  (a, b) => ORDEM_DO_CADASTRO.indexOf(a.nome) - ORDEM_DO_CADASTRO.indexOf(b.nome),
-);
+export const CAMPOS_DO_CADASTRO: CampoDaFicha[] = comAjustes(daApi(CAMPOS_DO_VENDEDOR))
+  .filter((c) => ORDEM_DO_CADASTRO.includes(c.nome))
+  .sort((a, b) => ORDEM_DO_CADASTRO.indexOf(a.nome) - ORDEM_DO_CADASTRO.indexOf(b.nome));
 
 /** Nomes de campo que se repetem em abas diferentes e precisam de um rótulo próprio. */
 const ROTULOS_DAS_ABAS: Partial<Record<AbaDoVendedor, Record<string, string>>> = {

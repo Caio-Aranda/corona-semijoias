@@ -366,7 +366,16 @@ public class ServicoDeRemessas {
                  WHERE r.id = ?""", remessaId);
     }
 
-    private void travar(String chave) {
+    /** Os itens de outra maleta, com as mesmas quantidades, num rascunho vazio (passar a maleta). O preço é congelado no envio. */
+    void copiarItens(UUID origemId, UUID rascunhoId) {
+        jdbc.query("SELECT produto_id, qtd_enviada FROM corona.itens_remessa WHERE remessa_id = ? AND deleted_at IS NULL ORDER BY produto_id",
+                (rs, n) -> Map.entry(rs.getObject(1, UUID.class), rs.getInt(2)), origemId)
+                .forEach(i -> jdbc.update("INSERT INTO corona.itens_remessa (id, remessa_id, produto_id, qtd_enviada) VALUES (?, ?, ?, ?)",
+                        UuidV7.gerar(), rascunhoId, i.getKey(), i.getValue()));
+        recalcular(rascunhoId);
+    }
+
+    void travar(String chave) {
         jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", rs -> {
         }, chave);
     }

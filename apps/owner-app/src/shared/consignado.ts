@@ -2,8 +2,9 @@ import { conferirValorDoRecebimento, type ValorDoRecebimento } from './valor-do-
 /**
  * Consignado ao cliente na ponte (tarefa 9.4; ESPECIFICACAO §23; ADR-0016): o que o Corona Gestão mostra ou esconde, o
  * Fechamento da maleta (a dona bipa a maleta que voltou) e a visão das notas, semanas, clientes e alertas do consignado.
- * É a lista que o processo principal usa para conferir os dados antes de falar com a API. Nada aqui escreve dado do
- * consignado: as notas e os acertos nascem no aplicativo do representante; a dona só lê, bipa o Fechamento e marca alerta como visto.
+ * É a lista que o processo principal usa para conferir os dados antes de falar com a API. As notas e os acertos nascem no
+ * aplicativo do representante; a dona lê, bipa o Fechamento, marca alerta como visto e registra ou corrige a cliente de um
+ * representante (§23.5).
  */
 
 export const OPERACOES_DE_CONSIGNADO = [
@@ -21,6 +22,11 @@ export const OPERACOES_DE_CONSIGNADO = [
   'consignado.nota',
   'consignado.cliente',
   'consignado.fotoDoCliente',
+  'consignado.clientesDoRepresentante',
+  'consignado.clienteCadastro',
+  'consignado.clienteRegistrar',
+  'consignado.clienteCorrigir',
+  'consignado.clienteTrocarFoto',
   'consignado.alertas',
   'consignado.alertaVisto',
   'consignado.configuracao',
@@ -61,7 +67,54 @@ export interface DecisaoParaEnviar {
   motivo?: string;
 }
 
+/** Os campos do cadastro da cliente que a dona preenche, com o tamanho máximo de cada um (§23.5). */
+export const CAMPOS_DA_CLIENTE = {
+  nome: 200,
+  telefone: 30,
+  whatsapp: 30,
+  enderecoLogradouro: 200,
+  enderecoNumero: 30,
+  enderecoComplemento: 100,
+  enderecoBairro: 100,
+  enderecoCidade: 100,
+  enderecoUf: 30,
+  enderecoCep: 20,
+  documento: 40,
+  documentoTipo: 10,
+  indicadoPorClienteId: 36,
+  indicadoPorNome: 200,
+  comoConheceu: 200,
+  comissaoPercentual: 6,
+  observacoes: 2000,
+} as const;
+export type CampoDaCliente = keyof typeof CAMPOS_DA_CLIENTE;
+export type DadosDaCliente = Partial<Record<CampoDaCliente, string>>;
+
+/** A tela reduz a foto antes de mandar; isto é só a trava. */
+export const MAXIMO_DA_FOTO_DA_CLIENTE = 10 * 1024 * 1024;
+
 export type ParametrosDeConsignado =
+  | {
+      operacao: 'consignado.clienteRegistrar';
+      id: string;
+      vendedorId: string;
+      dados: DadosDaCliente;
+      foto: Uint8Array;
+      fotoDocumentoFrente: Uint8Array;
+      fotoDocumentoVerso: Uint8Array;
+    }
+  | {
+      operacao: 'consignado.clienteCorrigir';
+      id: string;
+      version: number;
+      dados: DadosDaCliente;
+    }
+  | {
+      operacao: 'consignado.clienteTrocarFoto';
+      id: string;
+      tipo: TipoDeFotoDoCliente;
+      bytes: Uint8Array;
+    }
   | { operacao: 'telas.ler' }
   | {
       operacao:
@@ -71,6 +124,8 @@ export type ParametrosDeConsignado =
         | 'consignado.semana'
         | 'consignado.nota'
         | 'consignado.cliente'
+        | 'consignado.clienteCadastro'
+        | 'consignado.clientesDoRepresentante'
         | 'consignado.alertaVisto';
       id: string;
     }
@@ -119,6 +174,21 @@ export const DIAS_MAXIMOS_DO_RETORNO = 365;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const idValido = (v: unknown): v is string => typeof v === 'string' && UUID.test(v);
 
+const fotoValida = (v: unknown): v is Uint8Array =>
+  v instanceof Uint8Array && v.byteLength > 0 && v.byteLength <= MAXIMO_DA_FOTO_DA_CLIENTE;
+
+/** Só texto, só os campos conhecidos e dentro do tamanho; qualquer outra coisa recusa o pedido. */
+function dadosDaCliente(resto: Record<string, unknown>): DadosDaCliente | null {
+  const dados: DadosDaCliente = {};
+  for (const [campo, valor] of Object.entries(resto)) {
+    if (!Object.hasOwn(CAMPOS_DA_CLIENTE, campo)) return null;
+    const maximo = CAMPOS_DA_CLIENTE[campo as CampoDaCliente];
+    if (typeof valor !== 'string' || valor.length > maximo) return null;
+    dados[campo as CampoDaCliente] = valor;
+  }
+  return dados;
+}
+
 export function conferirConsignado(
   operacao: OperacaoDeConsignado,
   p: Record<string, unknown>,
@@ -134,8 +204,32 @@ export function conferirConsignado(
     case 'consignado.semana':
     case 'consignado.nota':
     case 'consignado.cliente':
+    case 'consignado.clienteCadastro':
+    case 'consignado.clientesDoRepresentante':
     case 'consignado.alertaVisto':
       return soCom('id') && idValido(p.id) ? { operacao, id: p.id } : null;
+    case 'consignado.clienteRegistrar': {
+      const { id, vendedorId, foto, fotoDocumentoFrente, fotoDocumentoVerso, ...resto } = p;
+      const dados = dadosDaCliente(resto);
+      if (!dados || !idValido(id) || !idValido(vendedorId)) return null;
+      if (!fotoValida(foto) || !fotoValida(fotoDocumentoFrente)) return null;
+      if (!fotoValida(fotoDocumentoVerso)) return null;
+      return { operacao, id, vendedorId, dados, foto, fotoDocumentoFrente, fotoDocumentoVerso };
+    }
+    case 'consignado.clienteCorrigir': {
+      const { id, version, ...resto } = p;
+      const dados = dadosDaCliente(resto);
+      if (!dados || !idValido(id)) return null;
+      if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) return null;
+      return { operacao, id, version, dados };
+    }
+    case 'consignado.clienteTrocarFoto':
+      return soCom('id', 'tipo', 'bytes') &&
+        idValido(p.id) &&
+        (TIPOS_DE_FOTO_DO_CLIENTE as readonly unknown[]).includes(p.tipo) &&
+        fotoValida(p.bytes)
+        ? { operacao, id: p.id, tipo: p.tipo as TipoDeFotoDoCliente, bytes: p.bytes }
+        : null;
     case 'fechamento.concluir': {
       if (!soCom('id', 'decisoes') || !idValido(p.id)) return null;
       const lista = p.decisoes ?? [];

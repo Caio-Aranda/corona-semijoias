@@ -22,6 +22,8 @@ function nota(quantas: number, extra: Partial<NotaParaPdf> = {}): NotaParaPdf {
       quantidade: '2',
       preco: 'R$ 10,00',
       subtotal: 'R$ 20,00',
+      precoGs: '',
+      subtotalGs: '',
     })),
     totalPecas: String(quantas * 2),
     totalValor: String(quantas * 20),
@@ -131,6 +133,8 @@ describe('PDF da nota de remessa', () => {
           quantidade: 1,
           precoRemessa: '5.00',
           subtotal: '5.00',
+          precoEmGuarani: '5900.00',
+          subtotalEmGuarani: '5900.00',
         },
       ],
       totalPecas: 1,
@@ -139,6 +143,22 @@ describe('PDF da nota de remessa', () => {
     expect(lida).toMatchObject({ vendedor: 'Ana', tipo: 'Reposição', semana: '1', cotacao: null });
     expect(lida?.itens[0]?.preco).toBe('R$ 5,00');
     expect(lida?.itens[0]?.tamTon).toBe('Aro 16');
+    expect(lida?.itens[0]?.precoGs).toBe('Gs. 5.900');
+    expect(lida?.itens[0]?.subtotalGs).toBe('Gs. 5.900');
+  });
+
+  it('cada peça sai também em Guaraní, embaixo do preço e do subtotal em Real', () => {
+    const n = nota(2);
+    n.itens = n.itens.map((i) => ({ ...i, precoGs: 'Gs. 11.800', subtotalGs: 'Gs. 23.600' }));
+    const pdf = texto(gerarPdfDaNota(n));
+    expect(pdf).toContain('(Gs. 11.800) Tj');
+    expect(pdf).toContain('(Gs. 23.600) Tj');
+    expect(pdf).toContain('(R$ 10,00) Tj');
+  });
+
+  it('sem cotação a peça não ganha linha em Guaraní', () => {
+    const pdf = texto(gerarPdfDaNota(nota(2, { cotacao: null })));
+    expect(pdf).not.toContain('(Gs. ');
   });
 });
 

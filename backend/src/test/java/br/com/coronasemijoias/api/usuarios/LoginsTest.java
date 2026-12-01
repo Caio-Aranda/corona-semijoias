@@ -28,4 +28,33 @@ class LoginsTest {
     void oFormatoValeDepoisDeNormalizar() {
         assertThat(Logins.temFormatoParaCriar(Logins.normalizar("  Maria.Silva \t"))).isTrue();
     }
+
+    @Test
+    void sugereOPrimeiroNomeEOPrimeiroSobrenome() {
+        assertThat(Logins.sugerir("Olga Fernández Ríos")).isEqualTo("olga.fernandez");
+        assertThat(Logins.sugerir("  MARÍA   José ")).isEqualTo("maria.jose");
+        assertThat(Logins.sugerir("Ana María O'Neil")).isEqualTo("ana.maria");
+        assertThat(Logins.sugerir("Ñandú Gómez")).isEqualTo("nandu.gomez");
+    }
+
+    @Test
+    void semSobrenomeFicaSoOPrimeiroNome() {
+        assertThat(Logins.sugerir("Olga")).isEqualTo("olga");
+    }
+
+    @Test
+    void sugestaoSemFormatoValidoVemVazia() {
+        assertThat(Logins.sugerir("Jo")).isEmpty();
+        assertThat(Logins.sugerir("")).isEmpty();
+        assertThat(Logins.sugerir(null)).isEmpty();
+        assertThat(Logins.sugerir("!!! ???")).isEmpty();
+    }
+
+    @Test
+    void sugestaoCompridaCabeNoLimiteComEspacoParaONumero() {
+        String sugerido = Logins.sugerir("a".repeat(30) + " " + "b".repeat(30));
+        assertThat(sugerido.length()).isLessThanOrEqualTo(Logins.TAMANHO_DA_SUGESTAO);
+        assertThat(Logins.temFormatoParaCriar(sugerido)).isTrue();
+        assertThat(Logins.temFormatoParaCriar(sugerido + "99")).isTrue();
+    }
 }

@@ -263,21 +263,37 @@ describe('Usuários: cadastro', () => {
   });
 
   it('o botão copiar usa a área de transferência e avisa', async () => {
-    const escrever = vi.fn(() => Promise.resolve());
+    const copiar = vi.fn(() => Promise.resolve(true));
     const m = montar({ 'usuarios.criar': criar });
+    m.ponte.copiarTexto = copiar;
     const u = await abrirUsuarios(m);
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: escrever },
-      configurable: true,
-    });
     await u.click(screen.getByRole('button', { name: 'Novo usuário' }));
     await u.type(await screen.findByLabelText('Nome'), 'Ana Paula');
     await u.type(screen.getByLabelText('Usuário'), 'ana.paula');
     await u.selectOptions(screen.getByLabelText('Tipo de acesso'), 'ADMIN');
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     await u.click(await screen.findByRole('button', { name: 'Copiar senha' }));
-    expect(escrever).toHaveBeenCalledWith('Xk9-temp-Qz42');
+    expect(copiar).toHaveBeenCalledWith('Xk9-temp-Qz42');
     expect(await screen.findByText('Senha copiada.')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['a ponte responde que não copiou', () => Promise.resolve(false)],
+    ['a ponte dá erro', () => Promise.reject(new Error('Chamada recusada.'))],
+  ])('quando %s, avisa para anotar à mão', async (_caso, resposta) => {
+    const m = montar({ 'usuarios.criar': criar });
+    m.ponte.copiarTexto = vi.fn(resposta);
+    const u = await abrirUsuarios(m);
+    await u.click(screen.getByRole('button', { name: 'Novo usuário' }));
+    await u.type(await screen.findByLabelText('Nome'), 'Ana Paula');
+    await u.type(screen.getByLabelText('Usuário'), 'ana.paula');
+    await u.selectOptions(screen.getByLabelText('Tipo de acesso'), 'ADMIN');
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+    await u.click(await screen.findByRole('button', { name: 'Copiar senha' }));
+    expect(
+      await screen.findByText('Não foi possível copiar. Anote a senha à mão.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Senha copiada.')).toBeNull();
   });
 
   it('representante precisa de um representante escolhido e vai ligado ao acesso', async () => {
@@ -466,5 +482,106 @@ describe('Usuários: desativar, reativar e nova senha', () => {
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Criar senha temporária' }),
     );
     expect(await screen.findByTestId('senha-temporaria')).toHaveTextContent('Nova-Senha-77');
+  });
+
+  describe('alterar o usuário (login)', () => {
+    async function abrirEdicaoDaMaria(m: ReturnType<typeof montar>) {
+      const u = await abrirUsuarios(m);
+      const linha = screen.getByRole('row', { name: /Maria Souza/ });
+      await u.click(within(linha).getByRole('button', { name: 'Editar' }));
+      await screen.findByRole('button', { name: 'Alterar o usuário' });
+      return u;
+    }
+
+    it('abre a janela, manda o usuário novo com a versão e mostra o aviso', async () => {
+      const m = montar({
+        eu: () => ({ ok: true, dados: { id: ID_JOSE } }),
+        'usuarios.trocarLogin': (p) => ({
+          ok: true,
+          dados: usuario({
+            login: (p.parametros as { login: string }).login.toLowerCase(),
+            version: 2,
+          }),
+        }),
+      });
+      const u = await abrirEdicaoDaMaria(m);
+      await u.click(screen.getByRole('button', { name: 'Alterar o usuário' }));
+      const janela = screen.getByRole('dialog');
+      expect(janela).toHaveTextContent('Só letras sem acento, números e ponto; tudo em minúscula.');
+      await u.type(within(janela).getByLabelText('Usuário novo'), 'Maria.Nova');
+      await u.click(within(janela).getByRole('button', { name: 'Alterar o usuário' }));
+
+      expect(
+        await screen.findByText(
+          'Daqui para a frente, entra com o usuário maria.nova. A senha não muda.',
+        ),
+      ).toBeInTheDocument();
+      expect(
+        m.chamadas.filter((c) => c.operacao === 'usuarios.trocarLogin').at(-1)?.parametros,
+      ).toEqual({
+        id: ID_MARIA,
+        login: 'Maria.Nova',
+        version: 1,
+      });
+      expect(screen.getByLabelText('Usuário')).toHaveValue('maria.nova');
+      // Salvar depois usa a versão nova.
+      await u.click(screen.getByRole('button', { name: 'Salvar' }));
+      await waitFor(() =>
+        expect(m.chamadas.some((c) => c.operacao === 'usuarios.editar')).toBe(true),
+      );
+      expect(m.chamadas.find((c) => c.operacao === 'usuarios.editar')?.parametros).toMatchObject({
+        id: ID_MARIA,
+        version: 2,
+      });
+    });
+
+    it('quem troca o próprio usuário é avisada de que entra com o novo da próxima vez', async () => {
+      const m = montar({
+        eu: () => ({ ok: true, dados: { id: ID_MARIA } }),
+        'usuarios.trocarLogin': () => ({ ok: true, dados: usuario({ login: 'lucy', version: 2 }) }),
+      });
+      const u = await abrirEdicaoDaMaria(m);
+      await u.click(screen.getByRole('button', { name: 'Alterar o usuário' }));
+      await u.type(within(screen.getByRole('dialog')).getByLabelText('Usuário novo'), 'lucy');
+      await u.click(
+        within(screen.getByRole('dialog')).getByRole('button', { name: 'Alterar o usuário' }),
+      );
+      expect(
+        await screen.findByText(/Da próxima vez que entrar, use o usuário novo/),
+      ).toBeInTheDocument();
+    });
+
+    it('usuário repetido: o erro aparece no campo e a janela continua aberta', async () => {
+      const m = montar({
+        'usuarios.trocarLogin': () => ({
+          ok: false,
+          motivo: 'erro',
+          status: 409,
+          codigo: 'LOGIN_JA_USADO',
+          mensagem: 'Este usuário já existe.',
+        }),
+      });
+      const u = await abrirEdicaoDaMaria(m);
+      await u.click(screen.getByRole('button', { name: 'Alterar o usuário' }));
+      await u.type(within(screen.getByRole('dialog')).getByLabelText('Usuário novo'), 'jose');
+      await u.click(
+        within(screen.getByRole('dialog')).getByRole('button', { name: 'Alterar o usuário' }),
+      );
+      expect(
+        await within(screen.getByRole('dialog')).findByText('Este usuário já existe.'),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText('Usuário')).toHaveValue('maria');
+    });
+
+    it('sem escrever nada, pede o usuário novo e não chama a API', async () => {
+      const m = montar();
+      const u = await abrirEdicaoDaMaria(m);
+      await u.click(screen.getByRole('button', { name: 'Alterar o usuário' }));
+      await u.click(
+        within(screen.getByRole('dialog')).getByRole('button', { name: 'Alterar o usuário' }),
+      );
+      expect(await screen.findByText('Escreva o usuário novo.')).toBeInTheDocument();
+      expect(m.chamadas.some((c) => c.operacao === 'usuarios.trocarLogin')).toBe(false);
+    });
   });
 });
