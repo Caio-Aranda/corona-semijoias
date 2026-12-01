@@ -161,7 +161,7 @@ class VendedoresDaDonaTest extends TesteDeIntegracao {
                 "comissaoPercentual", "12.50", "pracaId", praca.toString(), "restricaoId", restricao.toString(),
                 "sexo", "FEMININO", "estrangeiro", true, "rgIe", "1234567", "rgUf", "MS",
                 "telefone1", "67 3333-0000", "whatsapp", "67 99999-0000", "email", "maria@exemplo.com",
-                "dataNascimento", "1985-03-20", "naturalidade", "Ponta Porã", "escolaridade", "Médio");
+                "dataNascimento", "1985-03-20", "naturalidade", "Ponta Porã", "escolaridade", "SECUNDARIA_COMPLETA");
         assertThat(primeiro.get("version").asInt()).isEqualTo(1);
         assertThat(primeiro.get("cpfCnpj").asString()).isEqualTo("52998224725");
         assertThat(primeiro.get("limiteConsignacao").asString()).isEqualTo("1500.50");
@@ -170,6 +170,7 @@ class VendedoresDaDonaTest extends TesteDeIntegracao {
         assertThat(primeiro.get("restricaoId").asString()).isEqualTo(restricao.toString());
         assertThat(primeiro.get("ativo").asBoolean()).isTrue();
         assertThat(primeiro.get("estrangeiro").asBoolean()).isTrue();
+        assertThat(primeiro.get("escolaridade").asString()).isEqualTo("SECUNDARIA_COMPLETA");
         assertThat(primeiro.get("cadastradoPor").asString()).isEqualTo(usuarios.dona().id().toString());
         assertThat(primeiro.get("dataCadastro").asString()).isNotBlank();
 
@@ -179,6 +180,64 @@ class VendedoresDaDonaTest extends TesteDeIntegracao {
         assertThat(segundo.get("limiteConsignacao").isNull()).isTrue();
         assertThat(segundo.get("semLimite").asBoolean()).isTrue();
         assertThat(segundo.get("comissaoPercentual").asString()).isEqualTo("0.00");
+    }
+
+    // --- escolaridade: lista de escolha (issue #345) ---
+
+    @Test
+    void escolaridadeAceitaSoOsCodigosDaListaOuEmBranco() throws Exception {
+        for (String codigo : new String[] {"PRIMARIA_INCOMPLETA", "PRIMARIA_COMPLETA", "SECUNDARIA_INCOMPLETA",
+                "SECUNDARIA_COMPLETA", "TECNICO", "UNIVERSITARIO_INCOMPLETO", "UNIVERSITARIO_COMPLETO",
+                "POS_GRADUACAO"}) {
+            assertThat(criarVendedor("escolaridade", codigo).get("escolaridade").asString()).isEqualTo(codigo);
+        }
+        assertThat(criarVendedor("escolaridade", "  ").get("escolaridade").isNull()).isTrue();
+        enviar("POST", BASE, dona(), mapa("nome", unico("V"), "semLimite", true, "escolaridade", "Médio"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos[0].campo").value("escolaridade"))
+                .andExpect(jsonPath("$.campos[0].mensagem").value("Escolha uma das opções da lista."));
+        // O código vale com as letras exatas: o texto escrito à mão não passa a valer por parecer o da lista.
+        enviar("POST", BASE, dona(), mapa("nome", unico("V"), "semLimite", true, "escolaridade", "Tecnico"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos[0].campo").value("escolaridade"));
+    }
+
+    @Test
+    void cadastroAntigoComTextoLivreContinuaSalvandoOutrosCamposMasNaoAceitaTextoNovo() throws Exception {
+        JsonNode criado = criarVendedor();
+        String id = criado.get("id").asString();
+        jdbc.update("UPDATE corona.vendedores SET escolaridade = 'Médio completo' WHERE id = ?", UUID.fromString(id));
+        JsonNode atual = ler(enviar("GET", BASE + "/" + id, dona(), null).andExpect(status().isOk()));
+        assertThat(atual.get("escolaridade").asString()).isEqualTo("Médio completo");
+
+        // Mexer em outro campo, devolvendo o texto antigo como está, não é bloqueado.
+        JsonNode editado = ler(enviar("PUT", BASE + "/" + id, dona(), mapa("nome", criado.get("nome").asString(),
+                "semLimite", true, "naturalidade", "Assunção", "escolaridade", "Médio completo",
+                "version", atual.get("version").asInt())).andExpect(status().isOk()));
+        assertThat(editado.get("escolaridade").asString()).isEqualTo("Médio completo");
+        assertThat(editado.get("naturalidade").asString()).isEqualTo("Assunção");
+
+        // Outro texto livre, que o cadastro não tinha, é recusado.
+        enviar("PUT", BASE + "/" + id, dona(), mapa("nome", criado.get("nome").asString(), "semLimite", true,
+                "escolaridade", "Ensino médio", "version", editado.get("version").asInt()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos[0].campo").value("escolaridade"));
+
+        // Escolher da lista troca o texto antigo; e depois o texto antigo já não vale mais.
+        JsonNode trocado = ler(enviar("PUT", BASE + "/" + id, dona(), mapa("nome", criado.get("nome").asString(),
+                "semLimite", true, "escolaridade", "TECNICO", "version", editado.get("version").asInt()))
+                .andExpect(status().isOk()));
+        assertThat(trocado.get("escolaridade").asString()).isEqualTo("TECNICO");
+        enviar("PUT", BASE + "/" + id, dona(), mapa("nome", criado.get("nome").asString(), "semLimite", true,
+                "escolaridade", "Médio completo", "version", trocado.get("version").asInt()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos[0].campo").value("escolaridade"));
+    }
+
+    @Test
+    void estadoDoRgContinuaLivreNoServidorEFicaGuardado() throws Exception {
+        JsonNode criado = criarVendedor("rgIe", "1234567", "rgUf", "MS");
+        assertThat(criado.get("rgUf").asString()).isEqualTo("MS");
+        // Um valor antigo que não é sigla (a cédula digitada por engano) não impede salvar o cadastro.
+        JsonNode antigo = criarVendedor("rgIe", "1234567", "rgUf", "4567890");
+        assertThat(antigo.get("rgUf").asString()).isEqualTo("4567890");
     }
 
     // --- limite de consignação obrigatório (V026) ---
