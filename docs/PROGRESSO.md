@@ -632,3 +632,9 @@ Branch `fix/informes-em-espanhol` (Refs #309): frases que faltavam na tabela, r�
 ## Os cinco informes de Maletas abriam com erro (Revisão 2, item 1.1, 01/12/2026)
 
 Branch `fix/informes-de-maleta`. **Causa:** a tela do informe (e o Painel da semana) pedia `semanas.listar` com `situacao: TODOS`; semana não tem ativo/inativo, e o processo principal recusa o pedido antes de chegar à API ("Algo deu errado agora"). Os quatro informes do acerto antigo (hoje escondidos) usam a mesma carga e a correção vale para eles. Nos informes o aviso aparecia na tela; no Painel o erro era engolido e o filtro de semana ficava vazio. **Feito:** o pedido de semanas vai sem `situacao` nos dois lugares; os testes de componente dessas telas agora conferem cada pedido como o processo principal faz; e2e novo abre os cinco informes (`maleta-e-pdfs.test.ts`). **Não feito:** versão não mudada nem publicada (é da orquestradora).
+
+## Pequenos detalhes do dia a dia no Corona Gestão (Revisão 2, item 3.3, 01/12/2026)
+
+Branch `fix/detalhes-do-dia-a-dia` (Refs #309). **Feito:** o aviso de limite ao montar a maleta aparece no alto da tela e junto de "Enviar maleta" (saiu de dentro do quadro do limite); no fechamento, a linha "Peças que voltaram depois" some quando é zero; guardar um representante novo volta para a lista com "X foi cadastrado." no alto. Quando o salvar cria o acesso ao Corona Vendas, a senha temporária aparece numa janela que só fecha pelo botão "Já anotei, fechar" (Esc, clique fora e Tab não saem dela) e só depois volta para a lista. Editar um representante não mudou.
+
+**Não feito:** sem versão nova e sem publicação (fica com a orquestradora); não conferido no aplicativo aberto, só por testes; as capturas do manual (`04-5`, `05-6`, `08-10`) continuam mostrando o jeito antigo.

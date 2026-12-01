@@ -195,18 +195,70 @@ describe('Representantes: ficha, aba Cadastro', () => {
     await u.type(screen.getByLabelText('Limite de consignação'), '1.500,00');
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
 
-    expect(
-      await screen.findByText(
-        'Joana Souza foi cadastrado. Agora você pode preencher as outras abas.',
-      ),
-    ).toBeInTheDocument();
+    // Volta para a lista com a confirmação no alto (revisão 2, §3.3).
+    expect(await screen.findByText('Joana Souza foi cadastrado.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Novo representante' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Nome do representante')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(ultima(m, 'vendedores.criar')).toEqual({
       nome: 'Joana Souza',
       estrangeiro: false,
       limiteConsignacao: '1500.00',
       semLimite: false,
     });
-    expect(screen.getByRole('tab', { name: 'Endereço' })).toBeEnabled();
+    // Abrir um cadastro depois não repete a confirmação.
+    await u.click(await screen.findByRole('button', { name: 'Abrir cadastro' }));
+    await screen.findByLabelText('Nome do representante');
+    await u.click(screen.getByRole('button', { name: /Voltar/ }));
+    expect(screen.queryByText('Joana Souza foi cadastrado.')).toBeNull();
+  });
+
+  it('representante novo com acesso criado: a senha fica numa janela que só ela fecha; depois volta para a lista', async () => {
+    const m = montar({
+      'vendedores.criar': (p) => ({
+        ok: true,
+        dados: {
+          ...JOANA,
+          nome: (p.parametros as { nome: string }).nome,
+          version: 0,
+          acesso: {
+            login: 'joana.souza',
+            senhaTemporaria: 'Nascida2026zz',
+            venceEm: '2026-12-07T15:00:00Z',
+          },
+        },
+      }),
+    });
+    const u = userEvent.setup();
+    render(<App ponte={m.ponte} />);
+    await u.click(await screen.findByRole('button', { name: 'Representantes' }));
+    await u.click(await screen.findByRole('button', { name: 'Novo representante' }));
+    await u.type(await screen.findByLabelText('Nome do representante'), 'Joana Souza');
+    await u.type(screen.getByLabelText('Limite de consignação'), '300,00');
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    const janela = await screen.findByRole('dialog');
+    expect(within(janela).getByTestId('senha-temporaria')).toHaveTextContent('Nascida2026zz');
+    expect(within(janela).getByRole('button', { name: 'Copiar senha' })).toBeInTheDocument();
+    expect(
+      within(janela).getByRole('button', { name: 'Copiar mensagem para o WhatsApp' }),
+    ).toBeInTheDocument();
+    // Esc, clique fora e Tab não tiram a dona da janela: a senha não pode se perder.
+    await u.keyboard('{Escape}');
+    await u.click(janela.parentElement!);
+    for (let i = 0; i < 8; i += 1) {
+      await u.tab();
+      expect(janela).toContainElement(document.activeElement as HTMLElement);
+    }
+    await u.tab({ shift: true });
+    expect(janela).toContainElement(document.activeElement as HTMLElement);
+    expect(screen.getByTestId('senha-temporaria')).toBeInTheDocument();
+
+    await u.click(within(janela).getByRole('button', { name: 'Já anotei, fechar' }));
+    expect(await screen.findByText('Joana Souza foi cadastrado.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Novo representante' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByText('Nascida2026zz')).toBeNull();
   });
 
   it('o limite é obrigatório: sem valor e sem "Sem limite" o representante não é salvo', async () => {

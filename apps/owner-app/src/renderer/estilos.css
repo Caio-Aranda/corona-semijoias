@@ -278,6 +278,13 @@
   border-radius: var(--raio-2);
 }
 
+.gestao-janela-senha {
+  width: 100%;
+  max-width: 480px;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
 .gestao-senha__valor {
   margin: 0;
   font:

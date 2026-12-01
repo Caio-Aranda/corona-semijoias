@@ -409,7 +409,7 @@ function ControlesDoFechamento({
       {!emAndamento && (paraLerDepois > 0 || comClientes > 0) ? (
         <>
           <Aviso tipo={paraLerDepois > 0 ? 'atencao' : 'informacao'}>
-            <p>{T.depois.paraLer(paraLerDepois)}</p>
+            {paraLerDepois > 0 ? <p>{T.depois.paraLer(paraLerDepois)}</p> : null}
             <p>{T.depois.aindaComClientes(comClientes)}</p>
           </Aviso>
           <LeitorDaMaleta

@@ -1,5 +1,5 @@
 import { Aviso, Botao, Campo, EstadoDaLista, Paginacao, Tabela } from '@corona/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { chamar, chamarTodasAsPaginas, useBusca } from '../../nucleo/chamadas';
@@ -26,6 +26,18 @@ export function TelaVendedores({ ponte }: TelaVendedoresProps) {
   const [praca, setPraca] = useState('');
   const [situacao, setSituacao] = useState('TODOS');
   const [pagina, setPagina] = useState(0);
+  const [feito, setFeito] = useState<string | null>(null);
+  const topo = useRef<HTMLDivElement>(null);
+
+  // A confirmação fica no alto: a página pode ter ficado rolada até o fim do formulário.
+  useEffect(() => {
+    if (feito) topo.current?.scrollIntoView?.();
+  }, [feito]);
+
+  function abrirFicha(id: string | null) {
+    setFeito(null);
+    setModo({ tela: 'ficha', id });
+  }
 
   useEffect(() => {
     const relogio = setTimeout(() => {
@@ -69,6 +81,11 @@ export function TelaVendedores({ ponte }: TelaVendedoresProps) {
           setModo({ tela: 'lista' });
           if (mudou) lista.recarregar();
         }}
+        aoCadastrar={(nome) => {
+          setModo({ tela: 'lista' });
+          setFeito(T.feito.cadastrado(nome));
+          lista.recarregar();
+        }}
       />
     );
   }
@@ -80,17 +97,18 @@ export function TelaVendedores({ ponte }: TelaVendedoresProps) {
     praca: nomeDaPraca(v.pracaId),
     limite: limiteDaLista(v),
     situacao: v.ativo ? T.situacao.ativo : T.situacao.desativado,
-    acoes: <Botao onClick={() => setModo({ tela: 'ficha', id: v.id })}>{T.abrir}</Botao>,
+    acoes: <Botao onClick={() => abrirFicha(v.id)}>{T.abrir}</Botao>,
   }));
 
   return (
-    <div className="gestao-tela">
+    <div className="gestao-tela" ref={topo}>
       <div className="gestao-tela__topo">
         <h1 className="gestao-titulo">{T.titulo}</h1>
-        <Botao variante="primario" onClick={() => setModo({ tela: 'ficha', id: null })}>
+        <Botao variante="primario" onClick={() => abrirFicha(null)}>
           {T.novo}
         </Botao>
       </div>
+      {feito ? <Aviso tipo="sucesso">{feito}</Aviso> : null}
 
       <form
         className="gestao-filtros"

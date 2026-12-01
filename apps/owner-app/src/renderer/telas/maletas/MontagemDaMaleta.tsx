@@ -204,6 +204,11 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
   const situacaoDoLimite = limite.dados ? lerSituacaoDoLimite(limite.dados) : null;
   const sobra = situacaoDoLimite ? sobraDoLimite(situacaoDoLimite, estaMaleta) : null;
   const L = T.limite;
+  // Aparece no alto e junto do botão de enviar: com a maleta cheia, a tabela afasta um do outro.
+  const avisoDoLimite =
+    sobra !== null && sobra < 0n ? (
+      <Aviso tipo="atencao">{L.passou(formatarReais(-sobra))}</Aviso>
+    ) : null;
 
   return (
     <div>
@@ -227,6 +232,7 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
           {avisoDaMaleta(a)}
         </Aviso>
       ))}
+      {avisoDoLimite}
 
       <LeitorDaMaleta
         ponte={ponte}
@@ -425,13 +431,11 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
                 ) : null}
               </dl>
             ) : null}
-            {sobra !== null && sobra < 0n ? (
-              <Aviso tipo="atencao">{L.passou(formatarReais(-sobra))}</Aviso>
-            ) : null}
           </section>
         </div>
 
         {semPecas ? <Aviso tipo="atencao">{T.vazia}</Aviso> : null}
+        {avisoDoLimite}
         <div className="gestao-acoes-da-linha">
           <Botao onClick={aoVoltar}>{T.voltar}</Botao>
           <Botao variante="primario" onClick={pedirEnvio} disabled={enviando || salvando > 0}>

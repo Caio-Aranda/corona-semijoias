@@ -2,6 +2,7 @@ import { Aviso, Botao, JanelaDeConfirmacao } from '@corona/ui';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
+import { JanelaDaSenha } from '../../componentes/JanelaDaSenha';
 import { SenhaTemporaria } from '../../componentes/SenhaTemporaria';
 import { chamar, chamarTodasAsPaginas, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
 import { useGuardaDeSaida } from '../../nucleo/guarda-de-saida';
@@ -36,10 +37,17 @@ export interface FichaDoVendedorProps {
   vendedorId: string | null;
   /** Volta para a lista; `mudou` diz se a lista precisa ser buscada de novo. */
   aoVoltar: (mudou: boolean) => void;
+  /** O vendedor novo foi gravado (e a senha, se houve, já foi anotada): volta para a lista. */
+  aoCadastrar: (nome: string) => void;
 }
 
 /** Ficha do vendedor: o cadastro e as abas, cada uma gravada sozinha. */
-export function FichaDoVendedor({ ponte, vendedorId, aoVoltar }: FichaDoVendedorProps) {
+export function FichaDoVendedor({
+  ponte,
+  vendedorId,
+  aoVoltar,
+  aoCadastrar,
+}: FichaDoVendedorProps) {
   const lido = useBusca(
     () =>
       vendedorId
@@ -60,6 +68,8 @@ export function FichaDoVendedor({ ponte, vendedorId, aoVoltar }: FichaDoVendedor
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const [acessoNovo, setAcessoNovo] = useState<(AcessoNovo & { nome: string }) | null>(null);
   const [valoresDoCadastro, setValoresDoCadastro] = useState<Record<string, string>>({});
+  // Cadastro novo com acesso criado: a lista só volta depois de a janela da senha ser fechada.
+  const [voltarDepoisDaSenha, setVoltarDepoisDaSenha] = useState<string | null>(null);
   const loginDoAcesso = useRef('');
 
   const vendedor: Vendedor | null = atual ?? (lido.dados ? lerVendedor(lido.dados) : null);
@@ -196,6 +206,24 @@ export function FichaDoVendedor({ ponte, vendedorId, aoVoltar }: FichaDoVendedor
     );
   }
 
+  const senhaDoAcesso = acessoNovo
+    ? {
+        nome: acessoNovo.nome,
+        senha: acessoNovo.senha,
+        usuario: acessoNovo.login,
+        ...(acessoNovo.validaAte ? { validaAte: acessoNovo.validaAte } : {}),
+        mensagemParaWhatsApp: TEXTOS.usuarios.senha.mensagem(
+          acessoNovo.nome.trim().split(/\s+/)[0] ?? '',
+          acessoNovo.login,
+          acessoNovo.senha,
+        ),
+        aoFechar: () => {
+          setAcessoNovo(null);
+          if (voltarDepoisDaSenha !== null) aoCadastrar(voltarDepoisDaSenha);
+        },
+      }
+    : null;
+
   const cadastroSujo = sujas.has('cadastro');
   const registroDoCadastro: Registro = vendedor ?? { version: 0 };
 
@@ -234,6 +262,10 @@ export function FichaDoVendedor({ ponte, vendedorId, aoVoltar }: FichaDoVendedor
             const salvo = lerVendedor(resposta);
             if (salvo) setAtual(salvo);
             const nascido = lerAcessoNovo(resposta);
+            if (!vendedor && salvo) {
+              if (!nascido) return aoCadastrar(salvo.nome);
+              setVoltarDepoisDaSenha(salvo.nome);
+            }
             setAcessoNovo(nascido ? { ...nascido, nome: salvo?.nome ?? '' } : null);
             setMudouAlgo(true);
             setErro(null);
@@ -291,19 +323,12 @@ export function FichaDoVendedor({ ponte, vendedorId, aoVoltar }: FichaDoVendedor
       ) : (
         <p className="gestao-texto">{T.ficha.primeiroSalve}</p>
       )}
-      {acessoNovo ? (
-        <SenhaTemporaria
-          nome={acessoNovo.nome}
-          senha={acessoNovo.senha}
-          usuario={acessoNovo.login}
-          {...(acessoNovo.validaAte ? { validaAte: acessoNovo.validaAte } : {})}
-          mensagemParaWhatsApp={TEXTOS.usuarios.senha.mensagem(
-            acessoNovo.nome.trim().split(/\s+/)[0] ?? '',
-            acessoNovo.login,
-            acessoNovo.senha,
-          )}
-          aoFechar={() => setAcessoNovo(null)}
-        />
+      {senhaDoAcesso ? (
+        voltarDepoisDaSenha !== null ? (
+          <JanelaDaSenha {...senhaDoAcesso} />
+        ) : (
+          <SenhaTemporaria {...senhaDoAcesso} />
+        )
       ) : null}
       {vendedor ? (
         <AcessoNaFicha

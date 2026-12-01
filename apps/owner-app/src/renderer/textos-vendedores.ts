@@ -216,6 +216,7 @@ export const PT_TEXTOS_DE_VENDEDORES = {
   },
   feito: {
     criado: (nome: string) => `${nome} foi cadastrado. Agora você pode preencher as outras abas.`,
+    cadastrado: (nome: string) => `${nome} foi cadastrado.`,
     editado: (nome: string) => `Os dados de ${nome} foram salvos.`,
     abaSalva: 'Os dados desta aba foram salvos.',
     desativado: (nome: string) => `${nome} foi inativado.`,
