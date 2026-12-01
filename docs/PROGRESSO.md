@@ -665,7 +665,7 @@ Branch `feat/agregar-codigo-lido-a-uma-peca` (Closes #334). **Problema:** ao ler
 
 **Sem mudança no servidor:** a rota `produtos.codigos.gravar` já recusa código repetido e EAN13 que não confere; nada de migração. O Corona Vendas não muda. Testes: regras puras (`codigos.test.ts`), tela (`maletas.test.tsx`, 7 casos: só oferece quando não acha, grava e põe na maleta, tipo FORNECEDOR, código de outra peça, busca sem resultado, Voltar, peça sem estoque) e a devolução (`gerir-maletas.test.tsx`).
 
-**Não feito:** sem versão nova e sem publicação (fica com a orquestradora); não conferido no aplicativo aberto, só por testes. Os outros leitores da dona **não ganharam** a oferta: receber compra (`LeitorDaCompra`, que já tem "Cadastrar" para peça nova), contagem do estoque (`ContagemAberta`, `ListaDeLancamentos`) e a consulta de produto (`ConsultaDeProduto`). Ficam para uma próxima rodada se a dona pedir.
+**Não feito:** sem versão nova e sem publicação (fica com a orquestradora); não conferido no aplicativo aberto, só por testes. Os outros leitores da dona **não ganharam** a oferta: receber compra (`LeitorDaCompra`, que já tem "Cadastrar" para peça nova), contagem do estoque (`ContagemAberta`, `ListaDeLancamentos`) e a consulta de produto (`ConsultaDeProduto`). Ficaram para a issue #346 (feita em seguida, ver abaixo).
 
 ## CI: aviso do cross-spawn no `npm audit` (issue #338, 01/12/2026)
 
