@@ -625,3 +625,7 @@ Branch `feat/acesso-nasce-com-representante` (as duas issues num PR só; especif
 ## Informes sem português no Corona Gestão em espanhol (revisão 2, item 3.1, 01/12/2026)
 
 Branch `fix/informes-em-espanhol` (Refs #309): frases que faltavam na tabela, rótulos de totais e valores fixos que vêm do servidor traduzidos no app (API sem mudança; português igual); teste percorre todas as definições e os rótulos de total lidos do código da API.
+- **Tabelas do Corona Gestão em 1366 px (Revisão 2, item 3.2; branch `fix/tabelas-1366`, Refs #309):** regra geral no CSS (menos respiro e cabeçalho menor até 1440 px, botão da linha quebra o texto) e coluna de ações presa à direita; nada foi escondido. Conferido com dados fictícios em es e pt.
+## Os cinco informes de Maletas abriam com erro (Revisão 2, item 1.1, 01/12/2026)
+
+Branch `fix/informes-de-maleta`. **Causa:** a tela do informe (e o Painel da semana) pedia `semanas.listar` com `situacao: TODOS`; semana não tem ativo/inativo, e o processo principal recusa o pedido antes de chegar à API ("Algo deu errado agora"). Os quatro informes do acerto antigo (hoje escondidos) usam a mesma carga e a correção vale para eles. Nos informes o aviso aparecia na tela; no Painel o erro era engolido e o filtro de semana ficava vazio. **Feito:** o pedido de semanas vai sem `situacao` nos dois lugares; os testes de componente dessas telas agora conferem cada pedido como o processo principal faz; e2e novo abre os cinco informes (`maleta-e-pdfs.test.ts`). **Não feito:** versão não mudada nem publicada (é da orquestradora).

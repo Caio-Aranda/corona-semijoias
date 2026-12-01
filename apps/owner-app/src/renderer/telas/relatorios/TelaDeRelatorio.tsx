@@ -248,7 +248,8 @@ async function carregarOpcoes(
     pedir('restricoes.listar', tem('restricao')),
     tem('vendedor') ? chamar(ponte, 'vendedores.escolha') : Promise.resolve(null),
     tem('usuario') ? chamarTodasAsPaginas(ponte, 'usuarios.listar') : Promise.resolve(null),
-    pedir('semanas.listar', tem('semana')),
+    // Semana não tem ativo/inativo: mandar "situacao" faz o pedido ser recusado antes de sair do computador.
+    tem('semana') ? chamarTodasAsPaginas(ponte, 'semanas.listar') : Promise.resolve(null),
   ]);
   for (const r of [cat, forn, praca, restr, vend, usu, sem]) {
     if (r && !r.ok) return r;
