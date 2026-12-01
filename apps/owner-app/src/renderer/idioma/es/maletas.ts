@@ -59,6 +59,23 @@ export const ES_TEXTOS_DE_MALETAS: NoMesmoFormato<typeof PT_TEXTOS_DE_MALETAS> =
     naoAchou: 'Pieza no encontrada',
     naoAchouTexto: (codigo: string) =>
       `No encontramos ninguna pieza con el código ${codigo}. Revise el código o registre la pieza en Registros → Productos.`,
+    acrescentar: {
+      botao: 'Agregar este código a una pieza',
+      titulo: (codigo: string) => `Agregar el código ${codigo} a una pieza`,
+      ajuda: 'Busque la pieza por el nombre o por el código de la etiqueta de la tienda.',
+      campo: 'Nombre de la pieza o código de la etiqueta',
+      procurar: 'Buscar la pieza',
+      procurando: 'Buscando la pieza...',
+      nenhuma: 'No encontramos ninguna pieza con ese nombre o código. Pruebe con otra palabra.',
+      escolher: 'Elegir',
+      confirmar: (codigo: string, nome: string) =>
+        `¿Agregar el código ${codigo} a la pieza ${nome}? Después, al leer este código se encuentra esta pieza.`,
+      sim: 'Sí, agregar',
+      salvando: 'Guardando el código...',
+      voltar: 'Volver',
+      cancelar: 'No agregar',
+      feito: (codigo: string, nome: string) => `El código ${codigo} ahora es de la pieza ${nome}.`,
+    },
     desativada: (nome: string) =>
       `${nome} está inactiva y no puede entrar en la maleta. Reactive la pieza en Registros → Productos.`,
     semEstoque: (nome: string) =>

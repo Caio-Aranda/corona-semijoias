@@ -3,9 +3,11 @@ import {
   DetectorDeLeitor,
   avaliarCodigo,
   chaveDoCodigo,
+  codigosComOLido,
   conferirListaDeCodigos,
   digitoDoEan13Confere,
   normalizarCodigo,
+  tipoDoCodigoLido,
   tipoSugerido,
 } from './codigos';
 
@@ -86,5 +88,49 @@ describe('leitor de código x digitação', () => {
     expect(d.foiLeitor()).toBe(true);
     d.reiniciar();
     expect(d.foiLeitor()).toBe(false);
+  });
+});
+
+describe('código lido que ainda não é de nenhuma peça', () => {
+  it('13 números que conferem são código de barras (EAN-13); o resto é do fornecedor', () => {
+    expect(tipoDoCodigoLido('7890431546528')).toBe('EAN13');
+    expect(tipoDoCodigoLido(' 7890431546528 ')).toBe('EAN13');
+    expect(tipoDoCodigoLido('7890431546520')).toBe('FORNECEDOR');
+    expect(tipoDoCodigoLido('AB-123')).toBe('FORNECEDOR');
+    expect(tipoDoCodigoLido('0012')).toBe('FORNECEDOR');
+  });
+
+  it('a lista para gravar mantém os códigos da peça e põe o lido no fim, sem ser o principal', () => {
+    const existentes = [
+      { id: 'a', codigo: '0012', tipo: 'LOJA' as const, principal: true, ativo: true },
+      {
+        id: 'b',
+        codigo: 'F-9',
+        tipo: 'FORNECEDOR' as const,
+        fornecedorId: 'forn-1',
+        principal: false,
+        ativo: false,
+      },
+    ];
+    const lista = codigosComOLido(existentes, ' 7890431546528 ');
+    expect(lista).toEqual([
+      { id: 'a', codigo: '0012', tipo: 'LOJA', principal: true, ativo: true },
+      {
+        id: 'b',
+        codigo: 'F-9',
+        tipo: 'FORNECEDOR',
+        fornecedorId: 'forn-1',
+        principal: false,
+        ativo: false,
+      },
+      { codigo: '7890431546528', tipo: 'EAN13', principal: false, ativo: true },
+    ]);
+  });
+
+  it('se a peça já tem o código (sem diferenciar maiúsculas), a lista não cresce', () => {
+    const existentes = [
+      { id: 'a', codigo: 'ab-1', tipo: 'LOJA' as const, principal: true, ativo: true },
+    ];
+    expect(codigosComOLido(existentes, ' AB-1 ')).toEqual(existentes);
   });
 });

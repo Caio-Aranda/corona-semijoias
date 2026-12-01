@@ -465,6 +465,33 @@ describe('Devolução à dona', () => {
     expect(p.itens[0]?.id).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  it('código desconhecido: acrescenta o código à peça e ela entra na devolução, sem o aviso antigo', async () => {
+    const anel = PRODUTOS['0012'] as Record<string, unknown>;
+    const m = montar({
+      'produtos.listar': (p) =>
+        /anel/i.test(String((p.parametros as { busca?: string }).busca))
+          ? pagina([anel])
+          : pagina([]),
+      'produtos.ver': () => ({ ok: true, dados: anel }),
+      'produtos.codigos.gravar': () => ({ ok: true, dados: anel }),
+    });
+    const u = await ateALeitura(m);
+    await ler(u, '7890431546528');
+    expect(
+      await screen.findByText(/Não encontramos nenhuma peça com o código 7890431546528/),
+    ).toBeTruthy();
+    await u.click(screen.getByRole('button', { name: 'Acrescentar este código a uma peça' }));
+    await u.type(screen.getByLabelText('Nome da peça ou código da etiqueta'), 'anel{Enter}');
+    await u.click(await screen.findByRole('button', { name: 'Escolher Anel Solitário' }));
+    await u.click(screen.getByRole('button', { name: 'Sim, acrescentar' }));
+    expect(
+      await screen.findByLabelText('Quantidade de Anel Solitário que está voltando'),
+    ).toHaveProperty('value', '1');
+    expect(screen.queryByText(/Não encontramos nenhuma peça com o código/)).toBeNull();
+    const enviado = ultima(m, 'produtos.codigos.gravar') as { codigos: { codigo: string }[] };
+    expect(enviado.codigos.at(-1)?.codigo).toBe('7890431546528');
+  });
+
   it('nunca deixa passar do saldo e recusa peça que não está na maleta', async () => {
     const m = montar();
     const u = await ateALeitura(m);

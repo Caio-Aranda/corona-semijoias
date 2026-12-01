@@ -70,6 +70,7 @@ export function DevolverPecas({ ponte, maleta, saldo, aoVoltar }: DevolverPecasP
   }
 
   function aoAchar(produto: Produto): Promise<void> {
+    setErro(null);
     const linha = saldoDe(produto.id);
     const aviso = (texto: string) => {
       setLida({ produto, tipo: 'erro', texto });
