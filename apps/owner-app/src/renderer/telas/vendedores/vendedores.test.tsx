@@ -292,6 +292,22 @@ describe('Representantes: ficha, aba Cadastro', () => {
     expect(m.chamadas.some((c) => c.operacao === 'vendedores.criar')).toBe(false);
   });
 
+  it('ao salvar com erro, a tela leva até o campo com erro e dá o foco a ele', async () => {
+    const rolar = vi.fn();
+    Element.prototype.scrollIntoView = rolar;
+    const m = montar();
+    const u = userEvent.setup();
+    render(<App ponte={m.ponte} />);
+    await u.click(await screen.findByRole('button', { name: 'Representantes' }));
+    await u.click(await screen.findByRole('button', { name: 'Novo representante' }));
+    await u.type(await screen.findByLabelText('Nome do representante'), 'Joana Souza');
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+    await screen.findByText('Informe o limite em reais ou marque "Sem limite".');
+    expect(rolar).toHaveBeenCalled();
+    expect(rolar.mock.contexts.at(-1)).toBe(screen.getByLabelText('Limite de consignação'));
+    expect(screen.getByLabelText('Limite de consignação')).toHaveFocus();
+  });
+
   it('"Sem limite" desabilita o valor e manda semLimite, sem limite em reais', async () => {
     const m = montar({
       'vendedores.criar': (p) => ({

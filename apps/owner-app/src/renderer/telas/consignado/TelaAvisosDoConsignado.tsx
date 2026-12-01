@@ -1,4 +1,4 @@
-import { Botao, EstadoDaLista, Tabela } from '@corona/ui';
+import { Botao, CaixaDeMarcar, EstadoDaLista, Tabela } from '@corona/ui';
 import { useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
@@ -36,14 +36,7 @@ export function TelaAvisosDoConsignado({ ponte }: { ponte: PonteDoCorona }) {
       </div>
       <p className="gestao-texto">{T.ajuda}</p>
       <div className="gestao-filtros">
-        <label className="cs-campo-marcar">
-          <input
-            type="checkbox"
-            checked={soNaoVistos}
-            onChange={(e) => setSoNaoVistos(e.target.checked)}
-          />{' '}
-          {T.soNaoVistos}
-        </label>
+        <CaixaDeMarcar rotulo={T.soNaoVistos} marcada={soNaoVistos} aoMudar={setSoNaoVistos} />
       </div>
       {erro ? <AvisoDeErro erro={erro} /> : null}
       <EstadoDaLista

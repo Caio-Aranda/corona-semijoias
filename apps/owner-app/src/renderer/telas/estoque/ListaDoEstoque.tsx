@@ -1,4 +1,4 @@
-import { Botao, Campo, EstadoDaLista, Paginacao, Tabela } from '@corona/ui';
+import { Botao, CaixaDeMarcar, Campo, EstadoDaLista, Paginacao, Tabela } from '@corona/ui';
 import { useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
@@ -213,17 +213,14 @@ export function ListaDoEstoque({ ponte, modo }: ListaDoEstoqueProps) {
           </select>
         </div>
         {modo === 'posicao' ? (
-          <label className="gestao-opcao">
-            <input
-              type="checkbox"
-              checked={soAcabando}
-              onChange={(e) => {
-                setSoAcabando(e.target.checked);
-                setPagina(0);
-              }}
-            />{' '}
-            {P.filtros.soAcabando}
-          </label>
+          <CaixaDeMarcar
+            rotulo={P.filtros.soAcabando}
+            marcada={soAcabando}
+            aoMudar={(marcada) => {
+              setSoAcabando(marcada);
+              setPagina(0);
+            }}
+          />
         ) : null}
         <Botao type="submit">{TEXTOS_DE_ESTOQUE.comuns.buscar}</Botao>
         {filtrando ? (

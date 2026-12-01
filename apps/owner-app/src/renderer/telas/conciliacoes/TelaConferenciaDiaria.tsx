@@ -125,7 +125,7 @@ function Detalhe({
       {d ? (
         <>
           <h2 className="gestao-subtitulo">{D.detalhe(dataEHora(d.rodada.iniciadaEm))}</h2>
-          <Aviso tipo={d.rodada.situacao === 'SEM_DIFERENCA' ? 'sucesso' : 'erro'}>
+          <Aviso tipo={d.rodada.situacao === 'SEM_DIFERENCA' ? 'sucesso' : 'erro'} rolar={false}>
             {situacaoEmPalavras(d.rodada)}
           </Aviso>
           {d.rodada.situacao === 'FALHOU' ? (
@@ -220,7 +220,7 @@ export function TelaConferenciaDiaria({ ponte }: { ponte: PonteDoCorona }) {
           <h2 id="conferencia-ultima" className="gestao-subtitulo">
             {D.ultima}
           </h2>
-          <Aviso tipo={ultima.situacao === 'SEM_DIFERENCA' ? 'sucesso' : 'erro'}>
+          <Aviso tipo={ultima.situacao === 'SEM_DIFERENCA' ? 'sucesso' : 'erro'} rolar={false}>
             {situacaoEmPalavras(ultima)}
           </Aviso>
           <p className="gestao-texto">

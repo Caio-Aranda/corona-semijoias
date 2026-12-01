@@ -80,7 +80,7 @@ export function ImpedimentosDaPrevia({
   return (
     <>
       {previa.sobras.length > 0 ? (
-        <Aviso tipo="erro" titulo={T.sobra.titulo}>
+        <Aviso tipo="erro" titulo={T.sobra.titulo} rolar={false}>
           <p>{T.sobra.ajuda}</p>
           <ul>
             {previa.sobras.map((s) => (
@@ -92,7 +92,7 @@ export function ImpedimentosDaPrevia({
         </Aviso>
       ) : null}
       {previa.revisoesPendentes.length > 0 ? (
-        <Aviso tipo="erro">
+        <Aviso tipo="erro" rolar={false}>
           <p>{T.revisao.titulo}</p>
           <Botao
             onClick={() => {
