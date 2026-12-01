@@ -8,6 +8,7 @@ import { normalizarCodigo } from '../../nucleo/codigos';
 import { TEXTOS } from '../../textos';
 import { TEXTOS_DE_MALETAS } from '../../textos-maletas';
 import { codigoPrincipal, lerPaginaDeProdutos, lerProduto, type Produto } from '../produtos/dados';
+import { AcrescentarCodigoAUmaPeca } from './AcrescentarCodigoAUmaPeca';
 
 const T = TEXTOS_DE_MALETAS.leitor;
 export const ID_DO_CAMPO_DO_LEITOR_DA_MALETA = 'maleta-leitor';
@@ -16,7 +17,10 @@ export interface LeitorDaMaletaProps {
   ponte: PonteDoCorona;
   /** A peça achada: a tela decide se entra e devolve a frase do resultado (ou nada, se mostrou aviso). */
   aoAchar: (produto: Produto) => Promise<void>;
-  /** Código que não existe: a tela mostra "Peça não encontrada" (não cadastra, ADR-0010 item 16). */
+  /**
+   * Código que não existe: a tela mostra "Peça não encontrada" (não cadastra, ADR-0010 item 16). O leitor
+   * oferece, ele mesmo, acrescentar o código a uma peça; quando isso dá certo, vem por aoAchar.
+   */
   aoNaoAchar: (codigo: string) => void;
   desativado?: boolean;
   /** Outros textos para o mesmo leitor (ex.: a contagem do acerto). */
@@ -39,16 +43,29 @@ export function LeitorDaMaleta({
   const [procurando, setProcurando] = useState(false);
   const [opcoes, setOpcoes] = useState<Produto[] | null>(null);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
+  /** O código lido que não é de nenhuma peça, enquanto a dona pode acrescentá-lo a uma. */
+  const [semCadastro, setSemCadastro] = useState<string | null>(null);
+  const [acrescentando, setAcrescentando] = useState(false);
+  const [acrescentado, setAcrescentado] = useState<string | null>(null);
   const trava = useRef(false);
 
   useEffect(() => {
-    if (!procurando && !desativado && !opcoes) {
+    if (!procurando && !desativado && !opcoes && !acrescentando) {
       document.getElementById(ID_DO_CAMPO_DO_LEITOR_DA_MALETA)?.focus();
     }
-  }, [procurando, desativado, opcoes]);
+  }, [procurando, desativado, opcoes, acrescentando]);
 
   async function escolher(produto: Produto) {
     setOpcoes(null);
+    await aoAchar(produto);
+  }
+
+  /** O código foi gravado na peça: segue como se o leitor tivesse lido a peça. */
+  async function aoAcrescentar(produto: Produto) {
+    const codigo = semCadastro;
+    setSemCadastro(null);
+    setAcrescentando(false);
+    if (codigo) setAcrescentado(T.acrescentar.feito(codigo, produto.nome));
     await aoAchar(produto);
   }
 
@@ -60,6 +77,9 @@ export function LeitorDaMaleta({
     setProcurando(true);
     setErro(null);
     setOpcoes(null);
+    setSemCadastro(null);
+    setAcrescentando(false);
+    setAcrescentado(null);
     const porCodigo = await chamar(ponte, 'produtos.porCodigo', { codigo: lido });
     let sair = true;
     if (porCodigo.ok) {
@@ -80,7 +100,10 @@ export function LeitorDaMaleta({
         else if (achados.length > 1) {
           setOpcoes(achados);
           sair = false;
-        } else aoNaoAchar(lido);
+        } else {
+          aoNaoAchar(lido);
+          setSemCadastro(lido);
+        }
       } else setErro(porNome.erro);
     } else {
       setErro(porCodigo.erro);
@@ -113,6 +136,20 @@ export function LeitorDaMaleta({
       </form>
       {procurando ? <p role="status">{T.procurando}</p> : null}
       {erro ? <AvisoDeErro erro={erro} /> : null}
+      {acrescentado ? <Aviso tipo="sucesso">{acrescentado}</Aviso> : null}
+      {semCadastro && !acrescentando ? (
+        <Botao onClick={() => setAcrescentando(true)} disabled={desativado}>
+          {T.acrescentar.botao}
+        </Botao>
+      ) : null}
+      {semCadastro && acrescentando ? (
+        <AcrescentarCodigoAUmaPeca
+          ponte={ponte}
+          codigo={semCadastro}
+          aoAcrescentado={aoAcrescentar}
+          aoCancelar={() => setAcrescentando(false)}
+        />
+      ) : null}
       {opcoes ? (
         <div>
           <Aviso tipo="informacao">{T.varios(opcoes.length)}</Aviso>

@@ -603,3 +603,165 @@ describe('Rascunhos', () => {
     expect(await screen.findByText(/Nenhuma maleta em montagem/)).toBeTruthy();
   });
 });
+
+describe('Código que ainda não é de nenhuma peça', () => {
+  const EAN_DE_FABRICA = '7890431546528';
+
+  /** A dona procura "anel" e acha só o Anel Solitário; ao gravar, o servidor devolve a peça com o código novo. */
+  function servidorDeCodigos(gravar?: Manipulador) {
+    return {
+      'produtos.listar': (p: PedidoDeChamada) =>
+        pagina(/anel/i.test(String((p.parametros as { busca?: string }).busca)) ? [ANEL] : []),
+      'produtos.ver': () => ({ ok: true as const, dados: ANEL }),
+      'produtos.codigos.gravar': (p: PedidoDeChamada): ResultadoDeChamada => {
+        if (gravar) return gravar(p) as ResultadoDeChamada;
+        const { codigos } = p.parametros as { codigos: Record<string, unknown>[] };
+        return {
+          ok: true,
+          dados: {
+            ...ANEL,
+            version: 2,
+            codigos: codigos.map((c, i) => ({ id: c.id ?? `novo-${i}`, ...c })),
+          },
+        };
+      },
+    };
+  }
+
+  async function lerSemCadastro(m: Montagem) {
+    const u = await comecarMaleta(m);
+    await ler(u, EAN_DE_FABRICA);
+    await screen.findByText('Peça não encontrada');
+    return u;
+  }
+
+  async function procurarAnel(u: ReturnType<typeof userEvent.setup>) {
+    await u.click(screen.getByRole('button', { name: 'Acrescentar este código a uma peça' }));
+    await u.type(screen.getByLabelText('Nome da peça ou código da etiqueta'), 'anel{Enter}');
+    await u.click(await screen.findByRole('button', { name: 'Escolher Anel Solitário' }));
+  }
+
+  it('só oferece acrescentar o código quando a leitura não acha a peça', async () => {
+    const m = montar(servidorDeCodigos());
+    const u = await comecarMaleta(m);
+    await ler(u, '0012');
+    await screen.findByText('Anel Solitário entrou na maleta.');
+    expect(screen.queryByRole('button', { name: 'Acrescentar este código a uma peça' })).toBeNull();
+    await ler(u, EAN_DE_FABRICA);
+    expect(
+      await screen.findByRole('button', { name: 'Acrescentar este código a uma peça' }),
+    ).toBeTruthy();
+  });
+
+  it('procura a peça, confirma, grava o código como mais um da peça e põe a peça na maleta', async () => {
+    const m = montar(servidorDeCodigos());
+    const u = await lerSemCadastro(m);
+    await procurarAnel(u);
+    expect(ultima(m, 'produtos.listar')).toMatchObject({ busca: 'anel', ativo: true });
+    const painel = screen.getByRole('region', {
+      name: `Acrescentar o código ${EAN_DE_FABRICA} a uma peça`,
+    });
+    expect(
+      within(painel).getByText(
+        new RegExp(`Acrescentar o código ${EAN_DE_FABRICA} à peça Anel Solitário\\?`),
+      ),
+    ).toBeTruthy();
+    expect(chamadasDe(m, 'produtos.codigos.gravar')).toHaveLength(0);
+    await u.click(within(painel).getByRole('button', { name: 'Sim, acrescentar' }));
+
+    await waitFor(() => expect(chamadasDe(m, 'produtos.codigos.gravar')).toHaveLength(1));
+    expect(ultima(m, 'produtos.codigos.gravar')).toEqual({
+      id: ID_ANEL,
+      version: 1,
+      codigos: [
+        { id: ID_ANEL, codigo: '0012', tipo: 'LOJA', principal: true, ativo: true },
+        { codigo: EAN_DE_FABRICA, tipo: 'EAN13', principal: false, ativo: true },
+      ],
+    });
+    expect(await screen.findByText('Anel Solitário entrou na maleta.')).toBeTruthy();
+    expect(ultima(m, 'maletas.colocarPeca')).toMatchObject({ produtoId: ID_ANEL, quantidade: 1 });
+    expect(
+      screen.getByText(`O código ${EAN_DE_FABRICA} agora é da peça Anel Solitário.`),
+    ).toBeTruthy();
+    expect(screen.queryByText('Peça não encontrada')).toBeNull();
+    expect(screen.queryByRole('region', { name: /Acrescentar o código/ })).toBeNull();
+    expect(chamadasDe(m, 'produtos.criar')).toHaveLength(0);
+  });
+
+  it('código que não é de barras de 13 números que conferem entra como código do fornecedor', async () => {
+    const m = montar(servidorDeCodigos());
+    const u = await comecarMaleta(m);
+    await ler(u, 'XY-9');
+    await screen.findByText('Peça não encontrada');
+    await procurarAnel(u);
+    await u.click(screen.getByRole('button', { name: 'Sim, acrescentar' }));
+    await waitFor(() => expect(chamadasDe(m, 'produtos.codigos.gravar')).toHaveLength(1));
+    const { codigos } = ultima(m, 'produtos.codigos.gravar') as {
+      codigos: { codigo: string; tipo: string }[];
+    };
+    expect(codigos.at(-1)).toMatchObject({ codigo: 'XY-9', tipo: 'FORNECEDOR' });
+  });
+
+  it('código que já é de outra peça: mostra a mensagem do servidor e a peça não entra na maleta', async () => {
+    const m = montar(
+      servidorDeCodigos(() => ({
+        ok: false,
+        motivo: 'erro',
+        status: 409,
+        codigo: 'CODIGO_JA_USADO',
+        mensagem: `O código ${EAN_DE_FABRICA} já é usado pelo produto Brinco de Argola. Use outro código ou abra esse produto.`,
+      })),
+    );
+    const u = await lerSemCadastro(m);
+    await procurarAnel(u);
+    await u.click(screen.getByRole('button', { name: 'Sim, acrescentar' }));
+    expect(await screen.findByText(/já é usado pelo produto Brinco de Argola/)).toBeTruthy();
+    expect(chamadasDe(m, 'maletas.colocarPeca')).toHaveLength(0);
+    expect(screen.queryByText(/agora é da peça/)).toBeNull();
+  });
+
+  it('busca sem resultado diz o que fazer; "Não acrescentar" fecha sem gravar nada', async () => {
+    const m = montar({ ...servidorDeCodigos(), 'produtos.listar': () => pagina([]) });
+    const u = await lerSemCadastro(m);
+    await u.click(screen.getByRole('button', { name: 'Acrescentar este código a uma peça' }));
+    await u.type(screen.getByLabelText('Nome da peça ou código da etiqueta'), 'xyz{Enter}');
+    expect(
+      await screen.findByText(
+        'Não achamos nenhuma peça com esse nome ou código. Tente outra palavra.',
+      ),
+    ).toBeTruthy();
+    await u.click(screen.getByRole('button', { name: 'Não acrescentar' }));
+    expect(screen.queryByRole('region', { name: /Acrescentar o código/ })).toBeNull();
+    expect(chamadasDe(m, 'produtos.codigos.gravar')).toHaveLength(0);
+    expect(chamadasDe(m, 'maletas.colocarPeca')).toHaveLength(0);
+  });
+
+  it('"Voltar" na confirmação deixa escolher outra peça e não grava nada', async () => {
+    const m = montar(servidorDeCodigos());
+    const u = await lerSemCadastro(m);
+    await procurarAnel(u);
+    const painel = screen.getByRole('region', { name: /Acrescentar o código/ });
+    await u.click(within(painel).getByRole('button', { name: 'Voltar' }));
+    expect(await screen.findByRole('button', { name: 'Escolher Anel Solitário' })).toBeTruthy();
+    expect(chamadasDe(m, 'produtos.codigos.gravar')).toHaveLength(0);
+  });
+
+  it('peça sem estoque continua recusada na maleta depois de acrescentar o código', async () => {
+    const m = montar({
+      ...servidorDeCodigos(),
+      'produtos.ver': () => ({ ok: true as const, dados: SEM_ESTOQUE }),
+      'produtos.listar': (p: PedidoDeChamada) =>
+        pagina(
+          /pulseira/i.test(String((p.parametros as { busca?: string }).busca)) ? [SEM_ESTOQUE] : [],
+        ),
+      'produtos.codigos.gravar': () => ({ ok: true as const, dados: SEM_ESTOQUE }),
+    });
+    const u = await lerSemCadastro(m);
+    await u.click(screen.getByRole('button', { name: 'Acrescentar este código a uma peça' }));
+    await u.type(screen.getByLabelText('Nome da peça ou código da etiqueta'), 'pulseira{Enter}');
+    await u.click(await screen.findByRole('button', { name: 'Escolher Pulseira Fina' }));
+    await u.click(screen.getByRole('button', { name: 'Sim, acrescentar' }));
+    expect(await screen.findByText(/Pulseira Fina está sem estoque/)).toBeTruthy();
+    expect(chamadasDe(m, 'maletas.colocarPeca')).toHaveLength(0);
+  });
+});

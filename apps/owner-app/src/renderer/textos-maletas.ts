@@ -63,6 +63,23 @@ export const PT_TEXTOS_DE_MALETAS = {
     naoAchou: 'Peça não encontrada',
     naoAchouTexto: (codigo: string) =>
       `Não encontramos nenhuma peça com o código ${codigo}. Confira o código ou cadastre a peça em Cadastros → Produtos.`,
+    acrescentar: {
+      botao: 'Acrescentar este código a uma peça',
+      titulo: (codigo: string) => `Acrescentar o código ${codigo} a uma peça`,
+      ajuda: 'Procure a peça pelo nome ou pelo código da etiqueta da loja.',
+      campo: 'Nome da peça ou código da etiqueta',
+      procurar: 'Procurar a peça',
+      procurando: 'Procurando a peça...',
+      nenhuma: 'Não achamos nenhuma peça com esse nome ou código. Tente outra palavra.',
+      escolher: 'Escolher',
+      confirmar: (codigo: string, nome: string) =>
+        `Acrescentar o código ${codigo} à peça ${nome}? Depois disso, ler este código acha esta peça.`,
+      sim: 'Sim, acrescentar',
+      salvando: 'Guardando o código...',
+      voltar: 'Voltar',
+      cancelar: 'Não acrescentar',
+      feito: (codigo: string, nome: string) => `O código ${codigo} agora é da peça ${nome}.`,
+    },
     desativada: (nome: string) =>
       `${nome} está inativa e não pode entrar na maleta. Reative a peça em Cadastros → Produtos.`,
     semEstoque: (nome: string) =>

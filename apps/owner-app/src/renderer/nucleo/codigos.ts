@@ -59,6 +59,34 @@ export function tipoSugerido(codigo: string, atual: TipoDeCodigo): TipoDeCodigo 
   return digitoDoEan13Confere(normalizarCodigo(codigo)) ? 'EAN13' : atual;
 }
 
+/** Tipo de um código lido que ainda não é de nenhuma peça: barras de 13 números que conferem, ou do fornecedor. */
+export const tipoDoCodigoLido = (lido: string): TipoDeCodigo => tipoSugerido(lido, 'FORNECEDOR');
+
+/** Um código da peça como a API recebe na hora de gravar. */
+export interface CodigoParaGravar {
+  id?: string;
+  codigo: string;
+  tipo: TipoDeCodigo;
+  fornecedorId?: string;
+  principal: boolean;
+  ativo: boolean;
+}
+
+/**
+ * A lista de códigos da peça com o código lido no fim, como código a mais (nunca o principal).
+ * A API troca a lista inteira, por isso os que já existem seguem com o mesmo id. Se a peça já tem
+ * o código (sem diferenciar maiúsculas), a lista fica como está.
+ */
+export function codigosComOLido(
+  existentes: readonly CodigoParaGravar[],
+  lido: string,
+): CodigoParaGravar[] {
+  const codigo = normalizarCodigo(lido);
+  const atuais = existentes.map((c) => ({ ...c }));
+  if (atuais.some((c) => chaveDoCodigo(c.codigo) === chaveDoCodigo(codigo))) return atuais;
+  return [...atuais, { codigo, tipo: tipoDoCodigoLido(codigo), principal: false, ativo: true }];
+}
+
 export interface CodigoDaFicha {
   codigo: string;
   tipo: TipoDeCodigo;
