@@ -208,6 +208,7 @@ export function FichaDoVendedor({
 
   const senhaDoAcesso = acessoNovo
     ? {
+        ponte,
         nome: acessoNovo.nome,
         senha: acessoNovo.senha,
         usuario: acessoNovo.login,

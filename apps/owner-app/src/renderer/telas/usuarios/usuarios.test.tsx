@@ -263,21 +263,37 @@ describe('Usuários: cadastro', () => {
   });
 
   it('o botão copiar usa a área de transferência e avisa', async () => {
-    const escrever = vi.fn(() => Promise.resolve());
+    const copiar = vi.fn(() => Promise.resolve(true));
     const m = montar({ 'usuarios.criar': criar });
+    m.ponte.copiarTexto = copiar;
     const u = await abrirUsuarios(m);
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: escrever },
-      configurable: true,
-    });
     await u.click(screen.getByRole('button', { name: 'Novo usuário' }));
     await u.type(await screen.findByLabelText('Nome'), 'Ana Paula');
     await u.type(screen.getByLabelText('Usuário'), 'ana.paula');
     await u.selectOptions(screen.getByLabelText('Tipo de acesso'), 'ADMIN');
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     await u.click(await screen.findByRole('button', { name: 'Copiar senha' }));
-    expect(escrever).toHaveBeenCalledWith('Xk9-temp-Qz42');
+    expect(copiar).toHaveBeenCalledWith('Xk9-temp-Qz42');
     expect(await screen.findByText('Senha copiada.')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['a ponte responde que não copiou', () => Promise.resolve(false)],
+    ['a ponte dá erro', () => Promise.reject(new Error('Chamada recusada.'))],
+  ])('quando %s, avisa para anotar à mão', async (_caso, resposta) => {
+    const m = montar({ 'usuarios.criar': criar });
+    m.ponte.copiarTexto = vi.fn(resposta);
+    const u = await abrirUsuarios(m);
+    await u.click(screen.getByRole('button', { name: 'Novo usuário' }));
+    await u.type(await screen.findByLabelText('Nome'), 'Ana Paula');
+    await u.type(screen.getByLabelText('Usuário'), 'ana.paula');
+    await u.selectOptions(screen.getByLabelText('Tipo de acesso'), 'ADMIN');
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+    await u.click(await screen.findByRole('button', { name: 'Copiar senha' }));
+    expect(
+      await screen.findByText('Não foi possível copiar. Anote a senha à mão.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Senha copiada.')).toBeNull();
   });
 
   it('representante precisa de um representante escolhido e vai ligado ao acesso', async () => {

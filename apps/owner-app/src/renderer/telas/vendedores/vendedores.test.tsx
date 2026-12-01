@@ -477,6 +477,8 @@ describe('Representantes: ficha, aba Cadastro', () => {
         },
       }),
     });
+    const copiar = vi.fn<(texto: string) => Promise<boolean>>(() => Promise.resolve(true));
+    m.ponte.copiarTexto = copiar;
     const u = await abrirFicha(m);
     const quadro = await screen.findByRole('region', { name: 'Acesso ao Corona Vendas' });
     await u.click(await within(quadro).findByRole('button', { name: 'Nova senha temporária' }));
@@ -493,9 +495,9 @@ describe('Representantes: ficha, aba Cadastro', () => {
     expect(screen.getByText('Usuário: joana')).toBeInTheDocument();
 
     await u.click(screen.getByRole('button', { name: 'Copiar senha' }));
-    expect(await navigator.clipboard.readText()).toBe('Segredo2026ab');
+    expect(copiar).toHaveBeenLastCalledWith('Segredo2026ab');
     await u.click(screen.getByRole('button', { name: 'Copiar mensagem para o WhatsApp' }));
-    const mensagem = await navigator.clipboard.readText();
+    const mensagem = copiar.mock.lastCall?.[0] ?? '';
     expect(mensagem).toContain('Oi, Joana!');
     expect(mensagem).toContain('Usuário: joana');
     expect(mensagem).toContain('Senha temporária: Segredo2026ab');
