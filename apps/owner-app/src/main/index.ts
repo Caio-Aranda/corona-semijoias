@@ -1,4 +1,13 @@
-import { app, BrowserWindow, safeStorage, session, type WebContents } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  clipboard,
+  safeStorage,
+  session,
+  type IpcMainEvent,
+  type IpcMainInvokeEvent,
+  type WebContents,
+} from 'electron';
 import electronUpdater from 'electron-updater';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -12,7 +21,7 @@ import {
   versaoDoApp,
 } from './configuracao';
 import { GuardaDeTokens } from './guarda-de-tokens';
-import { registrarAtualizacao, registrarPonte } from './ipc';
+import { registrarAtualizacao, registrarCopia, registrarPonte } from './ipc';
 import { registrarIdioma } from './idioma';
 import {
   instalarCertificadoFixado,
@@ -116,6 +125,17 @@ function criarJanela(): void {
   else void janela.loadFile(arquivoDoApp);
 }
 
+/** Os canais da ponte só atendem a janela do próprio aplicativo, mostrando a tela dele. */
+function daJanelaDoApp(e: IpcMainEvent | IpcMainInvokeEvent): boolean {
+  const quadro = e.senderFrame;
+  return (
+    quadro !== null &&
+    janela !== null &&
+    e.sender === janela.webContents &&
+    enderecoDoApp(quadro.url, enderecoDeDesenvolvimento, arquivoDoApp)
+  );
+}
+
 function iniciar(): void {
   // Nenhuma permissão do navegador (câmera, microfone, localização...) é concedida.
   session.defaultSession.setPermissionRequestHandler((_conteudo, _permissao, responder) => {
@@ -167,25 +187,10 @@ function iniciar(): void {
   // A sessão guardada é retomada antes de a tela perguntar "estou logado?".
   servico = new ServicoDeSessao(guarda, api, guarda.restaurar(), () => cacheDeFotos.limpar());
 
-  registrarPonte(servico, (e) => {
-    const quadro = e.senderFrame;
-    return (
-      quadro !== null &&
-      janela !== null &&
-      e.sender === janela.webContents &&
-      enderecoDoApp(quadro.url, enderecoDeDesenvolvimento, arquivoDoApp)
-    );
-  });
+  registrarPonte(servico, daJanelaDoApp);
+  registrarCopia((texto) => clipboard.writeText(texto), daJanelaDoApp);
 
-  registrarIdioma(join(app.getPath('userData'), 'idioma.txt'), (e) => {
-    const quadro = e.senderFrame;
-    return (
-      quadro !== null &&
-      janela !== null &&
-      e.sender === janela.webContents &&
-      enderecoDoApp(quadro.url, enderecoDeDesenvolvimento, arquivoDoApp)
-    );
-  });
+  registrarIdioma(join(app.getPath('userData'), 'idioma.txt'), daJanelaDoApp);
 
   // Atualização automática: só no aplicativo instalado (em desenvolvimento não há instalador para buscar).
   // O servidor é o mesmo da API, e o canal já é o do certificado fixado.
@@ -196,15 +201,7 @@ function iniciar(): void {
     aoMudar: avisarAtualizacao,
     registrar: (mensagem) => console.warn(mensagem),
   });
-  registrarAtualizacao(atualizacao, (e) => {
-    const quadro = e.senderFrame;
-    return (
-      quadro !== null &&
-      janela !== null &&
-      e.sender === janela.webContents &&
-      enderecoDoApp(quadro.url, enderecoDeDesenvolvimento, arquivoDoApp)
-    );
-  });
+  registrarAtualizacao(atualizacao, daJanelaDoApp);
   if (app.isPackaged) atualizacao.iniciar();
 
   criarJanela();

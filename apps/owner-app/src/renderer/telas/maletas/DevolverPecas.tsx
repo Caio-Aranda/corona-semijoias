@@ -1,3 +1,4 @@
+import { ordenarPorCodigo } from '@corona/shared/ordem';
 import { Aviso, Botao, JanelaDeConfirmacao, Tabela } from '@corona/ui';
 import { useRef, useState } from 'react';
 import { MAXIMO_DA_QUANTIDADE_NA_MALETA } from '../../../shared/maletas';
@@ -199,7 +200,7 @@ export function DevolverPecas({ ponte, maleta, saldo, aoVoltar }: DevolverPecasP
             { chave: 'voltando', titulo: D.colunas.voltando, numerica: true },
             { chave: 'acoes', titulo: D.colunas.acoes },
           ]}
-          linhas={voltando.map((l) => ({
+          linhas={ordenarPorCodigo(voltando, (l) => l.codigo).map((l) => ({
             foto: (
               <ImagemDoProduto ponte={ponte} hash={l.fotoHash} tamanho="miniatura" nome={l.nome} />
             ),

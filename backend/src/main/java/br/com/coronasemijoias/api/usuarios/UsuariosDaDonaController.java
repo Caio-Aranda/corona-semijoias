@@ -43,11 +43,17 @@ public class UsuariosDaDonaController {
             UUID vendedorId) {
     }
 
-    /** Edição: nome, tipo de acesso e vendedor. O login e a senha não mudam por aqui. {@code version} é a que a tela leu. */
+    /** Edição: nome, tipo de acesso e vendedor. O login e a senha não mudam por aqui (o login muda em {@code PUT /{id}/login}). {@code version} é a que a tela leu. */
     public record PedidoDeEdicao(
             @NotBlank(message = Mensagens.OBRIGATORIO) @Size(max = 120, message = Mensagens.LIMITE_LONGO) String nome,
             @NotBlank(message = Mensagens.OBRIGATORIO) String perfil,
             UUID vendedorId,
+            @NotNull(message = Mensagens.OBRIGATORIO) Integer version) {
+    }
+
+    /** Troca do login: o login novo (normalizado e conferido no servidor) e a {@code version} que a tela leu. */
+    public record PedidoDeTrocaDeLogin(
+            @NotNull(message = Mensagens.OBRIGATORIO) String login,
             @NotNull(message = Mensagens.OBRIGATORIO) Integer version) {
     }
 
@@ -126,6 +132,16 @@ public class UsuariosDaDonaController {
     public Resposta editar(@PathVariable UUID id, @Valid @RequestBody PedidoDeEdicao pedido,
             @AuthenticationPrincipal UsuarioAutenticado quem) {
         return Resposta.de(gestao.editar(id, quem.id(), pedido.version(), pedido.nome(), pedido.perfil(), pedido.vendedorId()));
+    }
+
+    @Operation(summary = "Trocar o login de um usuário",
+            description = "Só a dona (ADMIN), inclusive no próprio login. O login novo é normalizado, tem o formato de criação e "
+                    + "não pode ser de outra pessoa (409). Mande a version que a tela leu. A senha não muda e as sessões abertas "
+                    + "continuam valendo.")
+    @PutMapping("/{id}/login")
+    public Resposta trocarLogin(@PathVariable UUID id, @Valid @RequestBody PedidoDeTrocaDeLogin pedido,
+            @AuthenticationPrincipal UsuarioAutenticado quem) {
+        return Resposta.de(gestao.trocarLogin(id, quem.id(), pedido.version(), pedido.login()));
     }
 
     @Operation(summary = "Desativar usuário",

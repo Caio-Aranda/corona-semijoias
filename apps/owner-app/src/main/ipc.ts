@@ -1,5 +1,5 @@
 import { ipcMain, type IpcMainInvokeEvent } from 'electron';
-import { CANAIS } from '../shared/ponte';
+import { CANAIS, LIMITE_DO_TEXTO_COPIADO } from '../shared/ponte';
 import { validarChamada, validarEntrada, validarNovaSenha } from '../shared/validacao';
 import type { ServicoDeAtualizacao } from '@corona/conexao-segura';
 import type { ServicoDeSessao } from './servico-de-sessao';
@@ -63,5 +63,27 @@ export function registrarAtualizacao(
   ipcMain.handle(CANAIS.atualizacaoEstado, (e: IpcMainInvokeEvent) => {
     if (!remetenteConfiavel(e)) return Promise.reject(new Error('Chamada recusada.'));
     return Promise.resolve(servico.estado());
+  });
+}
+
+/**
+ * Canal de copiar: só escreve na área de transferência (nunca lê), só texto e com tamanho limitado.
+ * É o caminho da tela, porque a permissão do Chromium continua negada.
+ */
+export function registrarCopia(
+  escrever: (texto: string) => Promise<void>,
+  remetenteConfiavel: (e: IpcMainInvokeEvent) => boolean,
+): void {
+  ipcMain.handle(CANAIS.copiarTexto, async (e: IpcMainInvokeEvent, texto: unknown) => {
+    if (!remetenteConfiavel(e)) throw new Error('Chamada recusada.');
+    if (typeof texto !== 'string' || texto === '' || texto.length > LIMITE_DO_TEXTO_COPIADO) {
+      return false;
+    }
+    try {
+      await escrever(texto);
+      return true;
+    } catch {
+      return false;
+    }
   });
 }

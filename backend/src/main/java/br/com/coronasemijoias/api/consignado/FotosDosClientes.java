@@ -2,6 +2,8 @@ package br.com.coronasemijoias.api.consignado;
 
 import br.com.coronasemijoias.api.arquivos.ArmazenamentoDeArquivos;
 import br.com.coronasemijoias.api.arquivos.TipoDeArquivo;
+import br.com.coronasemijoias.api.auditoria.ServicoDeAuditoria;
+import br.com.coronasemijoias.api.auditoria.ServicoDeAuditoria.Ator;
 import br.com.coronasemijoias.api.cadastros.Validacoes;
 import br.com.coronasemijoias.api.comum.erros.CodigoErro;
 import br.com.coronasemijoias.api.comum.erros.ErroDaApi;
@@ -10,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -57,10 +60,42 @@ public class FotosDosClientes {
 
     private final JdbcTemplate jdbc;
     private final ArmazenamentoDeArquivos armazenamento;
+    private final ServicoDeAuditoria auditoria;
 
-    public FotosDosClientes(JdbcTemplate jdbc, ArmazenamentoDeArquivos armazenamento) {
+    public FotosDosClientes(JdbcTemplate jdbc, ArmazenamentoDeArquivos armazenamento, ServicoDeAuditoria auditoria) {
         this.jdbc = jdbc;
         this.armazenamento = armazenamento;
+        this.auditoria = auditoria;
+    }
+
+    /**
+     * A dona troca uma foto (§23.5): o cadastro passa a apontar para o arquivo novo, na mesma transação em que ele é
+     * guardado. A foto antiga continua guardada. Só cliente com representante.
+     */
+    @Transactional
+    public void trocarPelaDona(UUID usuarioId, UUID clienteId, TipoDeFoto tipo, byte[] conteudo) {
+        List<Map<String, Object>> cliente = jdbc.queryForList("SELECT vendedor_responsavel_id, " + tipo.coluna
+                + " AS hash FROM corona.clientes WHERE id = ? AND deleted_at IS NULL FOR UPDATE", clienteId);
+        if (cliente.isEmpty() || cliente.get(0).get("vendedor_responsavel_id") == null) {
+            throw new ErroDaApi(HttpStatus.NOT_FOUND, CodigoErro.CADASTRO_NAO_ENCONTRADO);
+        }
+        if (conteudo == null || conteudo.length == 0) {
+            throw Validacoes.recusar("foto", "A foto está vazia. Escolha a foto de novo.");
+        }
+        String antes = (String) cliente.get(0).get("hash");
+        String novo = sha256(conteudo);
+        boolean mudou = !novo.equals(antes);
+        if (mudou) {
+            jdbc.update("UPDATE corona.clientes SET " + tipo.coluna + " = ? WHERE id = ?", novo, clienteId);
+        }
+        // Confere o formato e o tamanho; se não servir, a transação toda volta atrás.
+        guardar((UUID) cliente.get(0).get("vendedor_responsavel_id"), clienteId, tipo, conteudo);
+        if (mudou) {
+            Map<String, Object> de = new LinkedHashMap<>();
+            de.put(tipo.coluna, antes);
+            auditoria.registrar(Ator.usuario(usuarioId), "FOTO_DO_CLIENTE_TROCADA_PELA_DONA", "clientes", clienteId, de,
+                    Map.of(tipo.coluna, novo));
+        }
     }
 
     /** @return {@code true} se a foto já estava guardada (repetir é inofensivo) */
@@ -115,7 +150,7 @@ public class FotosDosClientes {
         return new Foto(armazenamento.ler((String) arquivo.get(0).get("chave")), (String) arquivo.get(0).get("tipo_de_conteudo"), hash);
     }
 
-    static String sha256(byte[] conteudo) {
+    public static String sha256(byte[] conteudo) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(conteudo));
         } catch (NoSuchAlgorithmException e) {

@@ -25,6 +25,7 @@ export const OPERACOES_DA_API = [
   'usuarios.desativar',
   'usuarios.reativar',
   'usuarios.redefinirSenha',
+  'usuarios.trocarLogin',
   'cotacao.hoje',
   'cotacao.converter',
   'cotacao.dia',
@@ -64,6 +65,7 @@ export const CANAIS = {
   atualizacaoMudou: 'corona:atualizacao-mudou',
   idiomaLer: 'corona:idioma-ler',
   idiomaGuardar: 'corona:idioma-guardar',
+  copiarTexto: 'corona:copiar-texto',
 } as const;
 
 /** A lista fixa de funções que a ponte oferece à tela. Acrescentar uma função exige mexer aqui. */
@@ -77,7 +79,11 @@ export const FUNCOES_DA_PONTE = [
   'aoMudarAAtualizacao',
   'lerIdioma',
   'guardarIdioma',
+  'copiarTexto',
 ] as const;
+
+/** Maior texto que a tela pode mandar para a área de transferência. */
+export const LIMITE_DO_TEXTO_COPIADO = 2000;
 
 export interface DadosDeEntrada {
   usuario: string;
@@ -163,4 +169,9 @@ export interface PonteDoCorona {
   lerIdioma?(): string;
   /** Guarda o idioma escolhido neste computador. */
   guardarIdioma?(idioma: string): void;
+  /**
+   * Põe um texto na área de transferência do Windows. Responde `false` quando não copiou. A tela não pode
+   * usar a área de transferência do navegador: o app nega todas as permissões do Chromium.
+   */
+  copiarTexto?(texto: string): Promise<boolean>;
 }

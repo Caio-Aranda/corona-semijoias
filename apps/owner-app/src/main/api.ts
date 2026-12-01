@@ -73,6 +73,7 @@ import {
   excluirRascunhoDeRemessa,
   listarMaletasEmAbertoDoVendedor,
   cancelarRemessa,
+  passarMaleta,
   desfazerDevolucaoDaMaleta,
   devolverPecasDaMaleta,
   verConferenciaDaMaleta,
@@ -95,6 +96,8 @@ import {
   gravarObservacoes,
   gravarTrabalho,
   inativar as inativarVendedor,
+  acessoDoRepresentante,
+  loginSugeridoDoAcesso,
   listar1 as listarDocumentos,
   listarReferencias,
   reativar as reativarVendedor,
@@ -249,6 +252,7 @@ import {
   reativar6,
   reativar7,
   redefinirSenha,
+  trocarLogin,
   renovar,
   sair,
   trocarSenha,
@@ -256,6 +260,11 @@ import {
 } from '@corona/api-client-dona';
 import {
   baixarFotoDoCliente,
+  corrigirClienteDoConsignado,
+  ver7,
+  listarClientesDoRepresentante,
+  registrarClienteDoConsignado,
+  trocarFotoDaClienteDoConsignado,
   concluirFechamentoDaMaleta,
   registrarVoltasDaMaletaFechada,
   pagarCobrancaDaMaleta,
@@ -378,6 +387,20 @@ async function executar<T>(
   }
 }
 
+/**
+ * A lista de representantes da API vem pelo código, que é a ordem da tela Representantes. Na caixa de
+ * escolha a dona procura pelo nome, então ela continua em ordem alfabética.
+ */
+function porNome<T>(resultado: Resultado<T>): Resultado<T> {
+  if (!resultado.ok) return resultado;
+  const dados = resultado.dados as { itens?: { nome?: string }[] } | undefined;
+  if (!Array.isArray(dados?.itens)) return resultado;
+  const itens = [...dados.itens].sort((a, b) =>
+    (a.nome ?? '').localeCompare(b.nome ?? '', 'pt-BR'),
+  );
+  return { ...resultado, dados: { ...dados, itens } as T };
+}
+
 type ChamadaGerada = (o: Record<string, unknown>) => Promise<RetornoDoCliente<unknown>>;
 
 /** As quatro rotas de cada cadastro, no cliente gerado (os números vêm da ordem do OpenAPI). */
@@ -496,6 +519,10 @@ async function executarVendedor(
       return executar(() => inativarVendedor({ ...base, path: { id: pedido.id } }));
     case 'vendedores.reativar':
       return executar(() => reativarVendedor({ ...base, path: { id: pedido.id } }));
+    case 'vendedores.acesso':
+      return executar(() => acessoDoRepresentante({ ...base, path: { id: pedido.id } }));
+    case 'vendedores.loginSugerido':
+      return executar(() => loginSugeridoDoAcesso({ ...base, query: { nome: pedido.nome } }));
     case 'vendedores.aba.ver':
       return executar(() => ROTAS_DAS_ABAS[pedido.aba].ver({ ...base, path: { id: pedido.id } }));
     case 'vendedores.aba.gravar':
@@ -568,6 +595,8 @@ async function executarVendedor(
     }
   }
 }
+
+const emBase64 = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64');
 
 const TIPOS_DE_FOTO: Record<string, string> = {
   jpg: 'image/jpeg',
@@ -835,6 +864,20 @@ async function executarMaleta(
       return executar(() =>
         cancelarRemessa({ ...base, path: { id: pedido.id }, body: { motivo: pedido.motivo } }),
       );
+    case 'maletas.passar':
+      return executar(
+        () =>
+          passarMaleta({
+            ...base,
+            path: { id: pedido.id },
+            body: {
+              novaRemessaId: pedido.novaRemessaId,
+              vendedorId: pedido.vendedorId,
+              ...(pedido.motivo ? { motivo: pedido.motivo } : {}),
+            },
+          }),
+        true,
+      );
   }
 }
 
@@ -922,6 +965,47 @@ async function executarConsignado(
       return executar(() => verNotaDoConsignado({ ...base, path: { id: pedido.id } }));
     case 'consignado.cliente':
       return executar(() => verSituacaoDoClienteDoConsignado({ ...base, path: { id: pedido.id } }));
+    case 'consignado.clientesDoRepresentante':
+      return executar(() =>
+        listarClientesDoRepresentante({ ...base, path: { vendedorId: pedido.id } }),
+      );
+    case 'consignado.clienteCadastro':
+      return executar(() => ver7({ ...base, path: { id: pedido.id } }));
+    case 'consignado.clienteRegistrar':
+      return executar(
+        () =>
+          registrarClienteDoConsignado({
+            ...base,
+            body: {
+              id: pedido.id,
+              vendedorId: pedido.vendedorId,
+              ...pedido.dados,
+              foto: emBase64(pedido.foto),
+              fotoDocumentoFrente: emBase64(pedido.fotoDocumentoFrente),
+              fotoDocumentoVerso: emBase64(pedido.fotoDocumentoVerso),
+            },
+          }),
+        true,
+      );
+    case 'consignado.clienteCorrigir':
+      return executar(() =>
+        corrigirClienteDoConsignado({
+          ...base,
+          path: { id: pedido.id },
+          body: { version: pedido.version, ...pedido.dados },
+        }),
+      );
+    case 'consignado.clienteTrocarFoto':
+      // A foto vai como bytes, não como texto: sem a conversão para JSON do cliente gerado.
+      return executar(() =>
+        trocarFotoDaClienteDoConsignado({
+          client,
+          headers: { ...headers, 'Content-Type': 'application/octet-stream' },
+          path: { id: pedido.id, tipo: pedido.tipo },
+          body: pedido.bytes,
+          bodySerializer: null,
+        } as never),
+      );
     case 'consignado.alertas':
       return executar(() =>
         listarAlertasDoConsignado({ ...base, query: { soNaoVistos: pedido.soNaoVistos } }),
@@ -1588,6 +1672,10 @@ export function criarApiDoGestao(opcoes: OpcoesDaApi): ApiDoGestao {
           return executar(() => reativar1({ client, headers, path: { id: pedido.id } }));
         case 'usuarios.redefinirSenha':
           return executar(() => redefinirSenha({ client, headers, path: { id: pedido.id } }));
+        case 'usuarios.trocarLogin': {
+          const { id, ...corpo } = pedido.troca;
+          return executar(() => trocarLogin({ client, headers, path: { id }, body: corpo }));
+        }
         case 'cotacao.hoje':
           return executar(() => hoje({ client, headers }));
         case 'cotacao.dia':
@@ -1652,8 +1740,10 @@ export function criarApiDoGestao(opcoes: OpcoesDaApi): ApiDoGestao {
             }),
           );
         case 'vendedores.escolha':
-          return executar(() =>
-            listar({ client, headers, query: { situacao: 'ATIVOS', pagina: 0, tamanho: 100 } }),
+          return porNome(
+            await executar(() =>
+              listar({ client, headers, query: { situacao: 'ATIVOS', pagina: 0, tamanho: 100 } }),
+            ),
           );
         default:
           return { ok: false, falha: { tipo: 'resposta-invalida' } };

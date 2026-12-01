@@ -95,6 +95,11 @@ public class Usuario extends EntidadeDoServidor {
         this.vendedorId = novoVendedorId;
     }
 
+    /** A dona trocou o login (já normalizado e conferido). A senha e as sessões não mudam. */
+    public void trocarLogin(String novoLogin) {
+        this.login = novoLogin;
+    }
+
     public void definirAtivo(boolean ativo) {
         this.ativo = ativo;
     }

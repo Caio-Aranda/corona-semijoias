@@ -16,6 +16,7 @@ export const OPERACOES_DE_MALETAS = [
   'maletas.devolver',
   'maletas.desfazerDevolucao',
   'maletas.cancelar',
+  'maletas.passar',
   'maletas.nota',
 ] as const;
 export type OperacaoDeMaletas = (typeof OPERACOES_DE_MALETAS)[number];
@@ -38,3 +39,6 @@ export const SITUACOES_DA_MALETA = [
 
 /** Motivo de cancelamento e de desfazer devolução: o servidor aceita até 400 caracteres. */
 export const MAXIMO_DO_MOTIVO_DA_MALETA = 400;
+
+/** Motivo (opcional) de passar a maleta para outro representante: o servidor aceita até 200. */
+export const MAXIMO_DO_MOTIVO_DE_PASSAR = 200;

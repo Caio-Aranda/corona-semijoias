@@ -8,12 +8,13 @@ import { dataNaTela } from '../cadastros/definicoes';
 import { lerPagina } from '../cadastros/definicoes';
 import { reais } from '../devolucoes/Apoio';
 import { lerFichaDoCliente, type FichaDoCliente } from './dados';
+import { FormularioDaCliente } from './FormularioDaCliente';
 import { situacaoDaNota } from './TelaNotasDoConsignado';
 
 const T = TEXTOS_DE_CONSIGNADO.clientes;
 const F = T.ficha;
 
-/** Consignado → Clientes dos representantes: a lista e a ficha de cada cliente (só leitura). */
+/** Consignado → Clientes dos representantes: a lista, a ficha de cada cliente e o cadastro feito pela dona (§23.5). */
 export function TelaClientesDoConsignado({
   ponte,
   aoAbrirNota,
@@ -22,6 +23,11 @@ export function TelaClientesDoConsignado({
   aoAbrirNota: (notaId: string) => void;
 }) {
   const [aberto, setAberto] = useState<string | null>(null);
+  /** O formulário aberto: cliente nova, ou a correção de uma que tem representante. */
+  const [formulario, setFormulario] = useState<
+    null | { tipo: 'novo' } | { tipo: 'editar'; ficha: FichaDoCliente }
+  >(null);
+  const [aviso, setAviso] = useState<string | null>(null);
   const [texto, setTexto] = useState('');
   const [busca, setBusca] = useState('');
 
@@ -42,12 +48,35 @@ export function TelaClientesDoConsignado({
     `consignado-clientes-${busca}`,
   );
 
+  if (formulario) {
+    return (
+      <FormularioDaCliente
+        ponte={ponte}
+        {...(formulario.tipo === 'editar' ? { editar: formulario.ficha } : {})}
+        aoVoltar={() => setFormulario(null)}
+        aoSalvar={(id) => {
+          setAviso(formulario.tipo === 'novo' ? T.formulario.salvo : T.formulario.atualizado);
+          setFormulario(null);
+          setAberto(id);
+          lista.recarregar();
+        }}
+      />
+    );
+  }
   if (aberto) {
     return (
       <FichaDoClienteNaTela
         ponte={ponte}
         id={aberto}
-        aoVoltar={() => setAberto(null)}
+        aviso={aviso}
+        aoVoltar={() => {
+          setAviso(null);
+          setAberto(null);
+        }}
+        aoEditar={(ficha) => {
+          setAviso(null);
+          setFormulario({ tipo: 'editar', ficha });
+        }}
         aoAbrirNota={aoAbrirNota}
       />
     );
@@ -59,6 +88,9 @@ export function TelaClientesDoConsignado({
     <div className="gestao-tela">
       <div className="gestao-tela__topo">
         <h1 className="gestao-titulo">{T.titulo}</h1>
+        <Botao variante="primario" onClick={() => setFormulario({ tipo: 'novo' })}>
+          {T.registrar}
+        </Botao>
       </div>
       <p className="gestao-texto">{T.ajuda}</p>
       <div className="gestao-filtros">
@@ -102,12 +134,16 @@ export function TelaClientesDoConsignado({
 function FichaDoClienteNaTela({
   ponte,
   id,
+  aviso,
   aoVoltar,
+  aoEditar,
   aoAbrirNota,
 }: {
   ponte: PonteDoCorona;
   id: string;
+  aviso: string | null;
   aoVoltar: () => void;
+  aoEditar: (ficha: FichaDoCliente) => void;
   aoAbrirNota: (notaId: string) => void;
 }) {
   const busca = useBusca(
@@ -120,13 +156,16 @@ function FichaDoClienteNaTela({
       <div>
         <Botao onClick={aoVoltar}>{T.voltar}</Botao>
       </div>
+      {aviso ? <Aviso tipo="sucesso">{aviso}</Aviso> : null}
       <EstadoDaLista
         carregando={busca.carregando && !busca.dados}
         erro={busca.erro?.mensagem ?? null}
         textoCarregando={T.carregando}
         aoTentarDeNovo={busca.recarregar}
       >
-        {ficha ? <Ficha ponte={ponte} ficha={ficha} aoAbrirNota={aoAbrirNota} /> : null}
+        {ficha ? (
+          <Ficha ponte={ponte} ficha={ficha} aoEditar={aoEditar} aoAbrirNota={aoAbrirNota} />
+        ) : null}
       </EstadoDaLista>
     </div>
   );
@@ -135,10 +174,12 @@ function FichaDoClienteNaTela({
 function Ficha({
   ponte,
   ficha,
+  aoEditar,
   aoAbrirNota,
 }: {
   ponte: PonteDoCorona;
   ficha: FichaDoCliente;
+  aoEditar: (ficha: FichaDoCliente) => void;
   aoAbrirNota: (notaId: string) => void;
 }) {
   const c = ficha.cadastro;
@@ -147,6 +188,8 @@ function Ficha({
     <>
       <div className="gestao-tela__topo">
         <h1 className="gestao-titulo">{F.titulo(ficha.nome)}</h1>
+        {/* Só a cliente de um representante é corrigida aqui (§23.5). */}
+        {c.representante ? <Botao onClick={() => aoEditar(ficha)}>{T.alterar}</Botao> : null}
       </div>
 
       <h2 className="gestao-subtitulo">{F.dados}</h2>

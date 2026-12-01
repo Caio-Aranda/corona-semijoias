@@ -306,6 +306,25 @@ class VendedoresDaDonaTest extends TesteDeIntegracao {
     }
 
     @Test
+    void listaVemPeloCodigoEmOrdemNumericaCrescenteAtravesDasPaginas() throws Exception {
+        String marca = unico("Ordem");
+        // Nomes na ordem contrária à dos códigos; 8000000 antes de 10000000 só acontece em ordem numérica.
+        int[] codigos = {10_000_000, 9_000_000, 8_000_000};
+        String[] nomes = {"Ana " + marca, "Bia " + marca, "Carla " + marca};
+        for (int i = 0; i < codigos.length; i++) {
+            String id = criarVendedor("nome", nomes[i]).get("id").asString();
+            jdbc.update("UPDATE corona.vendedores SET codigo = ? WHERE id = ?::uuid", codigos[i], id);
+        }
+
+        JsonNode primeira = ler(mvc.perform(get(BASE).param("busca", marca).param("tamanho", "2").with(dona())));
+        JsonNode segunda = ler(mvc.perform(
+                get(BASE).param("busca", marca).param("tamanho", "2").param("pagina", "1").with(dona())));
+
+        assertThat(primeira.get("itens")).extracting(v -> v.get("codigo").asInt()).containsExactly(8_000_000, 9_000_000);
+        assertThat(segunda.get("itens")).extracting(v -> v.get("codigo").asInt()).containsExactly(10_000_000);
+    }
+
+    @Test
     void editaComAVersaoQueATelaLeuERecusaVersaoVelha() throws Exception {
         JsonNode v = criarVendedor("limiteConsignacao", "100.00");
         String id = v.get("id").asString();

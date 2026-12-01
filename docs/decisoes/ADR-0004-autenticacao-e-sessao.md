@@ -148,3 +148,5 @@ Nenhuma em aberto. Resolvidas na aprovação de 09/11/2026: parâmetros na confi
 Duas escolhas ficam para a tarefa 10, sem ADR: o nome e o local do comando de servidor que redefine a senha da dona, e a mensagem de tela para "senha com mais de 72 bytes" (acrescentada ao glossário antes de ser usada, como a de "senha temporária vencida").
 
 **Linha datada, 11/11/2026:** `sessoes` encerradas, `tokens_de_renovacao` e `tentativas_login` são apagadas de verdade depois de 90 dias (exceção à exclusão lógica; ver ADR-0002, mesma data). A contagem de erros por login e IP olha só minutos, então nada do que é apagado alimenta o bloqueio.
+
+**Linha datada, 30/11/2026:** o login (item 7: normalizado) passa a poder ser trocado pela dona, só ADMIN, sem mudar a senha nem derrubar sessões (o token não depende do login); e o comando de servidor `criar-admin` cria uma conta de administrador com senha temporária (ver §11 da especificação).

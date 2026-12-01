@@ -1,3 +1,4 @@
+import { ordenarPorCodigo } from '@corona/shared/ordem';
 import { Aviso, Botao, Campo, EstadoDaLista, JanelaDeConfirmacao, Tabela } from '@corona/ui';
 import { useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -79,7 +80,7 @@ export function DetalheDaCompra({
 
   const dados = compra
     ? {
-        linhas: compra.itens.map((i) => ({
+        linhas: ordenarPorCodigo(compra.itens, (i) => i.codigo).map((i) => ({
           foto: (
             <ImagemDoProduto ponte={ponte} hash={i.fotoHash} tamanho="miniatura" nome={i.nome} />
           ),

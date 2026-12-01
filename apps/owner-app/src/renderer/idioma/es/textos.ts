@@ -391,6 +391,23 @@ export const ES_TEXTOS: NoMesmoFormato<typeof PT_TEXTOS> = {
       copiada: 'Contraseña copiada.',
       naoCopiou: 'No se pudo copiar. Anote la contraseña a mano.',
       fechar: 'Ya anoté, cerrar',
+      usuario: (login: string) => `Usuario: ${login}`,
+      copiarMensagem: 'Copiar mensaje para WhatsApp',
+      mensagemCopiada: 'Mensaje copiado. Péguelo en la conversación de WhatsApp.',
+      mensagem: (nome: string, login: string, senha: string) =>
+        `¡Hola, ${nome}! Ya está listo tu acceso al Corona Vendas.\nUsuario: ${login}\nContraseña temporal: ${senha}\nLa primera vez el programa te pide crear tu contraseña.`,
+    },
+    trocarLogin: {
+      botao: 'Cambiar el usuario',
+      titulo: (nome: string) => `Cambiar el usuario de ${nome}`,
+      campo: 'Usuario nuevo',
+      ajuda: 'Solo letras sin acento, números y punto; todo en minúscula.',
+      confirmar: 'Cambiar el usuario',
+      obrigatorio: 'Escriba el usuario nuevo.',
+      feito: (login: string) =>
+        `Desde ahora entra con el usuario ${login}. La contraseña no cambia.`,
+      feitoProprio: (login: string) =>
+        `Desde ahora usted entra con el usuario ${login}. La contraseña no cambia. La próxima vez que entre, use el usuario nuevo.`,
     },
     confirmar: {
       desativarTitulo: (nome: string) => `¿Inactivar a ${nome}?`,

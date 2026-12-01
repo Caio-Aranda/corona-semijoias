@@ -1,3 +1,4 @@
+import { ordenarPorCodigo } from '@corona/shared/ordem';
 import { Aviso, Botao, Tabela } from '@corona/ui';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { ImagemDoProduto } from '../../componentes/ImagemDoProduto';
@@ -88,7 +89,7 @@ export function FichaDaMaleta({
             { chave: 'preco', titulo: T.itens.colunas.preco, numerica: true },
             { chave: 'subtotal', titulo: T.itens.colunas.subtotal, numerica: true },
           ]}
-          linhas={maleta.itens.map((i) => ({
+          linhas={ordenarPorCodigo(maleta.itens, (i) => i.codigo).map((i) => ({
             foto: (
               <ImagemDoProduto ponte={ponte} hash={i.fotoHash} tamanho="miniatura" nome={i.nome} />
             ),

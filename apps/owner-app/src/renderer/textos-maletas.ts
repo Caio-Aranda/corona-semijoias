@@ -328,6 +328,20 @@ export const PT_TEXTOS_DE_MALETAS = {
     jaEstava: 'Esta devolução já estava registrada',
     voltar: 'Voltar à maleta',
   },
+  passar: {
+    botao: 'Passar para outro representante',
+    titulo: 'Passar esta maleta para outro representante?',
+    vendedor: 'Novo representante',
+    motivo: 'Motivo (se quiser)',
+    texto: (codigo: string, nome: string, quantas: number) =>
+      `A maleta ${codigo} fica cancelada e uma maleta nova é criada em nome de ${nome} com ${quantas === 1 ? 'a mesma peça' : `as mesmas ${quantas} peças`}. Não é preciso ler as peças de novo.`,
+    confirmar: 'Passar a maleta',
+    voltar: 'Voltar',
+    nadaMudou: 'Nada mudou: a maleta continua como estava.',
+    feito: (nome: string, codigo: string) => `Maleta passada para ${nome}. Nova maleta ${codigo}.`,
+    veioDa: (codigo: string) => `Veio da maleta ${codigo}`,
+    passadaPara: (nome: string, codigo: string) => `Passada para ${nome} (maleta ${codigo})`,
+  },
   desfazer: {
     titulo: 'Desfazer esta devolução?',
     texto: (peca: string, quantidade: number) =>

@@ -21,7 +21,7 @@
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- Versão fixada à mão (ADR-0001). As demais vêm do Spring Boot. -->
-        <springdoc.version>3.2.0</springdoc.version>
+        <springdoc.version>3.2.1</springdoc.version>
         <!-- "./mvnw spring-boot:run" sobe com o perfil de desenvolvimento (Swagger ligado). -->
         <spring-boot.run.profiles>dev</spring-boot.run.profiles>
         <!-- Estresse do pull (EstresseDoPullTest): curto em todo PR; o workflow semanal

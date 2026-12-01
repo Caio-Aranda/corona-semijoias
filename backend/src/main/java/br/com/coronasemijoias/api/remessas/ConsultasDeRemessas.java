@@ -44,7 +44,15 @@ public class ConsultasDeRemessas {
             Instant criadaEm, Instant enviadaEm) {
     }
 
-    public record Detalhe(Resumo resumo, List<Item> itens, List<String> avisos) {
+    /** A maleta de onde esta veio, quando foi passada de outro representante. */
+    public record Origem(UUID id, String codigo) {
+    }
+
+    /** A maleta nova que nasceu desta, quando esta foi passada para outro representante. */
+    public record Destino(UUID id, String codigo, String vendedorNome) {
+    }
+
+    public record Detalhe(Resumo resumo, List<Item> itens, List<String> avisos, Origem vemDaMaleta, Destino passadaPara) {
     }
 
     public record Filtro(UUID vendedorId, UUID semanaId, String status) {
@@ -94,7 +102,14 @@ public class ConsultasDeRemessas {
             // Peça acima do estoque da loja: o envio vai recusar; a dona fica sabendo já na montagem (E2, 27/11/2026).
             avisos.addAll(semEstoque);
         }
-        return new Detalhe(r, itens, avisos);
+        Origem vemDaMaleta = jdbc.query("""
+                SELECT o.id, o.codigo FROM corona.remessas n JOIN corona.remessas o ON o.id = n.passada_de_id WHERE n.id = ?""",
+                (rs, n) -> new Origem(rs.getObject(1, UUID.class), rs.getString(2)), id).stream().findFirst().orElse(null);
+        Destino passadaPara = jdbc.query("""
+                SELECT n.id, n.codigo, v.nome FROM corona.remessas n JOIN corona.vendedores v ON v.id = n.vendedor_id
+                 WHERE n.passada_de_id = ?""", (rs, n) -> new Destino(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3)), id)
+                .stream().findFirst().orElse(null);
+        return new Detalhe(r, itens, avisos, vemDaMaleta, passadaPara);
     }
 
     @Transactional(readOnly = true)
@@ -122,7 +137,7 @@ public class ConsultasDeRemessas {
         List<Object> comPagina = new ArrayList<>(args);
         comPagina.add(pedida.getPageSize());
         comPagina.add(pedida.getOffset());
-        List<Resumo> itens = jdbc.query(RESUMO + onde + " ORDER BY r.created_at DESC, r.id DESC LIMIT ? OFFSET ?",
+        List<Resumo> itens = jdbc.query(RESUMO + onde + " ORDER BY r.codigo COLLATE corona.codigo_natural, r.id LIMIT ? OFFSET ?",
                 (rs, n) -> resumo(rs), comPagina.toArray());
         return new PageImpl<>(itens, pedida, total == null ? 0 : total);
     }

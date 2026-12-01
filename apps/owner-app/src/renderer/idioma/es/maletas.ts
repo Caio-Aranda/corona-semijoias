@@ -324,6 +324,20 @@ export const ES_TEXTOS_DE_MALETAS: NoMesmoFormato<typeof PT_TEXTOS_DE_MALETAS> =
     jaEstava: 'Esta devolución ya estaba registrada',
     voltar: 'Volver a la maleta',
   },
+  passar: {
+    botao: 'Pasar a otro representante',
+    titulo: '¿Pasar esta maleta a otro representante?',
+    vendedor: 'Nuevo representante',
+    motivo: 'Motivo (si quiere)',
+    texto: (codigo: string, nome: string, quantas: number) =>
+      `La maleta ${codigo} queda cancelada y se crea una maleta nueva a nombre de ${nome} con ${quantas === 1 ? 'la misma pieza' : `las mismas ${quantas} piezas`}. No hace falta leer las piezas de nuevo.`,
+    confirmar: 'Pasar la maleta',
+    voltar: 'Volver',
+    nadaMudou: 'Nada cambió: la maleta sigue como estaba.',
+    feito: (nome: string, codigo: string) => `Maleta pasada a ${nome}. Nueva maleta ${codigo}.`,
+    veioDa: (codigo: string) => `Viene de la maleta ${codigo}`,
+    passadaPara: (nome: string, codigo: string) => `Pasada a ${nome} (maleta ${codigo})`,
+  },
   desfazer: {
     titulo: '¿Deshacer esta devolución?',
     texto: (peca: string, quantidade: number) =>
@@ -380,7 +394,7 @@ export const ES_TEXTOS_DE_MALETAS: NoMesmoFormato<typeof PT_TEXTOS_DE_MALETAS> =
     cotacao: (data: string) => `Cotización del Banco Central del día del envío (${data}).`,
     cotacaoDaLoja: (data: string, hora: string) =>
       `Cotización de la tienda del envío (${data} a las ${hora}).`,
-    assinaturaDona: 'Dueña',
+    assinaturaDona: 'Vendedor',
     assinaturaVendedor: 'Representante',
   },
   carregando: 'Cargando...',

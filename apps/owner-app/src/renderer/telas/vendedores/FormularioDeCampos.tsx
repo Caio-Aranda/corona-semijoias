@@ -31,6 +31,10 @@ export interface FormularioDeCamposProps {
   rotuloSalvar?: string;
   /** Algo para mostrar ao lado do botão de salvar (por exemplo, desativar). */
   rodapeExtra?: React.ReactNode;
+  /** Recebe os valores digitados a cada mudança (a ficha usa para mostrar o que falta para criar o acesso). */
+  aoMudarValores?: (valores: Record<string, string>) => void;
+  /** Um bloco entre os campos e o botão de salvar. */
+  antesDoRodape?: React.ReactNode;
   autoFocus?: boolean;
 }
 
@@ -50,6 +54,8 @@ export function FormularioDeCampos({
   aoMudarSujo,
   rotuloSalvar = T.ficha.salvar,
   rodapeExtra,
+  aoMudarValores,
+  antesDoRodape,
   autoFocus = true,
 }: FormularioDeCamposProps) {
   const inicial = useMemo(() => valoresIniciais(campos, registro), [campos, registro]);
@@ -67,6 +73,11 @@ export function FormularioDeCampos({
     avisar.current(sujo);
   }, [sujo]);
   useEffect(() => () => avisar.current(false), []);
+  const avisarValores = useRef(aoMudarValores);
+  avisarValores.current = aoMudarValores;
+  useEffect(() => {
+    avisarValores.current?.(valores);
+  }, [valores]);
 
   function mudar(nome: string, valor: string) {
     setValores((v) => {
@@ -230,6 +241,7 @@ export function FormularioDeCampos({
         <Aviso tipo="erro">{soltas.map(([, m]) => m).join(' ')}</Aviso>
       ) : null}
       {campos.map((c, i) => desenhar(c, i === 0))}
+      {antesDoRodape}
       <div className="gestao-rodape-do-formulario">
         <Botao type="submit" variante="primario" disabled={salvando}>
           {salvando ? T.ficha.salvando : rotuloSalvar}

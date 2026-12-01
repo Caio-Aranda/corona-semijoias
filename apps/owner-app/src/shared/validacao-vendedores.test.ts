@@ -237,4 +237,25 @@ describe('conferência dos dados dos representantes', () => {
       expect(conferirParametros(op, { id: ID, documentoId: OUTRO, url: 'http://x' })).toBeNull();
     }
   });
+
+  it('acesso ao Corona Vendas: o cadastro aceita o login editado e há duas operações novas', () => {
+    expect(
+      conferirParametros('vendedores.criar', { nome: 'Olga Ríos', loginDoAcesso: 'olga.rios' }),
+    ).toMatchObject({ corpo: { loginDoAcesso: 'olga.rios' } });
+    expect(
+      conferirParametros('vendedores.criar', { nome: 'Olga', loginDoAcesso: 'x'.repeat(61) }),
+    ).toBeNull();
+    expect(conferirParametros('vendedores.acesso', { id: ID })).toEqual({
+      operacao: 'vendedores.acesso',
+      id: ID,
+    });
+    expect(conferirParametros('vendedores.acesso', { id: 'x' })).toBeNull();
+    expect(conferirParametros('vendedores.acesso', { id: ID, a: 1 })).toBeNull();
+    expect(conferirParametros('vendedores.loginSugerido', { nome: 'Olga Ríos' })).toEqual({
+      operacao: 'vendedores.loginSugerido',
+      nome: 'Olga Ríos',
+    });
+    expect(conferirParametros('vendedores.loginSugerido', {})).toBeNull();
+    expect(conferirParametros('vendedores.loginSugerido', { nome: 'a'.repeat(201) })).toBeNull();
+  });
 });

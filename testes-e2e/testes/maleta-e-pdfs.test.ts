@@ -139,6 +139,49 @@ test('a dona monta a maleta lendo o código, envia e baixa a nota em PDF', async
   }
 });
 
+// Revisão 2 (1.1): os cinco informes de Maletas abriam com "Algo deu errado agora" (o filtro de semana pedia a lista de um
+// jeito que o próprio programa recusa). Os testes de componente, com respostas simuladas, não viam.
+test('os cinco relatórios de maleta abrem sem aviso de erro, com as semanas no filtro', async () => {
+  sessao = await abrirOApp('pt');
+  const { janela } = sessao;
+  await entrar(janela, DONA.senhaNova);
+  await expect(janela.getByRole('button', { name: 'Sair' })).toBeVisible();
+
+  const relatorios = [
+    {
+      rota: 'maleta-remessas',
+      titulo: 'Maletas por representante e semana',
+      celula: REPRESENTANTE,
+    },
+    {
+      rota: 'maleta-saldo',
+      titulo: 'O que ainda está com o representante, peça a peça',
+      celula: PECA.nome,
+    },
+    {
+      rota: 'maleta-mercadoria',
+      titulo: 'Mercadoria com cada representante',
+      celula: REPRESENTANTE,
+    },
+    { rota: 'maleta-em-aberto', titulo: 'Maletas em aberto e atrasadas', celula: REPRESENTANTE },
+    { rota: 'maleta-reposicoes', titulo: 'Reposições', celula: null },
+  ];
+  for (const r of relatorios) {
+    await irPara(janela, `relatorios/${r.rota}`);
+    await expect(janela.getByRole('heading', { name: r.titulo, level: 1 })).toBeVisible();
+    // A lista de semanas do filtro chegou e a tabela (ou o aviso de lista vazia) também.
+    await expect(
+      janela.getByLabel('Semana').locator('option', { hasText: `Semana ${SEMANA}` }),
+    ).toHaveCount(1);
+    if (r.celula) {
+      await expect(janela.getByRole('cell', { name: r.celula }).first()).toBeVisible();
+    } else {
+      await expect(janela.getByText('Nenhuma reposição com estes filtros.')).toBeVisible();
+    }
+    await expect(janela.getByText(/Algo deu errado agora/), r.rota).toHaveCount(0);
+  }
+});
+
 test('relatório de produtos em PDF sai em português e, trocando o idioma, em espanhol', async () => {
   sessao = await abrirOApp('pt');
   const { janela, pastaDeDownloads } = sessao;

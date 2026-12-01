@@ -47,6 +47,15 @@ A §7.1 define a maleta (remessa): a dona monta online, bipando as peças; o est
 - **PDF gerado no servidor com biblioteca:** adiada; nova dependência e segundo gerador. Reavaliar na 3.4.
 - **Estado único `ENVIADA`, sem `RASCUNHO`:** descartada; a §7.1 prevê o rascunho e a montagem leva tempo.
 
+## Adendo de 30/11/2026: passar a maleta para outro representante
+
+A dona montou e enviou uma maleta no nome errado. Como a maleta enviada é imutável (item 5), a correção era cancelar e ler todas as peças de novo. Aprovado em 30/11/2026: `POST /api/dona/remessas/{id}/passar` (só ADMIN; `novaRemessaId`, `vendedorId`, `motivo` opcional). **A imutabilidade não muda**: o vendedor de uma maleta enviada nunca é trocado.
+
+- Numa transação só: trava a maleta original; recusa se não for `ENVIADA`, se houver qualquer movimento na maleta (mesmo desfeito: a conferência C12 não aceita movimento em maleta cancelada) ou fechamento da maleta iniciado; cancela pelo mesmo serviço do cancelamento (item 4); cria o rascunho com as mesmas peças e quantidades e envia pelo mesmo serviço do envio (itens 3, 6, 7 e 8). Nenhuma regra é repetida; qualquer recusa desfaz tudo.
+- Vínculo em `remessas.passada_de_id` (V064): só pode ser gravado no rascunho, nunca muda e cada maleta é passada no máximo uma vez. A coluna é só do Corona Gestão (não vai no pull do Corona Vendas).
+- Idempotência pelo `novaRemessaId`: o mesmo id, para o mesmo representante e a partir da mesma maleta, devolve 200; a primeira vez, 201; outro uso do id, 409.
+- Preço: a maleta nova congela o preço de venda do momento da passagem, que pode ser diferente do da original.
+
 ## Seções da especificação relacionadas
 
 §4, §7.1, §7.6, §9 (Maleta), §10, §12 (Estoque e Maletas), §13, §15 (Fase 3), §21.
