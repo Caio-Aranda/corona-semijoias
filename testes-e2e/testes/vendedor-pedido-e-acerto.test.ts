@@ -22,7 +22,7 @@ import { RedeDoVendas } from '../rede-do-vendas';
 // na Cobrança e o pagamento do que ficou devendo (Lançar pagamento). Um teste depois do outro, no mesmo computador.
 //
 // Contas (à mão): Colar R$ 100,00 e Pulseira R$ 60,00. Pedido: 2 colares + 1 pulseira = 3 peças, DX R$ 260,00.
-// Acerto: volta 1 colar (DV R$ 100,00), vendido VD R$ 160,00; comissão 30% = R$ 48,00; bruto R$ 112,00. O cliente paga
+// Acerto: volta 1 colar (DV R$ 100,00), vendido VD R$ 160,00; comissão 30% (pela meta, não se digita) = R$ 48,00; bruto R$ 112,00. O cliente paga
 // R$ 100,00 em dinheiro e ficou devendo R$ 12,00; depois paga os R$ 12,00 e o pedido fecha.
 test.describe.configure({ mode: 'serial' });
 
@@ -104,7 +104,12 @@ test('acerto do pedido: devolve uma peça, paga uma parte e fica devendo; o serv
   await dialogo.getByRole('button', { name: 'Concluir devolução' }).click();
 
   await janela.getByRole('tab', { name: 'Forma de Pagamento' }).click();
-  await janela.getByLabel('Comissão %', { exact: false }).fill('30');
+  // A comissão não se digita mais: vem da meta (ADR-0012). A tela só mostra o que a meta deu (VD R$ 160,00 fica abaixo
+  // da meta, então 30%) e, no fim, o servidor confere o mesmo.
+  const comissao = janela.getByLabel('Comissão %', { exact: false });
+  await expect(comissao).toHaveValue('30');
+  await expect(comissao).not.toBeEditable();
+  await expect(janela.getByText(/Ainda não bateu a meta: comissão de 30%/)).toBeVisible();
   await janela.getByLabel('Dinheiro', { exact: true }).fill('100,00');
   await expect(janela.getByText('Total VD: R$ 160,00')).toBeVisible();
   await foto(janela, '4-cobranca-pagamento');
