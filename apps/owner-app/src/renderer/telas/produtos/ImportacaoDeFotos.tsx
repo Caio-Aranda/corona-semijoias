@@ -206,7 +206,7 @@ export function ImportacaoDeFotos({ ponte, aoMudar }: ImportacaoDeFotosProps) {
         multiple
         aria-label={T.escolherPasta}
         data-testid="escolher-pasta"
-        {...({ webkitdirectory: '' } as Record<string, string>)}
+        {...{ webkitdirectory: '' }}
         onChange={(e) => {
           const arquivos = Array.from(e.target.files ?? []);
           e.target.value = '';
