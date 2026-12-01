@@ -96,6 +96,53 @@ describe('atualização automática na ponte', () => {
   });
 });
 
+describe('copiar para a área de transferência', () => {
+  const evento = {} as IpcMainInvokeEvent;
+
+  async function registrar(confiavel = true, escrever = vi.fn(() => Promise.resolve())) {
+    const { registrarCopia } = await import('./ipc');
+    registrarCopia(escrever, () => confiavel);
+    return { escrever, copiar: manipuladores.get(CANAIS.copiarTexto)! };
+  }
+
+  it('a ponte só repassa o texto ao processo principal', async () => {
+    await import('../preload/index');
+    invocar.mockResolvedValue(true);
+    const ponte = exposto['corona'] as { copiarTexto: (t: string) => Promise<boolean> };
+    await expect(ponte.copiarTexto('Segredo2026ab')).resolves.toBe(true);
+    expect(invocar).toHaveBeenCalledWith(CANAIS.copiarTexto, 'Segredo2026ab');
+  });
+
+  it('escreve o texto e confirma', async () => {
+    const { escrever, copiar } = await registrar();
+    await expect(copiar(evento, 'Segredo2026ab')).resolves.toBe(true);
+    expect(escrever).toHaveBeenCalledWith('Segredo2026ab');
+  });
+
+  it('só aceita texto, com tamanho limitado', async () => {
+    const { escrever, copiar } = await registrar();
+    for (const mau of [undefined, null, 1, {}, ['a'], '', 'x'.repeat(2001)]) {
+      await expect(copiar(evento, mau)).resolves.toBe(false);
+    }
+    expect(escrever).not.toHaveBeenCalled();
+    await expect(copiar(evento, 'x'.repeat(2000))).resolves.toBe(true);
+  });
+
+  it('recusa quem não é a janela do aplicativo', async () => {
+    const { escrever, copiar } = await registrar(false);
+    await expect(copiar(evento, 'Segredo2026ab')).rejects.toThrow('Chamada recusada.');
+    expect(escrever).not.toHaveBeenCalled();
+  });
+
+  it('se o Windows não deixar escrever, a tela fica sabendo', async () => {
+    const { copiar } = await registrar(
+      true,
+      vi.fn(() => Promise.reject(new Error('ocupada'))),
+    );
+    await expect(copiar(evento, 'Segredo2026ab')).resolves.toBe(false);
+  });
+});
+
 describe('ponte (processo principal)', () => {
   const evento = {} as IpcMainInvokeEvent;
 
@@ -120,6 +167,8 @@ describe('ponte (processo principal)', () => {
       CANAIS.sessaoMudou,
       CANAIS.atualizacaoMudou,
       CANAIS.atualizacaoEstado,
+      // Copiar é registrado à parte (registrarCopia) e tem teste próprio.
+      CANAIS.copiarTexto,
       // O idioma é registrado à parte (registrarIdioma), com ipcMain.on.
       CANAIS.idiomaLer,
       CANAIS.idiomaGuardar,
