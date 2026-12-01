@@ -8,7 +8,7 @@ import { normalizarCodigo } from '../../nucleo/codigos';
 import { TEXTOS } from '../../textos';
 import { TEXTOS_DE_MALETAS } from '../../textos-maletas';
 import { codigoPrincipal, lerPaginaDeProdutos, lerProduto, type Produto } from '../produtos/dados';
-import { AcrescentarCodigoAUmaPeca } from './AcrescentarCodigoAUmaPeca';
+import { AcrescentarCodigoLido } from './AcrescentarCodigoLido';
 
 const T = TEXTOS_DE_MALETAS.leitor;
 export const ID_DO_CAMPO_DO_LEITOR_DA_MALETA = 'maleta-leitor';
@@ -61,11 +61,10 @@ export function LeitorDaMaleta({
   }
 
   /** O código foi gravado na peça: segue como se o leitor tivesse lido a peça. */
-  async function aoAcrescentar(produto: Produto) {
-    const codigo = semCadastro;
+  async function aoAcrescentar(produto: Produto, frase: string) {
     setSemCadastro(null);
     setAcrescentando(false);
-    if (codigo) setAcrescentado(T.acrescentar.feito(codigo, produto.nome));
+    setAcrescentado(frase);
     await aoAchar(produto);
   }
 
@@ -137,17 +136,13 @@ export function LeitorDaMaleta({
       {procurando ? <p role="status">{T.procurando}</p> : null}
       {erro ? <AvisoDeErro erro={erro} /> : null}
       {acrescentado ? <Aviso tipo="sucesso">{acrescentado}</Aviso> : null}
-      {semCadastro && !acrescentando ? (
-        <Botao onClick={() => setAcrescentando(true)} disabled={desativado}>
-          {T.acrescentar.botao}
-        </Botao>
-      ) : null}
-      {semCadastro && acrescentando ? (
-        <AcrescentarCodigoAUmaPeca
+      {semCadastro ? (
+        <AcrescentarCodigoLido
           ponte={ponte}
           codigo={semCadastro}
+          {...(desativado === undefined ? {} : { desativado })}
+          aoMudarAberto={setAcrescentando}
           aoAcrescentado={aoAcrescentar}
-          aoCancelar={() => setAcrescentando(false)}
         />
       ) : null}
       {opcoes ? (

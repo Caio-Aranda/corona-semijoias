@@ -665,7 +665,7 @@ Branch `feat/agregar-codigo-lido-a-uma-peca` (Closes #334). **Problema:** ao ler
 
 **Sem mudança no servidor:** a rota `produtos.codigos.gravar` já recusa código repetido e EAN13 que não confere; nada de migração. O Corona Vendas não muda. Testes: regras puras (`codigos.test.ts`), tela (`maletas.test.tsx`, 7 casos: só oferece quando não acha, grava e põe na maleta, tipo FORNECEDOR, código de outra peça, busca sem resultado, Voltar, peça sem estoque) e a devolução (`gerir-maletas.test.tsx`).
 
-**Não feito:** sem versão nova e sem publicação (fica com a orquestradora); não conferido no aplicativo aberto, só por testes. Os outros leitores da dona **não ganharam** a oferta: receber compra (`LeitorDaCompra`, que já tem "Cadastrar" para peça nova), contagem do estoque (`ContagemAberta`, `ListaDeLancamentos`) e a consulta de produto (`ConsultaDeProduto`). Ficam para uma próxima rodada se a dona pedir.
+**Não feito:** sem versão nova e sem publicação (fica com a orquestradora); não conferido no aplicativo aberto, só por testes. Os outros leitores da dona **não ganharam** a oferta: receber compra (`LeitorDaCompra`, que já tem "Cadastrar" para peça nova), contagem do estoque (`ContagemAberta`, `ListaDeLancamentos`) e a consulta de produto (`ConsultaDeProduto`). Ficaram para a issue #346 (feita em seguida, ver abaixo).
 
 ## CI: aviso do cross-spawn no `npm audit` (issue #338, 01/12/2026)
 
@@ -703,3 +703,19 @@ Branch `feat/ficha-estado-do-rg-e-escolaridade` (Closes #345). Regra na especifi
 **Testes:** API (`VendedoresDaDonaTest`: os 8 códigos, em branco, texto novo recusado, cadastro antigo salva outros campos, troca pela lista, estado do RG livre no servidor) e tela (`vendedores.test.tsx`: estado na mesma linha com as 27 siglas, valor antigo do estado, escolaridade com código, texto antigo, espanhol). O Corona Vendas não foi tocado (não recebe esses dados).
 
 **Não feito:** sem versão nova e sem publicação (fica com a orquestradora); não conferido no aplicativo aberto, só por testes (o visual da linha RG + estado não foi visto em tela). O servidor não restringe o estado do RG às siglas (o pedido só falava da tela; um valor antigo precisa continuar salvando). O campo `sexo` da ficha lê seus textos ao abrir o programa, não a cada desenho (já era assim; não mexi).
+
+## Acrescentar o código lido também na compra, na contagem do estoque e na consulta (issue #346, 01/12/2026)
+
+Branch `feat/agregar-codigo-nos-outros-leitores` (Closes #346). Continuação da #334: a oferta **Acrescentar este código a uma peça** ("Agregar este código a una pieza", em espanhol) agora aparece também nas telas que liam código e ficaram de fora.
+
+**Feito:** um único componente novo, `AcrescentarCodigoLido` (botão + quadro de procurar e confirmar), que usa o mesmo quadro da #334 (`AcrescentarCodigoAUmaPeca`) e os mesmos textos (português e espanhol já existiam); o leitor da maleta passou a usá-lo também, sem copiar código. Depois de gravar, cada tela segue como se o código tivesse sido lido ali:
+- **Receber compra** (`LeitorDaCompra`): a peça entra na compra; o botão "Cadastrar esta peça agora" continua ao lado.
+- **Contagem do estoque** (`ContagemAberta`): o servidor recusa o código desconhecido com o mesmo erro de "peça fora da contagem"; por isso, quando a leitura é recusada (400/422), a tela confere por `produtos.porCodigo` se o código é de alguma peça e só oferece acrescentar se não é (404). Depois de gravar, a leitura é refeita com um identificador novo e soma 1 como sempre; se a peça não faz parte da contagem, a recusa de sempre aparece.
+- **Entradas e saídas** (`ListaDeLancamentos`, filtro "Peça (código)"): filtra pela peça.
+- **Consulta de produto** (`ConsultaDeProduto`): abre o cadastro da peça.
+
+Código que já é de outra peça é recusado com a mensagem do servidor (que diz qual peça), e a tela não segue. Sem mudança no servidor nem no Corona Vendas.
+
+**Testes:** um bloco por tela (oferece só quando não acha; grava e segue; código de outra peça recusado; Voltar e "Não acrescentar"); na contagem, mais um caso para a peça que existe mas não faz parte da contagem (sem oferta).
+
+**Não feito:** sem versão nova e sem publicação (fica com a orquestradora); não conferido no aplicativo aberto, só por testes.

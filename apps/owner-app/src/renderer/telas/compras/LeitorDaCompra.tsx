@@ -8,6 +8,7 @@ import { normalizarCodigo } from '../../nucleo/codigos';
 import { TEXTOS } from '../../textos';
 import { TEXTOS_DE_COMPRAS } from '../../textos-compras';
 import { codigoPrincipal, lerPaginaDeProdutos, lerProduto, type Produto } from '../produtos/dados';
+import { AcrescentarCodigoLido } from '../maletas/AcrescentarCodigoLido';
 
 const T = TEXTOS_DE_COMPRAS.receber.leitor;
 export const ID_DO_CAMPO_DO_LEITOR = 'compra-leitor';
@@ -31,20 +32,30 @@ export function LeitorDaCompra({ ponte, aoAchar, aoNaoAchar, desativado }: Leito
   const [procurando, setProcurando] = useState(false);
   const [mensagem, setMensagem] = useState<string | null>(null);
   const [naoAchou, setNaoAchou] = useState<string | null>(null);
+  const [acrescentando, setAcrescentando] = useState(false);
+  const [acrescentado, setAcrescentado] = useState<string | null>(null);
   const [opcoes, setOpcoes] = useState<Produto[] | null>(null);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const trava = useRef(false);
 
   // O foco volta para o campo depois de cada leitura.
   useEffect(() => {
-    if (!procurando && !desativado && !opcoes) {
+    if (!procurando && !desativado && !opcoes && !acrescentando) {
       document.getElementById(ID_DO_CAMPO_DO_LEITOR)?.focus();
     }
-  }, [procurando, desativado, opcoes, mensagem, naoAchou]);
+  }, [procurando, desativado, opcoes, acrescentando, mensagem, naoAchou]);
 
   function escolher(produto: Produto) {
     setOpcoes(null);
     setNaoAchou(null);
+    setMensagem(aoAchar(produto));
+  }
+
+  /** O código foi gravado na peça: segue como se o leitor tivesse lido a peça. */
+  function aoAcrescentar(produto: Produto, frase: string) {
+    setNaoAchou(null);
+    setAcrescentando(false);
+    setAcrescentado(frase);
     setMensagem(aoAchar(produto));
   }
 
@@ -57,6 +68,8 @@ export function LeitorDaCompra({ ponte, aoAchar, aoNaoAchar, desativado }: Leito
     setErro(null);
     setMensagem(null);
     setNaoAchou(null);
+    setAcrescentando(false);
+    setAcrescentado(null);
     setOpcoes(null);
     const porCodigo = await chamar(ponte, 'produtos.porCodigo', { codigo: lido });
     let sair = true;
@@ -115,11 +128,19 @@ export function LeitorDaCompra({ ponte, aoAchar, aoNaoAchar, desativado }: Leito
           {mensagem}
         </p>
       ) : null}
+      {acrescentado ? <Aviso tipo="sucesso">{acrescentado}</Aviso> : null}
       {erro ? <AvisoDeErro erro={erro} /> : null}
       {naoAchou ? (
         <div>
           <Aviso tipo="atencao">{T.naoAchou(naoAchou)}</Aviso>
           <Botao onClick={() => aoNaoAchar(naoAchou)}>{T.cadastrar}</Botao>
+          <AcrescentarCodigoLido
+            ponte={ponte}
+            codigo={naoAchou}
+            {...(desativado === undefined ? {} : { desativado })}
+            aoMudarAberto={setAcrescentando}
+            aoAcrescentado={aoAcrescentar}
+          />
         </div>
       ) : null}
       {opcoes ? (

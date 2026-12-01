@@ -9,6 +9,7 @@ import { normalizarCodigo } from '../../nucleo/codigos';
 import { useCotacao } from '../../nucleo/cotacao';
 import { tresMoedas } from '../../nucleo/moedas';
 import { TEXTOS } from '../../textos';
+import { AcrescentarCodigoLido } from '../maletas/AcrescentarCodigoLido';
 import { codigoPrincipal, lerProduto, type Produto } from './dados';
 
 const T = TEXTOS.produtos.consulta;
@@ -24,13 +25,16 @@ export function ConsultaDeProduto({ ponte, aoAbrir }: ConsultaDeProdutoProps) {
   const [codigo, setCodigo] = useState('');
   const [produto, setProduto] = useState<Produto | null>(null);
   const [naoAchou, setNaoAchou] = useState<string | null>(null);
+  /** O código lido que não é de nenhuma peça, para oferecer acrescentá-lo a uma. */
+  const [semCadastro, setSemCadastro] = useState<string | null>(null);
+  const [acrescentando, setAcrescentando] = useState(false);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const [procurando, setProcurando] = useState(false);
 
   // O foco volta para o campo depois de cada leitura: a próxima peça já pode ser lida.
   useEffect(() => {
-    if (!procurando) document.getElementById('consulta-codigo')?.focus();
-  }, [procurando]);
+    if (!procurando && !acrescentando) document.getElementById('consulta-codigo')?.focus();
+  }, [procurando, acrescentando]);
 
   async function consultar(e: FormEvent) {
     e.preventDefault();
@@ -39,6 +43,8 @@ export function ConsultaDeProduto({ ponte, aoAbrir }: ConsultaDeProdutoProps) {
     setProcurando(true);
     setErro(null);
     setNaoAchou(null);
+    setSemCadastro(null);
+    setAcrescentando(false);
     const r = await chamar(ponte, 'produtos.porCodigo', { codigo: lido });
     setProcurando(false);
     setCodigo('');
@@ -47,6 +53,7 @@ export function ConsultaDeProduto({ ponte, aoAbrir }: ConsultaDeProdutoProps) {
     } else if (r.erro.status === 404) {
       setProduto(null);
       setNaoAchou(T.naoAchou(lido));
+      setSemCadastro(lido);
     } else {
       setProduto(null);
       setErro(r.erro);
@@ -77,6 +84,14 @@ export function ConsultaDeProduto({ ponte, aoAbrir }: ConsultaDeProdutoProps) {
       </form>
       {procurando ? <p role="status">{T.consultando}</p> : null}
       {naoAchou ? <Aviso tipo="atencao">{naoAchou}</Aviso> : null}
+      {semCadastro ? (
+        <AcrescentarCodigoLido
+          ponte={ponte}
+          codigo={semCadastro}
+          aoMudarAberto={setAcrescentando}
+          aoAcrescentado={(achada) => aoAbrir(achada.id)}
+        />
+      ) : null}
       {erro ? <AvisoDeErro erro={erro} /> : null}
       {produto ? (
         <div className="gestao-consulta" aria-live="polite">
