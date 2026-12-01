@@ -1583,7 +1583,7 @@ O Corona Gestão segue a parte 20: **espanhol (padrão) e português**, com os b
 | nota de remessa | nota de envío |
 | Inativar / Reativar | Inactivar / Reactivar |
 
-O que o **servidor** monta em português (avisos da tela inicial, textos de campo recusado, algumas linhas de relatório) continua como a API manda; as mensagens de erro por código têm texto em espanhol. As planilhas de produtos e de compra aceitam os títulos de coluna nos dois idiomas.
+O que o **servidor** monta em português (avisos da tela inicial, textos de campo recusado, algumas linhas de relatório) continua como a API manda — exceto, nos relatórios, os rótulos dos totais e os valores fixos das linhas (situações, resultados, auditoria), que o Corona Gestão traduz na tela e nos arquivos (`idioma/es/valores-do-servidor.ts`; nomes e textos digitados ficam como vieram); as mensagens de erro por código têm texto em espanhol. As planilhas de produtos e de compra aceitam os títulos de coluna nos dois idiomas.
 
 ## Corona Gestão: Representante e o consignado ao cliente (tarefa 9.4; §23 e ADR-0016)
 

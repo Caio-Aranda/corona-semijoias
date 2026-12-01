@@ -14,6 +14,7 @@ import { RELATORIOS_DE_VENDAS, prepararLinhaDeVendas } from './relatorios-vendas
 import { RELATORIOS_DE_CONTROLE, prepararLinhaDeControle } from './relatorios-controle';
 import { idiomaAtual } from '../idioma/idioma';
 import { traducirDefinicion } from '../idioma/es/relatorios-mapa';
+import { doServidor, linhaDoServidor } from '../idioma/es/valores-do-servidor';
 
 export type FiltroDoRelatorio =
   | 'busca'
@@ -468,6 +469,9 @@ export interface TotalLido {
   pecas: number | null;
 }
 
+/** O servidor escreve os rótulos dos totais em português; em espanhol saem da tabela. */
+const rotuloDoServidor = (rotulo: string) => (idiomaAtual() === 'es' ? doServidor(rotulo) : rotulo);
+
 export interface RelatorioLido {
   itens: Record<string, unknown>[];
   total: number;
@@ -497,11 +501,14 @@ export function lerRelatorio(bruto: unknown, nome: NomeDoRelatorio): RelatorioLi
       valorEmGuarani: typeof t.valorEmGuarani === 'string' ? t.valorEmGuarani : null,
       pecas: typeof t.pecas === 'number' ? t.pecas : null,
     }))
-    .map((t) => ({ ...t, rotulo: RELATORIOS[nome].rotulosDosTotais?.[t.chave] ?? t.rotulo }));
+    .map((t) => ({
+      ...t,
+      rotulo: RELATORIOS[nome].rotulosDosTotais?.[t.chave] ?? rotuloDoServidor(t.rotulo),
+    }));
   if (nome === 'sem-foto' && totais.length === 0) {
     totais.push({
       chave: 'todos',
-      rotulo: 'Produtos sem foto',
+      rotulo: rotuloDoServidor('Produtos sem foto'),
       quantidade: total,
       valorEmReais: null,
       valorEmDolar: null,
@@ -536,9 +543,10 @@ export interface Opcoes {
 /** Acrescenta às linhas o que a tela mostra e a rota não manda: nomes por id e o tipo do código em palavras. */
 export function prepararLinha(
   nome: NomeDoRelatorio,
-  linha: Record<string, unknown>,
+  recebida: Record<string, unknown>,
   opcoes: Opcoes,
 ): Record<string, unknown> {
+  const linha = idiomaAtual() === 'es' ? linhaDoServidor(nome, recebida) : recebida;
   const nomeDe = (lista: Opcao[], id: unknown) =>
     typeof id === 'string' ? (lista.find((o) => o.id === id)?.nome ?? '') : '';
   switch (nome) {
