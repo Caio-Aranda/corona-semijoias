@@ -117,7 +117,7 @@ function celulaXml(
   if (c.numero && /^-?\d+(\.\d+)?$/.test(c.v)) {
     // Dólar e Guarani do Fechamento da maleta: número de verdade, com a moeda só no formato da célula.
     if (c.moeda) return `<c r="${ref}" s="${c.moeda === 'US$' ? 5 : 6}"><v>${c.v}</v></c>`;
-    const estilo = casas === 'inteiro' ? 3 : negrito ? 4 : 2;
+    const estilo = casas === 'inteiro' && !c.centavos ? 3 : negrito ? 4 : 2;
     return `<c r="${ref}" s="${estilo}"><v>${c.v}</v></c>`;
   }
   return `<c r="${ref}" s="${negrito ? 1 : 0}" t="inlineStr"><is><t xml:space="preserve">${xml(c.v)}</t></is></c>`;
@@ -138,7 +138,9 @@ function linhaXml(
   return `<row r="${numeroDaLinha}">${partes.join('')}</row>`;
 }
 
-export function gerarXlsx(grade: Grade): Uint8Array {
+const CABECALHO_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+
+function folhaXml(grade: Grade): string {
   const linhas: string[] = [];
   let n = 1;
   for (const [i, texto] of grade.cabecalho.entries()) {
@@ -164,12 +166,38 @@ export function gerarXlsx(grade: Grade): Uint8Array {
       return `<col min="${i + 1}" max="${i + 1}" width="${Math.min(50, Math.max(10, maior + 2))}" customWidth="1"/>`;
     })
     .join('');
+  return `${CABECALHO_XML}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${colunas}</cols><sheetData>${linhas.join('')}</sheetData></worksheet>`;
+}
 
-  const cabecalhoXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+/** O relatório na primeira aba; cada tabela a mais (`anexos`) numa aba própria. */
+export function gerarXlsx(grade: Grade, anexos: readonly Grade[] = []): Uint8Array {
+  const cabecalhoXml = CABECALHO_XML;
+  // O rId2 é o dos estilos; as abas a mais começam no rId3.
+  const abas = [grade, ...anexos].map((g, i) => ({
+    grade: g,
+    numero: i + 1,
+    rId: i === 0 ? 'rId1' : `rId${i + 2}`,
+    nome: i === 0 ? SOLTOS.arquivo.planilha : (g.aba ?? `${SOLTOS.arquivo.planilha} ${i + 1}`),
+  }));
+  const tipos = abas
+    .map(
+      (a) =>
+        `<Override PartName="/xl/worksheets/sheet${a.numero}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`,
+    )
+    .join('');
+  const folhas = abas
+    .map((a) => `<sheet name="${xml(a.nome)}" sheetId="${a.numero}" r:id="${a.rId}"/>`)
+    .join('');
+  const ligacoes = abas
+    .map(
+      (a) =>
+        `<Relationship Id="${a.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${a.numero}.xml"/>`,
+    )
+    .join('');
   const arquivos = [
     {
       nome: '[Content_Types].xml',
-      texto: `${cabecalhoXml}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+      texto: `${cabecalhoXml}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${tipos}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
     },
     {
       nome: '_rels/.rels',
@@ -177,20 +205,20 @@ export function gerarXlsx(grade: Grade): Uint8Array {
     },
     {
       nome: 'xl/workbook.xml',
-      texto: `${cabecalhoXml}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${SOLTOS.arquivo.planilha}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      texto: `${cabecalhoXml}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${folhas}</sheets></workbook>`,
     },
     {
       nome: 'xl/_rels/workbook.xml.rels',
-      texto: `${cabecalhoXml}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+      texto: `${cabecalhoXml}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${ligacoes}<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
     },
     {
       nome: 'xl/styles.xml',
       texto: `${cabecalhoXml}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="&quot;US$&quot; #,##0.00"/><numFmt numFmtId="165" formatCode="&quot;Gs.&quot; #,##0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>`,
     },
-    {
-      nome: 'xl/worksheets/sheet1.xml',
-      texto: `${cabecalhoXml}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${colunas}</cols><sheetData>${linhas.join('')}</sheetData></worksheet>`,
-    },
+    ...abas.map((a) => ({
+      nome: `xl/worksheets/sheet${a.numero}.xml`,
+      texto: folhaXml(a.grade),
+    })),
   ];
   return montarZip(arquivos.map((a) => ({ nome: a.nome, conteudo: CODIFICAR.encode(a.texto) })));
 }

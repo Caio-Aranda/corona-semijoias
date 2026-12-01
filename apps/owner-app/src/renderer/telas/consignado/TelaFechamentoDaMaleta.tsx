@@ -208,7 +208,7 @@ function FechamentoAberto({
       fixo={{ filtro: 'remessaId', valor: maleta.id, texto: titulo }}
       aoVoltar={aoVoltar}
       rotuloDoVoltar={T.voltarParaLista}
-      anexosDoPdf={[gradeDasFaltas(dados, titulo)].filter((g) => g !== null)}
+      anexos={[gradeDasFaltas(dados, titulo)].filter((g) => g !== null)}
       aposOTitulo={
         <ControlesDoFechamento
           ponte={ponte}
