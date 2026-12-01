@@ -392,6 +392,143 @@ describe('Representantes: ficha, aba Cadastro', () => {
     });
   });
 
+  it('"Estado" é uma lista pequena na mesma linha do RG: as siglas do Brasil ou em branco', async () => {
+    const m = montar();
+    const u = await abrirFicha(m);
+    const rg = screen.getByLabelText('RG ou inscrição estadual');
+    const estado = screen.getByLabelText('Estado');
+    expect(estado.tagName).toBe('SELECT');
+    // Mesma linha: os dois campos moram no mesmo bloco, e o estado é o estreito.
+    const linha = rg.closest('.gestao-linha-de-campos');
+    expect(linha).not.toBeNull();
+    expect(linha).toContainElement(estado);
+    expect(estado.closest('.cs-campo')).toHaveClass('cs-campo--estreito');
+    const opcoes = within(estado).getAllByRole('option');
+    expect(opcoes.map((o) => o.textContent)).toEqual([
+      'Não informado',
+      ...'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(
+        ' ',
+      ),
+    ]);
+    expect(opcoes).toHaveLength(28);
+    await u.selectOptions(estado, 'MS');
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(ultima(m, 'vendedores.editar')).toMatchObject({ rgUf: 'MS' }));
+  });
+
+  it('estado do RG em branco não vai; valor antigo que não é sigla continua aparecendo como está e vai de volta igual', async () => {
+    const m = montar({
+      'vendedores.ver': () => ({ ok: true, dados: { ...JOANA, rgUf: '4567890' } }),
+    });
+    const u = await abrirFicha(m);
+    const estado = screen.getByLabelText<HTMLSelectElement>('Estado');
+    expect(estado.value).toBe('4567890');
+    expect(within(estado).getByRole('option', { name: '4567890' })).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(ultima(m, 'vendedores.editar')).toMatchObject({ rgUf: '4567890' }));
+    // Trocar pela sigla tira o valor antigo da lista (ele só existe no registro que o tinha).
+    await u.selectOptions(screen.getByLabelText('Estado'), 'SP');
+    expect(screen.queryByRole('option', { name: '4567890' })).toBeNull();
+    await u.selectOptions(screen.getByLabelText('Estado'), '');
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(ultima(m, 'vendedores.editar')).not.toHaveProperty('rgUf'));
+  });
+
+  it('escolaridade é uma lista de escolha: grava o código e mostra o texto da loja', async () => {
+    const m = montar();
+    const u = await abrirFicha(m);
+    const lista = screen.getByLabelText('Escolaridade');
+    expect(lista.tagName).toBe('SELECT');
+    expect(
+      within(lista)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual([
+      'Não informada',
+      'Primária incompleta',
+      'Primária completa',
+      'Secundária incompleta',
+      'Secundária completa (Bachillerato)',
+      'Técnico',
+      'Universitário incompleto',
+      'Universitário completo',
+      'Pós-graduação',
+    ]);
+    await u.selectOptions(lista, 'Universitário incompleto');
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() =>
+      expect(ultima(m, 'vendedores.editar')).toMatchObject({
+        escolaridade: 'UNIVERSITARIO_INCOMPLETO',
+      }),
+    );
+  });
+
+  it('escolaridade já gravada pelo código aparece com o texto da loja', async () => {
+    const m = montar({
+      'vendedores.ver': () => ({
+        ok: true,
+        dados: { ...JOANA, escolaridade: 'SECUNDARIA_COMPLETA' },
+      }),
+    });
+    await abrirFicha(m);
+    expect(screen.getByLabelText('Escolaridade')).toHaveDisplayValue(
+      'Secundária completa (Bachillerato)',
+    );
+  });
+
+  it('escolaridade antiga em texto livre continua na lista como opção extra, só neste cadastro', async () => {
+    const m = montar({
+      'vendedores.ver': () => ({ ok: true, dados: { ...JOANA, escolaridade: 'Médio completo' } }),
+    });
+    const u = await abrirFicha(m);
+    const lista = screen.getByLabelText('Escolaridade');
+    expect(lista).toHaveDisplayValue('Médio completo');
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() =>
+      expect(ultima(m, 'vendedores.editar')).toMatchObject({ escolaridade: 'Médio completo' }),
+    );
+    await u.selectOptions(screen.getByLabelText('Escolaridade'), 'Técnico');
+    expect(screen.queryByRole('option', { name: 'Médio completo' })).toBeNull();
+  });
+
+  it('em espanhol, Estado e Escolaridad saem no idioma da tela (e a lista vale nos dois idiomas)', async () => {
+    const { definirIdioma } = await import('../../idioma/idioma');
+    definirIdioma('es');
+    try {
+      const m = montar();
+      const u = userEvent.setup();
+      render(<App ponte={m.ponte} />);
+      await u.click(await screen.findByRole('button', { name: 'Representantes' }));
+      await screen.findByText('Joana Souza');
+      await u.click(screen.getByRole('button', { name: 'Abrir registro' }));
+      await screen.findByLabelText('Nombre del representante');
+      expect(screen.getByLabelText('Estado').tagName).toBe('SELECT');
+      const lista = screen.getByLabelText('Escolaridad');
+      expect(
+        within(lista)
+          .getAllByRole('option')
+          .map((o) => o.textContent),
+      ).toEqual([
+        'No informada',
+        'Primaria incompleta',
+        'Primaria completa',
+        'Secundaria incompleta',
+        'Secundaria completa (Bachillerato)',
+        'Técnico',
+        'Universitario incompleto',
+        'Universitario completo',
+        'Posgrado',
+      ]);
+      await u.selectOptions(lista, 'Posgrado');
+      await u.click(screen.getByRole('button', { name: 'Guardar' }));
+      await waitFor(() =>
+        expect(ultima(m, 'vendedores.editar')).toMatchObject({ escolaridade: 'POS_GRADUACAO' }),
+      );
+    } finally {
+      definirIdioma('pt');
+    }
+  });
+
   it('409 de versão: diz que outra pessoa alterou e oferece Atualizar', async () => {
     const m = montar({
       'vendedores.editar': () => ({

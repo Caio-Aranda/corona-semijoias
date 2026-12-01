@@ -15,6 +15,8 @@ const T = TEXTOS.vendedores;
 const AJUSTES: Record<string, Partial<CampoDaFicha>> = {
   nome: { obrigatorio: true },
   sexo: { opcoes: T.sexo, semOpcao: T.semSexo },
+  rgUf: { tipo: 'selecao', listaFixa: 'estadosDoRg', estreito: true },
+  escolaridade: { tipo: 'selecao', listaFixa: 'escolaridade' },
   pracaId: { lista: 'pracas', semOpcao: T.semPraca },
   restricaoId: { lista: 'restricoes', semOpcao: T.semRestricao },
   limiteConsignacao: {

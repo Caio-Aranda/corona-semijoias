@@ -344,6 +344,22 @@
   max-width: 720px;
 }
 
+/* Dois campos na mesma linha: o largo (RG) e o estreito (estado do RG). */
+.gestao-linha-de-campos {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+}
+
+.gestao-linha-de-campos > .cs-campo {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.gestao-linha-de-campos > .cs-campo--estreito {
+  flex: 0 0 8rem;
+}
+
 .gestao-rodape-do-formulario {
   display: flex;
   flex-wrap: wrap;

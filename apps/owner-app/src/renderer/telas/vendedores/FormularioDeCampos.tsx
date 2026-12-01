@@ -4,7 +4,13 @@ import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { CampoDeDinheiro } from '../../componentes/CampoDeDinheiro';
 import type { ErroDaTela, Retorno } from '../../nucleo/chamadas';
 import { TEXTOS } from '../../textos';
-import { montarCorpo, valoresIniciais, type CampoDaFicha, type Registro } from './dados';
+import {
+  montarCorpo,
+  opcoesDaListaFixa,
+  valoresIniciais,
+  type CampoDaFicha,
+  type Registro,
+} from './dados';
 
 const T = TEXTOS.vendedores;
 
@@ -144,17 +150,19 @@ export function FormularioDeCampos({
         );
       case 'selecao': {
         const lista = c.lista ? listas[c.lista] : null;
-        const opcoes = (c.lista ? (lista ?? []) : (c.opcoes ?? [])).filter(
+        const fixa = c.listaFixa ? opcoesDaListaFixa(c.listaFixa) : null;
+        const opcoes = (c.lista ? (lista ?? []) : (fixa?.opcoes ?? c.opcoes ?? [])).filter(
           (o) => !('ativo' in o) || o.ativo !== false || o.valor === valor,
         );
         const foraDaLista =
-          c.lista !== undefined &&
-          lista !== null &&
-          lista !== undefined &&
           valor !== '' &&
-          !opcoes.some((o) => o.valor === valor);
+          !opcoes.some((o) => o.valor === valor) &&
+          (fixa !== null || (c.lista !== undefined && lista !== null && lista !== undefined));
         return (
-          <div key={id} className={`cs-campo${msg ? ' cs-campo--erro' : ''}`}>
+          <div
+            key={id}
+            className={`cs-campo${c.estreito ? ' cs-campo--estreito' : ''}${msg ? ' cs-campo--erro' : ''}`}
+          >
             <label htmlFor={id}>{rotulo}</label>
             <select
               id={id}
@@ -163,8 +171,8 @@ export function FormularioDeCampos({
               disabled={c.lista !== undefined && !lista}
               onChange={(e) => mudar(c.nome, e.target.value)}
             >
-              <option value="">{c.semOpcao ?? ''}</option>
-              {foraDaLista ? <option value={valor}>{T.opcaoAntiga}</option> : null}
+              <option value="">{fixa?.semOpcao ?? c.semOpcao ?? ''}</option>
+              {foraDaLista ? <option value={valor}>{fixa ? valor : T.opcaoAntiga}</option> : null}
               {opcoes.map((o) => (
                 <option key={o.valor} value={o.valor}>
                   {o.rotulo}
@@ -241,7 +249,17 @@ export function FormularioDeCampos({
       {erro?.tipo === 'campos' && soltas.length > 0 ? (
         <Aviso tipo="erro">{soltas.map(([, m]) => m).join(' ')}</Aviso>
       ) : null}
-      {campos.map((c, i) => desenhar(c, i === 0))}
+      {campos.flatMap((c, i, todos) => {
+        // Um campo estreito vai na mesma linha do campo de antes (o RG largo e o estado estreito).
+        if (todos[i + 1]?.estreito) return [];
+        if (!c.estreito) return [desenhar(c, i === 0)];
+        return [
+          <div key={`linha-${c.nome}`} className="gestao-linha-de-campos">
+            {desenhar(todos[i - 1]!, i === 1)}
+            {desenhar(c, false)}
+          </div>,
+        ];
+      })}
       {antesDoRodape}
       <div className="gestao-rodape-do-formulario">
         <Botao type="submit" variante="primario" disabled={salvando}>
