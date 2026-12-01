@@ -598,6 +598,9 @@ const numero = (l: Record<string, unknown>, campo: string) =>
   typeof l[campo] === 'number' ? String(l[campo]) : '';
 
 /** Acrescenta às linhas o texto da tela (nunca o nome técnico da situação, da forma ou da origem). */
+const traducirNaTela = (texto: string) =>
+  idiomaAtual() === 'es' ? traducirDefinicion(texto) : texto;
+
 export function prepararLinhaFinanceira(
   nome: NomeDoRelatorio,
   linha: Record<string, unknown>,
@@ -641,7 +644,7 @@ export function prepararLinhaFinanceira(
         ...linha,
         tituloNaTela: `${T.sinaisDaLinha[texto(linha, 'operacao')] ?? ''}${texto(linha, 'titulo')}${
           linha.chave === 'RESULTADO' && texto(linha, 'valorEmReais').startsWith('-')
-            ? ' (prejuízo)'
+            ? traducirNaTela(' (prejuízo)')
             : ''
         }`,
       };

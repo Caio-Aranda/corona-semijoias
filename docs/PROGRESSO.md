@@ -622,6 +622,9 @@ Branch `feat/acesso-nasce-com-representante` (as duas issues num PR só; especif
 
 **Não feito / dúvidas:** o link do instalador do Corona Vendas NÃO entrou na mensagem do WhatsApp (o Corona Gestão não sabe o nome do arquivo do `latest.yml`; ler o arquivo no servidor pediria uma chamada nova no processo principal). Sem migração nova. Versões dos `package.json` não mudadas e nada publicado (é da orquestradora). O teste `varredura.test.ts` do Corona Gestão deixou de proibir o NOME "Corona Vendas" nos textos da tela (agora proíbe `seller-app` e `api-client-vendedor`), porque o quadro se chama "Acesso ao Corona Vendas".
 
+## Informes sem português no Corona Gestão em espanhol (revisão 2, item 3.1, 01/12/2026)
+
+Branch `fix/informes-em-espanhol` (Refs #309): frases que faltavam na tabela, rótulos de totais e valores fixos que vêm do servidor traduzidos no app (API sem mudança; português igual); teste percorre todas as definições e os rótulos de total lidos do código da API.
 - **Tabelas do Corona Gestão em 1366 px (Revisão 2, item 3.2; branch `fix/tabelas-1366`, Refs #309):** regra geral no CSS (menos respiro e cabeçalho menor até 1440 px, botão da linha quebra o texto) e coluna de ações presa à direita; nada foi escondido. Conferido com dados fictícios em es e pt.
 ## Os cinco informes de Maletas abriam com erro (Revisão 2, item 1.1, 01/12/2026)
 
