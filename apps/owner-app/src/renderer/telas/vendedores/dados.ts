@@ -91,6 +91,57 @@ export interface CampoDaFicha {
   mensagemObrigatorio?: string;
   /** Campo "sim ou não" que, marcado, desabilita e esvazia este campo. */
   desabilitaSe?: string;
+  /** Vai na mesma linha do campo de antes, estreito (ex.: a lista do estado ao lado do RG). */
+  estreito?: boolean;
+  /**
+   * Lista fixa da própria tela (estados do RG, escolaridade), lida no idioma de agora a cada desenho. O valor
+   * gravado que não está nela (texto antigo) aparece como está, até a dona escolher outro.
+   */
+  listaFixa?: 'estadosDoRg' | 'escolaridade';
+}
+
+/** As siglas dos estados do Brasil (o estado que emitiu o RG). */
+const ESTADOS_DO_BRASIL = [
+  'AC',
+  'AL',
+  'AP',
+  'AM',
+  'BA',
+  'CE',
+  'DF',
+  'ES',
+  'GO',
+  'MA',
+  'MT',
+  'MS',
+  'MG',
+  'PA',
+  'PB',
+  'PR',
+  'PE',
+  'PI',
+  'RJ',
+  'RN',
+  'RS',
+  'RO',
+  'RR',
+  'SC',
+  'SP',
+  'SE',
+  'TO',
+] as const;
+
+/** As escolhas de uma lista fixa, no idioma de agora (lido a cada desenho, não ao carregar o programa). */
+export function opcoesDaListaFixa(qual: NonNullable<CampoDaFicha['listaFixa']>): {
+  opcoes: readonly { valor: string; rotulo: string }[];
+  semOpcao: string;
+} {
+  return qual === 'estadosDoRg'
+    ? {
+        opcoes: ESTADOS_DO_BRASIL.map((sigla) => ({ valor: sigla, rotulo: sigla })),
+        semOpcao: T.semEstadoDoRg,
+      }
+    : { opcoes: T.escolaridade, semOpcao: T.semEscolaridade };
 }
 
 /** O mesmo campo pelo que a API conhece, para o tipo e o tamanho. */

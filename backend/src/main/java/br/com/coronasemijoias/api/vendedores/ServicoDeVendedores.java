@@ -90,7 +90,7 @@ public class ServicoDeVendedores extends ServicoDeCadastro<Vendedor> {
      */
     @Transactional
     public Salvo criar(Dados d, UUID cadastradoPor, String loginDoAcesso) {
-        Vendedor criado = gravarNovo(new Vendedor(conferir(d), cadastradoPor));
+        Vendedor criado = gravarNovo(new Vendedor(conferir(d, null), cadastradoPor));
         return new Salvo(criado, criarAcessoSeCouber(criado, loginDoAcesso, cadastradoPor));
     }
 
@@ -132,8 +132,9 @@ public class ServicoDeVendedores extends ServicoDeCadastro<Vendedor> {
      */
     @Transactional
     public Salvo editar(UUID id, Integer versao, Dados d, UUID quem, String loginDoAcesso) {
-        Dados conferidos = conferir(d);
-        UUID restricaoAntes = obter(id).getRestricaoId();
+        Vendedor antes = obter(id);
+        Dados conferidos = conferir(d, antes.getEscolaridade());
+        UUID restricaoAntes = antes.getRestricaoId();
         Vendedor editado = editarComVersao(id, Validacoes.versaoDoPedido(versao), vendedor -> vendedor.alterar(conferidos));
         if (!java.util.Objects.equals(restricaoAntes, conferidos.restricaoId())) {
             auditoria.registrar(Ator.usuario(quem), "VENDEDOR_RESTRICAO_ALTERADA", "vendedores", id,
@@ -165,8 +166,12 @@ public class ServicoDeVendedores extends ServicoDeCadastro<Vendedor> {
         return vendedor;
     }
 
-    /** Confere e limpa os campos: o que o banco também recusa, a API recusa antes com o nome do campo. */
-    private Dados conferir(Dados d) {
+    /**
+     * Confere e limpa os campos: o que o banco também recusa, a API recusa antes com o nome do campo.
+     * {@code escolaridadeSalva} é o que o cadastro já tinha (nulo se é novo): um texto livre antigo continua sendo aceito
+     * só nele, para não impedir a dona de salvar outros campos; qualquer outro texto fora da lista é recusado.
+     */
+    private Dados conferir(Dados d, String escolaridadeSalva) {
         // O limite é obrigatório: um valor em reais (zero vale zero) OU "Sem limite" marcado de propósito, nunca os dois.
         BigDecimal limite = d.limiteConsignacao();
         if (d.semLimite()) {
@@ -185,11 +190,16 @@ public class ServicoDeVendedores extends ServicoDeCadastro<Vendedor> {
         if (comissao.signum() < 0 || comissao.compareTo(CEM) > 0) {
             throw Validacoes.recusar("comissaoPercentual", "A comissão deve ficar entre 0 e 100.");
         }
+        String escolaridade = Validacoes.limpar(d.escolaridade());
+        if (escolaridade != null && !Escolaridade.ehCodigo(escolaridade)
+                && !escolaridade.equals(Validacoes.limpar(escolaridadeSalva))) {
+            throw Validacoes.recusar("escolaridade", "Escolha uma das opções da lista.");
+        }
         conferirExiste("pracas", d.pracaId(), "pracaId");
         conferirExiste("restricoes", d.restricaoId(), "restricaoId");
         return new Dados(d.nome().strip(), d.dataNascimento(), Validacoes.limpar(d.sexo()), d.estrangeiro(),
                 Validacoes.limpar(d.rgIe()), Validacoes.limpar(d.rgUf()), cpfOuCnpj(d.cpfCnpj()),
-                Validacoes.limpar(d.naturalidade()), Validacoes.limpar(d.escolaridade()),
+                Validacoes.limpar(d.naturalidade()), escolaridade,
                 Validacoes.limpar(d.telefone1()), Validacoes.limpar(d.telefone2()), Validacoes.limpar(d.whatsapp()),
                 Validacoes.limpar(d.email()), Validacoes.limpar(d.facebook()), Validacoes.limpar(d.outrasMidias()),
                 limite == null ? null : limite.setScale(2), d.semLimite(), d.restricaoId(), comissao.setScale(2), d.pracaId());
