@@ -8,6 +8,7 @@ import type {
   PonteDoCorona,
   ResultadoDeChamada,
 } from '../../../shared/ponte';
+import { conferirParametros } from '../../../shared/validacao-parametros';
 import { abrirAreaDoMenu, abrirRelatorioPeloMenu } from '../../apoio-de-testes';
 import { App } from '../../App';
 
@@ -112,6 +113,10 @@ function montar(manipuladores: Record<string, Manipulador> = {}) {
     ),
     chamarApi: vi.fn(async (pedido: PedidoDeChamada) => {
       chamadas.push(pedido);
+      // Como o processo principal: pedido que não passa na conferência não chega à API.
+      if (!conferirParametros(pedido.operacao, pedido.parametros)) {
+        return { ok: false as const, motivo: 'erro' as const };
+      }
       const m = todos[pedido.operacao];
       return m ? m(pedido) : { ok: false as const, motivo: 'erro' as const };
     }),
@@ -151,6 +156,18 @@ describe('Relatórios da maleta', () => {
     ]) {
       expect(within(cartoes).getByText(t)).toBeInTheDocument();
     }
+  });
+
+  it.each([
+    'Maletas por representante e semana',
+    'O que ainda está com o representante, peça a peça',
+    'Mercadoria com cada representante',
+    'Maletas em aberto e atrasadas',
+    'Reposições',
+  ])('"%s" abre sem aviso de erro e com a lista de semanas no filtro', async (titulo) => {
+    await abrir(montar(), titulo);
+    expect(await screen.findByRole('option', { name: 'Semana 12' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('maleta atrasada aparece escrita "Atrasada" e o valor sai nas três moedas do dia do envio', async () => {
