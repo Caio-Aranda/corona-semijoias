@@ -105,6 +105,7 @@ export const ES_TEXTOS_DE_CONSIGNADO: NoMesmoFormato<typeof PT_TEXTOS_DE_CONSIGN
       totalPagoDasMaletas: (falta: string) => `Falta pagar sumando todas las maletas: ${falta}.`,
     },
     pdfDasFaltas: {
+      aba: 'Faltantes',
       titulo: 'Faltantes registrados en el cierre',
       colunas: ['Pieza', 'Cantidad', 'Precio de la maleta', 'Valor', 'Decisión', 'Motivo'],
       decisoes: {

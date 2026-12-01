@@ -17,16 +17,25 @@ function campo(c: Celula): string {
   return /[;"\n\r]/.test(bruto) ? `"${bruto.replace(/"/g, '""')}"` : bruto;
 }
 
-/** CSV para o Excel brasileiro: UTF-8 com marca, ponto e vírgula entre as colunas, vírgula nos decimais. */
-export function gerarCsv(grade: Grade): string {
-  const linhas: string[] = [];
-  for (const l of grade.cabecalho) linhas.push(campo({ v: l }));
-  linhas.push('');
-  linhas.push(grade.titulos.map((t) => campo({ v: t })).join(';'));
+/** Os títulos das colunas, as linhas e, depois de uma linha em branco, os totais. */
+function tabela(grade: Grade): string[] {
+  const linhas = [grade.titulos.map((t) => campo({ v: t })).join(';')];
   for (const l of grade.linhas) linhas.push(l.map(campo).join(';'));
   if (grade.rodape.length > 0) {
     linhas.push('');
     for (const l of grade.rodape) linhas.push(l.map(campo).join(';'));
+  }
+  return linhas;
+}
+
+/**
+ * CSV para o Excel brasileiro: UTF-8 com marca, ponto e vírgula entre as colunas, vírgula nos decimais. As tabelas a mais
+ * (`anexos`) vêm no fim, cada uma depois de uma linha em branco e do seu título.
+ */
+export function gerarCsv(grade: Grade, anexos: readonly Grade[] = []): string {
+  const linhas = [...grade.cabecalho.map((l) => campo({ v: l })), '', ...tabela(grade)];
+  for (const a of anexos) {
+    linhas.push('', ...a.cabecalho.map((l) => campo({ v: l })), ...tabela(a));
   }
   return `${MARCA_DE_UTF8}${linhas.join('\r\n')}\r\n`;
 }

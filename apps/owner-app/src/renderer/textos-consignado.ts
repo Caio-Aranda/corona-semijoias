@@ -111,8 +111,10 @@ export const PT_TEXTOS_DE_CONSIGNADO = {
         `Nesta maleta, pago: ${pago}; falta pagar: ${falta}.`,
       totalPagoDasMaletas: (falta: string) => `Falta pagar somando todas as maletas: ${falta}.`,
     },
-    /** A tabela das faltas que vai só no PDF do relatório (depois das duas partes). */
+    /** A tabela das faltas que vai nos arquivos do relatório (depois das duas partes). */
     pdfDasFaltas: {
+      /** Nome da aba no Excel. */
+      aba: 'Faltas',
       titulo: 'Faltas registradas no fechamento',
       colunas: ['Peça', 'Quantidade', 'Preço da maleta', 'Valor', 'Decisão', 'Motivo'],
       decisoes: {

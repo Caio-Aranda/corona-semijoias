@@ -628,7 +628,8 @@ describe('Fechamento da maleta (§23.10)', () => {
     expect(screen.queryByText(T.fechamento.semDiferenca)).toBeNull();
   });
 
-  it('o PDF leva, depois das duas partes, a lista das faltas peça por peça com os totais', async () => {
+  /** Abre o fechamento de uma maleta fechada com uma falta cobrada (paga em parte) e uma perda da loja. */
+  async function abrirComFaltas() {
     const base = leitura('CONCLUIDO');
     const m = montar({
       'maletas.listar': (p) =>
@@ -665,6 +666,9 @@ describe('Fechamento da maleta (§23.10)', () => {
             representante: 'Joana Representante',
             nestaMaleta: '200.00',
             todasAsMaletas: '200.00',
+            pagoNestaMaleta: '80.00',
+            faltaPagarNestaMaleta: '120.00',
+            faltaPagarTodasAsMaletas: '120.00',
           },
         },
       }),
@@ -674,6 +678,11 @@ describe('Fechamento da maleta (§23.10)', () => {
     await u.selectOptions(await screen.findByLabelText(T.fechamento.escolher), ID_MALETA);
     await u.click(screen.getByRole('button', { name: T.fechamento.abrir }));
     await screen.findByText('Maria Cliente (nota 65-21): 2');
+    return u;
+  }
+
+  it('o PDF leva, depois das duas partes, a lista das faltas peça por peça com os totais', async () => {
+    const u = await abrirComFaltas();
     await u.click(screen.getByRole('button', { name: 'Baixar em PDF' }));
     await waitFor(() => expect(entregues).toHaveLength(1));
     const pdf = new TextDecoder('windows-1252').decode(entregues[0]!.bytes);
@@ -691,6 +700,47 @@ describe('Fechamento da maleta (§23.10)', () => {
       F.totalDaPerda,
     ]) {
       expect(pdf, trecho).toContain(trecho);
+    }
+  });
+
+  async function baixar(formato: 'CSV' | 'Excel', abrir: () => ReturnType<typeof abrirComFaltas>) {
+    const u = await abrir();
+    await u.click(screen.getByRole('button', { name: `Baixar em ${formato}` }));
+    await waitFor(() => expect(entregues).toHaveLength(1));
+    return entregues[0]!.bytes;
+  }
+
+  it('o CSV leva, depois das duas partes, o bloco das faltas peça por peça com os totais', async () => {
+    const csv = new TextDecoder().decode(await baixar('CSV', abrirComFaltas));
+    const F = T.fechamento.pdfDasFaltas;
+    const bloco = [
+      '',
+      F.titulo,
+      T.fechamento.maletaDoFechamento(maleta('FECHADA').codigo, maleta('FECHADA').vendedorNome),
+      F.colunas.join(';'),
+      'Anel Solitário;2;100,00;200,00;Cobrar do representante;',
+      'Brinco Gota;1;50,00;50,00;Perda da loja;Quebrou',
+      '',
+      `${F.totalACobrar};;;200,00;;`,
+      `${F.totalDaPerda};;;50,00;;`,
+      `${F.totalPago};;;80,00;;`,
+      `${F.totalFaltaPagar};;;120,00;;`,
+      '',
+    ].join('\r\n');
+    expect(csv.endsWith(bloco)).toBe(true);
+    expect(csv.indexOf('Valor vendido')).toBeLessThan(csv.indexOf(F.titulo));
+  });
+
+  it('o Excel leva as faltas numa aba própria', async () => {
+    const xlsx = new TextDecoder().decode(await baixar('Excel', abrirComFaltas));
+    const F = T.fechamento.pdfDasFaltas;
+    expect(xlsx).toContain('<sheet name="Faltas" sheetId="2" r:id="rId3"/>');
+    const aba = xlsx.slice(xlsx.indexOf('xl/worksheets/sheet2.xml<?xml'));
+    for (const trecho of ['Anel Solitário', 'Brinco Gota', 'Quebrou', F.totalFaltaPagar]) {
+      expect(aba, trecho).toContain(trecho);
+    }
+    for (const valor of ['200.00', '50.00', '80.00', '120.00']) {
+      expect(aba, valor).toContain(`<v>${valor}</v>`);
     }
   });
 
@@ -712,6 +762,8 @@ describe('Fechamento da maleta (§23.10)', () => {
     expect(csv).toContain('Valor vendido');
     expect(csv).toContain('300,00');
     expect(csv).toContain('Pendências a receber');
+    // Sem falta registrada, o arquivo não ganha nada a mais.
+    expect(csv).not.toContain(T.fechamento.pdfDasFaltas.titulo);
     // Duas seções, uma depois da outra: peças da maleta e dinheiro.
     const iPecas = csv.indexOf('Peças da maleta');
     const iDinheiro = csv.indexOf('Dinheiro');
