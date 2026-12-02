@@ -1,4 +1,5 @@
-import { Aviso, Botao, Campo, EstadoDaLista, Paginacao, Tabela, ValorTresMoedas } from '@corona/ui';
+import { Aviso, Botao, Campo, Paginacao, Tabela, ValorTresMoedas } from '@corona/ui';
+import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { hojeEmBrasilia } from '../../nucleo/datas';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ConsultaDeRelatorio, NomeDoRelatorio } from '../../../shared/relatorios';

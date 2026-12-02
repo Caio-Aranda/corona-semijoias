@@ -42,8 +42,11 @@ export const ES_TEXTOS_DO_PAINEL: NoMesmoFormato<typeof PT_TEXTOS_DO_PAINEL> = {
   atualizar: 'Actualizar',
   vazio: 'Ningún representante con movimiento en esta semana.',
   previa: 'Vista previa',
-  previaAjuda:
-    'Vista previa: todavía no es el acerto. Los números pueden cambiar hasta que se cierre el acerto.',
+  // O servidor escreve o aviso em português: em espanhol vale o texto fixo, que já diz o mesmo.
+  avisoDaPrevia: (doServidor: string | null) => {
+    void doServidor;
+    return 'Vista previa: todavía no es el acerto. Los números pueden cambiar hasta que se cierre el acerto.';
+  },
   previaAnteriores:
     'La vista previa incluye lo que el representante todavía no acertó de semanas anteriores.',
   previaSemCotacao:

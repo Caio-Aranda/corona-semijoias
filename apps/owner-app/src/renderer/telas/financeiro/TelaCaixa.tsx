@@ -2,6 +2,7 @@ import { Aviso, Botao, Campo, Tabela } from '@corona/ui';
 import { useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
+import { doCaixa } from '../../idioma/es/valores-do-servidor';
 import { chamar, useBusca } from '../../nucleo/chamadas';
 import { RodapeDaCotacao } from '../../nucleo/cotacao';
 import { dataParaTela } from '../../nucleo/moedas';
@@ -15,7 +16,7 @@ const T = TEXTOS_DE_FINANCEIRO.caixa;
 const FORMAS = TEXTOS_DE_FINANCEIRO.formas;
 
 function nomeDoLancamento(l: LancamentoDoCaixa): string {
-  return l.descricao || l.vendedorNome || l.fornecedorNome || T.semDescricao;
+  return doCaixa(l.descricao) || l.vendedorNome || l.fornecedorNome || T.semDescricao;
 }
 
 /** Financeiro → Caixa: saldo, extrato do período, lançamento manual e estorno do que foi lançado à mão. */
@@ -160,7 +161,7 @@ export function TelaCaixa({ ponte }: { ponte: PonteDoCorona }) {
                   ) : null}
                 </>
               ),
-              categoria: l.categoria,
+              categoria: doCaixa(l.categoria),
               forma: FORMAS[l.forma] ?? l.forma,
               tipo: TEXTOS_DE_FINANCEIRO.tipos[l.tipo] ?? l.tipo,
               valor: soReal(l.valor),

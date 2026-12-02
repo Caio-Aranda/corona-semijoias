@@ -1,4 +1,5 @@
-import { Botao, Campo, EstadoDaLista, Paginacao, Tabela } from '@corona/ui';
+import { Botao, Campo, Paginacao, Tabela } from '@corona/ui';
+import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useRef, useState } from 'react';
 import { ESCOPOS_DA_CONTAGEM, type EscopoDaContagem } from '../../../shared/estoque';
 import type { PonteDoCorona } from '../../../shared/ponte';

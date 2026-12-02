@@ -1,5 +1,6 @@
 import { ordenarPorCodigo } from '@corona/shared/ordem';
-import { Aviso, Botao, EstadoDaLista, JanelaDeConfirmacao, ErroDeCampo } from '@corona/ui';
+import { Aviso, Botao, JanelaDeConfirmacao, ErroDeCampo } from '@corona/ui';
+import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useRef, useState } from 'react';
 import { MAXIMO_DO_MOTIVO, type DecisaoDaFalta } from '../../../shared/consignado';
 import type { PonteDoCorona } from '../../../shared/ponte';

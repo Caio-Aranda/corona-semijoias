@@ -436,7 +436,7 @@ export function TelaPainelSemanal({
           ) : null}
           {painel.linhas.some((l) => l.previa) ? (
             <Aviso tipo="informacao">
-              {painel.avisoDaPrevia ?? T.previaAjuda}
+              {T.avisoDaPrevia(painel.avisoDaPrevia)}
               {painel.previaIncluiSemanasAnteriores ? ` ${T.previaAnteriores}` : ''}
             </Aviso>
           ) : null}

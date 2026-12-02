@@ -1,4 +1,5 @@
 /** Formatos que a API do financeiro devolve, lidos com cuidado (nada aqui confia no formato nem calcula dinheiro). */
+import { doCaixa } from '../../idioma/es/valores-do-servidor';
 import type { ErroDaTela } from '../../nucleo/chamadas';
 import { centavosDeTexto } from '../../nucleo/moedas';
 import { TEXTOS_DE_FINANCEIRO } from '../../textos-financeiro';
@@ -100,7 +101,8 @@ export function lerCategorias(bruto: unknown): CategoriaDoCaixa[] {
     return [
       {
         id: c.id,
-        nome: texto(c.nome),
+        // A categoria que o sistema criou tem nome em português: na tela em espanhol sai traduzida.
+        nome: c.sistema === true ? doCaixa(texto(c.nome)) : texto(c.nome),
         tipo: texto(c.tipo),
         ativa: c.ativa === true,
         sistema: c.sistema === true,

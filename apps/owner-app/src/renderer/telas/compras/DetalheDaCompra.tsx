@@ -1,5 +1,6 @@
 import { ordenarPorCodigo } from '@corona/shared/ordem';
-import { Aviso, Botao, Campo, EstadoDaLista, JanelaDeConfirmacao, Tabela } from '@corona/ui';
+import { Aviso, Botao, Campo, JanelaDeConfirmacao, Tabela } from '@corona/ui';
+import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';

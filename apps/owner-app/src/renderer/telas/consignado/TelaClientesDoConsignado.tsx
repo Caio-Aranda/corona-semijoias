@@ -1,4 +1,5 @@
-import { Aviso, Botao, Campo, EstadoDaLista, Tabela } from '@corona/ui';
+import { Aviso, Botao, Campo, Tabela } from '@corona/ui';
+import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useEffect, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import type { TipoDeFotoDoCliente } from '../../../shared/consignado';

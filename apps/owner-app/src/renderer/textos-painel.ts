@@ -46,7 +46,9 @@ export const PT_TEXTOS_DO_PAINEL = {
   atualizar: 'Atualizar',
   vazio: 'Nenhum representante com movimento nesta semana.',
   previa: 'Prévia',
-  previaAjuda: 'Prévia: ainda não é o acerto. Os números podem mudar até o acerto ser fechado.',
+  /** O aviso da prévia: o que o servidor mandou, ou o texto fixo se ele não mandou. */
+  avisoDaPrevia: (doServidor: string | null) =>
+    doServidor ?? 'Prévia: ainda não é o acerto. Os números podem mudar até o acerto ser fechado.',
   previaAnteriores:
     'A prévia inclui o que o representante ainda não acertou de semanas anteriores.',
   previaSemCotacao:

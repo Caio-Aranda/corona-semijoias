@@ -4,6 +4,8 @@
  * "Vendedor" do servidor vira "representante" (glossário). `relatorios-es.test.ts` lê o código da API e falha se um rótulo de
  * total novo ficar sem tradução.
  */
+import { idiomaAtual } from '../idioma';
+
 const TOTAIS: Record<string, string> = {
   'A cobrar do representante nesta maleta': 'A cobrar al representante en esta maleta',
   'A cobrar do representante, somando todas as maletas':
@@ -198,6 +200,25 @@ const TOTAIS: Record<string, string> = {
   'Voltou em dinheiro': 'Volvió en efectivo',
 };
 
+/**
+ * Caixa: as categorias que o SISTEMA cria (`ServicoDeCaixa`, V045, V046, V056, V063) e as descrições que o servidor escreve nos
+ * lançamentos automáticos. Fica à parte de `VALORES` porque o nome de uma categoria que a dona cria não pode ser traduzido.
+ */
+const CAIXA: Record<string, string> = {
+  'Repasse do representante': 'Cobro del representante',
+  'Repasse do vendedor': 'Cobro del representante',
+  'Pagamento ao representante': 'Pago al representante',
+  'Pagamento ao vendedor': 'Pago al representante',
+  'Pagamento a fornecedor': 'Pago a proveedor',
+  'Cobrança de falta da maleta': 'Cobro de faltante de la maleta',
+  'Recebimento do representante': 'Cobro del representante',
+  'Estorno de recebimento do representante': 'Anulación de cobro del representante',
+  'Estorno de cobrança de falta da maleta': 'Anulación de cobro de faltante de la maleta',
+  'Estorno de pagamento a fornecedor': 'Anulación de pago a proveedor',
+  'Pagamento ao representante no acerto': 'Pago al representante en el acerto',
+  'Estorno de lançamento': 'Anulación de movimiento',
+};
+
 /** Valores de linha: situações, resultados e descrições fixas (`ConsultasDe*`, `CodigosEmConflito`). */
 const VALORES: Record<string, string> = {
   // computadores e acessos
@@ -283,6 +304,32 @@ function descricaoDoResultado(texto: string): string {
 
 /** Auditoria: o nome da ação (`TextoDaAuditoria.acoes`). */
 const ACOES: Record<string, string> = {
+  // Revisão 3 (achado 1.7): o que o servidor passou a gravar.
+  'Acerto da nota registrado': 'Acerto de la nota registrado',
+  'Acerto da nota estornado': 'Acerto de la nota anulado',
+  'Categoria do caixa inativada': 'Categoría de caja desactivada',
+  'Categoria do caixa reativada': 'Categoría de caja reactivada',
+  'Cliente alterado pela dona': 'Cliente cambiado por la dueña',
+  'Cliente cadastrado pela dona': 'Cliente registrado por la dueña',
+  'Cobrança da maleta paga': 'Cobro de la maleta pagado',
+  'Cobrança da maleta desfeita': 'Cobro de la maleta deshecho',
+  'Cotação lançada pela dona': 'Cotización registrada por la dueña',
+  'Crédito sem saldo não aceito': 'Crédito sin saldo no aceptado',
+  'Devolução não aceita': 'Devolución no aceptada',
+  'Envio repetido com outro conteúdo': 'Envío repetido con otro contenido',
+  'Estoque ajustado': 'Stock ajustado',
+  'Movimento de estoque estornado': 'Movimiento de stock anulado',
+  'Fechamento da maleta iniciado': 'Cierre de la maleta iniciado',
+  'Fechamento da maleta concluído': 'Cierre de la maleta concluido',
+  'Foto do cliente trocada pela dona': 'Foto del cliente cambiada por la dueña',
+  'Nota de saída criada': 'Nota de salida creada',
+  'Reposição da nota registrada': 'Reposición de la nota registrada',
+  'Troca da nota registrada': 'Cambio de la nota registrado',
+  'Cobrança da nota remarcada': 'Cobro de la nota reprogramado',
+  'Pagamento do cliente lançado': 'Pago del cliente registrado',
+  'Pagamento do cliente estornado': 'Pago del cliente anulado',
+  'Semana do representante aberta': 'Semana del representante abierta',
+  'Nome de usuário trocado': 'Nombre de usuario cambiado',
   'Usuário criado': 'Usuario creado',
   'Usuário alterado': 'Usuario cambiado',
   'Usuário inativado': 'Usuario desactivado',
@@ -358,6 +405,17 @@ const ACOES: Record<string, string> = {
 
 /** Auditoria: o registro mexido (`TextoDaAuditoria.areas`). */
 const AREAS: Record<string, string> = {
+  // Revisão 3 (achado 1.7): o que o servidor passou a gravar.
+  'Acerto da nota': 'Acerto de la nota',
+  Cotação: 'Cotización',
+  'Fechamento da maleta': 'Cierre de la maleta',
+  'Nota de saída': 'Nota de salida',
+  'Cobrança da maleta': 'Cobro de la maleta',
+  'Pagamento do cliente': 'Pago del cliente',
+  'Remarcação da nota': 'Reprogramación de la nota',
+  'Reposição da nota': 'Reposición de la nota',
+  'Semana do representante': 'Semana del representante',
+  'Troca da nota': 'Cambio de la nota',
   Produto: 'Producto',
   Usuário: 'Usuario',
   Venda: 'Venta',
@@ -394,6 +452,119 @@ const AREAS: Record<string, string> = {
 
 /** Auditoria: o nome do campo no antes e no depois (`TextoDaAuditoria.campos`). */
 const CAMPOS: Record<string, string> = {
+  // Revisão 3 (achado 1.7): o que o servidor passou a gravar.
+  Semana: 'Semana',
+  'Pedido pelo representante': 'Pedido por el representante',
+  Maletas: 'Maletas',
+  'Maletas devolvidas ao estado anterior': 'Maletas devueltas al estado anterior',
+  'Vendido bruto': 'Vendido bruto',
+  Descontos: 'Descuentos',
+  Devolvido: 'Devuelto',
+  'Vendido líquido': 'Vendido neto',
+  Comissão: 'Comisión',
+  'Faltas cobradas': 'Faltantes cobrados',
+  Líquido: 'Neto',
+  'Percentual da comissão': 'Porcentaje de la comisión',
+  'Meta em guaranis': 'Meta en guaraníes',
+  'Vendido para a meta (guaranis)': 'Vendido para la meta (guaraníes)',
+  Pendências: 'Pendientes',
+  'Crédito usado': 'Crédito usado',
+  'Recebido no acerto': 'Cobrado en el acerto',
+  'Ficou devendo': 'Quedó debiendo',
+  'Pago ao representante': 'Pagado al representante',
+  Boleto: 'Boleto',
+  'Maletas passadas': 'Maletas pasadas',
+  'Sessões encerradas': 'Sesiones cerradas',
+  Número: 'Número',
+  Categoria: 'Categoría',
+  Data: 'Fecha',
+  Lançamento: 'Movimiento',
+  Fornecedor: 'Proveedor',
+  'Data da compra': 'Fecha de la compra',
+  Itens: 'Ítems',
+  Pendência: 'Pendiente',
+  Moeda: 'Moneda',
+  'Valor na moeda': 'Valor en la moneda',
+  'VD visto na tela': 'VD visto en la pantalla',
+  'Comissão vista na tela': 'Comisión vista en la pantalla',
+  'Total a receber visto na tela': 'Total por cobrar visto en la pantalla',
+  'VD do sistema': 'VD del sistema',
+  'Comissão do sistema': 'Comisión del sistema',
+  'Total a receber do sistema': 'Total por cobrar del sistema',
+  'Percentual do sistema': 'Porcentaje del sistema',
+  'Percentual informado': 'Porcentaje informado',
+  Nota: 'Nota',
+  'Visto na tela': 'Visto en la pantalla',
+  'Data da cobrança': 'Fecha del cobro',
+  Peça: 'Pieza',
+  Cliente: 'Cliente',
+  Maleta: 'Maleta',
+  Compra: 'Compra',
+  Parcelas: 'Cuotas',
+  Conta: 'Cuenta',
+  'Situação da conta': 'Estado de la cuenta',
+  Pagamento: 'Pago',
+  Cancelado: 'Cancelado',
+  Contas: 'Cuentas',
+  Recebimento: 'Cobro',
+  'Conta nova': 'Cuenta nueva',
+  Dólar: 'Dólar',
+  'Guaranis por real': 'Guaraníes por real',
+  'Dólar do Banco Central': 'Dólar del Banco Central',
+  'Guaranis por real do Banco Central': 'Guaraníes por real del Banco Central',
+  'Aviso de diferença': 'Aviso de diferencia',
+  'Valor pedido': 'Valor pedido',
+  'Valor usado': 'Valor usado',
+  Observação: 'Observación',
+  'Crédito novo': 'Crédito nuevo',
+  'Representante de destino': 'Representante de destino',
+  'Autorização inválida': 'Autorización inválida',
+  'Valor diferente do computador': 'Valor diferente del de la computadora',
+  Saldo: 'Saldo',
+  Escopo: 'Alcance',
+  Peças: 'Piezas',
+  Ajustes: 'Ajustes',
+  'Zerou as não lidas': 'Puso en cero las no leídas',
+  Devolução: 'Devolución',
+  'Maleta nova': 'Maleta nueva',
+  Excluída: 'Excluida',
+  'Total de peças': 'Total de piezas',
+  'Valor total': 'Valor total',
+  Resultado: 'Resultado',
+  Resolução: 'Resolución',
+  'Venda de origem': 'Venta de origen',
+  'Venda nova': 'Venta nueva',
+  'Total da venda nova': 'Total de la venta nueva',
+  Diferença: 'Diferencia',
+  'Crédito em aberto': 'Crédito abierto',
+  Pago: 'Pagado',
+  'Crédito sem saldo': 'Crédito sin saldo',
+  'Pago em crédito': 'Pagado en crédito',
+  Troca: 'Cambio',
+  'Total diferente do computador': 'Total diferente del de la computadora',
+  'Cancelado a receber': 'Cancelado por cobrar',
+  Documento: 'Documento',
+  Telefone: 'Teléfono',
+  WhatsApp: 'WhatsApp',
+  Observações: 'Observaciones',
+  'Tipo de documento': 'Tipo de documento',
+  'Data de nascimento': 'Fecha de nacimiento',
+  Rua: 'Calle',
+  'Número da casa': 'Número de la casa',
+  Complemento: 'Complemento',
+  Bairro: 'Barrio',
+  Cidade: 'Ciudad',
+  'Estado (UF)': 'Estado (UF)',
+  CEP: 'CEP',
+  'Indicada por (cliente)': 'Recomendada por (cliente)',
+  'Indicada por': 'Recomendada por',
+  'Como conheceu': 'Cómo conoció',
+  'Outro cliente': 'Otro cliente',
+  Divergências: 'Diferencias',
+  Bruto: 'Bruto',
+  'Total pago': 'Total pagado',
+  'Peças devolvidas': 'Piezas devueltas',
+  Faltas: 'Faltantes',
   'Preço de venda': 'Precio de venta',
   'Preço de custo': 'Precio de costo',
   'Estoque mínimo': 'Stock mínimo',
@@ -429,14 +600,157 @@ const CAMPOS: Record<string, string> = {
   'Registrada pela dona': 'Registrada por la dueña',
 };
 
+/** Valores em palavras (situações, formas, tipos) no antes e no depois da auditoria (`TextoDaAuditoria.valoresEmCaixaAlta`). */
+const VALORES_DO_CAMPO: Record<string, string> = {
+  Aberta: 'Abierta',
+  Aberto: 'Abierto',
+  Aceita: 'Aceptada',
+  Acertada: 'Acertada',
+  Acertado: 'Acertado',
+  Acerto: 'Acerto',
+  'Acerto a favor do representante': 'Acerto a favor del representante',
+  'Acima do valor': 'Por encima del valor',
+  Ajuste: 'Ajuste',
+  'Ajuste manual': 'Ajuste manual',
+  Pessoa: 'Persona',
+  Aprovada: 'Aprobada',
+  Aprovado: 'Aprobado',
+  Desistência: 'Arrepentimiento',
+  'Assumida pela loja': 'Asumida por la tienda',
+  Ativa: 'Activa',
+  Ativo: 'Activo',
+  Atualizado: 'Actualizado',
+  Automática: 'Automática',
+  Avaria: 'Avería',
+  'Banco Central': 'Banco Central',
+  Boleto: 'Boleto',
+  Cancelada: 'Cancelada',
+  Cancelado: 'Cancelado',
+  Cancelamento: 'Cancelación',
+  Cartão: 'Tarjeta',
+  Categoria: 'Categoría',
+  Cheque: 'Cheque',
+  Cliente: 'Cliente',
+  Cobrada: 'Cobrada',
+  'Cobrança da maleta': 'Cobro de la maleta',
+  'Cobrar do representante': 'Cobrar al representante',
+  'Pelo servidor': 'Por el servidor',
+  Comissão: 'Comisión',
+  Compra: 'Compra',
+  'Com diferença': 'Con diferencia',
+  Concluída: 'Concluida',
+  Concluído: 'Concluido',
+  Conferida: 'Verificada',
+  Crédito: 'Crédito',
+  'Crédito sem saldo': 'Crédito sin saldo',
+  'Crédito sem saldo não aceito': 'Crédito sin saldo no aceptado',
+  Criado: 'Creado',
+  Débito: 'Débito',
+  Defeito: 'Defecto',
+  Descartado: 'Descartado',
+  Desistido: 'Desistido',
+  Devolução: 'Devolución',
+  'Devolução do cliente': 'Devolución del cliente',
+  'Devolução não aceita': 'Devolución no aceptada',
+  Dinheiro: 'Dinero',
+  'Frente do documento': 'Frente del documento',
+  'Verso do documento': 'Dorso del documento',
+  Dona: 'Dueña',
+  'EAN-13': 'EAN-13',
+  'Em aberto': 'Abierto',
+  'Em acerto': 'En acerto',
+  'Em andamento': 'En curso',
+  'Em revisão': 'En revisión',
+  Encontrada: 'Encontrada',
+  Entrada: 'Entrada',
+  Enviada: 'Enviada',
+  Estornada: 'Anulada',
+  Estorno: 'Anulación',
+  'Estorno de pagamento': 'Anulación de pago',
+  'Estorno de recebimento': 'Anulación de cobro',
+  'Estorno de reembolso': 'Anulación de reembolso',
+  'Estorno de venda': 'Anulación de venta',
+  Falhou: 'Falló',
+  Falta: 'Faltante',
+  Fechada: 'Cerrada',
+  Fechado: 'Cerrado',
+  'Fora do prazo': 'Fuera de plazo',
+  Fornecedor: 'Proveedor',
+  Fotos: 'Fotos',
+  Guardado: 'Guardado',
+  Inteiro: 'Entero',
+  'Contagem do estoque': 'Conteo del stock',
+  'Já existia': 'Ya existía',
+  Loja: 'Tienda',
+  Maleta: 'Maleta',
+  Mantida: 'Mantenida',
+  Manual: 'Manual',
+  'Não aceita': 'No aceptada',
+  Negada: 'Rechazada',
+  Normal: 'Normal',
+  Nota: 'Nota',
+  Nova: 'Nueva',
+  Outro: 'Otro',
+  Paga: 'Pagada',
+  Pagamento: 'Pago',
+  'Pagamento a fornecedor': 'Pago a proveedor',
+  Parcial: 'Parcial',
+  Pedida: 'Pedida',
+  Pendente: 'Pendiente',
+  Perda: 'Pérdida',
+  'Perda da loja': 'Pérdida de la tienda',
+  Pix: 'Pix',
+  Planilha: 'Planilla',
+  Rascunho: 'Borrador',
+  'Recebimento do representante': 'Cobro del representante',
+  Recibo: 'Recibo',
+  Recusada: 'Rechazada',
+  Recusado: 'Rechazado',
+  Reembolso: 'Reembolso',
+  Registrada: 'Registrada',
+  Remarcado: 'Reprogramado',
+  Reposição: 'Reposición',
+  Saída: 'Salida',
+  'Sem diferença': 'Sin diferencia',
+  Tamanho: 'Tamaño',
+  Todos: 'Todos',
+  Transferência: 'Transferencia',
+  Troca: 'Cambio',
+  'Entrada da troca': 'Entrada del cambio',
+  'Saída da troca': 'Salida del cambio',
+  'Troca de senha': 'Cambio de contraseña',
+  'Volta da troca': 'Vuelta del cambio',
+  Usada: 'Usada',
+  Uso: 'Uso',
+  Utilizado: 'Utilizado',
+  Vencida: 'Vencida',
+  Venda: 'Venta',
+  Representante: 'Representante',
+  'A prazo': 'A plazo',
+  'Trocado por outro': 'Cambiada por otra',
+};
+
 const SIM_NAO: Record<string, string> = { Sim: 'Sí', Não: 'No', 'sem valor': 'sin valor' };
 
 const buscar = (mapa: Record<string, string>, texto: string) =>
   Object.hasOwn(mapa, texto) ? mapa[texto]! : texto;
 
+/** O texto fixo do caixa (categoria do sistema ou descrição de lançamento automático) no idioma da tela; o que a dona digitou fica como veio. */
+export function doCaixa(texto: string): string {
+  return idiomaAtual() === 'es' ? buscar(CAIXA, texto) : texto;
+}
+
 /** O rótulo de um total em espanhol, ou o próprio texto quando não é um dos conhecidos. */
 export function doServidor(rotulo: string): string {
   return buscar(TOTAIS, rotulo);
+}
+
+/** Um valor do antes ou do depois: Sim/Não, uma situação conhecida ou uma lista delas ("A, B"). O que não é conhecido fica como veio. */
+function valorDoCampo(valor: string): string {
+  return valor
+    .split(', ')
+    .map((v) => (Object.hasOwn(SIM_NAO, v) ? SIM_NAO[v]! : buscar(VALORES_DO_CAMPO, v)))
+    .join(', ');
 }
 
 /** "Campo: valor; Campo: valor" (`TextoDaAuditoria.dosCampos`): troca o nome do campo e os valores fixos. */
@@ -448,7 +762,7 @@ function camposDaAuditoria(texto: string): string {
       if (corte < 0) return parte;
       const campo = parte.slice(0, corte);
       if (!Object.hasOwn(CAMPOS, campo)) return parte;
-      return `${CAMPOS[campo]!}: ${buscar(SIM_NAO, parte.slice(corte + 2))}`;
+      return `${CAMPOS[campo]!}: ${valorDoCampo(parte.slice(corte + 2))}`;
     })
     .join('; ');
 }
@@ -476,7 +790,13 @@ const CAMPOS_DAS_LINHAS: Record<string, Record<string, (texto: string) => string
   },
   // A linha do caixa traz o nome da categoria, que a dona cadastra: só os nomes fixos estão na tabela.
   'financeiro-resultado': { titulo: (t) => buscar(VALORES, t) },
-  'financeiro-resultado-registros': { descricao: descricaoDoResultado },
+  // Os textos fixos e os que levam número ou código; o que sobra é nome de categoria da caixa (os fixos do sistema estão em CAIXA).
+  'financeiro-resultado-registros': {
+    descricao: (t) => {
+      const traduzido = descricaoDoResultado(t);
+      return traduzido !== t ? traduzido : buscar(VALORES, buscar(CAIXA, t));
+    },
+  },
 };
 
 /** A linha como veio do servidor, com os valores conhecidos em espanhol. */
@@ -495,6 +815,11 @@ export function linhaDoServidor(relatorio: string, linha: Linha): Linha {
     typeof saida.quem === 'string'
   )
     saida.quem = buscar(VALORES, saida.quem);
-  if (relatorio === 'financeiro-resultado' && saida.chave === 'CAIXA') saida.titulo = linha.titulo;
+  // A linha de uma categoria do caixa: só os nomes que o sistema criou são traduzidos; o que a dona cadastrou fica como veio.
+  if (relatorio === 'financeiro-resultado' && saida.chave === 'CAIXA')
+    saida.titulo = typeof linha.titulo === 'string' ? buscar(CAIXA, linha.titulo) : linha.titulo;
   return saida;
 }
+
+/** As tabelas, só para o teste que lê o código da API e confere que nada do que o servidor grava em português ficou sem tradução. */
+export const TABELAS_DO_SERVIDOR = { ACOES, AREAS, CAMPOS, VALORES_DO_CAMPO, CAIXA };

@@ -1,4 +1,5 @@
-import { Botao, Campo, EstadoDaLista, Paginacao, Tabela } from '@corona/ui';
+import { Botao, Campo, Paginacao, Tabela } from '@corona/ui';
+import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { SITUACOES_DA_COMPRA } from '../../../shared/compras';

@@ -1,4 +1,5 @@
-import { Botao, EstadoDaLista, Tabela } from '@corona/ui';
+import { Botao, Tabela } from '@corona/ui';
+import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { chamar, useBusca } from '../../nucleo/chamadas';
