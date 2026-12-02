@@ -723,3 +723,11 @@ Código que já é de outra peça é recusado com a mensagem do servidor (que di
 ## Revisão geral 3 dos dois apps (issue #341, 01/12/2026)
 
 Só revisão e relatório, sem mudar código: [`docs/revisoes/revisao-3-01-12.md`](revisoes/revisao-3-01-12.md) com 34 capturas em `docs/revisoes/capturas-3/`. Feita no e2e isolado (banco e API descartáveis), Gestão em espanhol e Vendas nos dois idiomas, 1366 x 768. **Achados principais:** hora em 12 horas sem "p. m." em espanhol (18:42 vira 06:42; `dataEHora`); quatro informes financeiros abrem com erro vermelho antes de escolher as datas; representante repetido e maleta em armado repetida sem aviso; "Pasar a otro representante" recusa com mensagem que não é a causa (cierre em andamento); textos em português no espanhol (categorias da caixa, auditoria, "Tentar de novo", Painel da semana); lista "Estado" do RG cortada; mensagens de erro que não levam até a tela em Armar maleta, Novo produto e Receber compra. **Sem número de estoque errado**; diferença de dinheiro a decidir: o Resultado do período fica em zero com R$ 50,00 na Caja. Formulários: proposta de grade com campos lado a lado, larguras e listas, com antes e depois. **Não testado:** leitor de tela, outros tamanhos de janela, programa instalado, Reposição/Troca do Vendas, importações, PDF/Excel, listas longas.
+
+## Hora em 24 horas nos dois apps (issue #355, 01/12/2026)
+
+Branch `fix/hora-em-24-horas` (Closes #355). Em espanhol a hora depois do meio-dia aparecia sem "p. m." (18:42 virava 06:42), porque `dataEHora` (`telas/sincronizacao/dados.ts`) usava o relógio de 12 horas do `es-PY`.
+
+**Feito:** `dataEHora` e os outros três formatadores de hora dos dois apps (`cotacao-da-loja.ts`, `chamadas.tsx`, `IndicadorDeEnvio.tsx`) passam a usar `hourCycle: 'h23'` (24 horas, sem "24:05" à meia-noite), em português e em espanhol. Não havia formatador de hora em `packages/*`. Um teste por app confere 18:42 e 00:05 em `es-PY` e `pt-BR` e varre o código para que nenhum formatador de hora fique sem 24 horas.
+
+**Não feito:** capturas antes e depois das telas 01, 02 e 03 (só por testes). Apps mudados: Gestão e Vendas.
