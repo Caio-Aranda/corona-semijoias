@@ -83,6 +83,7 @@ const PALAVRAS_CERTAS = new Set(
     'encontré',
     'leí',
     'instalará',
+    'intentará',
     // terminadas em ás, és ou ís, certas
     'más',
     'además',
