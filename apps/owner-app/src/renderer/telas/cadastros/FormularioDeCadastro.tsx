@@ -1,9 +1,12 @@
 import {
   Aviso,
+  BlocoDoFormulario,
   Botao,
   CaixaDeMarcar,
   Campo,
+  GradeDeCampos,
   RodapeDeAcoes,
+  classeDaCelula,
   useLevarAteOPrimeiroCampoComErro,
   ErroDeCampo,
 } from '@corona/ui';
@@ -160,7 +163,8 @@ export function FormularioDeCadastro({
   );
   // Mensagens de campos que esta tela não mostra (o servidor pode recusar outros): aparecem no topo.
   const soltas = Object.entries(erro?.campos ?? {}).filter(([c, m]) => m && !camposDaTela.has(c));
-  const campoComum = definicao.campos.filter((c) => !c.endereco);
+  const campoComum = definicao.campos.filter((c) => !c.endereco && c.tipo !== 'area');
+  const campoDeTexto = definicao.campos.filter((c) => !c.endereco && c.tipo === 'area');
   const campoDeEndereco = definicao.campos.filter((c) => c.endereco);
 
   function desenhar(c: CampoDaTela, primeiro: boolean) {
@@ -182,7 +186,10 @@ export function FormularioDeCadastro({
           vendedores.dados !== null &&
           !opcoes.some((o) => o.valor === valor);
         return (
-          <div key={id} className={`cs-campo${msg ? ' cs-campo--erro' : ''}`}>
+          <div
+            key={id}
+            className={`cs-campo ${classeDaCelula(c.largura)}${msg ? ' cs-campo--erro' : ''}`}
+          >
             <label htmlFor={id}>{c.rotulo}</label>
             <select
               id={id}
@@ -218,7 +225,7 @@ export function FormularioDeCadastro({
       }
       case 'sim-nao':
         return (
-          <div key={id} className="cs-campo">
+          <div key={id} className={`cs-campo ${classeDaCelula(c.largura)}`}>
             <CaixaDeMarcar
               id={id}
               rotulo={c.rotulo}
@@ -230,7 +237,10 @@ export function FormularioDeCadastro({
         );
       case 'area':
         return (
-          <div key={id} className={`cs-campo${msg ? ' cs-campo--erro' : ''}`}>
+          <div
+            key={id}
+            className={`cs-campo ${classeDaCelula(c.largura)}${msg ? ' cs-campo--erro' : ''}`}
+          >
             <label htmlFor={id}>{c.rotulo}</label>
             <textarea
               id={id}
@@ -256,6 +266,7 @@ export function FormularioDeCadastro({
               c.tipo === 'numero' ? 'numeric' : c.tipo === 'percentual' ? 'decimal' : undefined
             }
             maxLength={c.max}
+            {...(c.largura ? { largura: c.largura } : {})}
             onChange={(e) => mudar(c, e.target.value)}
             {...comAjuda}
             {...comErro}
@@ -278,14 +289,17 @@ export function FormularioDeCadastro({
       {vendedores.erro ? (
         <AvisoDeErro erro={vendedores.erro} aoTentarDeNovo={vendedores.recarregar} />
       ) : null}
-      {campoComum.map((c, i) => desenhar(c, i === 0))}
+      <GradeDeCampos>{campoComum.map((c, i) => desenhar(c, i === 0))}</GradeDeCampos>
       {campoDeEndereco.length > 0 ? (
-        <fieldset className="gestao-grupo">
-          <legend>{TEXTOS.cadastros.enderecoTitulo}</legend>
+        <BlocoDoFormulario titulo={TEXTOS.cadastros.enderecoTitulo}>
           {campoDeEndereco.map((c) => desenhar(c, false))}
-        </fieldset>
+        </BlocoDoFormulario>
+      ) : null}
+      {campoDeTexto.length > 0 ? (
+        <GradeDeCampos>{campoDeTexto.map((c) => desenhar(c, false))}</GradeDeCampos>
       ) : null}
       <RodapeDeAcoes
+        presa
         cancelar={<Botao onClick={aoCancelar}>{TEXTOS.formulario.cancelar}</Botao>}
         principal={
           <Botao type="submit" variante="primario" disabled={salvando}>
