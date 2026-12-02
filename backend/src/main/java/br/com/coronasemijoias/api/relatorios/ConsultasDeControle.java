@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
@@ -67,10 +68,12 @@ public class ConsultasDeControle {
 
     private final MotorDeRelatorio motor;
     private final JsonMapper json;
+    private final NamedParameterJdbcTemplate jdbc;
 
-    public ConsultasDeControle(MotorDeRelatorio motor, JsonMapper json) {
+    public ConsultasDeControle(MotorDeRelatorio motor, JsonMapper json, NamedParameterJdbcTemplate jdbc) {
         this.motor = motor;
         this.json = json;
+        this.jdbc = jdbc;
     }
 
     // --- auditoria ---
@@ -108,6 +111,7 @@ public class ConsultasDeControle {
         }
         MotorDeRelatorio.conferirPeriodo(f.de(), f.ate());
         c.periodo("a.ocorrida_em", f.de(), f.ate());
+        NomesDosIdsDaAuditoria nomes = new NomesDosIdsDaAuditoria(jdbc);
         return motor.executar(c, f.recorte(), f.pagina(), f.tamanho(), (rs, n) -> {
             String acao = rs.getString("acao");
             String tabela = rs.getString("tabela");
@@ -116,16 +120,16 @@ public class ConsultasDeControle {
                     rs.getObject("ator_usuario_id", UUID.class),
                     "COMANDO".equals(origem) ? "Pelo servidor" : rs.getString("quem"), origem, acao, TextoDaAuditoria.acao(acao),
                     tabela, TextoDaAuditoria.area(tabela), rs.getObject("registro_id", UUID.class),
-                    campos(rs.getString("antes")), campos(rs.getString("depois")));
+                    campos(rs.getString("antes"), nomes), campos(rs.getString("depois"), nomes));
         });
     }
 
     @SuppressWarnings("unchecked")
-    private String campos(String jsonDosCampos) {
+    private String campos(String jsonDosCampos, NomesDosIdsDaAuditoria nomes) {
         if (jsonDosCampos == null) {
             return null;
         }
-        return TextoDaAuditoria.dosCampos(json.readValue(jsonDosCampos, Map.class));
+        return TextoDaAuditoria.dosCampos(json.readValue(jsonDosCampos, Map.class), nomes::nome);
     }
 
     // --- sincronizações e computadores ---
