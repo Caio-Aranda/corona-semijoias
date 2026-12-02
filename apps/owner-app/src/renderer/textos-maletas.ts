@@ -158,6 +158,7 @@ export const PT_TEXTOS_DE_MALETAS = {
       `A maleta de ${vendedor} foi enviada: ${pecasTexto}, num valor de ${valor}. O estoque já foi atualizado.`,
     jaEstava: 'Esta maleta já estava enviada',
     tituloDaFicha: 'Maleta enviada',
+    tituloDaFichaCancelada: 'Maleta cancelada',
     imprimir: 'Imprimir nota',
     montarOutra: 'Montar outra maleta',
     ficha: {

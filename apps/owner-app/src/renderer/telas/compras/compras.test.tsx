@@ -421,6 +421,17 @@ describe('Receber compra: acrescentar o código lido a uma peça', () => {
     expect(screen.getByRole('button', { name: 'Cadastrar esta peça agora' })).toBeInTheDocument();
   });
 
+  it('os dois botões de código não encontrado ficam lado a lado com espaço entre eles (revisão 3, 1.11)', async () => {
+    const m = montar(servidor());
+    const u = await abrirReceber(m);
+    await ler(u, EAN_DE_FABRICA);
+    const acrescentar = await screen.findByRole('button', ACRESCENTAR);
+    const cadastrar = screen.getByRole('button', { name: 'Cadastrar esta peça agora' });
+    const grupo = cadastrar.parentElement;
+    expect(grupo).toHaveClass('gestao-nao-achou');
+    expect(acrescentar.parentElement).toBe(grupo);
+  });
+
   it('procura a peça, confirma, grava o código como mais um da peça e põe a peça na compra', async () => {
     const m = montar(servidor());
     const u = await abrirReceber(m);

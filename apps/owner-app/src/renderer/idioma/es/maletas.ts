@@ -154,6 +154,7 @@ export const ES_TEXTOS_DE_MALETAS: NoMesmoFormato<typeof PT_TEXTOS_DE_MALETAS> =
       `La maleta de ${vendedor} fue enviada: ${pecasTexto}, por un valor de ${valor}. El stock ya se actualizó.`,
     jaEstava: 'Esta maleta ya estaba enviada',
     tituloDaFicha: 'Maleta enviada',
+    tituloDaFichaCancelada: 'Maleta cancelada',
     imprimir: 'Imprimir nota',
     montarOutra: 'Armar otra maleta',
     ficha: {

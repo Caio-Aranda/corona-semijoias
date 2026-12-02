@@ -29,6 +29,18 @@
   flex-direction: column;
   gap: var(--espaco-4);
 }
+/* Troca de senha: em 1366 x 768 o título cabe numa linha e o botão fica sempre à vista (revisão 3, 1.11). */
+.gestao-cartao--senha {
+  max-width: 560px;
+}
+.gestao-cartao__acao-presa {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--espaco-3) 0;
+  background: var(--cor-fundo);
+}
 
 /* Título grande da tela: letra de marca em dourado escuro, com o filete dourado embaixo (proposta visual, seção 4). */
 .gestao-titulo {
@@ -285,6 +297,17 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--espaco-2);
+}
+
+/* Código não encontrado: o aviso em cima e os dois botões lado a lado, com espaço entre eles. */
+.gestao-nao-achou {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+}
+.gestao-nao-achou > :not(.cs-botao) {
+  flex-basis: 100%;
 }
 
 .gestao-senha {

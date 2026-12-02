@@ -229,6 +229,7 @@ function ConteudoDaNota({ d }: { d: DetalheDaNotaLido }) {
       <h2 className="gestao-subtitulo">{D.pecas}</h2>
       <Tabela
         legenda={D.pecas}
+        legendaSoParaLeitor
         colunas={[
           { chave: 'peca', titulo: D.colunasPecas.peca },
           { chave: 'quantidade', titulo: D.colunasPecas.quantidade, numerica: true },
