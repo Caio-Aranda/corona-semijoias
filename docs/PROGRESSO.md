@@ -813,3 +813,18 @@ Branch `feat/arrumacao-dos-formularios` (Refs #359; a parte 2 fecha a issue). S�
 **Testes:** `packages/ui/src/componentes/formulario.test.tsx` (larguras, grade, "R$", bloco, barra presa) e `telas/vendedores/arrumacao.test.ts`.
 
 **Não feito (fica para a parte 2):** Cliente novo do Vendas, filtros dos informes, item I e os defeitos do achado 1.11; foto grande do produto à direita; botões Dona/Representante no usuário; Entrou/Saiu em botões na caixa; títulos grandes com "Voltar para a lista". Listas no lugar de texto livre (Departamento, Tipo de moradia, Parentesco, Como conheceu) esperam as opções da dona. Apps mudados: Gestão (e o `packages/ui`, que o Vendas também usa).
+
+## Arrumação dos formulários, parte 2 (issue #359, 02/12/2026)
+
+Branch `feat/arrumacao-dos-formularios-2` (Closes #359). Só arrumação, com a API comum da parte 1; nenhum valor gravado mudou.
+
+**Feito:**
+- **Corona Vendas, Cliente novo e edição:** grade com blocos (Dados pessoais, Contato, Endereço, Consignado, Fotos), larguras pelo conteúdo, fotos lado a lado e barra presa; a página caiu de ~3.500 px para ~1.930 px.
+- **Filtros dos informes:** grade compacta de 12 colunas (2 linhas em vez de 3; a tabela aparece na primeira tela).
+- **Achado 1.11:** título repetido na nota (a legenda da tabela fica só para o leitor de tela); "Maleta cancelada" no título da maleta cancelada; espaço entre os botões da compra; códigos, número da nota e valores em reais não quebram de linha nas tabelas; a troca de senha cabe em 1366 x 768.
+- **O que faltou da parte 1:** foto grande do produto à direita (`PainelDeFotos`); no usuário, botões Dona/Representante (mesmo valor ADMIN/VENDEDOR) e a lista de representante só quando é o caso; na caixa, Entrou/Saiu em dois botões grandes (mesmo valor ENTRADA/SAIDA); título grande com "Voltar para a lista" nos cadastros (todos os cadastros genéricos ganharam o título grande).
+- **Item I:** campos obrigatórios dos cadastros com " *" e a frase "Os campos com * são obrigatórios."
+
+**Testes:** telas mexidas (Cliente novo do Vendas, filtros, tabela sem quebra, nota, maleta cancelada, compra, troca de senha, produto, usuário e caixa mantendo o valor salvo, asterisco). Capturas depois em espanhol a 1366 x 768 no ambiente isolado (`26`, `26b`, `31`, `34`, `02`, `13`, `15`, `32`, `40`, e refeitas `22`–`25`, `27`).
+
+**Não feito:** botões de período e "Mais filtros" nos informes (proposta da revisão; ficou a grade compacta); "Estado" do Vendas continua texto livre (trocar por lista mudaria o valor gravado); largura mínima pelo texto mais longo das listas ("Cualquier lugar" aparece cortado no filtro estreito, a lista aberta mostra inteiro); " *" fora dos cadastros genéricos (representante, produto, usuário, caixa); listas que esperam a dona. Apps mudados: Gestão e Vendas.
