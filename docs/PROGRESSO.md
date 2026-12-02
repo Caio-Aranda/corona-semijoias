@@ -828,3 +828,15 @@ Branch `feat/arrumacao-dos-formularios-2` (Closes #359). Só arrumação, com a 
 **Testes:** telas mexidas (Cliente novo do Vendas, filtros, tabela sem quebra, nota, maleta cancelada, compra, troca de senha, produto, usuário e caixa mantendo o valor salvo, asterisco). Capturas depois em espanhol a 1366 x 768 no ambiente isolado (`26`, `26b`, `31`, `34`, `02`, `13`, `15`, `32`, `40`, e refeitas `22`–`25`, `27`).
 
 **Não feito:** botões de período e "Mais filtros" nos informes (proposta da revisão; ficou a grade compacta); "Estado" do Vendas continua texto livre (trocar por lista mudaria o valor gravado); largura mínima pelo texto mais longo das listas ("Cualquier lugar" aparece cortado no filtro estreito, a lista aberta mostra inteiro); " *" fora dos cadastros genéricos (representante, produto, usuário, caixa); listas que esperam a dona. Apps mudados: Gestão e Vendas.
+
+## Componente comum para os botões de escolha (issue #377, 02/12/2026)
+
+Branch `feat/botoes-de-escolha` (Closes #377). Só o componente: nenhum texto, regra nem valor gravado mudou.
+
+**Feito:** `EscolhaEmBotoes` em `packages/ui` (opções de marcar do próprio navegador num `role="radiogroup"`: Tab entra na marcada, setas andam e marcam; marcado em texto escuro sobre champanhe; tom de entrada e de saída; tamanho pequeno). Usado em: usuário (Dona/Representante), caixa (Entrou/Saiu), Fechamento da maleta (Cobrar/Perda, agora lado a lado), lista de maletas (Todas/Por representante) e o seletor ES/PT dos dois apps. Estilos antigos removidos dos dois apps.
+
+**Muda na tela:** a lista de maletas passa a usar o mesmo botão marcado das outras escolhas (antes vinho); o seletor ES/PT fica igual nos dois apps e maior (alvo de 2,75 rem); nele, as setas do teclado já trocam o idioma (a Gestão continua perguntando se há algo por salvar).
+
+**Testes:** `EscolhaEmBotoes.test.tsx` (clique, setas, marcado, `radiogroup`); testes de tela e e2e ajustados. lint, typecheck, format:check, vitest de ui/owner-app/seller-app, `scripts:test`, `seller:empacotar` + `barreira:varrer` e e2e inteiro (isolado) passaram. Capturas antes e depois em `docs/capturas/377/` (espanhol, 1366 x 768, só dados de teste).
+
+**Não feito:** listas de opções com bolinha em coluna (acerto, pendência, contagem e ajuste do estoque, código principal), abas e a escolha de maleta na Cobrança (são botões de ação) continuam como eram. O e2e usa nome de projeto Docker e portas fixos: duas rodadas ao mesmo tempo no computador se atrapalham. Apps mudados: Gestão e Vendas.

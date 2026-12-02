@@ -729,32 +729,9 @@ dl.gestao-totais {
   padding-block: var(--espaco-1);
 }
 
-/* Seletor de idioma (ES / PT): dois botões pequenos, o atual destacado. */
+/* Onde fica o seletor de idioma (ES / PT); os botões vêm do pacote comum. */
 .gestao-idioma {
-  display: inline-flex;
-  gap: 2px;
   margin-right: var(--espaco-3);
-  vertical-align: middle;
-}
-.gestao-idioma__botao {
-  min-width: 2.5rem;
-  min-height: 2rem;
-  padding: 0 var(--espaco-2);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-1, 4px);
-  background: var(--cor-fundo);
-  color: var(--cor-texto);
-  font: 600 0.875rem / 1 var(--fonte-texto, inherit);
-  cursor: pointer;
-}
-.gestao-idioma__botao[aria-pressed='true'] {
-  background: var(--cor-ouro-escuro);
-  border-color: var(--cor-ouro-escuro);
-  color: #fff;
-}
-.gestao-idioma__botao:focus-visible {
-  outline: 3px solid var(--cor-foco, currentColor);
-  outline-offset: 2px;
 }
 .gestao-idioma--canto {
   position: absolute;
@@ -858,40 +835,6 @@ dl.gestao-totais {
   object-fit: contain;
 }
 
-/* Escolha por peça no Fechamento da maleta (§23.10, item 1): um grupo de opções por peça que falta.
-   Os botões de opção não herdam o tamanho dos campos de texto; o rótulo inteiro é clicável. */
-.gestao-escolha {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espaco-2);
-  margin: 0 0 var(--espaco-3);
-  padding: var(--espaco-3) var(--espaco-4);
-  border: 1px solid var(--cor-borda-campo);
-  border-radius: var(--raio-2);
-}
-.gestao-escolha--erro {
-  border: 2px solid var(--cor-erro-borda);
-}
-.gestao-escolha legend {
-  padding: 0 var(--espaco-2);
-  font-weight: 600;
-}
-.gestao-escolha__opcao {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-2);
-  min-height: var(--alvo-minimo);
-  cursor: pointer;
-}
-.gestao-escolha__opcao input {
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: 0;
-}
-.gestao-escolha .cs-campo {
-  margin: var(--espaco-2) 0 0;
-}
-
 /* Tabelas na janela da loja, 1366 x 768 (Revisão 2, item 3.2). Se ainda assim a tabela rolar para o lado, os botões da
    linha continuam à vista, presos à direita. */
 .gestao-tela .cs-tabela .cs-acoes {
@@ -928,74 +871,6 @@ dl.gestao-totais {
     padding-right: var(--espaco-3);
     white-space: normal;
   }
-}
-
-/*
- * Escolha entre poucas opções como botões grandes lado a lado (revisão 3, seção 3.1 E e F): Dona ou
- * Representante no usuário; Entrou ou Saiu na caixa (verde e vermelho discretos, texto escuro).
- */
-.gestao-escolha {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.gestao-escolha legend {
-  margin-bottom: var(--espaco-1);
-  padding: 0;
-  color: var(--cor-texto);
-  font-weight: 600;
-}
-.gestao-escolha__opcoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espaco-3);
-}
-.gestao-escolha__opcao {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--espaco-2);
-  min-width: 10rem;
-  min-height: 3.25rem;
-  padding: var(--espaco-2) var(--espaco-6);
-  border: 2px solid var(--cor-borda-campo);
-  border-radius: var(--raio-1);
-  background: var(--cor-fundo);
-  color: var(--cor-texto);
-  font-weight: 600;
-  cursor: pointer;
-}
-.gestao-escolha__opcao input {
-  width: 1.1rem;
-  height: 1.1rem;
-  margin: 0;
-  accent-color: var(--cor-texto);
-}
-.gestao-escolha__opcao:focus-within {
-  outline: 3px solid var(--cor-foco);
-  outline-offset: 2px;
-}
-.gestao-escolha__opcao:has(input:checked) {
-  border-width: 3px;
-  border-color: var(--cor-texto);
-  background: var(--cor-champanhe);
-}
-.gestao-escolha__opcao--entrada {
-  border-color: var(--cor-sucesso-borda);
-}
-.gestao-escolha__opcao--entrada:has(input:checked) {
-  border-color: var(--cor-sucesso-borda);
-  background: var(--cor-sucesso-fundo);
-  color: var(--cor-sucesso-texto);
-}
-.gestao-escolha__opcao--saida {
-  border-color: var(--cor-erro-borda);
-}
-.gestao-escolha__opcao--saida:has(input:checked) {
-  border-color: var(--cor-erro-borda);
-  background: var(--cor-erro-fundo);
-  color: var(--cor-erro-texto);
 }
 
 /* Ficha do produto: os campos à esquerda e a foto grande à direita (revisão 3, seção 3.1 D). */

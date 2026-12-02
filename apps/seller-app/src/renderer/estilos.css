@@ -223,19 +223,8 @@
 }
 
 /* Troca de idioma (Español | Português): dois botões pequenos juntos, no alto das telas. */
-.vendas-idiomas {
-  display: inline-flex;
-  gap: var(--espaco-2);
-  align-items: center;
-}
-
 .cs-entrada-pagina .vendas-idiomas {
-  justify-content: center;
-}
-
-.vendas-idiomas__botao {
-  min-width: 2.5rem;
-  padding-inline: var(--espaco-2);
+  align-self: center;
 }
 
 .cs-entrada-pagina main {

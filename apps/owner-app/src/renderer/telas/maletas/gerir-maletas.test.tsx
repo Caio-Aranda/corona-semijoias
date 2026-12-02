@@ -255,7 +255,7 @@ describe('Lista de maletas', () => {
   it('visão por representante mostra o que está em aberto e quanto sobra do limite', async () => {
     const m = montar();
     const u = await abrirLista(m);
-    await u.click(screen.getByRole('button', { name: 'Por representante' }));
+    await u.click(screen.getByRole('radio', { name: 'Por representante' }));
     const linha = (await screen.findByText('Joana Representante', { selector: 'td' })).closest(
       'tr',
     )!;
@@ -424,7 +424,7 @@ describe('Maleta com tudo devolvido', () => {
       }),
     });
     const u = await abrirLista(m);
-    await u.click(screen.getByRole('button', { name: 'Por representante' }));
+    await u.click(screen.getByRole('radio', { name: 'Por representante' }));
     const linha = (await screen.findByText('Joana Representante', { selector: 'td' })).closest(
       'tr',
     )!;
@@ -790,7 +790,7 @@ describe('Reposição', () => {
   it('a partir da visão por representante pede a semana', async () => {
     const m = montar();
     const u = await abrirLista(m);
-    await u.click(screen.getByRole('button', { name: 'Por representante' }));
+    await u.click(screen.getByRole('radio', { name: 'Por representante' }));
     await u.click(
       await screen.findByRole('button', { name: 'Nova reposição para Joana Representante' }),
     );

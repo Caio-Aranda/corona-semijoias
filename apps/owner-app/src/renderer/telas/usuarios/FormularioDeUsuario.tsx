@@ -6,6 +6,7 @@ import {
   JanelaDeConfirmacao,
   RodapeDeAcoes,
   ErroDeCampo,
+  EscolhaEmBotoes,
 } from '@corona/ui';
 import { useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -207,31 +208,21 @@ export function FormularioDeUsuario({
           </div>
         ) : null}
         {avisoDaTroca ? <Aviso tipo="sucesso">{avisoDaTroca}</Aviso> : null}
-        <fieldset
+        <EscolhaEmBotoes
           id="campo-acesso"
-          role="radiogroup"
-          className={`gestao-escolha cs-celula cs-celula--metade${mensagem('perfil') ? ' cs-campo--erro' : ''}`}
-        >
-          <legend>{T.acesso}</legend>
-          <div className="gestao-escolha__opcoes">
-            {(['ADMIN', 'VENDEDOR'] as const).map((p) => (
-              <label key={p} className="gestao-escolha__opcao">
-                <input
-                  type="radio"
-                  name="tipo-de-acesso"
-                  value={p}
-                  checked={perfil === p}
-                  onChange={() => {
-                    setPerfil(p);
-                    limparCampo('perfil');
-                  }}
-                />
-                {TEXTOS.usuarios.acesso[p]}
-              </label>
-            ))}
-          </div>
-          {mensagem('perfil') ? <ErroDeCampo>{mensagem('perfil')}</ErroDeCampo> : null}
-        </fieldset>
+          largura="metade"
+          rotulo={T.acesso}
+          valor={perfil}
+          opcoes={(['ADMIN', 'VENDEDOR'] as const).map((p) => ({
+            valor: p,
+            texto: TEXTOS.usuarios.acesso[p] ?? p,
+          }))}
+          aoMudar={(p) => {
+            setPerfil(p);
+            limparCampo('perfil');
+          }}
+          erro={mensagem('perfil')}
+        />
         {perfil === 'VENDEDOR' ? (
           <div
             className={`cs-campo cs-celula cs-celula--metade${mensagem('vendedorId') ? ' cs-campo--erro' : ''}`}

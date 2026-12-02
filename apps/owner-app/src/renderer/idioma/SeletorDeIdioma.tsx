@@ -1,3 +1,4 @@
+import { EscolhaEmBotoes } from '@corona/ui';
 import { temAlteracoesNaoSalvas } from '../nucleo/guarda-de-saida';
 import { TEXTOS_DE_IDIOMA } from '../textos-idioma';
 import { definirIdioma, IDIOMAS, type Idioma } from './idioma';
@@ -7,7 +8,7 @@ import { useIdioma } from './useIdioma';
 const NOME_COMPLETO: Record<Idioma, string> = { es: 'Español', pt: 'Português' };
 
 /**
- * Troca o idioma: dois botões pequenos, "ES" e "PT", o atual destacado. Quem lê a tela por voz ouve o nome completo.
+ * Troca o idioma: dois botões pequenos, "ES" e "PT", o atual marcado. Quem lê a tela por voz ouve o nome completo.
  * Os textos de toda a tela são recarregados no ato (a tela reabre no mesmo lugar); se houver algo por salvar,
  * pergunta antes.
  */
@@ -22,21 +23,19 @@ export function SeletorDeIdioma({ aoTrocar }: { aoTrocar?: () => void }) {
   }
 
   return (
-    <div className="gestao-idioma" role="group" aria-label={TEXTOS_DE_IDIOMA.rotulo}>
-      {IDIOMAS.map((i) => (
-        <button
-          key={i}
-          type="button"
-          className="gestao-idioma__botao"
-          aria-pressed={i === atual}
-          aria-label={NOME_COMPLETO[i]}
-          title={NOME_COMPLETO[i]}
-          onClick={() => escolher(i)}
-        >
-          {i.toUpperCase()}
-        </button>
-      ))}
-    </div>
+    <EscolhaEmBotoes<Idioma>
+      className="gestao-idioma"
+      tamanho="pequeno"
+      rotulo={TEXTOS_DE_IDIOMA.rotulo}
+      rotuloEscondido
+      valor={atual}
+      opcoes={IDIOMAS.map((i) => ({
+        valor: i,
+        texto: i.toUpperCase(),
+        nomeCompleto: NOME_COMPLETO[i],
+      }))}
+      aoMudar={escolher}
+    />
   );
 }
 

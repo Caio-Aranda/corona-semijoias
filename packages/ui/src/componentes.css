@@ -673,3 +673,103 @@ body {
 .cs-campo:has(> .cs-campo__com-ver > [aria-required='true']) > label::after {
   content: ' *';
 }
+
+/*
+ * Escolha entre poucas opções como botões lado a lado, um só marcado (revisão 3, seção 3.1 E e F; issue #377).
+ * Texto escuro em fundo claro; o marcado ganha borda grossa e fundo champanhe. Entrada e saída: verde e
+ * vermelho discretos.
+ */
+.cs-escolha {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+fieldset.cs-escolha > legend {
+  margin-bottom: var(--espaco-1);
+  padding: 0;
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+.cs-escolha__opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+.cs-escolha__opcao {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  min-width: 10rem;
+  min-height: 3.25rem;
+  padding: var(--espaco-2) var(--espaco-6);
+  border: 2px solid var(--cor-borda-campo);
+  border-radius: var(--raio-1);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-weight: 600;
+  cursor: pointer;
+}
+.cs-escolha__opcao input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--cor-texto);
+}
+.cs-escolha__opcao:focus-within {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+.cs-escolha__opcao:has(input:checked) {
+  border-width: 3px;
+  border-color: var(--cor-texto);
+  background: var(--cor-champanhe);
+}
+.cs-escolha__opcao--entrada {
+  border-color: var(--cor-sucesso-borda);
+}
+.cs-escolha__opcao--entrada:has(input:checked) {
+  border-color: var(--cor-sucesso-borda);
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso-texto);
+}
+.cs-escolha__opcao--saida {
+  border-color: var(--cor-erro-borda);
+}
+.cs-escolha__opcao--saida:has(input:checked) {
+  border-color: var(--cor-erro-borda);
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro-texto);
+}
+
+/* Um campo que acompanha a escolha, dentro do grupo. */
+.cs-escolha .cs-campo {
+  margin: var(--espaco-2) 0 0;
+}
+
+/* Pequena, para o alto da tela (troca de idioma): sem a bolinha, o botão inteiro mostra o marcado. */
+.cs-escolha--pequena {
+  display: inline-block;
+  vertical-align: middle;
+}
+.cs-escolha--pequena .cs-escolha__opcoes {
+  flex-wrap: nowrap;
+  gap: var(--espaco-1);
+}
+.cs-escolha--pequena .cs-escolha__opcao {
+  box-sizing: border-box;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--espaco-2);
+  font-size: var(--texto-pequeno);
+}
+.cs-escolha--pequena .cs-escolha__opcao input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}

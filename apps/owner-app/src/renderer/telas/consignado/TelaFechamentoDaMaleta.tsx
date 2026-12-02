@@ -1,5 +1,5 @@
 import { ordenarPorCodigo } from '@corona/shared/ordem';
-import { Aviso, Botao, JanelaDeConfirmacao, ErroDeCampo } from '@corona/ui';
+import { Aviso, Botao, JanelaDeConfirmacao, ErroDeCampo, EscolhaEmBotoes } from '@corona/ui';
 import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useRef, useState } from 'react';
 import { MAXIMO_DO_MOTIVO, type DecisaoDaFalta } from '../../../shared/consignado';
@@ -459,31 +459,17 @@ function ControlesDoFechamento({
             const e = escolhaDe(p.produtoId);
             const faltaEscolha = tentou && e.decisao === '';
             const faltaMotivo = tentou && e.decisao === 'PERDA_DA_LOJA' && e.motivo.trim() === '';
-            const nomeDoGrupo = `falta-${p.produtoId}`;
             return (
-              <fieldset
+              <EscolhaEmBotoes<Escolha['decisao']>
                 key={p.produtoId}
-                className={`gestao-escolha${faltaEscolha || faltaMotivo ? ' gestao-escolha--erro' : ''}`}
+                rotulo={T.decidir.peca(p.nome, -p.diferenca)}
+                valor={e.decisao}
+                opcoes={[
+                  { valor: 'COBRAR_DO_REPRESENTANTE', texto: T.decidir.cobrar },
+                  { valor: 'PERDA_DA_LOJA', texto: T.decidir.perda },
+                ]}
+                aoMudar={(decisao) => escolher(p.produtoId, { decisao })}
               >
-                <legend>{T.decidir.peca(p.nome, -p.diferenca)}</legend>
-                <label className="gestao-escolha__opcao">
-                  <input
-                    type="radio"
-                    name={nomeDoGrupo}
-                    checked={e.decisao === 'COBRAR_DO_REPRESENTANTE'}
-                    onChange={() => escolher(p.produtoId, { decisao: 'COBRAR_DO_REPRESENTANTE' })}
-                  />{' '}
-                  {T.decidir.cobrar}
-                </label>
-                <label className="gestao-escolha__opcao">
-                  <input
-                    type="radio"
-                    name={nomeDoGrupo}
-                    checked={e.decisao === 'PERDA_DA_LOJA'}
-                    onChange={() => escolher(p.produtoId, { decisao: 'PERDA_DA_LOJA' })}
-                  />{' '}
-                  {T.decidir.perda}
-                </label>
                 {e.decisao === 'PERDA_DA_LOJA' ? (
                   <div className="cs-campo">
                     <label htmlFor={`motivo-${p.produtoId}`}>{T.decidir.motivo}</label>
@@ -500,7 +486,7 @@ function ControlesDoFechamento({
                 ) : null}
                 {faltaEscolha ? <ErroDeCampo>{T.decidir.falta}</ErroDeCampo> : null}
                 {faltaMotivo ? <ErroDeCampo>{T.decidir.faltaMotivo}</ErroDeCampo> : null}
-              </fieldset>
+              </EscolhaEmBotoes>
             );
           })}
         </div>

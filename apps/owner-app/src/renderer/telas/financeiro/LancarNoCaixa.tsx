@@ -1,4 +1,4 @@
-import { Aviso, BarraDoFormulario, Botao, Campo, GradeDeCampos } from '@corona/ui';
+import { Aviso, BarraDoFormulario, Botao, Campo, GradeDeCampos, EscolhaEmBotoes } from '@corona/ui';
 import { useRef, useState } from 'react';
 import { FORMAS_DO_FINANCEIRO, TIPOS_DO_CAIXA } from '../../../shared/financeiro';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -80,28 +80,19 @@ export function LancarNoCaixa({
       }}
     >
       <h2 className="gestao-subtitulo">{T.titulo}</h2>
-      <fieldset className="gestao-escolha" role="radiogroup">
-        <legend>{T.tipo}</legend>
-        <div className="gestao-escolha__opcoes">
-          {TIPOS_DO_CAIXA.map((t) => (
-            <label
-              key={t}
-              className={`gestao-escolha__opcao gestao-escolha__opcao--${t === 'ENTRADA' ? 'entrada' : 'saida'}`}
-            >
-              <input
-                type="radio"
-                name="tipo-do-lancamento"
-                checked={tipo === t}
-                onChange={() => {
-                  setTipo(t);
-                  setCategoriaId('');
-                }}
-              />
-              {t === 'ENTRADA' ? T.entrou : T.saiu}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <EscolhaEmBotoes
+        rotulo={T.tipo}
+        valor={tipo}
+        opcoes={TIPOS_DO_CAIXA.map((t) => ({
+          valor: t,
+          texto: t === 'ENTRADA' ? T.entrou : T.saiu,
+          tom: t === 'ENTRADA' ? ('entrada' as const) : ('saida' as const),
+        }))}
+        aoMudar={(t) => {
+          setTipo(t);
+          setCategoriaId('');
+        }}
+      />
       <GradeDeCampos>
         <Campo
           type="date"

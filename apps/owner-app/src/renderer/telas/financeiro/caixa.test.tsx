@@ -163,11 +163,11 @@ describe('Caixa', () => {
     const u = await abrirCaixa(m);
     await u.click(screen.getByRole('button', { name: 'Lançar no caixa' }));
     const grupo = screen.getByRole('radiogroup', { name: 'O dinheiro' });
-    expect(grupo).toHaveClass('gestao-escolha');
+    expect(grupo).toHaveClass('cs-escolha');
     const entrou = within(grupo).getByRole('radio', { name: 'Entrou' });
     const saiu = within(grupo).getByRole('radio', { name: 'Saiu' });
-    expect(entrou.closest('label')).toHaveClass('gestao-escolha__opcao--entrada');
-    expect(saiu.closest('label')).toHaveClass('gestao-escolha__opcao--saida');
+    expect(entrou.closest('label')).toHaveClass('cs-escolha__opcao--entrada');
+    expect(saiu.closest('label')).toHaveClass('cs-escolha__opcao--saida');
     expect(entrou).toBeChecked();
     await u.click(saiu);
     expect(saiu).toBeChecked();

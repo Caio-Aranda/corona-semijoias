@@ -189,11 +189,11 @@ describe('a tela de entrada nos dois idiomas', () => {
     expect(screen.getByLabelText('Usuario')).toBeInTheDocument();
     expect(screen.getByLabelText('Contraseña')).toBeInTheDocument();
 
-    await usuario.click(screen.getByRole('button', { name: 'Português' }));
+    await usuario.click(screen.getByRole('radio', { name: 'Português' }));
     expect(screen.getByLabelText('Usuário')).toBeInTheDocument();
     expect(screen.getByLabelText('Senha')).toBeInTheDocument();
 
-    await usuario.click(screen.getByRole('button', { name: 'Español' }));
+    await usuario.click(screen.getByRole('radio', { name: 'Español' }));
     expect(screen.getByLabelText('Usuario')).toBeInTheDocument();
   });
 
@@ -231,20 +231,17 @@ describe('a tela inicial e a barra do topo nos dois idiomas', () => {
     expect(screen.getByRole('button', { name: 'Nuevo Pedido' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cobranza' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Salir' })).toBeInTheDocument();
-    const es = screen.getByRole('button', { name: 'Español' });
-    expect(es).toHaveTextContent('ES');
-    expect(es).toHaveAttribute('title', 'Español');
-    expect(es).toHaveAttribute('aria-pressed', 'true');
+    const es = screen.getByRole('radio', { name: 'Español' });
+    expect(es.closest('label')).toHaveTextContent('ES');
+    expect(es.closest('label')).toHaveAttribute('title', 'Español');
+    expect(es).toBeChecked();
 
-    await usuario.click(screen.getByRole('button', { name: 'Português' }));
+    await usuario.click(screen.getByRole('radio', { name: 'Português' }));
     expect(screen.getByRole('heading', { name: 'Gerenciamento Semanal' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Novo Pedido' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cobrança' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Português' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(screen.getByRole('radio', { name: 'Português' })).toBeChecked();
   });
 
   it('o botão de ver a senha também troca de idioma', async () => {
