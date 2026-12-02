@@ -6,5 +6,18 @@
   "[java]": {
     "editor.defaultFormatter": "redhat.java"
   },
-  "eslint.useFlatConfig": true
+  "eslint.useFlatConfig": true,
+  "java.import.exclusions": [
+    "**/node_modules/**",
+    "**/.metadata/**",
+    "**/archetype-resources/**",
+    "**/META-INF/maven/**",
+    "**/.claude/worktrees/**"
+  ],
+  "files.watcherExclude": {
+    "**/.claude/worktrees/**": true
+  },
+  "search.exclude": {
+    "**/.claude/worktrees": true
+  }
 }
