@@ -72,6 +72,11 @@
   background: var(--cor-fundo-suave);
 }
 
+/* Frases da faixa de atualização, lado a lado com um respiro entre elas e o botão. */
+.gestao-faixa-de-atualizacao__linha {
+  margin-right: 0.5rem;
+}
+
 /* Telas de trabalho (maleta, conferência, venda, vendas). */
 .vendas-cartao--larga {
   max-width: none;

@@ -122,6 +122,7 @@ function montar(manipuladores: Record<string, Manipulador> = {}) {
     }),
     aoMudarASessao: () => () => undefined,
     aoMudarAAtualizacao: () => () => undefined,
+    instalarAtualizacao: () => Promise.resolve(),
   };
   const de = (operacao: string) => chamadas.filter((c) => c.operacao === operacao);
   return { ponte, chamadas, de };

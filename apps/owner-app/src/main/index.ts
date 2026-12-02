@@ -2,6 +2,7 @@ import {
   app,
   BrowserWindow,
   clipboard,
+  dialog,
   safeStorage,
   session,
   type IpcMainEvent,
@@ -22,8 +23,11 @@ import {
 } from './configuracao';
 import { GuardaDeTokens } from './guarda-de-tokens';
 import { registrarAtualizacao, registrarCopia, registrarPonte } from './ipc';
-import { registrarIdioma } from './idioma';
+import { idiomaDoComputador, registrarIdioma } from './idioma';
+import { textosDoFechamento } from './textos-atualizacao';
 import {
+  criarRegistroEmArquivo,
+  GuardaDoDownload,
   instalarCertificadoFixado,
   PARTICAO_DO_ATUALIZADOR,
   ServicoDeAtualizacao,
@@ -40,6 +44,8 @@ const arquivoDoApp = join(__dirname, '../renderer/index.html');
 app.setName(NOME_DO_APP);
 
 let janela: BrowserWindow | null = null;
+/** Segura o fechamento do programa enquanto uma atualização está sendo baixada (issue 367). */
+let guardaDoDownload: GuardaDoDownload | null = null;
 
 const cofre: Cofre = {
   disponivel: () => safeStorage.isAsyncEncryptionAvailable(),
@@ -117,6 +123,8 @@ function criarJanela(): void {
   });
   travarNavegacao(janela.webContents);
   janela.once('ready-to-show', () => janela?.show());
+  // Fechar a janela no meio do download pergunta antes; "Fechar assim mesmo" fecha de verdade.
+  janela.on('close', (evento) => guardaDoDownload?.aoFechar(evento, () => janela?.close()));
   janela.on('closed', () => {
     janela = null;
   });
@@ -199,9 +207,31 @@ function iniciar(): void {
     endereco: enderecoDoServidor,
     relogio,
     aoMudar: avisarAtualizacao,
-    registrar: (mensagem) => console.warn(mensagem),
+    // O motivo técnico das falhas fica num arquivo da pasta do programa, para o suporte (nunca na tela).
+    registrar: criarRegistroEmArquivo(join(app.getPath('userData'), 'registro-atualizacao.txt')),
   });
   registrarAtualizacao(atualizacao, daJanelaDoApp);
+  guardaDoDownload = new GuardaDoDownload(
+    () => atualizacao.baixando(),
+    async () => {
+      const t = textosDoFechamento(idiomaDoComputador());
+      const opcoes = {
+        type: 'question' as const,
+        title: NOME_DO_APP,
+        message: t.mensagem,
+        buttons: [t.esperar, t.fecharAssimMesmo],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      };
+      const r =
+        janela && !janela.isDestroyed()
+          ? await dialog.showMessageBox(janela, opcoes)
+          : await dialog.showMessageBox(opcoes);
+      return r.response === 1 ? 'fechar' : 'esperar';
+    },
+  );
+  app.on('before-quit', (evento) => guardaDoDownload?.aoFechar(evento, () => app.quit()));
   if (app.isPackaged) atualizacao.iniciar();
 
   criarJanela();

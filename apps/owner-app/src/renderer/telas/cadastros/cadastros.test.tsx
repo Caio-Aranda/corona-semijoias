@@ -42,6 +42,7 @@ function montar(manipuladores: Record<string, Manipulador>) {
     }),
     aoMudarASessao: () => () => undefined,
     aoMudarAAtualizacao: () => () => undefined,
+    instalarAtualizacao: () => Promise.resolve(),
   };
   return { ponte, chamadas };
 }

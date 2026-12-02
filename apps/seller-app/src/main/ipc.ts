@@ -80,7 +80,10 @@ export function registrarIdioma(
   });
 }
 
-/** Canal que informa a tela sobre a atualização automática (só leitura; a tela não manda nada para o atualizador). */
+/**
+ * Canais da atualização automática: o estado (só leitura) e "Atualizar agora". A tela não manda dado nenhum ao
+ * atualizador; o pedido de instalar não leva argumento, e o serviço só obedece com a versão já baixada.
+ */
 export function registrarAtualizacao(
   servico: ServicoDeAtualizacao,
   remetenteConfiavel: (e: IpcMainInvokeEvent) => boolean,
@@ -88,6 +91,10 @@ export function registrarAtualizacao(
   ipcMain.handle(CANAIS.atualizacaoEstado, (e: IpcMainInvokeEvent) => {
     if (!remetenteConfiavel(e)) return Promise.reject(new Error('Chamada recusada.'));
     return Promise.resolve(servico.estado());
+  });
+  ipcMain.handle(CANAIS.atualizacaoInstalar, (e: IpcMainInvokeEvent) => {
+    if (!remetenteConfiavel(e)) return Promise.reject(new Error('Chamada recusada.'));
+    return servico.instalarAgora();
   });
 }
 

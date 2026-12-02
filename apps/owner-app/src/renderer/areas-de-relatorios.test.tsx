@@ -17,6 +17,7 @@ function ponte(): PonteDoCorona {
     chamarApi: vi.fn(() => Promise.resolve({ ok: true as const, dados: {} })),
     aoMudarASessao: () => () => undefined,
     aoMudarAAtualizacao: () => () => undefined,
+    instalarAtualizacao: () => Promise.resolve(),
   };
 }
 

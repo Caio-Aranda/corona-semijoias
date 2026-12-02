@@ -127,9 +127,13 @@ export const PT_TEXTOS = {
     titulo: 'Seu aplicativo está desatualizado.',
     texto: 'Atualize para continuar usando.',
   },
-  /** Atualização automática (Fase 9): a versão nova já foi baixada e entra quando a pessoa fecha o programa. */
+  /** Atualização automática (Fase 9; andamento na issue 367): baixando, pronta (com botão) e erro. */
   atualizacao: {
-    pronta: 'Há uma versão nova. Ela será instalada quando você fechar o programa.',
+    baixando: (percentual: number) => `Baixando atualização… ${percentual} %`,
+    naoFechar: 'Não feche o programa até terminar.',
+    pronta: 'Atualização pronta. Feche e abra o programa para usá-la.',
+    atualizarAgora: 'Atualizar agora',
+    erro: 'Não foi possível baixar a atualização. Vamos tentar de novo mais tarde.',
   },
   senhaNova: {
     titulo: 'Crie sua senha nova.',

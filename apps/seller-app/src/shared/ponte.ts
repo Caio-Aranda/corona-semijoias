@@ -21,6 +21,7 @@ export const CANAIS = {
   sessaoMudou: 'corona:sessao-mudou',
   atualizacaoEstado: 'corona:atualizacao-estado',
   atualizacaoMudou: 'corona:atualizacao-mudou',
+  atualizacaoInstalar: 'corona:atualizacao-instalar',
   sincronizacaoEstado: 'corona:sincronizacao-estado',
   sincronizacaoMudou: 'corona:sincronizacao-mudou',
   idiomaLer: 'corona:idioma-ler',
@@ -40,6 +41,7 @@ export const FUNCOES_DA_PONTE = [
   'chamarApi',
   'aoMudarASessao',
   'aoMudarAAtualizacao',
+  'instalarAtualizacao',
   'aoMudarASincronizacao',
   'lerIdioma',
   'gravarIdioma',
@@ -112,7 +114,11 @@ export interface AvisoDeSessao {
 }
 
 /** Estado da atualização automática do aplicativo (ADR-0009). Só o processo principal decide. */
-export type AvisoDeAtualizacao = { estado: 'nenhuma' } | { estado: 'pronta'; versao: string };
+export type AvisoDeAtualizacao =
+  | { estado: 'nenhuma' }
+  | { estado: 'baixando'; percentual: number }
+  | { estado: 'pronta'; versao: string }
+  | { estado: 'erro' };
 
 /**
  * O estado do envio e do recebimento, o ÚNICO dado do motor que vai para a tela (tarefa 5.6; ADR-0013, item 18). Só
@@ -186,6 +192,8 @@ export interface PonteDoCorona {
   aoMudarASessao(ouvinte: (aviso: AvisoDeSessao) => void): () => void;
   /** Avisa o estado da atualização automática, já ao assinar e sempre que mudar. Devolve o cancelamento. */
   aoMudarAAtualizacao(ouvinte: (aviso: AvisoDeAtualizacao) => void): () => void;
+  /** "Atualizar agora": termina o envio, fecha o programa, instala a versão já baixada e abre de novo. Sem versão pronta, não faz nada. */
+  instalarAtualizacao(): Promise<void>;
   /** Avisa o estado do envio e do recebimento, já ao assinar e sempre que mudar. Devolve o cancelamento. */
   aoMudarASincronizacao(ouvinte: (estado: EstadoDaSincronizacao) => void): () => void;
   /** O idioma que a pessoa escolheu neste computador; `null` se nunca escolheu (vale o padrão, espanhol). */

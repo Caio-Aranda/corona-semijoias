@@ -39,6 +39,7 @@ function ponteCom(respostas: Record<string, ResultadoDeChamada | (() => Resultad
     }),
     aoMudarASessao: () => () => undefined,
     aoMudarAAtualizacao: () => () => undefined,
+    instalarAtualizacao: () => Promise.resolve(),
   };
   return ponte;
 }

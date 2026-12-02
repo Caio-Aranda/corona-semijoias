@@ -17,9 +17,12 @@ export {
   type SessaoComVerificador,
 } from './conexao-fixada';
 export {
+  criarRegistroEmArquivo,
+  GuardaDoDownload,
   PARTICAO_DO_ATUALIZADOR,
   ServicoDeAtualizacao,
   type AtualizadorDoElectron,
   type AvisoDeAtualizacao,
   type Relogio,
+  type RespostaAoFechar,
 } from './atualizacao';

@@ -61,6 +61,7 @@ function criarPonte(respostas: Record<string, Resposta> = {}) {
     }),
     aoMudarASessao: () => () => undefined,
     aoMudarAAtualizacao: () => () => undefined,
+    instalarAtualizacao: () => Promise.resolve(),
     aoMudarASincronizacao: (o) => {
       ouvintesDoEnvio.push(o);
       return () => undefined;

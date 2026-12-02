@@ -38,7 +38,11 @@ export const TEXTOS_ES: Igual<typeof TEXTOS_PT> = {
     },
   },
   atualizacao: {
-    pronta: 'Hay una versión nueva. Se va a instalar cuando cierres el programa.',
+    baixando: (percentual: number) => `Descargando actualización… ${percentual} %`,
+    naoFechar: 'No cierre el programa hasta que termine.',
+    pronta: 'Actualización lista. Cierre y abra el programa para usarla.',
+    atualizarAgora: 'Actualizar ahora',
+    erro: 'No se pudo descargar la actualización. Se intentará de nuevo más tarde.',
   },
   semInternet: {
     titulo: 'Sin internet.',

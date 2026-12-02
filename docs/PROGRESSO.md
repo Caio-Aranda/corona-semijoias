@@ -777,3 +777,15 @@ Branch `fix/textos-em-espanhol-e-usted` (Closes #356). Achados 1.3, 1.7, 1.8 e 1
 **Testes:** `voseo.test.ts`, `usted.test.ts` (Gestão e Vendas), `TextoDaAuditoriaTest`, `ControleDeAuditoriaTest`, `PainelSemanalTest`, `tentar-de-novo.test.tsx`.
 
 **Não feito:** capturas das telas 04 a 07 depois da correção. Apps mudados: Gestão, Vendas e servidor.
+
+## Atualização automática: andamento, pergunta ao fechar e "Atualizar agora" (issue #367, 02/12/2026)
+
+Branch `feat/andamento-da-atualizacao` (Closes #367). A dona ficou presa na 1.2.9/1.2.10 porque fechava o programa no meio do download (~122 MB) e porque clicou no atalho durante a instalação.
+
+**Feito (Gestão e Vendas):** `ServicoDeAtualizacao` ganhou os estados `baixando` (percentual), `pronta` e `erro`; faixa discreta "Baixando atualização… 45 %" com "Não feche o programa até terminar"; ao fechar durante o download o programa pergunta "Esperar / Fechar assim mesmo" (o download recomeça na próxima abertura); pronta: botão **Atualizar agora**, que fecha, instala e **abre sozinho** (`quitAndInstall(false, true)`: o instalador mostra a janela de andamento, para a pessoa ver que está instalando); erro em português simples, com o motivo técnico num registro em arquivo (`registro-atualizacao.txt` na pasta de dados, que gira em 256 KB). No Vendas, o envio das vendas termina e o banco fecha antes de instalar. Textos em português e em espanhol (usted).
+
+**Item 6 (por que entrou a 1.2.10):** o electron-updater só reaproveita o instalador guardado em `pending` se o sha512 do `latest.yml` bater; uma 1.2.10 antiga não entra no lugar da 1.2.16. Ao fechar, ele instala em silêncio e sem reabrir: o desinstalador apaga pasta e atalhos e o instalador os recria, e o clique no atalho nesse intervalo explica o aviso do Windows. Não achei defeito no nosso código; a causa exata da 1.2.10 não foi provada (não dá para ver a pasta `pending` dela). O novo registro em arquivo vai mostrar na próxima vez. Hipótese que não mudei: depois de `pronta` o serviço para de procurar versão; se o programa ficar dias aberto pode instalar uma versão já baixada mais antiga.
+
+**Item 5 (versão de cada computador):** já existe. O servidor recebe `X-App-Versao` em toda chamada e grava em `dispositivos.versao_app` (V031); o relatório de controle de computadores/acessos já mostra "Versão do programa". Sem migração e sem tela nova.
+
+**Não feito:** capturas em espanhol (há testes de renderização dos três avisos nos dois apps); teste manual com o instalador real (precisa de uma publicação de teste). Apps mudados: Gestão e Vendas.

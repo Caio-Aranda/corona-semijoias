@@ -60,6 +60,7 @@ function montar(relatorios: Manipulador) {
     }),
     aoMudarASessao: () => () => undefined,
     aoMudarAAtualizacao: () => () => undefined,
+    instalarAtualizacao: () => Promise.resolve(),
   };
   return { ponte, chamadas };
 }

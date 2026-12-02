@@ -111,6 +111,7 @@ function montar(linha: Linha) {
     }),
     aoMudarASessao: () => () => undefined,
     aoMudarAAtualizacao: () => () => undefined,
+    instalarAtualizacao: () => Promise.resolve(),
   };
   return { ponte, chamadas };
 }

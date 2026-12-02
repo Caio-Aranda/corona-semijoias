@@ -192,7 +192,7 @@ Pagamento do cliente na venda (§7.2): **À vista** ou **A prazo** (parcelado).
 | Concluir | Termina um fluxo guiado depois da tela de conferência. |
 | Fechar | Fecha um aviso ou uma janela só de leitura. |
 | Tentar de novo | Repete uma ação que falhou, por exemplo por falta de internet. |
-| Atualizar agora | Instala a versão nova do aplicativo. **Não existe no Corona Gestão** (decisão da Fase 9 mínima): a atualização é automática e entra quando a pessoa fecha o programa. O aviso é a faixa "Há uma versão nova. Ela será instalada quando você fechar o programa." (sem botão). |
+| Atualizar agora | Botão da faixa de atualização (Corona Gestão e Corona Vendas) quando a versão nova já foi baixada: fecha o programa, instala e abre sozinho de novo. A faixa diz "Atualização pronta. Feche e abra o programa para usá-la."; durante o download diz "Baixando atualização… 45 %" e "Não feche o programa até terminar."; se falhar, "Não foi possível baixar a atualização. Vamos tentar de novo mais tarde." (es: "Actualizar ahora", "Descargando actualización… 45 %", "No cierre el programa hasta que termine."). Fechar no meio do download pergunta "Há uma atualização sendo baixada. Esperar terminar?" (Esperar / Fechar assim mesmo; es: Esperar / Cerrar igual). |
 | Entrar / Sair | Abre e encerra a sessão da pessoa. |
 | Mais opções | Mostra os campos raros (§19.2). |
 | Exportar | Gera PDF, Excel ou CSV em um clique (§19.10). |
@@ -421,7 +421,7 @@ Vendedor no app da dona:
 > **Seu aplicativo está desatualizado.**
 > Atualize para continuar usando.
 
-No Corona Gestão não há botão **Atualizar agora**: a versão nova é baixada em segundo plano e instalada quando a pessoa fecha o programa; enquanto isso, uma faixa avisa "Há uma versão nova. Ela será instalada quando você fechar o programa." (Fase 9 mínima).
+A versão nova é baixada em segundo plano, com uma faixa de andamento ("Baixando atualização… 45 %"); pronta, a faixa oferece o botão **Atualizar agora**, que fecha, instala e abre o programa de novo. Quem fecha o programa no meio do download é avisado antes (issue 367).
 
 **Sessão expirada**
 
