@@ -365,6 +365,8 @@ body {
 }
 .cs-valor__outras {
   display: block;
+  /* As outras moedas podem descer de linha; só o valor em reais fica inteiro. */
+  white-space: normal;
   color: var(--cor-texto);
   font-size: var(--texto-pequeno);
 }

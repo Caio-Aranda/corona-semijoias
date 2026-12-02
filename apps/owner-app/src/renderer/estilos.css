@@ -267,6 +267,8 @@
  * na largura do que mostra, em até duas linhas, para a tabela aparecer na primeira tela.
  */
 .gestao-filtros--grade {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: end;
   gap: var(--espaco-3);
   max-width: 1100px;
