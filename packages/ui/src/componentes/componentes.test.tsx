@@ -55,6 +55,25 @@ describe('Tabela', () => {
     },
   );
 
+  it.each(['codigo', 'nota', 'numero'])(
+    'a coluna de código (%s) não quebra no meio ("EJ-" numa linha e "002" na outra)',
+    (chave) => {
+      render(
+        <Tabela
+          legenda="Peças"
+          colunas={[
+            { chave, titulo: 'Código' },
+            { chave: 'nome', titulo: 'Peça' },
+          ]}
+          linhas={[{ [chave]: 'EJ-002', nome: 'Collar' }]}
+        />,
+      );
+      expect(screen.getByRole('cell', { name: 'EJ-002' })).toHaveClass('cs-codigo');
+      expect(screen.getByRole('cell', { name: 'Collar' })).not.toHaveClass('cs-codigo');
+      expect(screen.getByRole('columnheader', { name: 'Código' })).not.toHaveClass('cs-codigo');
+    },
+  );
+
   it('mostra cabeçalhos e linhas', () => {
     render(
       <Tabela
