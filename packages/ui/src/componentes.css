@@ -664,3 +664,10 @@ body {
   background: var(--cor-fundo);
   border-top: 1px solid var(--cor-borda);
 }
+
+/* Campo obrigatório: o "*" depois do rótulo, como no Corona Vendas (revisão 3, seção 3.1 I). */
+.cs-campo:has(> [aria-required='true']) > label::after,
+.cs-campo:has(> .cs-campo__com-prefixo > [aria-required='true']) > label::after,
+.cs-campo:has(> .cs-campo__com-ver > [aria-required='true']) > label::after {
+  content: ' *';
+}

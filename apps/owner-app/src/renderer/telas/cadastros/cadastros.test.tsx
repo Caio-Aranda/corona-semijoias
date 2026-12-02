@@ -213,6 +213,15 @@ describe('Cadastros: criar e editar', () => {
     },
   );
 
+  it('campos obrigatórios ganham o "*" (como no Corona Vendas) e a frase que explica (revisão 3, I)', async () => {
+    const m = montar({ 'clientes.listar': () => pagina([]) });
+    const u = await abrir(m, 'Clientes', /Ainda não há nenhum cliente\./);
+    await u.click(screen.getByRole('button', { name: 'Novo cliente' }));
+    expect(await screen.findByText('Os campos com * são obrigatórios.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nome do cliente')).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByLabelText('Número do documento')).not.toHaveAttribute('aria-required');
+  });
+
   it('cliente: escolhe o representante responsável pela lista', async () => {
     const m = montar({
       'clientes.listar': () => pagina([]),

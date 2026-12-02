@@ -181,6 +181,7 @@ export const ES_TEXTOS: NoMesmoFormato<typeof PT_TEXTOS> = {
       'Este registro fue cambiado por otra persona. Actualice la pantalla y haga el cambio de nuevo.',
     campoNaoAceito: 'Revise este campo.',
     obrigatorio: 'Complete este campo.',
+    comAsterisco: 'Los campos con * son obligatorios.',
   },
   dinheiro: {
     rotulo: 'Valor en reales',
