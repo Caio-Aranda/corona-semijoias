@@ -183,7 +183,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Reprova com vulnerabilidade alta ou crítica (CVSS 7.0 ou mais). As menores só aparecem no log.
-      - run: npm audit --audit-level=high
+      - run: node scripts/auditar-dependencias.mjs
       # OSV-Scanner cobre o package-lock.json e o pom.xml. Ele grava o resultado e quem
       # decide é o filtro de gravidade logo abaixo; se o scanner quebrar, não haverá arquivo e o job falha.
       - name: OSV-Scanner
