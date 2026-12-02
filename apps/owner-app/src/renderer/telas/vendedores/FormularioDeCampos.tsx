@@ -1,8 +1,12 @@
 import {
   Aviso,
+  BarraDoFormulario,
+  BlocoDoFormulario,
   Botao,
   CaixaDeMarcar,
   Campo,
+  GradeDeCampos,
+  classeDaCelula,
   useLevarAteOPrimeiroCampoComErro,
   ErroDeCampo,
 } from '@corona/ui';
@@ -132,6 +136,14 @@ export function FormularioDeCampos({
   // Mensagens de campos que esta aba não mostra: aparecem no topo.
   const soltas = Object.entries(erro?.campos ?? {}).filter(([c, m]) => m && !conhecidos.has(c));
 
+  // Campos seguidos do mesmo bloco andam juntos, na grade de 12 colunas.
+  const grupos: { bloco: CampoDaFicha['bloco']; campos: CampoDaFicha[] }[] = [];
+  for (const c of campos) {
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.bloco === c.bloco) ultimo.campos.push(c);
+    else grupos.push({ bloco: c.bloco, campos: [c] });
+  }
+
   function desenhar(c: CampoDaFicha, primeiro: boolean) {
     const id = `${idBase}-${c.nome}`;
     const rotulo = c.rotulo ?? T.rotulos[c.nome] ?? c.nome;
@@ -150,6 +162,7 @@ export function FormularioDeCampos({
             valor={valor}
             aoMudar={(digitado) => mudar(c.nome, digitado)}
             autoFocus={foco}
+            {...(c.largura ? { largura: c.largura } : {})}
             desabilitado={c.desabilitaSe !== undefined && valores[c.desabilitaSe] === 'sim'}
             {...(msg ? { erro: msg } : {})}
             {...(c.ajuda ? { ajuda: c.ajuda } : {})}
@@ -168,7 +181,7 @@ export function FormularioDeCampos({
         return (
           <div
             key={id}
-            className={`cs-campo${c.estreito ? ' cs-campo--estreito' : ''}${msg ? ' cs-campo--erro' : ''}`}
+            className={`cs-campo ${classeDaCelula(c.largura)}${msg ? ' cs-campo--erro' : ''}`}
           >
             <label htmlFor={id}>{rotulo}</label>
             <select
@@ -192,7 +205,10 @@ export function FormularioDeCampos({
       }
       case 'sim-nao':
         return (
-          <div key={id} className="cs-campo">
+          <div
+            key={id}
+            className={`cs-campo ${classeDaCelula(c.largura)}${c.largura ? ' cs-celula--caixa' : ''}`}
+          >
             <CaixaDeMarcar
               id={id}
               rotulo={rotulo}
@@ -227,6 +243,7 @@ export function FormularioDeCampos({
             autoFocus={foco}
             autoComplete="off"
             type={c.tipo === 'data' ? 'date' : 'text'}
+            {...(c.largura ? { largura: c.largura } : {})}
             maxLength={c.max}
             onChange={(e) => mudar(c.nome, e.target.value)}
             {...comAjuda}
@@ -248,24 +265,24 @@ export function FormularioDeCampos({
       {erro?.tipo === 'campos' && soltas.length > 0 ? (
         <Aviso tipo="erro">{soltas.map(([, m]) => m).join(' ')}</Aviso>
       ) : null}
-      {campos.flatMap((c, i, todos) => {
-        // Um campo estreito vai na mesma linha do campo de antes (o RG largo e o estado estreito).
-        if (todos[i + 1]?.estreito) return [];
-        if (!c.estreito) return [desenhar(c, i === 0)];
-        return [
-          <div key={`linha-${c.nome}`} className="gestao-linha-de-campos">
-            {desenhar(todos[i - 1]!, i === 1)}
-            {desenhar(c, false)}
-          </div>,
-        ];
-      })}
+      {grupos.map((g) =>
+        g.bloco ? (
+          <BlocoDoFormulario key={g.bloco} titulo={T.blocos[g.bloco]}>
+            {g.campos.map((c) => desenhar(c, c === campos[0]))}
+          </BlocoDoFormulario>
+        ) : (
+          <GradeDeCampos key={g.campos[0]!.nome}>
+            {g.campos.map((c) => desenhar(c, c === campos[0]))}
+          </GradeDeCampos>
+        ),
+      )}
       {antesDoRodape}
-      <div className="gestao-rodape-do-formulario">
+      <BarraDoFormulario className="gestao-rodape-do-formulario">
         <Botao type="submit" variante="primario" disabled={salvando}>
           {salvando ? T.ficha.salvando : rotuloSalvar}
         </Botao>
         {rodapeExtra}
-      </div>
+      </BarraDoFormulario>
     </form>
   );
 }

@@ -1,4 +1,5 @@
 /** Formatos que a API de vendedores devolve, lidos com cuidado, e as conversões entre tela e API. */
+import type { LarguraDoCampo } from '@corona/ui';
 import type { CampoDaApi } from '../../../shared/cadastros';
 import { centavosDeTexto, formatarReais, lerReaisDigitados } from '../../nucleo/moedas';
 import { TEXTOS } from '../../textos';
@@ -91,8 +92,10 @@ export interface CampoDaFicha {
   mensagemObrigatorio?: string;
   /** Campo "sim ou não" que, marcado, desabilita e esvazia este campo. */
   desabilitaSe?: string;
-  /** Vai na mesma linha do campo de antes, estreito (ex.: a lista do estado ao lado do RG). */
-  estreito?: boolean;
+  /** Largura na grade de 12 colunas (pelo que se digita); sem ela, linha inteira. */
+  largura?: LarguraDoCampo;
+  /** Bloco da ficha (título pequeno) onde o campo fica; os campos seguidos do mesmo bloco andam juntos. */
+  bloco?: 'dadosPessoais' | 'contato' | 'consignado';
   /**
    * Lista fixa da própria tela (estados do RG, escolaridade), lida no idioma de agora a cada desenho. O valor
    * gravado que não está nela (texto antigo) aparece como está, até a dona escolher outro.

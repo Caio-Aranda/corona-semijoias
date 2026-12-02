@@ -803,3 +803,13 @@ Branch `feat/cliente-sem-comissao-propria` (Closes #283). A dona respondeu à P2
 **Testes:** `AcertoDaNotaPelaMetaTest` (cliente a 10, 40 e 0 dá a mesma comissão), `ConciliacoesDoConsignadoTest`, `SyncDoConsignadoTest` (cliente novo com e sem o campo do app antigo), `CadastrosBasicosTest`, `ClientesDaDonaNoConsignadoTest`, telas da Gestão e do Vendas sem o campo, e o cenário duas pontas do consignado.
 
 **Não feito:** apagar a coluna do banco (seria uma migração nova, V066 ou posterior, quando não houver mais app antigo). Apps mudados: Gestão, Vendas e servidor.
+
+## Arrumação dos formulários, parte 1 (issue #359, 02/12/2026)
+
+Branch `feat/arrumacao-dos-formularios` (Refs #359; a parte 2 fecha a issue). Só arrumação: nenhuma regra nem campo mudou.
+
+**Feito:** solução comum no `packages/ui`: `GradeDeCampos` (12 colunas; abaixo de 720 px vira uma coluna), `Campo` com `largura` (`inteira`, `larga`, `metade`, `terco`, `estreita`, `data`, `valor`) e `prefixo` ("R$" dentro do campo), `classeDaCelula` para o que não é `Campo`, `BlocoDoFormulario` (fieldset com título pequeno) e `BarraDoFormulario`/`RodapeDeAcoes presa` (Cancelar e Guardar presos no pé da janela). No Corona Gestão: ficha do representante (blocos Dados pessoais, Contato e Consignado na aba Registro; todas as abas em grade), fornecedor e cliente (endereço em bloco), usuário, "Registrar na caixa" e produto; `CampoDeDinheiro` mostra "R$" dentro do campo em todas as telas; o formulário vai até 960 px. Capturas depois em `docs/revisoes/capturas-3/` (`20`, `21`, `21b`–`21e`, `22`–`25`, `27`, sufixo `-depois`), em espanhol a 1366 x 768, no ambiente isolado.
+
+**Testes:** `packages/ui/src/componentes/formulario.test.tsx` (larguras, grade, "R$", bloco, barra presa) e `telas/vendedores/arrumacao.test.ts`.
+
+**Não feito (fica para a parte 2):** Cliente novo do Vendas, filtros dos informes, item I e os defeitos do achado 1.11; foto grande do produto à direita; botões Dona/Representante no usuário; Entrou/Saiu em botões na caixa; títulos grandes com "Voltar para a lista". Listas no lugar de texto livre (Departamento, Tipo de moradia, Parentesco, Como conheceu) esperam as opções da dona. Apps mudados: Gestão (e o `packages/ui`, que o Vendas também usa).

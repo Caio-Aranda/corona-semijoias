@@ -1,3 +1,4 @@
+import type { LarguraDoCampo } from '@corona/ui';
 import type { NomeDoCadastro } from '../../../shared/cadastros';
 import { TEXTOS } from '../../textos';
 
@@ -27,6 +28,8 @@ export interface CampoDaTela {
   apagavel?: boolean;
   /** Depois de escolhido, não muda mais (D10, ADR-0016): ao editar, aparece travado se já tem valor. */
   fixoDepoisDeDefinido?: boolean;
+  /** Largura na grade de 12 colunas, pelo que se digita; sem ela vale a do LARGURAS abaixo ou a linha inteira. */
+  largura?: LarguraDoCampo;
 }
 
 export interface ColunaDaDefinicao {
@@ -345,4 +348,62 @@ export function lerPagina(bruto: unknown): PaginaDeRegistros {
     tamanho: typeof p.tamanho === 'number' && p.tamanho > 0 ? p.tamanho : 20,
     total: typeof p.total === 'number' ? p.total : itens.length,
   };
+}
+
+/** Largura de cada campo na grade (revisão 3, seção 3.1); o do endereço leva o prefixo endereco.. */
+const LARGURAS: Record<string, LarguraDoCampo> = {
+  nome: 'inteira',
+  razaoSocial: 'inteira',
+  cnpj: 'metade',
+  contatoNome: 'metade',
+  telefone: 'metade',
+  whatsapp: 'metade',
+  email: 'metade',
+  documentoTipo: 'data',
+  documento: 'metade',
+  vendedorResponsavelId: 'metade',
+  indicadoPorNome: 'metade',
+  comoConheceu: 'metade',
+  dataNascimento: 'data',
+  numero: 'estreita',
+  inicio: 'data',
+  fim: 'data',
+  observacoes: 'inteira',
+  'endereco.logradouro': 'larga',
+  'endereco.numero': 'estreita',
+  'endereco.complemento': 'metade',
+  'endereco.bairro': 'metade',
+  'endereco.cidade': 'terco',
+  'endereco.uf': 'terco',
+  'endereco.cep': 'estreita',
+};
+
+/** A ordem em que os campos andam juntos na grade; o que não está aqui segue na ordem de antes. */
+const ORDEM_DOS_CAMPOS: Partial<Record<NomeDoCadastro, readonly string[]>> = {
+  clientes: [
+    'nome',
+    'documentoTipo',
+    'documento',
+    'telefone',
+    'whatsapp',
+    'vendedorResponsavelId',
+    'indicadoPorNome',
+    'comoConheceu',
+    'dataNascimento',
+  ],
+};
+
+for (const [cadastro, definicao] of Object.entries(DEFINICOES) as [NomeDoCadastro, Definicao][]) {
+  for (const c of definicao.campos) {
+    c.largura ??= LARGURAS[c.endereco ? `endereco.${c.nome}` : c.nome] ?? 'inteira';
+  }
+  const ordem = ORDEM_DOS_CAMPOS[cadastro];
+  if (ordem) {
+    const original = [...definicao.campos];
+    const posicao = (c: CampoDaTela) => {
+      const i = ordem.indexOf(c.nome);
+      return i >= 0 && !c.endereco ? i : ordem.length + original.indexOf(c);
+    };
+    definicao.campos.sort((a, b) => posicao(a) - posicao(b));
+  }
 }

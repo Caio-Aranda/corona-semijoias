@@ -1,4 +1,12 @@
-import { Aviso, Botao, Campo, JanelaDeConfirmacao, RodapeDeAcoes, ErroDeCampo } from '@corona/ui';
+import {
+  Aviso,
+  Botao,
+  Campo,
+  GradeDeCampos,
+  JanelaDeConfirmacao,
+  RodapeDeAcoes,
+  ErroDeCampo,
+} from '@corona/ui';
 import { useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
@@ -153,85 +161,93 @@ export function FormularioDeUsuario({
       {erro?.tipo === 'campos' && soltas.length > 0 ? (
         <Aviso tipo="erro">{soltas.map(([, m]) => m).join(' ')}</Aviso>
       ) : null}
-      <Campo
-        rotulo={T.nome}
-        value={nome}
-        autoFocus
-        autoComplete="off"
-        maxLength={120}
-        onChange={(e) => {
-          setNome(e.target.value);
-          limparCampo('nome');
-        }}
-        {...(mensagem('nome') ? { erro: mensagem('nome') } : {})}
-      />
-      <Campo
-        rotulo={T.usuario}
-        value={novo ? login : loginAtual}
-        readOnly={!novo}
-        autoComplete="off"
-        autoCapitalize="none"
-        spellCheck={false}
-        onChange={(e) => {
-          setLogin(e.target.value);
-          limparCampo('login');
-        }}
-        {...(novo ? { ajuda: T.usuarioAjuda } : {})}
-        {...(mensagem('login') ? { erro: mensagem('login') } : {})}
-      />
-      {!novo ? (
-        <div>
-          <Botao
-            onClick={() => {
-              setLoginNovo('');
-              setErroDaTroca(null);
-              setTrocando(true);
-            }}
-          >
-            {TL.botao}
-          </Botao>
-        </div>
-      ) : null}
-      {avisoDaTroca ? <Aviso tipo="sucesso">{avisoDaTroca}</Aviso> : null}
-      <div className={`cs-campo${mensagem('perfil') ? ' cs-campo--erro' : ''}`}>
-        <label htmlFor="campo-acesso">{T.acesso}</label>
-        <select
-          id="campo-acesso"
-          value={perfil}
+      <GradeDeCampos>
+        <Campo
+          largura="metade"
+          rotulo={T.nome}
+          value={nome}
+          autoFocus
+          autoComplete="off"
+          maxLength={120}
           onChange={(e) => {
-            setPerfil(e.target.value);
-            limparCampo('perfil');
+            setNome(e.target.value);
+            limparCampo('nome');
           }}
+          {...(mensagem('nome') ? { erro: mensagem('nome') } : {})}
+        />
+        <Campo
+          largura="metade"
+          rotulo={T.usuario}
+          value={novo ? login : loginAtual}
+          readOnly={!novo}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          onChange={(e) => {
+            setLogin(e.target.value);
+            limparCampo('login');
+          }}
+          {...(novo ? { ajuda: T.usuarioAjuda } : {})}
+          {...(mensagem('login') ? { erro: mensagem('login') } : {})}
+        />
+        {!novo ? (
+          <div>
+            <Botao
+              onClick={() => {
+                setLoginNovo('');
+                setErroDaTroca(null);
+                setTrocando(true);
+              }}
+            >
+              {TL.botao}
+            </Botao>
+          </div>
+        ) : null}
+        {avisoDaTroca ? <Aviso tipo="sucesso">{avisoDaTroca}</Aviso> : null}
+        <div
+          className={`cs-campo cs-celula cs-celula--metade${mensagem('perfil') ? ' cs-campo--erro' : ''}`}
         >
-          <option value="VENDEDOR">{TEXTOS.usuarios.acesso.VENDEDOR}</option>
-          <option value="ADMIN">{TEXTOS.usuarios.acesso.ADMIN}</option>
-        </select>
-        {mensagem('perfil') ? <ErroDeCampo>{mensagem('perfil')}</ErroDeCampo> : null}
-      </div>
-      {perfil === 'VENDEDOR' ? (
-        <div className={`cs-campo${mensagem('vendedorId') ? ' cs-campo--erro' : ''}`}>
-          <label htmlFor="campo-vendedor">{T.vendedor}</label>
+          <label htmlFor="campo-acesso">{T.acesso}</label>
           <select
-            id="campo-vendedor"
-            value={vendedorId}
-            disabled={vendedores.dados === null}
+            id="campo-acesso"
+            value={perfil}
             onChange={(e) => {
-              setVendedorId(e.target.value);
-              limparCampo('vendedorId');
+              setPerfil(e.target.value);
+              limparCampo('perfil');
             }}
           >
-            <option value="">{T.escolherVendedor}</option>
-            {atualForaDaLista ? <option value={vendedorId}>{T.vendedorAtual}</option> : null}
-            {lista.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.nome}
-              </option>
-            ))}
+            <option value="VENDEDOR">{TEXTOS.usuarios.acesso.VENDEDOR}</option>
+            <option value="ADMIN">{TEXTOS.usuarios.acesso.ADMIN}</option>
           </select>
-          {semVendedor ? <span className="cs-campo__ajuda">{T.semVendedores}</span> : null}
-          {mensagem('vendedorId') ? <ErroDeCampo>{mensagem('vendedorId')}</ErroDeCampo> : null}
+          {mensagem('perfil') ? <ErroDeCampo>{mensagem('perfil')}</ErroDeCampo> : null}
         </div>
-      ) : null}
+        {perfil === 'VENDEDOR' ? (
+          <div
+            className={`cs-campo cs-celula cs-celula--metade${mensagem('vendedorId') ? ' cs-campo--erro' : ''}`}
+          >
+            <label htmlFor="campo-vendedor">{T.vendedor}</label>
+            <select
+              id="campo-vendedor"
+              value={vendedorId}
+              disabled={vendedores.dados === null}
+              onChange={(e) => {
+                setVendedorId(e.target.value);
+                limparCampo('vendedorId');
+              }}
+            >
+              <option value="">{T.escolherVendedor}</option>
+              {atualForaDaLista ? <option value={vendedorId}>{T.vendedorAtual}</option> : null}
+              {lista.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.nome}
+                </option>
+              ))}
+            </select>
+            {semVendedor ? <span className="cs-campo__ajuda">{T.semVendedores}</span> : null}
+            {mensagem('vendedorId') ? <ErroDeCampo>{mensagem('vendedorId')}</ErroDeCampo> : null}
+          </div>
+        ) : null}
+      </GradeDeCampos>
       {vendedores.erro ? (
         <AvisoDeErro erro={vendedores.erro} aoTentarDeNovo={vendedores.recarregar} />
       ) : null}
@@ -264,6 +280,7 @@ export function FormularioDeUsuario({
         </JanelaDeConfirmacao>
       ) : null}
       <RodapeDeAcoes
+        presa
         cancelar={<Botao onClick={aoCancelar}>{TEXTOS.formulario.cancelar}</Botao>}
         principal={
           <Botao type="submit" variante="primario" disabled={salvando}>

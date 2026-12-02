@@ -540,3 +540,121 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+/*
+ * Formulários em grade (revisão 3, seção 3.1): cartão de até 960 px, 12 colunas, campos que andam
+ * juntos na mesma linha, largura pelo que se digita, blocos com título pequeno e barra presa no pé.
+ */
+.cs-grade {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--espaco-4);
+}
+.cs-grade > * {
+  grid-column: span 12;
+  min-width: 0;
+}
+.cs-grade > .cs-campo,
+.cs-grade > .cs-celula {
+  margin-bottom: 0;
+}
+.cs-grade > .cs-celula--inteira {
+  grid-column: span 12;
+}
+/* Rua ao lado do número. */
+.cs-grade > .cs-celula--larga {
+  grid-column: span 10;
+}
+.cs-grade > .cs-celula--metade {
+  grid-column: span 6;
+}
+.cs-grade > .cs-celula--terco {
+  grid-column: span 4;
+}
+/* Alinha uma caixa de marcar com os campos de texto da mesma linha (pula a altura do rótulo). */
+.cs-grade > .cs-celula--caixa {
+  padding-top: 1.75rem;
+}
+/* Número, CEP, comissão, quantidade. */
+.cs-grade > .cs-celula--estreita {
+  grid-column: span 2;
+}
+/* Data e valor em reais; também a lista curta (estado), que precisa de espaço para "No informado". */
+.cs-grade > .cs-celula--data,
+.cs-grade > .cs-celula--valor {
+  grid-column: span 3;
+}
+@media (max-width: 720px) {
+  .cs-grade > * {
+    grid-column: span 12;
+  }
+  .cs-grade > .cs-celula--larga {
+    grid-column: span 12;
+  }
+  .cs-grade > .cs-celula--estreita,
+  .cs-grade > .cs-celula--data,
+  .cs-grade > .cs-celula--valor {
+    grid-column: span 6;
+  }
+}
+
+.cs-campo__com-prefixo {
+  position: relative;
+  display: flex;
+}
+.cs-campo__com-prefixo input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-left: 2.75rem;
+}
+.cs-campo__prefixo {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--espaco-4);
+  display: flex;
+  align-items: center;
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.cs-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cs-bloco__titulo {
+  padding: 0;
+  margin-bottom: var(--espaco-3);
+  color: var(--cor-texto);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.cs-barra-do-formulario {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) 0;
+  background: var(--cor-fundo);
+  border-top: 1px solid var(--cor-borda);
+}
+.cs-rodape-acoes--presa {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--cor-fundo);
+  border-top: 1px solid var(--cor-borda);
+}

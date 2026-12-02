@@ -255,7 +255,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--espaco-4);
-  max-width: 520px;
+  max-width: 960px;
   padding: var(--espaco-6);
   background: var(--cor-fundo);
   border: 1px solid var(--cor-borda);
@@ -341,30 +341,13 @@
 }
 
 .gestao-formulario--larga {
-  max-width: 720px;
+  max-width: 960px;
 }
 
-/* Dois campos na mesma linha: o largo (RG) e o estreito (estado do RG). */
-.gestao-linha-de-campos {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--espaco-4);
-}
-
-.gestao-linha-de-campos > .cs-campo {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.gestao-linha-de-campos > .cs-campo--estreito {
-  flex: 0 0 12rem;
-}
-
-.gestao-rodape-do-formulario {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espaco-3);
+/* Salvar (e o que anda com ele) à esquerda, presos no pé da janela em formulário longo. */
+.cs-barra-do-formulario.gestao-rodape-do-formulario,
+.cs-barra-do-formulario.gestao-acoes-da-linha {
+  justify-content: flex-start;
 }
 
 .gestao-aba {

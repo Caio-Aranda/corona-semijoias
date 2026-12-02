@@ -1,4 +1,4 @@
-import { Aviso, Botao, Campo } from '@corona/ui';
+import { Aviso, BarraDoFormulario, Botao, Campo, GradeDeCampos } from '@corona/ui';
 import { useRef, useState } from 'react';
 import { FORMAS_DO_FINANCEIRO, TIPOS_DO_CAIXA } from '../../../shared/financeiro';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -97,57 +97,64 @@ export function LancarNoCaixa({
           </label>
         ))}
       </fieldset>
-      <CampoDeEscolha
-        id="lancamento-categoria"
-        rotulo={T.categoria}
-        valor={categoriaId}
-        aoMudar={setCategoriaId}
-        opcoes={categorias.map((c) => ({ valor: c.id, texto: c.nome }))}
-        vazio={T.semCategoria}
-      />
-      {tentou && !categoriaId ? <Aviso tipo="erro">{T.avisoCategoria}</Aviso> : null}
-      {categorias.length === 0 ? <p className="gestao-texto">{T.semCategoriasDoTipo}</p> : null}
-      <CampoDeEscolha
-        id="lancamento-forma"
-        rotulo={T.forma}
-        valor={forma}
-        aoMudar={setForma}
-        opcoes={FORMAS_DO_FINANCEIRO.map((f) => ({ valor: f, texto: FORMAS[f] ?? f }))}
-      />
-      <Campo
-        type="date"
-        rotulo={T.data}
-        value={data}
-        {...(tentou && !data ? { erro: T.avisoData } : {})}
-        onChange={(e) => setData(e.target.value)}
-      />
-      <Campo
-        rotulo={T.descricao}
-        value={descricao}
-        maxLength={200}
-        autoComplete="off"
-        {...(tentou && semDescricao ? { erro: T.avisoDescricao } : {})}
-        onChange={(e) => setDescricao(e.target.value)}
-      />
-      <CampoDeDinheiro
-        id="lancamento-valor"
-        rotulo={T.valor}
-        valor={digitado}
-        {...(tentou && valor === null ? { erro: T.avisoValor } : {})}
-        aoMudar={(d, v) => {
-          setDigitado(d);
-          setValor(v !== null && Number(v) > 0 ? v : null);
-        }}
-      />
+      <GradeDeCampos>
+        <Campo
+          type="date"
+          largura="data"
+          rotulo={T.data}
+          value={data}
+          {...(tentou && !data ? { erro: T.avisoData } : {})}
+          onChange={(e) => setData(e.target.value)}
+        />
+        <CampoDeDinheiro
+          id="lancamento-valor"
+          largura="valor"
+          rotulo={T.valor}
+          valor={digitado}
+          {...(tentou && valor === null ? { erro: T.avisoValor } : {})}
+          aoMudar={(d, v) => {
+            setDigitado(d);
+            setValor(v !== null && Number(v) > 0 ? v : null);
+          }}
+        />
+        <CampoDeEscolha
+          id="lancamento-forma"
+          largura="metade"
+          rotulo={T.forma}
+          valor={forma}
+          aoMudar={setForma}
+          opcoes={FORMAS_DO_FINANCEIRO.map((f) => ({ valor: f, texto: FORMAS[f] ?? f }))}
+        />
+        <CampoDeEscolha
+          id="lancamento-categoria"
+          largura="metade"
+          rotulo={T.categoria}
+          valor={categoriaId}
+          aoMudar={setCategoriaId}
+          opcoes={categorias.map((c) => ({ valor: c.id, texto: c.nome }))}
+          vazio={T.semCategoria}
+        />
+        <Campo
+          largura="metade"
+          rotulo={T.descricao}
+          value={descricao}
+          maxLength={200}
+          autoComplete="off"
+          {...(tentou && semDescricao ? { erro: T.avisoDescricao } : {})}
+          onChange={(e) => setDescricao(e.target.value)}
+        />
+        {tentou && !categoriaId ? <Aviso tipo="erro">{T.avisoCategoria}</Aviso> : null}
+        {categorias.length === 0 ? <p className="gestao-texto">{T.semCategoriasDoTipo}</p> : null}
+      </GradeDeCampos>
       {erro ? <AvisoDeErro erro={erro} /> : null}
-      <div className="gestao-acoes-da-linha">
+      <BarraDoFormulario className="gestao-acoes-da-linha">
         <Botao type="submit" variante="primario" disabled={ocupado}>
           {T.salvar}
         </Botao>
         <Botao onClick={aoCancelar} disabled={ocupado}>
           {T.cancelar}
         </Botao>
-      </div>
+      </BarraDoFormulario>
     </form>
   );
 }

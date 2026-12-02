@@ -1,4 +1,4 @@
-import { Campo, ValorTresMoedas } from '@corona/ui';
+import { Campo, ValorTresMoedas, classeDaCelula, type LarguraDoCampo } from '@corona/ui';
 import { useCotacao } from '../nucleo/cotacao';
 import { lerReaisDigitados, tresMoedas } from '../nucleo/moedas';
 import { TEXTOS } from '../textos';
@@ -15,6 +15,8 @@ export interface CampoDeDinheiroProps {
   /** Campo apagado (por exemplo, "Sem limite" marcado). */
   desabilitado?: boolean;
   id?: string;
+  /** Largura na grade de campos (valor em reais: estreita, com o "R$" dentro do campo). */
+  largura?: LarguraDoCampo;
 }
 
 /**
@@ -30,6 +32,7 @@ export function CampoDeDinheiro({
   autoFocus,
   desabilitado = false,
   id,
+  largura,
 }: CampoDeDinheiroProps) {
   const { taxas } = useCotacao();
   const decimal = valor.trim() === '' ? null : lerReaisDigitados(valor);
@@ -37,8 +40,9 @@ export function CampoDeDinheiro({
   const mostrado = decimal === null ? null : tresMoedas(decimal, taxas);
   const mensagem = erro ?? (invalido ? TEXTOS.dinheiro.invalido : undefined);
   return (
-    <div>
+    <div className={classeDaCelula(largura) || undefined}>
       <Campo
+        prefixo="R$"
         {...(id ? { id } : {})}
         rotulo={rotulo}
         value={valor}

@@ -1,4 +1,9 @@
-import { JanelaDeConfirmacao, ValorTresMoedas } from '@corona/ui';
+import {
+  JanelaDeConfirmacao,
+  ValorTresMoedas,
+  classeDaCelula,
+  type LarguraDoCampo,
+} from '@corona/ui';
 import { useRef, useState, type ReactNode } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
@@ -43,6 +48,7 @@ export function CampoDeEscolha({
   aoMudar,
   opcoes,
   vazio,
+  largura,
 }: {
   id: string;
   rotulo: string;
@@ -51,9 +57,11 @@ export function CampoDeEscolha({
   opcoes: readonly { valor: string; texto: string }[];
   /** Primeira opção sem valor (ex.: "Todos os representantes"). */
   vazio?: string;
+  /** Largura na grade de campos (GradeDeCampos); sem ela, linha inteira. */
+  largura?: LarguraDoCampo;
 }) {
   return (
-    <div className="cs-campo">
+    <div className={['cs-campo', classeDaCelula(largura)].filter(Boolean).join(' ')}>
       <label htmlFor={id}>{rotulo}</label>
       <select id={id} value={valor} onChange={(e) => aoMudar(e.target.value)}>
         {vazio !== undefined ? <option value="">{vazio}</option> : null}
