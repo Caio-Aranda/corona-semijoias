@@ -84,7 +84,6 @@ export const CAMPOS_DA_CLIENTE = {
   indicadoPorClienteId: 36,
   indicadoPorNome: 200,
   comoConheceu: 200,
-  comissaoPercentual: 6,
   observacoes: 2000,
 } as const;
 export type CampoDaCliente = keyof typeof CAMPOS_DA_CLIENTE;

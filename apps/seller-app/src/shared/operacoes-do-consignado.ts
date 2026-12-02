@@ -85,8 +85,6 @@ export interface ClienteDoConsignadoParaCadastrar {
   indicadoPorClienteId?: string;
   indicadoPorNome?: string;
   comoConheceu?: string;
-  /** De 0 a 40; sem ele vale 30. */
-  comissaoPercentual?: string;
   observacoes?: string;
   /** O SHA-256 das três fotos já guardadas pelo computador (`consignado.fotoGuardar`). */
   fotoHash: string;
@@ -111,7 +109,6 @@ export const CAMPOS_DO_CLIENTE_DO_CONSIGNADO = [
   'enderecoCep',
   'indicadoPorNome',
   'comoConheceu',
-  'comissaoPercentual',
   'observacoes',
 ] as const;
 export type CampoDoClienteDoConsignado = (typeof CAMPOS_DO_CLIENTE_DO_CONSIGNADO)[number];

@@ -1,7 +1,6 @@
 package br.com.coronasemijoias.api.cadastros;
 
 import br.com.coronasemijoias.api.auditoria.ServicoDeAuditoria;
-import br.com.coronasemijoias.api.comum.dinheiro.Dinheiro;
 import java.time.Clock;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -60,13 +59,11 @@ public class ServicoDeClientes extends ServicoDeCadastroAtivavel<Cliente> {
         DocumentoResolvido doc = resolverDocumento(d);
         UUID novoId = Validacoes.idDoPedido(id);
         CpfDeCliente.exigirLivre(jdbc, doc.cpf(), novoId);
-        BigDecimal comissao = comissao(d.comissaoPercentual());
         conferirIndicacao(d, novoId);
         Cliente novo = new Cliente(novoId, d.nome().strip(), doc.cpf(),
                 dataDeNascimento(d.dataNascimento()), Validacoes.limpar(d.telefone()), Validacoes.limpar(d.whatsapp()), Endereco.limpo(d.endereco()),
                 Validacoes.limpar(d.observacoes()), d.vendedorResponsavelId());
-        novo.alterarConsignado(doc.documento(), doc.tipo(), d.indicadoPorClienteId(), indicadoPorNome(d), Validacoes.limpar(d.comoConheceu()),
-                comissao == null ? new BigDecimal("30.00") : comissao);
+        novo.alterarConsignado(doc.documento(), doc.tipo(), d.indicadoPorClienteId(), indicadoPorNome(d), Validacoes.limpar(d.comoConheceu()));
         return gravarNovo(novo);
     }
 
@@ -76,7 +73,6 @@ public class ServicoDeClientes extends ServicoDeCadastroAtivavel<Cliente> {
         LocalDate nascimento = dataDeNascimento(d.dataNascimento());
         conferirVendedorResponsavel(d.vendedorResponsavelId());
         CpfDeCliente.exigirLivre(jdbc, doc.cpf(), id);
-        BigDecimal comissao = comissao(d.comissaoPercentual());
         conferirIndicacao(d, id);
         return editarComVersao(id, Validacoes.versaoDoPedido(versao), cliente -> {
             // D10 (ADR-0016): o representante do cliente não muda depois de definido; salvar sem representante mantém o que já existe.
@@ -100,7 +96,7 @@ public class ServicoDeClientes extends ServicoDeCadastroAtivavel<Cliente> {
                 indicadoPorNome = cliente.getIndicadoPorNome();
             }
             String comoConheceu = d.comoConheceu() == null ? cliente.getComoConheceu() : Validacoes.limpar(d.comoConheceu());
-            cliente.alterarConsignado(documento, tipo, indicadoPorId, indicadoPorNome, comoConheceu, comissao);
+            cliente.alterarConsignado(documento, tipo, indicadoPorId, indicadoPorNome, comoConheceu);
         });
     }
 
@@ -124,17 +120,6 @@ public class ServicoDeClientes extends ServicoDeCadastroAtivavel<Cliente> {
             throw Validacoes.recusar("documento", "Escreva o número do documento ou deixe o tipo em branco.");
         }
         return new DocumentoResolvido(null, documento, tipo);
-    }
-
-    /** Comissão do cliente: de 0 a 40; vazia vale o padrão (30 ao criar, a que já existe ao editar). */
-    private static BigDecimal comissao(BigDecimal informada) {
-        if (informada == null) {
-            return null;
-        }
-        if (informada.signum() < 0 || informada.compareTo(new BigDecimal("40")) > 0) {
-            throw Validacoes.recusar("comissaoPercentual", "A comissão do cliente vai de 0% a 40%.");
-        }
-        return Dinheiro.arredondar(informada);
     }
 
     private static String indicadoPorNome(Dados d) {

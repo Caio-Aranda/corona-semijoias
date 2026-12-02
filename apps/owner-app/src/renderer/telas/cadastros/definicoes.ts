@@ -289,13 +289,6 @@ export const DEFINICOES: Record<NomeDoCadastro, Definicao> = {
         alternativa: 'cpf',
       },
       {
-        nome: 'comissaoPercentual',
-        rotulo: T.clientes.campos.comissaoPercentual,
-        tipo: 'percentual',
-        padrao: '30',
-        ajuda: T.clientes.campos.comissaoPercentualAjuda,
-      },
-      {
         nome: 'indicadoPorNome',
         rotulo: T.clientes.campos.indicadoPorNome,
         tipo: 'texto',

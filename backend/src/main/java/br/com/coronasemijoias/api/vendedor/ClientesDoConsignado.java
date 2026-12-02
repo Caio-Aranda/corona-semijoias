@@ -6,7 +6,6 @@ import br.com.coronasemijoias.api.cadastros.Validacoes;
 import br.com.coronasemijoias.api.comum.erros.CodigoErro;
 import br.com.coronasemijoias.api.comum.erros.ErroDaApi;
 import br.com.coronasemijoias.api.comum.persistencia.OrigemDoDispositivo;
-import br.com.coronasemijoias.api.consignado.CalculoDoAcertoDaNota;
 import br.com.coronasemijoias.api.consignado.FotosDosClientes;
 import br.com.coronasemijoias.api.consignado.FotosDosClientes.TipoDeFoto;
 import br.com.coronasemijoias.api.consignado.ServicoDeAlertasDoConsignado;
@@ -72,7 +71,6 @@ public class ClientesDoConsignado {
         m.put("indicadoPorClienteId", "indicado_por_cliente_id");
         m.put("indicadoPorNome", "indicado_por_nome");
         m.put("comoConheceu", "como_conheceu");
-        m.put("comissaoPercentual", "comissao_percentual");
         m.put("observacoes", "observacoes");
         m.put("fotoHash", "foto_hash");
         m.put("fotoDocumentoFrenteHash", "foto_documento_frente_hash");
@@ -197,7 +195,6 @@ public class ClientesDoConsignado {
         if (tipo != null && !TIPOS_DE_DOCUMENTO.contains(tipo)) {
             throw Validacoes.recusar("documentoTipo", "Escolha o tipo do documento.");
         }
-        BigDecimal comissao = comissao(p.comissaoPercentual());
         if (p.indicadoPorClienteId() != null && p.indicadoPorNome() != null && Validacoes.limpar(p.indicadoPorNome()) != null) {
             throw Validacoes.recusar("indicadoPorNome", "Escolha o cliente que indicou ou escreva o nome, não os dois.");
         }
@@ -226,7 +223,6 @@ public class ClientesDoConsignado {
         m.put("indicado_por_cliente_id", p.indicadoPorClienteId());
         m.put("indicado_por_nome", indicadoPorNome);
         m.put("como_conheceu", limitado(p.comoConheceu(), "comoConheceu", 200));
-        m.put("comissao_percentual", comissao);
         m.put("observacoes", limitado(p.observacoes(), "observacoes", 2000));
         m.put("foto_hash", hash(p.fotoHash(), "fotoHash"));
         m.put("foto_documento_frente_hash", hash(p.fotoDocumentoFrenteHash(), "fotoDocumentoFrenteHash"));
@@ -364,21 +360,10 @@ public class ClientesDoConsignado {
                 exigirClienteDele(cliente, vendedorId);
                 yield cliente;
             }
-            case "comissaoPercentual" -> comissao(texto == null ? null : new BigDecimal(texto));
             case "fotoHash", "fotoDocumentoFrenteHash", "fotoDocumentoVersoHash" -> hash(texto, campo);
             case "observacoes" -> limitado(digitado, campo, 2000);
             default -> limitado(digitado, campo, 200);
         };
-    }
-
-    private BigDecimal comissao(BigDecimal valor) {
-        if (valor == null) {
-            return new BigDecimal("30.00");
-        }
-        if (!CalculoDoAcertoDaNota.comissaoValida(valor)) {
-            throw new ErroDaApi(HttpStatus.UNPROCESSABLE_ENTITY, CodigoErro.COMISSAO_FORA_DO_LIMITE);
-        }
-        return valor.setScale(2);
     }
 
     private void exigirClienteDele(UUID cliente, UUID vendedorId) {

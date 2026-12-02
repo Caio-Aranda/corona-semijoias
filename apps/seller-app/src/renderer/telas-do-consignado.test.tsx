@@ -19,6 +19,7 @@ import type {
 } from '../shared/ponte';
 import { App } from './App';
 import { TelaTroca } from './telas/consignado/TelaTroca';
+import { TelaClientes } from './telas/consignado/TelaClientes';
 import { definirIdioma } from './idioma';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -534,7 +535,6 @@ describe('Cobrança e acerto', () => {
     ],
     itensDx: 10,
     valorDx: '2000.00',
-    comissaoDoCliente: '30.00',
     pendenciasAnteriores: [
       {
         acertoId: 'd1',
@@ -940,7 +940,6 @@ describe('Clientes e Lançar pagamento', () => {
     indicadoPorClienteId: null,
     indicadoPorNome: null,
     comoConheceu: null,
-    comissaoPercentual: '30.00',
     observacoes: null,
     fotoHash: null,
     fotoDocumentoFrenteHash: null,
@@ -1016,6 +1015,17 @@ describe('Clientes e Lançar pagamento', () => {
     expect(p.pagamento.clienteId).toBe('c1');
     expect(p.pagamento.formas).toEqual([{ forma: 'PIX', valor: '300.00' }]);
     expect(await screen.findByText('Pagamento lançado. R 0000065-40.')).toBeInTheDocument();
+  });
+
+  it('o cadastro do cliente não tem Comissão (a regra é a mesma para todas, issue 283)', async () => {
+    const { ponte } = criarPonte({ 'consignado.clientes': () => ok([]) });
+    render(
+      <TelaClientes ponte={ponte} aoVoltar={() => undefined} aoAbrirPedido={() => undefined} />,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Novo cliente' }));
+    expect(await screen.findByLabelText(/Nome/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/comiss/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/comiss/i)).not.toBeInTheDocument();
   });
 
   it('ficha do cliente mostra a sobra "a aplicar" em linguagem simples', async () => {

@@ -1037,7 +1037,6 @@ export const TEXTOS_ES: Igual<typeof TEXTOS_PT> = {
       remarcado: 'Fecha de retorno cambiada.',
       acertoLegenda: 'Resumen de la cobranza',
       semInternetNaoPrecisa: 'Todo esto funciona sin internet: el envío se hace solo después.',
-      comissaoInvalida: 'La comisión tiene que estar entre 0% y 40%. Corrija el porcentaje.',
       valorInvalido: 'Escriba un valor en reales, por ejemplo 1.470,50.',
       pagoAcima: 'El valor pagado pasa del total a cobrar. Revise los valores.',
       concluirPrimeiro:
@@ -1193,8 +1192,6 @@ export const TEXTOS_ES: Igual<typeof TEXTOS_PT> = {
       indicadoPorNome: 'O escriba el nombre',
       nenhumIndicado: 'Nadie',
       comoConheceu: 'Cómo conoció',
-      comissao: 'Comisión %',
-      comissaoAjuda: 'De 0 a 40. Si lo deja en blanco, vale 30.',
       observacoes: 'Observaciones',
       fotoCliente: 'Foto del cliente',
       fotoFrente: 'Foto del documento (frente)',

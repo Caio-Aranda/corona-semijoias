@@ -448,20 +448,13 @@ export class ConsultasDoConsignado {
       valorDx: acerto?.valor_dx ?? dinheiro(dx.valor),
       valorDv: acerto?.valor_dv ?? ZERO,
       valorVd: acerto?.valor_vd ?? ZERO,
-      // Em aberto e remarcada ainda não têm acerto: mostra a comissão do cliente (§23.4 só zera o valor em R$).
-      comissaoPercentual: acerto?.comissao_percentual ?? this.comissaoDoCliente(nota.cliente_id),
+      // Em aberto e remarcada ainda não têm acerto: sem porcentagem (a comissão é a da meta, decidida só no acerto; issue 283)
+      comissaoPercentual: acerto?.comissao_percentual ?? null,
       comissao: acerto?.comissao ?? ZERO,
       valorLiquido: acerto?.bruto ?? ZERO,
       situacao: this.situacao(nota, acerto, debitos),
       acertoId: acerto?.id ?? null,
     };
-  }
-
-  private comissaoDoCliente(clienteId: string): string {
-    const c = this.db()
-      .prepare('SELECT comissao_percentual FROM clientes WHERE id = ?')
-      .get(clienteId) as { comissao_percentual: string | null } | undefined;
-    return c?.comissao_percentual ?? '30.00';
   }
 
   private painel(semanaId?: string): PainelDaSemana {
@@ -683,9 +676,8 @@ export class ConsultasDoConsignado {
     const db = this.db();
     const nota = acharNota(db, id);
     if (!nota) return null;
-    const cliente = db
-      .prepare('SELECT nome, comissao_percentual FROM clientes WHERE id = ?')
-      .get(nota.cliente_id) as { nome: string; comissao_percentual: string | null } | undefined;
+    const cliente = db.prepare('SELECT nome FROM clientes WHERE id = ?').get(nota.cliente_id) as
+      { nome: string } | undefined;
     const acerto = acertoAtivoDaNota(db, id);
     const atual = semanaAtual(db);
     const debitos = debitosDoCliente(db, nota.cliente_id);
@@ -704,7 +696,6 @@ export class ConsultasDoConsignado {
       linhas: this.linhasDaTela(nota, acerto),
       itensDx: dx.itens,
       valorDx: dinheiro(dx.valor),
-      comissaoDoCliente: cliente?.comissao_percentual ?? '30.00',
       pendenciasAnteriores: acerto
         ? []
         : debitos.filter((d) => d.saldo > 0n).map((d) => this.debitoDaTela(d)),
@@ -942,7 +933,6 @@ export class ConsultasDoConsignado {
       indicadoPorClienteId: texto('indicado_por_cliente_id'),
       indicadoPorNome: texto('indicado_por_nome'),
       comoConheceu: texto('como_conheceu'),
-      comissaoPercentual: texto('comissao_percentual') ?? '30.00',
       observacoes: texto('observacoes'),
       fotoHash: texto('foto_hash'),
       fotoDocumentoFrenteHash: texto('foto_documento_frente_hash'),

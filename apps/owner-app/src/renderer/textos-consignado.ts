@@ -321,8 +321,6 @@ export const PT_TEXTOS_DE_CONSIGNADO = {
       indicadoPorNome: 'Ou escreva o nome',
       nenhumIndicado: 'Ninguém',
       comoConheceu: 'Como conheceu',
-      comissao: 'Comissão %',
-      comissaoAjuda: 'De 0 a 40. Em branco, vale 30.',
       observacoes: 'Observações',
       fotos: 'Fotos',
       fotosAjuda:
@@ -340,7 +338,6 @@ export const PT_TEXTOS_DE_CONSIGNADO = {
       faltaObrigatorio:
         'Preencha o nome, o telefone ou WhatsApp, a rua, o número, o bairro, a cidade e o estado.',
       faltaFoto: 'Faltam fotos: escolha a do cliente e a frente e o verso do documento.',
-      comissaoInvalida: 'A comissão do cliente vai de 0% a 40%.',
       fotoNaoSubiu:
         'O cadastro foi salvo, mas a foto não subiu. Confira a internet e clique em salvar de novo.',
       salvar: 'Salvar o cliente',
@@ -369,8 +366,6 @@ export const PT_TEXTOS_DE_CONSIGNADO = {
       documentoDe: (tipo: string, numero: string) => (tipo ? `${tipo}: ${numero}` : numero),
       indicadoPor: 'Indicado por',
       comoConheceu: 'Como conheceu',
-      comissao: 'Comissão do cliente',
-      comissaoValor: (p: string) => `${p}%`,
       representante: 'Representante',
       naoInformado: 'Não informado',
       pendencia: 'O cliente deve',

@@ -498,13 +498,11 @@ describe('Cadastros: cliente do consignado (tarefa 9.7)', () => {
     });
     const u = await abrir(m, 'Clientes', /Ainda não há nenhum cliente\./);
     await u.click(screen.getByRole('button', { name: 'Novo cliente' }));
-    expect(screen.getByLabelText('Comissão do cliente (%)')).toHaveValue('30');
+    expect(screen.queryByLabelText(/Comissão/)).not.toBeInTheDocument();
     expect(screen.getByLabelText('Tipo do documento')).toHaveValue('CPF');
     await u.type(screen.getByLabelText('Nome do cliente'), 'Ana');
     await u.selectOptions(screen.getByLabelText('Tipo do documento'), 'CI');
     await u.type(screen.getByLabelText('Número do documento'), '1.234.567');
-    await u.clear(screen.getByLabelText('Comissão do cliente (%)'));
-    await u.type(screen.getByLabelText('Comissão do cliente (%)'), '32,5');
     await u.type(screen.getByLabelText('Indicado por'), 'Dona Rosa');
     await u.type(screen.getByLabelText('Como conheceu a loja'), 'Feira do bairro');
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
@@ -513,30 +511,12 @@ describe('Cadastros: cliente do consignado (tarefa 9.7)', () => {
       nome: 'Ana',
       documentoTipo: 'CI',
       documento: '1.234.567',
-      comissaoPercentual: '32.5',
       indicadoPorNome: 'Dona Rosa',
       comoConheceu: 'Feira do bairro',
     });
   });
 
-  it('comissão fora de 0 a 40 não vai para a API e diz o que fazer', async () => {
-    const m = montar({
-      'clientes.listar': () => pagina([]),
-      'clientes.criar': () => ({ ok: true, dados: {} }),
-    });
-    const u = await abrir(m, 'Clientes', /Ainda não há nenhum cliente\./);
-    await u.click(screen.getByRole('button', { name: 'Novo cliente' }));
-    await u.type(screen.getByLabelText('Nome do cliente'), 'Ana');
-    await u.clear(screen.getByLabelText('Comissão do cliente (%)'));
-    await u.type(screen.getByLabelText('Comissão do cliente (%)'), '45');
-    await u.click(screen.getByRole('button', { name: 'Salvar' }));
-    expect(
-      await screen.findByText('Digite a comissão de 0 a 40, por exemplo 30 ou 32,5.'),
-    ).toBeInTheDocument();
-    expect(m.chamadas.some((c) => c.operacao === 'clientes.criar')).toBe(false);
-  });
-
-  it('cliente antigo só com CPF mostra o CPF no campo do documento, e a comissão sem zeros', async () => {
+  it('cliente antigo só com CPF mostra o CPF no campo do documento', async () => {
     const m = montar({
       'clientes.listar': () =>
         pagina([
@@ -545,7 +525,6 @@ describe('Cadastros: cliente do consignado (tarefa 9.7)', () => {
             version: 2,
             nome: 'Ana',
             cpf: '52998224725',
-            comissaoPercentual: '30.00',
             ativo: true,
           },
         ]),
@@ -554,7 +533,6 @@ describe('Cadastros: cliente do consignado (tarefa 9.7)', () => {
     const u = await abrir(m, 'Clientes', 'Ana');
     await u.click(screen.getByRole('button', { name: 'Editar' }));
     expect(await screen.findByLabelText('Número do documento')).toHaveValue('52998224725');
-    expect(screen.getByLabelText('Comissão do cliente (%)')).toHaveValue('30');
   });
 
   it('D10: com representante já definido ele aparece travado; sem representante dá para escolher', async () => {

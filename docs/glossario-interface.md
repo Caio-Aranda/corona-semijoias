@@ -1420,6 +1420,7 @@ Só a dona, no Corona Gestão. Valores em Real; Dólar e Guarani ao lado, pela c
 - **Recebimentos do vendedor:** **Registrar recebimento** (**Vendedor**, **Conta a baixar**: "As contas em aberto, da mais antiga para a mais nova" ou uma conta com vencimento e valor em aberto, **Forma**, **Valor recebido**); situações **Valendo**, **Desfeito** e **Estorno**; de onde veio: **Pago no acerto** ou **Recebimento avulso**; **Estornar recebimento** (**Motivo do estorno** e, só para o que pagou um acerto, **Novo vencimento da conta, se o recebimento pagou um acerto**).
 - **Fechar semana:** "Fechar a semana N? Depois de fechada, ela não aceita mais lançamentos nem mudanças. Isso não pode ser desfeito." com **Fechar semana** e **Voltar**; depois, "Semana fechada." (ou "Esta semana já estava fechada.").
 - **Cadastro do vendedor:** não tem mais o campo "Comissão (%)"; a comissão é a da tela **Comissão e meta** (parte 16).
+- **Cadastro do cliente (dona e Corona Vendas):** não tem campo de comissão nem a mostra na ficha (issue 283, 02/12/2026; es: "Comisión del cliente"/"Comisión %" saíram). A regra é a mesma para todas, pela meta.
 
 ## 18. Corona Vendas: parcelas, a receber e meu acerto (tarefa 7.11)
 

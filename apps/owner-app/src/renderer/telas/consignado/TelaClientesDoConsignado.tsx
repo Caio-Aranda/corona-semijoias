@@ -209,8 +209,6 @@ function Ficha({
         <dd>{semInfo(c.indicadoPor)}</dd>
         <dt>{F.comoConheceu}</dt>
         <dd>{semInfo(c.comoConheceu)}</dd>
-        <dt>{F.comissao}</dt>
-        <dd>{F.comissaoValor(c.comissaoPercentual)}</dd>
         <dt>{F.pendencia}</dt>
         <dd>{Number(ficha.pendencia) > 0 ? reais(ficha.pendencia) : F.semPendencia}</dd>
       </dl>
