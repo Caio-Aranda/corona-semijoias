@@ -1211,6 +1211,13 @@ export const TEXTOS_ES: Igual<typeof TEXTOS_PT> = {
       cancelar: 'Cancelar',
       faltaFoto: 'Falta sacar la foto del cliente y las dos del documento.',
       obrigatorios: 'Los campos con * son obligatorios.',
+      blocos: {
+        dadosPessoais: 'Datos personales',
+        contato: 'Contacto',
+        endereco: 'Dirección',
+        consignado: 'Consignación',
+        fotos: 'Fotos',
+      },
       tiposDeDocumento: { CPF: 'CPF', RG: 'RG', CI: 'CI (Paraguay)', OUTRO: 'Otro' },
     },
     maletas: {

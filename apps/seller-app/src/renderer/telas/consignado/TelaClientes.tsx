@@ -1,4 +1,4 @@
-import { Aviso, Botao, RodapeDeAcoes } from '@corona/ui';
+import { Aviso, BlocoDoFormulario, Botao, classeDaCelula, RodapeDeAcoes } from '@corona/ui';
 import { useEffect, useState } from 'react';
 import type { ClienteCompleto, ClienteDaLista } from '../../../shared/dados-do-consignado';
 import {
@@ -798,62 +798,96 @@ function FormularioDoCliente({
       }}
     >
       <p className="vendas-texto vendas-texto--pequeno">{T.obrigatorios}</p>
-      <Campo rotulo={`${T.nome} *`} value={v.nome} onChange={set('nome')} />
-      <Campo
-        rotulo={`${T.telefone} *`}
-        value={v.telefone}
-        inputMode="tel"
-        onChange={set('telefone')}
-      />
-      <Campo rotulo={T.whatsapp} value={v.whatsapp} inputMode="tel" onChange={set('whatsapp')} />
-      <Campo
-        rotulo={`${T.enderecoLogradouro} *`}
-        value={v.enderecoLogradouro}
-        onChange={set('enderecoLogradouro')}
-      />
-      <Campo
-        rotulo={`${T.enderecoNumero} *`}
-        value={v.enderecoNumero}
-        onChange={set('enderecoNumero')}
-      />
-      <Campo
-        rotulo={T.enderecoComplemento}
-        value={v.enderecoComplemento}
-        onChange={set('enderecoComplemento')}
-      />
-      <Campo
-        rotulo={`${T.enderecoBairro} *`}
-        value={v.enderecoBairro}
-        onChange={set('enderecoBairro')}
-      />
-      <Campo
-        rotulo={`${T.enderecoCidade} *`}
-        value={v.enderecoCidade}
-        onChange={set('enderecoCidade')}
-      />
-      <Campo rotulo={`${T.enderecoUf} *`} value={v.enderecoUf} onChange={set('enderecoUf')} />
-      <Campo rotulo={T.enderecoCep} value={v.enderecoCep} onChange={set('enderecoCep')} />
-      <div className="cs-campo">
-        <label htmlFor="cliente-documento-tipo">{T.documentoTipo}</label>
-        <select id="cliente-documento-tipo" value={v.documentoTipo} onChange={set('documentoTipo')}>
-          {TIPOS_DE_DOCUMENTO.map((t) => (
-            <option key={t} value={t}>
-              {T.tiposDeDocumento[t] ?? t}
-            </option>
-          ))}
-        </select>
-      </div>
-      <Campo
-        rotulo={T.documento}
-        ajuda={T.documentoAjuda}
-        value={v.documento}
-        onChange={set('documento')}
-      />
-      {repetido ? <Aviso tipo="atencao">{T.documentoRepetido(repetido)}</Aviso> : null}
-      <fieldset className="consignado-indicado">
-        <legend>{T.indicadoPor}</legend>
-        <p className="vendas-texto vendas-texto--pequeno">{T.indicadoPorAjuda}</p>
-        <div className="cs-campo">
+      <BlocoDoFormulario titulo={T.blocos.dadosPessoais}>
+        <Campo rotulo={`${T.nome} *`} largura="inteira" value={v.nome} onChange={set('nome')} />
+        <div className={`cs-campo ${classeDaCelula('terco')}`}>
+          <label htmlFor="cliente-documento-tipo">{T.documentoTipo}</label>
+          <select
+            id="cliente-documento-tipo"
+            value={v.documentoTipo}
+            onChange={set('documentoTipo')}
+          >
+            {TIPOS_DE_DOCUMENTO.map((t) => (
+              <option key={t} value={t}>
+                {T.tiposDeDocumento[t] ?? t}
+              </option>
+            ))}
+          </select>
+        </div>
+        <Campo
+          rotulo={T.documento}
+          largura="metade"
+          ajuda={T.documentoAjuda}
+          value={v.documento}
+          onChange={set('documento')}
+        />
+        {repetido ? <Aviso tipo="atencao">{T.documentoRepetido(repetido)}</Aviso> : null}
+      </BlocoDoFormulario>
+      <BlocoDoFormulario titulo={T.blocos.contato}>
+        <Campo
+          rotulo={`${T.telefone} *`}
+          largura="metade"
+          value={v.telefone}
+          inputMode="tel"
+          onChange={set('telefone')}
+        />
+        <Campo
+          rotulo={T.whatsapp}
+          largura="metade"
+          value={v.whatsapp}
+          inputMode="tel"
+          onChange={set('whatsapp')}
+        />
+      </BlocoDoFormulario>
+      <BlocoDoFormulario titulo={T.blocos.endereco}>
+        <Campo
+          rotulo={`${T.enderecoLogradouro} *`}
+          largura="larga"
+          value={v.enderecoLogradouro}
+          onChange={set('enderecoLogradouro')}
+        />
+        <Campo
+          rotulo={`${T.enderecoNumero} *`}
+          largura="estreita"
+          value={v.enderecoNumero}
+          onChange={set('enderecoNumero')}
+        />
+        <Campo
+          rotulo={T.enderecoComplemento}
+          largura="metade"
+          value={v.enderecoComplemento}
+          onChange={set('enderecoComplemento')}
+        />
+        <Campo
+          rotulo={`${T.enderecoBairro} *`}
+          largura="metade"
+          value={v.enderecoBairro}
+          onChange={set('enderecoBairro')}
+        />
+        <Campo
+          rotulo={`${T.enderecoCidade} *`}
+          largura="metade"
+          value={v.enderecoCidade}
+          onChange={set('enderecoCidade')}
+        />
+        <Campo
+          rotulo={`${T.enderecoUf} *`}
+          largura="terco"
+          value={v.enderecoUf}
+          onChange={set('enderecoUf')}
+        />
+        <Campo
+          rotulo={T.enderecoCep}
+          largura="estreita"
+          value={v.enderecoCep}
+          onChange={set('enderecoCep')}
+        />
+      </BlocoDoFormulario>
+      <BlocoDoFormulario titulo={T.blocos.consignado}>
+        <p className="vendas-texto vendas-texto--pequeno">
+          <strong>{T.indicadoPor}:</strong> {T.indicadoPorAjuda}
+        </p>
+        <div className={`cs-campo ${classeDaCelula('metade')}`}>
           <label htmlFor="cliente-indicado">{T.indicadoPorCliente}</label>
           <select
             id="cliente-indicado"
@@ -873,35 +907,53 @@ function FormularioDoCliente({
         </div>
         <Campo
           rotulo={T.indicadoPorNome}
+          largura="metade"
           value={v.indicadoPorNome}
           disabled={Boolean(v.indicadoPorClienteId)}
           onChange={set('indicadoPorNome')}
         />
-      </fieldset>
-      <Campo rotulo={T.comoConheceu} value={v.comoConheceu} onChange={set('comoConheceu')} />
-      <Campo rotulo={T.observacoes} value={v.observacoes} onChange={set('observacoes')} />
-
-      <CapturaDeFoto
-        ponte={ponte}
-        rotulo={`${T.fotoCliente} *`}
-        hash={fotos.cliente ?? existente?.fotoHash ?? null}
-        aoGuardar={(h) => setFotos((f) => ({ ...f, cliente: h }))}
-      />
-      <CapturaDeFoto
-        ponte={ponte}
-        rotulo={`${T.fotoFrente} *`}
-        hash={fotos.frente ?? existente?.fotoDocumentoFrenteHash ?? null}
-        aoGuardar={(h) => setFotos((f) => ({ ...f, frente: h }))}
-      />
-      <CapturaDeFoto
-        ponte={ponte}
-        rotulo={`${T.fotoVerso} *`}
-        hash={fotos.verso ?? existente?.fotoDocumentoVersoHash ?? null}
-        aoGuardar={(h) => setFotos((f) => ({ ...f, verso: h }))}
-      />
+        <Campo
+          rotulo={T.comoConheceu}
+          largura="metade"
+          value={v.comoConheceu}
+          onChange={set('comoConheceu')}
+        />
+        <div className={`cs-campo ${classeDaCelula('inteira')}`}>
+          <label htmlFor="cliente-observacoes">{T.observacoes}</label>
+          <textarea
+            id="cliente-observacoes"
+            rows={3}
+            value={v.observacoes}
+            onChange={set('observacoes')}
+          />
+        </div>
+      </BlocoDoFormulario>
+      <BlocoDoFormulario titulo={T.blocos.fotos}>
+        <div className="consignado-fotos-do-cadastro">
+          <CapturaDeFoto
+            ponte={ponte}
+            rotulo={`${T.fotoCliente} *`}
+            hash={fotos.cliente ?? existente?.fotoHash ?? null}
+            aoGuardar={(h) => setFotos((f) => ({ ...f, cliente: h }))}
+          />
+          <CapturaDeFoto
+            ponte={ponte}
+            rotulo={`${T.fotoFrente} *`}
+            hash={fotos.frente ?? existente?.fotoDocumentoFrenteHash ?? null}
+            aoGuardar={(h) => setFotos((f) => ({ ...f, frente: h }))}
+          />
+          <CapturaDeFoto
+            ponte={ponte}
+            rotulo={`${T.fotoVerso} *`}
+            hash={fotos.verso ?? existente?.fotoDocumentoVersoHash ?? null}
+            aoGuardar={(h) => setFotos((f) => ({ ...f, verso: h }))}
+          />
+        </div>
+      </BlocoDoFormulario>
 
       {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}
       <RodapeDeAcoes
+        presa
         cancelar={<Botao onClick={aoCancelar}>{T.cancelar}</Botao>}
         principal={
           <Botao type="submit" variante="primario" grande disabled={ocupado}>

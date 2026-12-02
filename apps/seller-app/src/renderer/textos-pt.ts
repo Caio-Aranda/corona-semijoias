@@ -1209,6 +1209,13 @@ export const TEXTOS_PT = {
       cancelar: 'Cancelar',
       faltaFoto: 'Falta tirar a foto do cliente e as duas do documento.',
       obrigatorios: 'Os campos com * são obrigatórios.',
+      blocos: {
+        dadosPessoais: 'Dados pessoais',
+        contato: 'Contato',
+        endereco: 'Endereço',
+        consignado: 'Consignado',
+        fotos: 'Fotos',
+      },
       tiposDeDocumento: { CPF: 'CPF', RG: 'RG', CI: 'CI (Paraguai)', OUTRO: 'Outro' } as Record<
         string,
         string

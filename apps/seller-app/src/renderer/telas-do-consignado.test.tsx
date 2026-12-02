@@ -1028,6 +1028,27 @@ describe('Clientes e Lançar pagamento', () => {
     expect(screen.queryByText(/comiss/i)).not.toBeInTheDocument();
   });
 
+  it('o cadastro do cliente fica em grade, com blocos, larguras pelo conteúdo e a barra presa no pé (revisão 3, G)', async () => {
+    const { ponte } = criarPonte({ 'consignado.clientes': () => ok([]) });
+    render(
+      <TelaClientes ponte={ponte} aoVoltar={() => undefined} aoAbrirPedido={() => undefined} />,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Novo cliente' }));
+    for (const titulo of ['Dados pessoais', 'Contato', 'Endereço', 'Consignado', 'Fotos']) {
+      expect(screen.getByRole('group', { name: titulo })).toBeInTheDocument();
+    }
+    const celula = (rotulo: RegExp) => screen.getByLabelText(rotulo).closest('.cs-celula');
+    expect(celula(/^Nome completo/)).toHaveClass('cs-celula--inteira');
+    expect(celula(/^Número/)).toHaveClass('cs-celula--estreita');
+    expect(celula(/^Rua/)).toHaveClass('cs-celula--larga');
+    expect(celula(/^CEP|^Código postal/)).toHaveClass('cs-celula--estreita');
+    expect(celula(/^Telefone/)).toHaveClass('cs-celula--metade');
+    expect(screen.getByLabelText(/^Observações/).tagName).toBe('TEXTAREA');
+    expect(document.querySelector('.consignado-fotos-do-cadastro')).not.toBeNull();
+    const salvar = screen.getByRole('button', { name: 'Salvar o cliente' });
+    expect(salvar.closest('.cs-rodape-acoes--presa')).not.toBeNull();
+  });
+
   it('ficha do cliente mostra a sobra "a aplicar" em linguagem simples', async () => {
     const { ponte } = criarPonte({
       'consignado.painel': () => ok(painel),
