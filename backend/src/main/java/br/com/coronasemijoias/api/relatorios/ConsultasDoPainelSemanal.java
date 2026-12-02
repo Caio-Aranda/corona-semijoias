@@ -47,7 +47,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ConsultasDoPainelSemanal {
 
-    public static final String AVISO_DA_PREVIA = "A prévia é de hoje: inclui o que o vendedor ainda não acertou de semanas anteriores.";
+    /** Hoje não cai em nenhuma semana cadastrada e a dona não escolheu uma: a mensagem diz o que fazer (o Corona Gestão a traduz). */
+    public static final String SEM_SEMANA_PARA_HOJE = "Não há semana cadastrada para hoje. Cadastre a semana em Cadastros › Semanas ou escolha outra na lista.";
+    public static final String AVISO_DA_PREVIA = "A prévia é de hoje: inclui o que o representante ainda não acertou de semanas anteriores.";
 
     static final String ROTA_DE_ACERTOS = "/api/dona/relatorios/financeiro/acertos";
     static final String ROTA_DE_PENDENCIAS = "/api/dona/relatorios/financeiro/pendencias";
@@ -258,7 +260,7 @@ public class ConsultasDoPainelSemanal {
                     (rs, n) -> semana(rs));
         }
         if (achadas.isEmpty()) {
-            throw Validacoes.recusar("semana", "Escolha a semana.");
+            throw Validacoes.recusar("semana", SEM_SEMANA_PARA_HOJE);
         }
         return achadas.get(0);
     }
