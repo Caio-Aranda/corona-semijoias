@@ -609,6 +609,9 @@ describe('Cancelar maleta', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Devolver peças à dona' })).toBeNull(),
     );
+    // O título da ficha diz a situação: cancelada não é "Maleta enviada" (revisão 3, 1.11).
+    expect(await screen.findByRole('heading', { name: 'Maleta cancelada' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Maleta enviada' })).toBeNull();
   });
 });
 

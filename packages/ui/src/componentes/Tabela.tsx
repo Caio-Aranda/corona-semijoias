@@ -10,9 +10,17 @@ export interface ColunaDaTabela {
 /** As colunas dos botões da linha são reconhecidas pela chave; a tela pode fixá-las à direita pelo CSS. */
 const CHAVES_DE_ACOES: readonly string[] = ['acoes', '_abrir'];
 
+/** Colunas de código (peça, nota, maleta): o texto não quebra no meio ("EJ-" numa linha e "002" na outra). */
+const CHAVES_DE_CODIGO: readonly string[] = ['codigo', 'nota', 'numero'];
+
 function classeDaColuna(c: ColunaDaTabela): string | undefined {
   if (CHAVES_DE_ACOES.includes(c.chave)) return 'cs-acoes';
   return c.numerica ? 'cs-numero' : undefined;
+}
+
+function classeDaCelulaDaColuna(c: ColunaDaTabela): string | undefined {
+  if (CHAVES_DE_CODIGO.includes(c.chave)) return 'cs-codigo';
+  return classeDaColuna(c);
 }
 
 export interface TabelaProps {
@@ -55,7 +63,7 @@ export function Tabela({
           linhas.map((linha, i) => (
             <tr key={i}>
               {colunas.map((c) => (
-                <td key={c.chave} className={classeDaColuna(c)}>
+                <td key={c.chave} className={classeDaCelulaDaColuna(c)}>
                   {linha[c.chave]}
                 </td>
               ))}

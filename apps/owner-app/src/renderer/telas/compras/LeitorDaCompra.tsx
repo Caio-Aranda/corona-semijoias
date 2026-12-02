@@ -131,7 +131,7 @@ export function LeitorDaCompra({ ponte, aoAchar, aoNaoAchar, desativado }: Leito
       {acrescentado ? <Aviso tipo="sucesso">{acrescentado}</Aviso> : null}
       {erro ? <AvisoDeErro erro={erro} /> : null}
       {naoAchou ? (
-        <div>
+        <div className="gestao-nao-achou">
           <Aviso tipo="atencao">{T.naoAchou(naoAchou)}</Aviso>
           <Botao onClick={() => aoNaoAchar(naoAchou)}>{T.cadastrar}</Botao>
           <AcrescentarCodigoLido

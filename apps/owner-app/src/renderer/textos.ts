@@ -179,11 +179,13 @@ export const PT_TEXTOS = {
     salvar: 'Salvar',
     cancelar: 'Cancelar',
     voltar: 'Voltar',
+    voltarALista: 'Voltar para a lista',
     salvando: 'Salvando...',
     alteradoPorOutraPessoa:
       'Este cadastro foi alterado por outra pessoa. Atualize a tela e faça a alteração de novo.',
     campoNaoAceito: 'Confira este campo.',
     obrigatorio: 'Preencha este campo.',
+    comAsterisco: 'Os campos com * são obrigatórios.',
   },
   dinheiro: {
     rotulo: 'Valor em reais',

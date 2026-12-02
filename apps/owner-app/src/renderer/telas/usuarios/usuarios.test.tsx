@@ -212,7 +212,7 @@ describe('Usuários: cadastro', () => {
     const nome = await screen.findByLabelText('Nome');
     expect(nome).toHaveFocus();
     await u.type(nome, 'Ana Paula');
-    await u.selectOptions(screen.getByLabelText('Tipo de acesso'), 'ADMIN');
+    await u.click(screen.getByRole('radio', { name: 'Dona' }));
     await u.type(screen.getByLabelText('Usuário'), 'ana.paula{Enter}');
 
     expect(await screen.findByTestId('senha-temporaria')).toHaveTextContent('Xk9-temp-Qz42');
@@ -233,7 +233,7 @@ describe('Usuários: cadastro', () => {
     await u.click(screen.getByRole('button', { name: 'Novo usuário' }));
     await u.type(await screen.findByLabelText('Nome'), 'Ana Paula');
     await u.type(screen.getByLabelText('Usuário'), 'ana.paula');
-    await u.selectOptions(screen.getByLabelText('Tipo de acesso'), 'ADMIN');
+    await u.click(screen.getByRole('radio', { name: 'Dona' }));
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     await screen.findByTestId('senha-temporaria');
 
@@ -254,7 +254,7 @@ describe('Usuários: cadastro', () => {
     await u.click(screen.getByRole('button', { name: 'Novo usuário' }));
     await u.type(await screen.findByLabelText('Nome'), 'Ana Paula');
     await u.type(screen.getByLabelText('Usuário'), 'ana.paula');
-    await u.selectOptions(screen.getByLabelText('Tipo de acesso'), 'ADMIN');
+    await u.click(screen.getByRole('radio', { name: 'Dona' }));
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     await screen.findByTestId('senha-temporaria');
     await u.click(screen.getByRole('button', { name: 'Início' }));
@@ -271,7 +271,7 @@ describe('Usuários: cadastro', () => {
     await u.click(screen.getByRole('button', { name: 'Novo usuário' }));
     await u.type(await screen.findByLabelText('Nome'), 'Ana Paula');
     await u.type(screen.getByLabelText('Usuário'), 'ana.paula');
-    await u.selectOptions(screen.getByLabelText('Tipo de acesso'), 'ADMIN');
+    await u.click(screen.getByRole('radio', { name: 'Dona' }));
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     await u.click(await screen.findByRole('button', { name: 'Copiar senha' }));
     expect(copiar).toHaveBeenCalledWith('Xk9-temp-Qz42');
@@ -288,7 +288,7 @@ describe('Usuários: cadastro', () => {
     await u.click(screen.getByRole('button', { name: 'Novo usuário' }));
     await u.type(await screen.findByLabelText('Nome'), 'Ana Paula');
     await u.type(screen.getByLabelText('Usuário'), 'ana.paula');
-    await u.selectOptions(screen.getByLabelText('Tipo de acesso'), 'ADMIN');
+    await u.click(screen.getByRole('radio', { name: 'Dona' }));
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     await u.click(await screen.findByRole('button', { name: 'Copiar senha' }));
     expect(
@@ -306,11 +306,46 @@ describe('Usuários: cadastro', () => {
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     expect(await screen.findByText('Escolha o representante deste acesso.')).toBeInTheDocument();
     expect(m.chamadas.some((c) => c.operacao === 'usuarios.criar')).toBe(false);
-    await u.selectOptions(screen.getByLabelText('Representante'), 'Joana Representante');
+    await u.selectOptions(
+      screen.getByRole('combobox', { name: 'Representante' }),
+      'Joana Representante',
+    );
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     await screen.findByTestId('senha-temporaria');
     const pedido = m.chamadas.find((c) => c.operacao === 'usuarios.criar');
     expect(pedido?.parametros).toMatchObject({ perfil: 'VENDEDOR', vendedorId: ID_VENDEDOR });
+  });
+
+  it('o formulário do usuário tem o título grande e "Voltar para a lista" (revisão 3, E)', async () => {
+    const m = montar();
+    const u = await abrirUsuarios(m);
+    await u.click(screen.getByRole('button', { name: 'Novo usuário' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Novo usuário' })).toHaveClass(
+      'gestao-titulo',
+    );
+    await u.click(screen.getByRole('button', { name: 'Voltar para a lista' }));
+    expect(await screen.findByRole('button', { name: 'Novo usuário' })).toBeInTheDocument();
+  });
+
+  it('o tipo de acesso são dois botões (Dona e Representante); a lista de representante só aparece para Representante (revisão 3, E)', async () => {
+    const m = montar({ 'usuarios.criar': criar });
+    const u = await abrirUsuarios(m);
+    await u.click(screen.getByRole('button', { name: 'Novo usuário' }));
+    const grupo = await screen.findByRole('radiogroup', { name: 'Tipo de acesso' });
+    expect(grupo).toHaveClass('gestao-escolha');
+    const representante = within(grupo).getByRole('radio', { name: 'Representante' });
+    const dona = within(grupo).getByRole('radio', { name: 'Dona' });
+    expect(representante).toBeChecked();
+    expect(screen.getByRole('combobox', { name: 'Representante' })).toBeInTheDocument();
+    await u.click(dona);
+    expect(dona).toBeChecked();
+    expect(screen.queryByRole('combobox', { name: 'Representante' })).toBeNull();
+    await u.type(screen.getByLabelText('Nome'), 'Ana');
+    await u.type(screen.getByLabelText('Usuário'), 'ana');
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+    await screen.findByTestId('senha-temporaria');
+    const pedido = m.chamadas.find((c) => c.operacao === 'usuarios.criar');
+    expect(pedido?.parametros).toEqual({ nome: 'Ana', login: 'ana', perfil: 'ADMIN' });
   });
 
   it('usuário repetido aparece no próprio campo, com o texto do servidor', async () => {
@@ -327,7 +362,7 @@ describe('Usuários: cadastro', () => {
     await u.click(screen.getByRole('button', { name: 'Novo usuário' }));
     await u.type(await screen.findByLabelText('Nome'), 'Ana');
     await u.type(screen.getByLabelText('Usuário'), 'maria');
-    await u.selectOptions(screen.getByLabelText('Tipo de acesso'), 'ADMIN');
+    await u.click(screen.getByRole('radio', { name: 'Dona' }));
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     const campo = screen.getByLabelText('Usuário');
     await waitFor(() => expect(campo).toHaveAttribute('aria-invalid', 'true'));
@@ -348,7 +383,7 @@ describe('Usuários: cadastro', () => {
     await u.click(screen.getByRole('button', { name: 'Novo usuário' }));
     await u.type(await screen.findByLabelText('Nome'), 'Ana');
     await u.type(screen.getByLabelText('Usuário'), 'ana');
-    await u.selectOptions(screen.getByLabelText('Tipo de acesso'), 'ADMIN');
+    await u.click(screen.getByRole('radio', { name: 'Dona' }));
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     expect(
       await screen.findByText('O nome é grande demais. Use até 120 letras.'),

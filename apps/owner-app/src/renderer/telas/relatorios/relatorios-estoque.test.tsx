@@ -465,6 +465,21 @@ describe('Relatórios de estoque e de compras: filtros que a API aceita', () => 
     );
   });
 
+  it('os filtros ficam numa grade compacta, cada um com a largura pelo conteúdo (revisão 3, H)', async () => {
+    const m = montar();
+    await abrir(m, 'Entradas e saídas por período');
+    await screen.findAllByText(/Perda/);
+    const filtros = screen.getByRole('search');
+    expect(filtros).toHaveClass('gestao-filtros--grade');
+    const celula = (el: HTMLElement) => el.closest('.cs-celula');
+    expect(celula(screen.getByLabelText(/Buscar/))).toHaveClass('cs-celula--terco');
+    expect(celula(screen.getByLabelText('De'))).toHaveClass('cs-celula--estreita');
+    expect(celula(screen.getByLabelText('Até'))).toHaveClass('cs-celula--estreita');
+    expect(celula(screen.getByLabelText('Tipo de lançamento'))).toHaveClass('cs-celula--estreita');
+    expect(celula(await screen.findByLabelText('Categoria'))).toHaveClass('cs-celula--estreita');
+    expect(celula(await screen.findByLabelText('Quem lançou'))).toHaveClass('cs-celula--estreita');
+  });
+
   it('data final antes da inicial avisa e não consulta', async () => {
     const m = montar();
     const u = await abrir(m, 'Entradas e saídas por período');

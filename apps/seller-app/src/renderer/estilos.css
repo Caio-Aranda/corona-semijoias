@@ -406,16 +406,27 @@ tr.consignado-linha[tabindex]:focus-visible {
   align-items: flex-end;
 }
 
+/* Cadastro do cliente em grade (revisão 3, seção 3.1 G): blocos, larguras pelo conteúdo, barra presa no pé. */
 .consignado-formulario {
   display: flex;
   flex-direction: column;
-  gap: var(--espaco-4);
-  max-width: 640px;
+  gap: var(--espaco-6);
+  max-width: 960px;
 }
-.consignado-indicado {
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-2);
-  padding: var(--espaco-3) var(--espaco-4);
+/* As três fotos lado a lado, em quadros pequenos. */
+.consignado-fotos-do-cadastro {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-3);
+}
+.consignado-fotos-do-cadastro .consignado-foto {
+  width: 110px;
+  height: 110px;
+}
+@media (max-width: 720px) {
+  .consignado-fotos-do-cadastro {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .consignado-clientes-lista li {

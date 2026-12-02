@@ -469,6 +469,23 @@ describe('Produtos: fotos', () => {
     expect(screen.queryByText(/5 fotos/)).not.toBeInTheDocument();
   });
 
+  it('a foto fica grande à direita dos campos, na ficha e no cadastro novo (revisão 3, D)', async () => {
+    const m = montar();
+    await abrirFicha(m);
+    const trocar = await screen.findByRole('button', { name: 'Trocar foto' });
+    const coluna = trocar.closest('.gestao-ficha-com-foto__foto');
+    expect(coluna).not.toBeNull();
+    const ficha = coluna!.closest('.gestao-ficha-com-foto')!;
+    expect(ficha.querySelector('form')).toContainElement(screen.getByLabelText('Nome'));
+  });
+
+  it('cadastro novo: o lugar da foto já fica à direita, pedindo para salvar antes', async () => {
+    const m = montar();
+    await abrirCadastroNovo(m);
+    const aviso = screen.getByText('Salve o produto para poder enviar a foto.');
+    expect(aviso.closest('.gestao-ficha-com-foto__foto')).not.toBeNull();
+  });
+
   it('peça sem foto: Escolher foto e, depois de enviar, a mensagem de foto enviada', async () => {
     const m = montar({
       'produtos.fotos.listar': () => ({ ok: true, dados: [] }),

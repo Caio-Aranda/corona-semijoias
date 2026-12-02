@@ -154,7 +154,10 @@ export function FormularioDeUsuario({
 
   return (
     <form className="gestao-formulario" onSubmit={(e) => void enviar(e)} noValidate>
-      <h2 className="gestao-subtitulo">{novo ? T.tituloNovo : T.tituloEditar}</h2>
+      <div className="gestao-tela__topo">
+        <h1 className="gestao-titulo">{novo ? T.tituloNovo : T.tituloEditar}</h1>
+        <Botao onClick={aoCancelar}>{TEXTOS.formulario.voltarALista}</Botao>
+      </div>
       {erro && erro.tipo !== 'campos' && !erroDoUsuario ? (
         <AvisoDeErro erro={erro} aoAtualizar={aoAtualizar} />
       ) : null}
@@ -204,23 +207,31 @@ export function FormularioDeUsuario({
           </div>
         ) : null}
         {avisoDaTroca ? <Aviso tipo="sucesso">{avisoDaTroca}</Aviso> : null}
-        <div
-          className={`cs-campo cs-celula cs-celula--metade${mensagem('perfil') ? ' cs-campo--erro' : ''}`}
+        <fieldset
+          id="campo-acesso"
+          role="radiogroup"
+          className={`gestao-escolha cs-celula cs-celula--metade${mensagem('perfil') ? ' cs-campo--erro' : ''}`}
         >
-          <label htmlFor="campo-acesso">{T.acesso}</label>
-          <select
-            id="campo-acesso"
-            value={perfil}
-            onChange={(e) => {
-              setPerfil(e.target.value);
-              limparCampo('perfil');
-            }}
-          >
-            <option value="VENDEDOR">{TEXTOS.usuarios.acesso.VENDEDOR}</option>
-            <option value="ADMIN">{TEXTOS.usuarios.acesso.ADMIN}</option>
-          </select>
+          <legend>{T.acesso}</legend>
+          <div className="gestao-escolha__opcoes">
+            {(['ADMIN', 'VENDEDOR'] as const).map((p) => (
+              <label key={p} className="gestao-escolha__opcao">
+                <input
+                  type="radio"
+                  name="tipo-de-acesso"
+                  value={p}
+                  checked={perfil === p}
+                  onChange={() => {
+                    setPerfil(p);
+                    limparCampo('perfil');
+                  }}
+                />
+                {TEXTOS.usuarios.acesso[p]}
+              </label>
+            ))}
+          </div>
           {mensagem('perfil') ? <ErroDeCampo>{mensagem('perfil')}</ErroDeCampo> : null}
-        </div>
+        </fieldset>
         {perfil === 'VENDEDOR' ? (
           <div
             className={`cs-campo cs-celula cs-celula--metade${mensagem('vendedorId') ? ' cs-campo--erro' : ''}`}

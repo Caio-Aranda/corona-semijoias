@@ -90,6 +90,11 @@ body {
 .cs-tabela .cs-numero {
   text-align: right;
 }
+/* Valores ("R$" e o número) e códigos ("EJ-002", "0000047-02") ficam numa linha só. */
+.cs-tabela td.cs-numero,
+.cs-tabela td.cs-codigo {
+  white-space: nowrap;
+}
 
 .cs-campo {
   display: flex;
@@ -353,12 +358,15 @@ body {
 
 .cs-valor__real {
   display: block;
+  white-space: nowrap;
   color: var(--cor-texto);
   font-size: var(--texto-grande);
   font-weight: 700;
 }
 .cs-valor__outras {
   display: block;
+  /* As outras moedas podem descer de linha; só o valor em reais fica inteiro. */
+  white-space: normal;
   color: var(--cor-texto);
   font-size: var(--texto-pequeno);
 }
@@ -657,4 +665,11 @@ body {
   z-index: 2;
   background: var(--cor-fundo);
   border-top: 1px solid var(--cor-borda);
+}
+
+/* Campo obrigatório: o "*" depois do rótulo, como no Corona Vendas (revisão 3, seção 3.1 I). */
+.cs-campo:has(> [aria-required='true']) > label::after,
+.cs-campo:has(> .cs-campo__com-prefixo > [aria-required='true']) > label::after,
+.cs-campo:has(> .cs-campo__com-ver > [aria-required='true']) > label::after {
+  content: ' *';
 }

@@ -44,7 +44,7 @@ export function FichaDaMaleta({
       {jaEstavaEnviada ? <Aviso tipo="atencao">{E.jaEstava}</Aviso> : null}
       <section className="gestao-grupo" aria-labelledby="titulo-ficha-maleta">
         <h2 id="titulo-ficha-maleta" className="gestao-subtitulo">
-          {E.tituloDaFicha}
+          {maleta.status === 'CANCELADA' ? E.tituloDaFichaCancelada : E.tituloDaFicha}
         </h2>
         <dl className="gestao-resumo">
           <div>

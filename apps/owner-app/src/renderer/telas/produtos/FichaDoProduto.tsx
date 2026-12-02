@@ -345,178 +345,195 @@ export function FichaDoProduto({ ponte, produtoId, aoVoltar, aoAbrirOutro }: Fic
         />
       ) : null}
 
-      {!carregandoFicha && !(leitura.erro && !produto) ? (
-        <form
-          className="gestao-formulario gestao-formulario--larga"
-          onSubmit={(e) => void salvar(e)}
-          noValidate
-        >
-          {produto ? (
-            <p className="gestao-texto">
-              {T.situacaoAtual(produto.ativo)} {T.saldo(produto.estoqueAtual)}
-            </p>
-          ) : null}
-          {produto && produto.estoqueAtual === 0 ? (
-            <p className="gestao-texto">
-              <SaldoDaLoja
-                estoque={produto.estoqueAtual}
-                emMaletas={produto.emMaletas}
-                vendedores={produto.vendedoresEmMaletas}
-              />
-            </p>
-          ) : null}
-
-          <CamposDeCodigos
-            ponte={ponte}
-            linhas={form.codigos}
-            aoMudar={(codigos) => mudar({ codigos })}
-            fornecedores={listaDeFornecedores}
-            produtoId={idAtual}
-            aoAbrirProduto={aoAbrirOutro}
-            focoAutomatico={!idAtual}
-            {...((erroDoCodigo ?? campoDoServidor('codigos'))
-              ? { erro: erroDoCodigo ?? campoDoServidor('codigos') }
-              : {})}
-          />
-
-          <GradeDeCampos>
-            <Campo
-              largura="inteira"
-              rotulo={T.nome}
-              value={form.nome}
-              autoComplete="off"
-              maxLength={200}
-              onChange={(e) => mudar({ nome: e.target.value })}
-              {...((obrigatorio(form.nome.trim() === '') ?? campoDoServidor('nome'))
-                ? {
-                    erro: obrigatorio(form.nome.trim() === '') ?? campoDoServidor('nome'),
-                  }
-                : {})}
-            />
-            <Campo
-              largura="metade"
-              rotulo={T.referencia}
-              value={form.referencia}
-              autoComplete="off"
-              maxLength={100}
-              onChange={(e) => mudar({ referencia: e.target.value })}
-              {...(campoDoServidor('referencia') ? { erro: campoDoServidor('referencia') } : {})}
-            />
-            <Campo
-              largura="metade"
-              rotulo={T.tamTon}
-              ajuda={T.tamTonAjuda}
-              value={form.tamTon}
-              autoComplete="off"
-              maxLength={30}
-              onChange={(e) => mudar({ tamTon: e.target.value })}
-              {...(campoDoServidor('tamTon') ? { erro: campoDoServidor('tamTon') } : {})}
-            />
-
-            <div
-              className={`cs-campo cs-celula cs-celula--metade${tentouSalvar && !form.categoriaId ? ' cs-campo--erro' : ''}`}
-            >
-              <label htmlFor="produto-categoria">{T.categoria}</label>
-              <select
-                id="produto-categoria"
-                value={form.categoriaId}
-                onChange={(e) => mudar({ categoriaId: e.target.value })}
-              >
-                <option value="">{T.escolhaCategoria}</option>
-                {listaDeCategorias.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nome}
-                  </option>
-                ))}
-              </select>
-              {tentouSalvar && !form.categoriaId ? (
-                <ErroDeCampo>{T.escolhaCategoriaAviso}</ErroDeCampo>
-              ) : null}
-              {campoDoServidor('categoriaId') ? (
-                <ErroDeCampo>{campoDoServidor('categoriaId')}</ErroDeCampo>
-              ) : null}
-            </div>
-            <div className="cs-campo cs-celula cs-celula--metade">
-              <label htmlFor="produto-fornecedor">{T.fornecedor}</label>
-              <select
-                id="produto-fornecedor"
-                value={form.fornecedorId}
-                onChange={(e) => mudar({ fornecedorId: e.target.value })}
-              >
-                <option value="">{T.semFornecedor}</option>
-                {listaDeFornecedores.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.nome}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <CampoDeDinheiro
-              largura="terco"
-              rotulo={T.precoVenda}
-              valor={form.precoVendaDigitado}
-              ajuda=""
-              aoMudar={(digitado, valor) =>
-                mudar({ precoVendaDigitado: digitado, precoVenda: valor })
-              }
-              {...((obrigatorio(
-                form.precoVenda === null && form.precoVendaDigitado.trim() === '',
-              ) ?? campoDoServidor('precoVenda'))
-                ? {
-                    erro:
-                      obrigatorio(
-                        form.precoVenda === null && form.precoVendaDigitado.trim() === '',
-                      ) ?? campoDoServidor('precoVenda'),
-                  }
-                : {})}
-            />
-            <CampoDeDinheiro
-              largura="terco"
-              rotulo={T.precoCusto}
-              valor={form.precoCustoDigitado}
-              ajuda={T.custoAjuda}
-              aoMudar={(digitado, valor) =>
-                mudar({ precoCustoDigitado: digitado, precoCusto: valor })
-              }
-              {...((obrigatorio(
-                form.precoCusto === null && form.precoCustoDigitado.trim() === '',
-              ) ?? campoDoServidor('precoCusto'))
-                ? {
-                    erro:
-                      obrigatorio(
-                        form.precoCusto === null && form.precoCustoDigitado.trim() === '',
-                      ) ?? campoDoServidor('precoCusto'),
-                  }
-                : {})}
-            />
-            {produto && produto.precoCusto === null ? (
-              <p className="gestao-texto">{T.custoNaoMostrado}</p>
+      <div className="gestao-ficha-com-foto">
+        {!carregandoFicha && !(leitura.erro && !produto) ? (
+          <form
+            className="gestao-formulario gestao-formulario--larga"
+            onSubmit={(e) => void salvar(e)}
+            noValidate
+          >
+            {produto ? (
+              <p className="gestao-texto">
+                {T.situacaoAtual(produto.ativo)} {T.saldo(produto.estoqueAtual)}
+              </p>
             ) : null}
-            <p className="gestao-texto">{T.historicoDeCusto}</p>
+            {produto && produto.estoqueAtual === 0 ? (
+              <p className="gestao-texto">
+                <SaldoDaLoja
+                  estoque={produto.estoqueAtual}
+                  emMaletas={produto.emMaletas}
+                  vendedores={produto.vendedoresEmMaletas}
+                />
+              </p>
+            ) : null}
 
-            <Campo
-              largura="terco"
-              rotulo={T.estoqueMinimo}
-              value={form.estoqueMinimo}
-              inputMode="numeric"
-              autoComplete="off"
-              onChange={(e) => mudar({ estoqueMinimo: e.target.value.replace(/\D/g, '') })}
+            <CamposDeCodigos
+              ponte={ponte}
+              linhas={form.codigos}
+              aoMudar={(codigos) => mudar({ codigos })}
+              fornecedores={listaDeFornecedores}
+              produtoId={idAtual}
+              aoAbrirProduto={aoAbrirOutro}
+              focoAutomatico={!idAtual}
+              {...((erroDoCodigo ?? campoDoServidor('codigos'))
+                ? { erro: erroDoCodigo ?? campoDoServidor('codigos') }
+                : {})}
             />
-          </GradeDeCampos>
 
-          <BarraDoFormulario className="gestao-rodape-do-formulario">
-            <Botao onClick={() => aoVoltar(mudou)}>{TEXTOS.formulario.cancelar}</Botao>
-            <Botao
-              type="submit"
-              variante="primario"
-              disabled={salvando || (idAtual !== null && !sujo)}
-            >
-              {salvando ? T.salvando : T.salvar}
-            </Botao>
-          </BarraDoFormulario>
-        </form>
-      ) : null}
+            <GradeDeCampos>
+              <Campo
+                largura="inteira"
+                rotulo={T.nome}
+                value={form.nome}
+                autoComplete="off"
+                maxLength={200}
+                onChange={(e) => mudar({ nome: e.target.value })}
+                {...((obrigatorio(form.nome.trim() === '') ?? campoDoServidor('nome'))
+                  ? {
+                      erro: obrigatorio(form.nome.trim() === '') ?? campoDoServidor('nome'),
+                    }
+                  : {})}
+              />
+              <Campo
+                largura="metade"
+                rotulo={T.referencia}
+                value={form.referencia}
+                autoComplete="off"
+                maxLength={100}
+                onChange={(e) => mudar({ referencia: e.target.value })}
+                {...(campoDoServidor('referencia') ? { erro: campoDoServidor('referencia') } : {})}
+              />
+              <Campo
+                largura="metade"
+                rotulo={T.tamTon}
+                ajuda={T.tamTonAjuda}
+                value={form.tamTon}
+                autoComplete="off"
+                maxLength={30}
+                onChange={(e) => mudar({ tamTon: e.target.value })}
+                {...(campoDoServidor('tamTon') ? { erro: campoDoServidor('tamTon') } : {})}
+              />
+
+              <div
+                className={`cs-campo cs-celula cs-celula--metade${tentouSalvar && !form.categoriaId ? ' cs-campo--erro' : ''}`}
+              >
+                <label htmlFor="produto-categoria">{T.categoria}</label>
+                <select
+                  id="produto-categoria"
+                  value={form.categoriaId}
+                  onChange={(e) => mudar({ categoriaId: e.target.value })}
+                >
+                  <option value="">{T.escolhaCategoria}</option>
+                  {listaDeCategorias.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nome}
+                    </option>
+                  ))}
+                </select>
+                {tentouSalvar && !form.categoriaId ? (
+                  <ErroDeCampo>{T.escolhaCategoriaAviso}</ErroDeCampo>
+                ) : null}
+                {campoDoServidor('categoriaId') ? (
+                  <ErroDeCampo>{campoDoServidor('categoriaId')}</ErroDeCampo>
+                ) : null}
+              </div>
+              <div className="cs-campo cs-celula cs-celula--metade">
+                <label htmlFor="produto-fornecedor">{T.fornecedor}</label>
+                <select
+                  id="produto-fornecedor"
+                  value={form.fornecedorId}
+                  onChange={(e) => mudar({ fornecedorId: e.target.value })}
+                >
+                  <option value="">{T.semFornecedor}</option>
+                  {listaDeFornecedores.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.nome}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <CampoDeDinheiro
+                largura="terco"
+                rotulo={T.precoVenda}
+                valor={form.precoVendaDigitado}
+                ajuda=""
+                aoMudar={(digitado, valor) =>
+                  mudar({ precoVendaDigitado: digitado, precoVenda: valor })
+                }
+                {...((obrigatorio(
+                  form.precoVenda === null && form.precoVendaDigitado.trim() === '',
+                ) ?? campoDoServidor('precoVenda'))
+                  ? {
+                      erro:
+                        obrigatorio(
+                          form.precoVenda === null && form.precoVendaDigitado.trim() === '',
+                        ) ?? campoDoServidor('precoVenda'),
+                    }
+                  : {})}
+              />
+              <CampoDeDinheiro
+                largura="terco"
+                rotulo={T.precoCusto}
+                valor={form.precoCustoDigitado}
+                ajuda={T.custoAjuda}
+                aoMudar={(digitado, valor) =>
+                  mudar({ precoCustoDigitado: digitado, precoCusto: valor })
+                }
+                {...((obrigatorio(
+                  form.precoCusto === null && form.precoCustoDigitado.trim() === '',
+                ) ?? campoDoServidor('precoCusto'))
+                  ? {
+                      erro:
+                        obrigatorio(
+                          form.precoCusto === null && form.precoCustoDigitado.trim() === '',
+                        ) ?? campoDoServidor('precoCusto'),
+                    }
+                  : {})}
+              />
+              {produto && produto.precoCusto === null ? (
+                <p className="gestao-texto">{T.custoNaoMostrado}</p>
+              ) : null}
+              <p className="gestao-texto">{T.historicoDeCusto}</p>
+
+              <Campo
+                largura="terco"
+                rotulo={T.estoqueMinimo}
+                value={form.estoqueMinimo}
+                inputMode="numeric"
+                autoComplete="off"
+                onChange={(e) => mudar({ estoqueMinimo: e.target.value.replace(/\D/g, '') })}
+              />
+            </GradeDeCampos>
+
+            <BarraDoFormulario className="gestao-rodape-do-formulario">
+              <Botao onClick={() => aoVoltar(mudou)}>{TEXTOS.formulario.cancelar}</Botao>
+              <Botao
+                type="submit"
+                variante="primario"
+                disabled={salvando || (idAtual !== null && !sujo)}
+              >
+                {salvando ? T.salvando : T.salvar}
+              </Botao>
+            </BarraDoFormulario>
+          </form>
+        ) : null}
+        <div className="gestao-ficha-com-foto__foto">
+          {idAtual && produto ? (
+            <PainelDeFotos
+              ponte={ponte}
+              produtoId={idAtual}
+              nome={produto.nome}
+              aoMudar={aoMudarFotos}
+            />
+          ) : (
+            <section className="gestao-grupo">
+              <h2 className="gestao-subtitulo">{TEXTOS.produtos.fotos.titulo}</h2>
+              <p className="gestao-texto">{TEXTOS.produtos.fotos.soDepoisDeSalvar}</p>
+            </section>
+          )}
+        </div>
+      </div>
 
       {produto ? (
         <div className="gestao-acoes-da-linha">
@@ -532,20 +549,6 @@ export function FichaDoProduto({ ponte, produtoId, aoVoltar, aoAbrirOutro }: Fic
           {sujo ? <span className="gestao-texto">{T.salveAntes}</span> : null}
         </div>
       ) : null}
-
-      {idAtual && produto ? (
-        <PainelDeFotos
-          ponte={ponte}
-          produtoId={idAtual}
-          nome={produto.nome}
-          aoMudar={aoMudarFotos}
-        />
-      ) : (
-        <section className="gestao-grupo">
-          <h2 className="gestao-subtitulo">{TEXTOS.produtos.fotos.titulo}</h2>
-          <p className="gestao-texto">{TEXTOS.produtos.fotos.soDepoisDeSalvar}</p>
-        </section>
-      )}
 
       {confirmando && produto ? (
         <JanelaDeConfirmacao

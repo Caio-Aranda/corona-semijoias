@@ -946,6 +946,10 @@ describe('Notas, semanas, clientes e avisos do consignado (só leitura)', () => 
     expect(within(linha).getByText('Maria Cliente')).toBeInTheDocument();
     await u.click(within(linha).getByRole('button', { name: T.notas.verDaNota('0000065-21') }));
     expect(await screen.findByRole('heading', { name: 'Nota 0000065-21' })).toBeInTheDocument();
+    // O título das peças aparece uma vez só (a legenda da tabela fica para o leitor de tela).
+    const titulo = T.notas.detalhe.pecas;
+    expect(screen.getByRole('heading', { name: titulo })).toBeInTheDocument();
+    expect(screen.getByText(titulo, { selector: 'caption' })).toHaveClass('cs-so-para-leitor');
     expect(screen.getByText('Comissão (30%)')).toBeInTheDocument();
     expect(screen.getByText('Ficou devendo')).toBeInTheDocument();
     expect(screen.getByText(/R 0000065-53/)).toBeInTheDocument();

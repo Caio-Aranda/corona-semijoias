@@ -121,6 +121,10 @@ describe('troca obrigatória de senha', () => {
     expect(screen.getByLabelText('Senha nova')).toBeInTheDocument();
     expect(screen.getByLabelText('Repita a senha nova')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Salvar senha nova' })).toBeInTheDocument();
+    // 1366 x 768: o cartão é mais largo (o título cabe numa linha) e o botão fica preso no pé da janela.
+    const botao = screen.getByRole('button', { name: 'Salvar senha nova' });
+    expect(botao.closest('form')).toHaveClass('gestao-cartao--senha');
+    expect(botao.parentElement).toHaveClass('gestao-cartao__acao-presa');
     expect(screen.getByText('pelo menos 8 caracteres;')).toBeInTheDocument();
   });
 

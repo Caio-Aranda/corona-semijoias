@@ -53,7 +53,11 @@ export function TelaTrocarSenha({ ponte, aoMudar }: TelaTrocarSenhaProps) {
     <div className="gestao-pagina">
       <CabecalhoDeMarca nomeDoApp={SOLTOS.entrada.nomeDoApp} />
       <main className="gestao-conteudo">
-        <form className="gestao-cartao" onSubmit={(e) => void salvar(e)} noValidate>
+        <form
+          className="gestao-cartao gestao-cartao--senha"
+          onSubmit={(e) => void salvar(e)}
+          noValidate
+        >
           <h1 className="gestao-titulo">{TEXTOS.senhaNova.titulo}</h1>
           <p className="gestao-texto">{TEXTOS.senhaNova.texto}</p>
           <div>
@@ -82,9 +86,11 @@ export function TelaTrocarSenha({ ponte, aoMudar }: TelaTrocarSenhaProps) {
             autoComplete="new-password"
             {...(aviso.repeticao ? { erro: aviso.repeticao } : {})}
           />
-          <Botao type="submit" variante="primario" grande disabled={enviando}>
-            {SOLTOS.entrada.salvarSenha}
-          </Botao>
+          <div className="gestao-cartao__acao-presa">
+            <Botao type="submit" variante="primario" grande disabled={enviando}>
+              {SOLTOS.entrada.salvarSenha}
+            </Botao>
+          </div>
         </form>
       </main>
     </div>

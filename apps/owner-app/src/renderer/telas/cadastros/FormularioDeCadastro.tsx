@@ -194,6 +194,7 @@ export function FormularioDeCadastro({
             <select
               id={id}
               value={valor}
+              {...(c.obrigatorio ? { 'aria-required': true } : {})}
               autoFocus={primeiro}
               disabled={
                 (c.tipo === 'vendedor' && vendedores.dados === null) ||
@@ -245,6 +246,7 @@ export function FormularioDeCadastro({
             <textarea
               id={id}
               value={valor}
+              {...(c.obrigatorio ? { 'aria-required': true } : {})}
               rows={3}
               maxLength={c.max}
               autoFocus={primeiro}
@@ -266,6 +268,7 @@ export function FormularioDeCadastro({
               c.tipo === 'numero' ? 'numeric' : c.tipo === 'percentual' ? 'decimal' : undefined
             }
             maxLength={c.max}
+            {...(c.obrigatorio ? { 'aria-required': true } : {})}
             {...(c.largura ? { largura: c.largura } : {})}
             onChange={(e) => mudar(c, e.target.value)}
             {...comAjuda}
@@ -277,9 +280,12 @@ export function FormularioDeCadastro({
 
   return (
     <form className="gestao-formulario" onSubmit={(e) => void enviar(e)} noValidate>
-      <h2 className="gestao-subtitulo">
-        {novo ? T.formulario.tituloNovo : T.formulario.tituloEditar}
-      </h2>
+      <div className="gestao-tela__topo">
+        <h1 className="gestao-titulo">
+          {novo ? T.formulario.tituloNovo : T.formulario.tituloEditar}
+        </h1>
+        <Botao onClick={aoCancelar}>{TEXTOS.formulario.voltarALista}</Botao>
+      </div>
       {erro && erro.tipo !== 'campos' ? (
         <AvisoDeErro erro={erro} aoAtualizar={aoAtualizar} />
       ) : null}
@@ -288,6 +294,9 @@ export function FormularioDeCadastro({
       ) : null}
       {vendedores.erro ? (
         <AvisoDeErro erro={vendedores.erro} aoTentarDeNovo={vendedores.recarregar} />
+      ) : null}
+      {definicao.campos.some((c) => c.obrigatorio) ? (
+        <p className="cs-campo__ajuda">{TEXTOS.formulario.comAsterisco}</p>
       ) : null}
       <GradeDeCampos>{campoComum.map((c, i) => desenhar(c, i === 0))}</GradeDeCampos>
       {campoDeEndereco.length > 0 ? (
