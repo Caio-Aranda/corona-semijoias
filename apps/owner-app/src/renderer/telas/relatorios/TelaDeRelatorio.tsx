@@ -1,4 +1,12 @@
-import { Aviso, Botao, Campo, Paginacao, Tabela, ValorTresMoedas } from '@corona/ui';
+import {
+  Aviso,
+  Botao,
+  Campo,
+  classeDaCelula,
+  Paginacao,
+  Tabela,
+  ValorTresMoedas,
+} from '@corona/ui';
 import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { hojeEmBrasilia } from '../../nucleo/datas';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -624,7 +632,7 @@ export function TelaDeRelatorio({
     qualquer: string,
   ) {
     return (
-      <div className="cs-campo">
+      <div className={`cs-campo ${classeDaCelula('estreita')}`}>
         <label htmlFor={id}>{rotulo}</label>
         <select id={id} value={rascunho[campo]} onChange={(e) => mudar(campo, e.target.value)}>
           <option value="">{qualquer}</option>
@@ -786,7 +794,7 @@ export function TelaDeRelatorio({
       ) : null}
 
       <form
-        className="gestao-filtros"
+        className="gestao-filtros gestao-filtros--grade cs-grade"
         role="search"
         aria-label={T.rotuloDosFiltros}
         onSubmit={(e) => {
@@ -799,7 +807,7 @@ export function TelaDeRelatorio({
         }}
       >
         {def.filtros.includes('mes') ? (
-          <div className="cs-campo">
+          <div className={`cs-campo ${classeDaCelula('estreita')}`}>
             <label htmlFor="filtro-mes">{T.filtros.mes}</label>
             <select
               id="filtro-mes"
@@ -817,6 +825,7 @@ export function TelaDeRelatorio({
         {def.filtros.includes('busca') ? (
           <Campo
             rotulo={def.buscaRotulo}
+            largura="terco"
             type="search"
             value={rascunho.busca}
             autoComplete="off"
@@ -824,7 +833,7 @@ export function TelaDeRelatorio({
           />
         ) : null}
         {def.filtros.includes('situacao') ? (
-          <div className="cs-campo">
+          <div className={`cs-campo ${classeDaCelula('estreita')}`}>
             <label htmlFor="filtro-situacao">{T.filtros.situacao}</label>
             <select
               id="filtro-situacao"
@@ -902,12 +911,14 @@ export function TelaDeRelatorio({
           <>
             <Campo
               rotulo={T.filtros.de}
+              largura="estreita"
               type="date"
               value={rascunho.de}
               onChange={(e) => mudar('de', e.target.value)}
             />
             <Campo
               rotulo={T.filtros.ate}
+              largura="estreita"
               type="date"
               value={rascunho.ate}
               {...(periodoInvertido ? { erro: T.filtros.periodoInvertido } : {})}
@@ -917,7 +928,7 @@ export function TelaDeRelatorio({
         ) : null}
         {(def.extras ?? []).map((e) =>
           e.tipo === 'escolha' ? (
-            <div className="cs-campo" key={e.chave}>
+            <div className={`cs-campo ${classeDaCelula('estreita')}`} key={e.chave}>
               <label htmlFor={`filtro-${e.chave}`}>{e.rotulo}</label>
               <select
                 id={`filtro-${e.chave}`}
@@ -937,6 +948,7 @@ export function TelaDeRelatorio({
               key={e.chave}
               id={`filtro-${e.chave}`}
               rotulo={e.rotulo}
+              largura="estreita"
               {...(e.tipo === 'inteiro' && e.padrao !== undefined
                 ? { placeholder: String(e.padrao) }
                 : {})}
@@ -949,6 +961,7 @@ export function TelaDeRelatorio({
         )}
         {filtrando ? (
           <Botao
+            className={`gestao-filtros__limpar ${classeDaCelula('estreita')}`}
             onClick={() => {
               setRascunho(semFiltros);
               setFiltros(semFiltros);

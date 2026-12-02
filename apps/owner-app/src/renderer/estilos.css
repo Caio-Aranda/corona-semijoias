@@ -250,6 +250,25 @@
   flex-wrap: wrap;
   gap: var(--espaco-4);
 }
+/*
+ * Filtros dos informes em grade compacta (revisão 3, seção 3.1 H): a busca larga e cada lista ou data
+ * na largura do que mostra, em até duas linhas, para a tabela aparecer na primeira tela.
+ */
+.gestao-filtros--grade {
+  align-items: end;
+  gap: var(--espaco-3);
+  max-width: 1100px;
+}
+.gestao-filtros--grade .cs-campo input,
+.gestao-filtros--grade .cs-campo select {
+  min-height: 2.75rem;
+  padding: var(--espaco-1) var(--espaco-3);
+}
+.gestao-filtros--grade .gestao-filtros__limpar {
+  min-height: 2.75rem;
+  padding-left: var(--espaco-3);
+  padding-right: var(--espaco-3);
+}
 
 .gestao-formulario {
   display: flex;
