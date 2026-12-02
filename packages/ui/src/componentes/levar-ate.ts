@@ -3,7 +3,8 @@ import { useEffect } from 'react';
 /**
  * Levar a pessoa até o que acabou de aparecer (aviso verde ou vermelho, primeiro campo com erro).
  * Regras: respeita "reduzir movimento" (rola sem animação) e nunca tira o foco de um campo
- * em que a pessoa está digitando.
+ * em que a pessoa está digitando, menos quando ela acabou de salvar com Enter dentro dele:
+ * aí o foco vai ao primeiro campo com erro, igual ao clique em Guardar.
  */
 
 const TIPOS_QUE_NAO_SAO_DE_DIGITAR = new Set([
@@ -45,13 +46,51 @@ export function levarAteOAviso(aviso: HTMLElement): void {
   if (!estaDigitando()) aviso.focus({ preventScroll: true });
 }
 
+/**
+ * Último envio de formulário (clique em Guardar ou Enter dentro de um campo): qual formulário e
+ * quando. Some assim que a pessoa digita de novo: daí em diante, o erro que aparecer é da
+ * validação enquanto se digita e não tira o foco dela.
+ */
+let ultimoEnvio: { formulario: EventTarget | null; quando: number } | null = null;
+/** Erro que surge até este tempo depois do envio é resposta a ele (inclui a resposta do servidor). */
+const JANELA_DO_ENVIO_MS = 5000;
+
+if (typeof document !== 'undefined') {
+  // Em captura: vale para todo formulário e roda antes do onSubmit da tela.
+  document.addEventListener(
+    'submit',
+    (e) => {
+      ultimoEnvio = { formulario: e.target, quando: Date.now() };
+    },
+    true,
+  );
+  document.addEventListener(
+    'input',
+    () => {
+      ultimoEnvio = null;
+    },
+    true,
+  );
+}
+
+/** O campo é do formulário que a pessoa acabou de enviar (o leitor de código, por exemplo, não leva a outro formulário). */
+function acabouDeEnviar(campo: HTMLElement): boolean {
+  if (!ultimoEnvio || Date.now() - ultimoEnvio.quando >= JANELA_DO_ENVIO_MS) return false;
+  const formulario = ultimoEnvio.formulario;
+  return formulario instanceof Node && formulario.contains(campo);
+}
+
 let ultimoCampo: { campo: HTMLElement; quando: number } | null = null;
 
-/** Rola até o campo com erro e dá o foco a ele, a não ser que a pessoa esteja digitando em outro campo. */
+/**
+ * Rola até o campo com erro e dá o foco a ele, a não ser que a pessoa esteja digitando em outro
+ * campo. Logo depois de enviar o formulário desse campo (Enter dentro de um campo), leva o foco
+ * mesmo assim: foi a pessoa que pediu para salvar.
+ */
 export function levarAteOCampo(campo: HTMLElement): void {
   if (atrasDeUmaJanela(campo)) return;
   const ativo = document.activeElement;
-  if (estaDigitando(ativo) && ativo !== campo) return;
+  if (estaDigitando(ativo) && ativo !== campo && !acabouDeEnviar(campo)) return;
   // Vários avisos do mesmo envio pedem o mesmo campo: leva uma vez só.
   const agora = Date.now();
   if (ultimoCampo?.campo === campo && agora - ultimoCampo.quando < 300) return;

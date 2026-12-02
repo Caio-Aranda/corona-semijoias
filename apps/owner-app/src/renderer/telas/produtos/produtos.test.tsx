@@ -284,6 +284,18 @@ describe('Produtos: cadastro e códigos', () => {
     expect(screen.getByLabelText('Nome')).not.toHaveFocus();
   });
 
+  it('salvar com Enter dentro do Nome também leva ao primeiro campo com erro: o Código', async () => {
+    const rolar = vi.fn();
+    Element.prototype.scrollIntoView = rolar;
+    const m = montar();
+    const u = await abrirCadastroNovo(m);
+    await u.type(screen.getByLabelText('Nome'), 'Anel{Enter}');
+    await screen.findByText('Informe pelo menos um código para a peça.');
+    expect(screen.getByLabelText('Código')).toHaveFocus();
+    expect(rolar.mock.contexts.at(-1)).toBe(screen.getByLabelText('Código'));
+    expect(quantas(m, 'produtos.criar')).toBe(0);
+  });
+
   it('gerar código da loja usa o número que o servidor entrega', async () => {
     const m = montar({ 'produtos.codigoProximo': () => ({ ok: true, dados: { codigo: '4821' } }) });
     const u = await abrirCadastroNovo(m);
