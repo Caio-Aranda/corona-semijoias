@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+﻿// @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -396,7 +396,7 @@ describe('Representantes: ficha, aba Cadastro', () => {
     const m = montar();
     const u = await abrirFicha(m);
     const rg = screen.getByLabelText('RG ou inscrição estadual');
-    const estado = screen.getByLabelText('Estado');
+    const estado = screen.getByLabelText('Estado do RG');
     expect(estado.tagName).toBe('SELECT');
     // Mesma linha: os dois campos moram no mesmo bloco, e o estado é o estreito.
     const linha = rg.closest('.gestao-linha-de-campos');
@@ -421,15 +421,15 @@ describe('Representantes: ficha, aba Cadastro', () => {
       'vendedores.ver': () => ({ ok: true, dados: { ...JOANA, rgUf: '4567890' } }),
     });
     const u = await abrirFicha(m);
-    const estado = screen.getByLabelText<HTMLSelectElement>('Estado');
+    const estado = screen.getByLabelText<HTMLSelectElement>('Estado do RG');
     expect(estado.value).toBe('4567890');
     expect(within(estado).getByRole('option', { name: '4567890' })).toBeInTheDocument();
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     await waitFor(() => expect(ultima(m, 'vendedores.editar')).toMatchObject({ rgUf: '4567890' }));
     // Trocar pela sigla tira o valor antigo da lista (ele só existe no registro que o tinha).
-    await u.selectOptions(screen.getByLabelText('Estado'), 'SP');
+    await u.selectOptions(screen.getByLabelText('Estado do RG'), 'SP');
     expect(screen.queryByRole('option', { name: '4567890' })).toBeNull();
-    await u.selectOptions(screen.getByLabelText('Estado'), '');
+    await u.selectOptions(screen.getByLabelText('Estado do RG'), '');
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     await waitFor(() => expect(ultima(m, 'vendedores.editar')).not.toHaveProperty('rgUf'));
   });
@@ -502,7 +502,7 @@ describe('Representantes: ficha, aba Cadastro', () => {
       await screen.findByText('Joana Souza');
       await u.click(screen.getByRole('button', { name: 'Abrir registro' }));
       await screen.findByLabelText('Nombre del representante');
-      expect(screen.getByLabelText('Estado').tagName).toBe('SELECT');
+      expect(screen.getByLabelText('Estado del RG').tagName).toBe('SELECT');
       const lista = screen.getByLabelText('Escolaridad');
       expect(
         within(lista)
