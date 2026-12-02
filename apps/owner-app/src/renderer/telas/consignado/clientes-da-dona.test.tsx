@@ -46,7 +46,6 @@ const ficha = {
     documentoTipo: 'CI',
     indicadoPor: '',
     comoConheceu: '',
-    comissaoPercentual: 35,
     representante: 'Joana Representante',
     temFoto: true,
     temFotoDoDocumentoFrente: true,
@@ -190,7 +189,6 @@ describe('A dona registra a cliente de um representante (§23.5)', () => {
       enderecoBairro: 'Centro',
       enderecoCidade: 'Pedro Juan',
       enderecoUf: 'Amambay',
-      comissaoPercentual: '30',
     });
     expect(pedido.id).toMatch(/^[0-9a-f-]{36}$/);
     expect(new TextDecoder().decode(pedido.foto as Uint8Array)).toBe('rosto.jpg');
@@ -208,11 +206,14 @@ describe('A dona registra a cliente de um representante (§23.5)', () => {
     await preencher(u);
     await u.click(screen.getByRole('button', { name: F.salvar }));
     expect(await screen.findByText(F.faltaFoto)).toBeInTheDocument();
-    await u.type(campo(F.comissao), '41');
-    await escolherFotos(u);
-    await u.click(screen.getByRole('button', { name: F.salvar }));
-    expect(await screen.findByText(F.comissaoInvalida)).toBeInTheDocument();
     expect(m.de('consignado.clienteRegistrar')).toHaveLength(0);
+  });
+
+  it('o formulário da cliente não tem Comissão (a regra é a mesma para todas, issue 283)', async () => {
+    const m = montar();
+    await abrirFormularioNovo(m);
+    expect(screen.queryByLabelText(/comiss/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /comiss/i })).not.toBeInTheDocument();
   });
 
   it('documento repetido na lista do representante avisa e deixa salvar', async () => {
@@ -296,7 +297,6 @@ describe('A dona corrige o cadastro pela ficha', () => {
       documento: '4.555',
       documentoTipo: 'CI',
       indicadoPorNome: 'Ana',
-      comissaoPercentual: '35',
     });
     expect(m.de('consignado.clienteTrocarFoto')).toHaveLength(1);
     expect(m.de('consignado.clienteTrocarFoto')[0]!.parametros).toMatchObject({

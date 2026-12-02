@@ -349,7 +349,6 @@ export interface FichaDoCliente {
     documentoTipo: string;
     indicadoPor: string;
     comoConheceu: string;
-    comissaoPercentual: string;
     representante: string;
     temFoto: boolean;
     temFotoDoDocumentoFrente: boolean;
@@ -378,7 +377,6 @@ export function lerFichaDoCliente(bruto: unknown): FichaDoCliente | null {
       documentoTipo: texto(c.documentoTipo),
       indicadoPor: texto(c.indicadoPor),
       comoConheceu: texto(c.comoConheceu),
-      comissaoPercentual: percentual(c.comissaoPercentual) || '30',
       representante: texto(c.representante),
       temFoto: c.temFoto === true,
       temFotoDoDocumentoFrente: c.temFotoDoDocumentoFrente === true,

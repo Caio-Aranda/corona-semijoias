@@ -199,13 +199,36 @@ class SyncDoConsignadoTest extends ApoioDoEnvioDaFase6 {
     }
 
     @Test
+    void clienteNovoComESemComissaoPercentualDoAppAntigoEAceitoEFicaComOPadrao() throws Exception {
+        UsuarioDeTeste v = usuarios.criarVendedor();
+        UUID comCampo = UUID.randomUUID();
+        UUID semCampo = UUID.randomUUID();
+        UUID foraDaFaixa = UUID.randomUUID();
+        Map<String, Object> sem = clienteV2(semCampo);
+        sem.remove("comissaoPercentual");
+        Map<String, Object> fora = clienteV2(foraDaFaixa);
+        fora.put("comissaoPercentual", "77");
+        Map<String, Object> com = clienteV2(comCampo);
+        com.put("comissaoPercentual", "10");
+        JsonNode r = enviar(v, List.of(opF(comCampo, "CLIENTE_NOVO", 2, com), opF(semCampo, "CLIENTE_NOVO", 2, sem),
+                opF(foraDaFaixa, "CLIENTE_NOVO", 2, fora)));
+        for (int i = 0; i < 3; i++) {
+            assertThat(resultado(r, i)).isEqualTo("ACEITO");
+        }
+        for (UUID id : List.of(comCampo, semCampo, foraDaFaixa)) {
+            assertThat(valor("SELECT comissao_percentual FROM corona.clientes WHERE id = ?", id)).isEqualByComparingTo("30");
+        }
+    }
+
+    @Test
     void alteracaoDeClienteNoFormato2MudaOsCamposNovos() throws Exception {
         Cena c = cena();
         UUID op = UUID.randomUUID();
         JsonNode r = enviar(c.v(), List.of(opF(op, "CLIENTE_ALTERADO", 2, mapa("clienteId", c.cliente(), "campos",
                 mapa("comissaoPercentual", mapa("antes", "30.00", "depois", "25"), "enderecoBairro", mapa("antes", "Centro", "depois", "Vila"))))));
         assertThat(resultado(r, 0)).isEqualTo("ACEITO");
-        assertThat(valor("SELECT comissao_percentual FROM corona.clientes WHERE id = ?", c.cliente())).isEqualByComparingTo("25");
+        // A comissao do cliente deixou de existir (issue 283): o campo do app antigo e aceito e ignorado.
+        assertThat(valor("SELECT comissao_percentual FROM corona.clientes WHERE id = ?", c.cliente())).isEqualByComparingTo("30");
         assertThat(jdbc.queryForObject("SELECT endereco_bairro FROM corona.clientes WHERE id = ?", String.class, c.cliente())).isEqualTo("Vila");
     }
 

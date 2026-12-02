@@ -56,7 +56,7 @@ public class Cliente extends EntidadeSincronizavel implements Ativavel {
     @Column(name = "como_conheceu")
     private String comoConheceu;
 
-    /** Comissão do cliente no acerto, de 0 a 40 (padrão 30). */
+    /** Legado (issue 283): a comissão não é mais do cliente, é a mesma regra para todas (pela meta). Nada a lê no cálculo; o app antigo ainda a recebe. */
     @Column(name = "comissao_percentual", nullable = false)
     private BigDecimal comissaoPercentual = new BigDecimal("30.00");
 
@@ -82,17 +82,14 @@ public class Cliente extends EntidadeSincronizavel implements Ativavel {
         this.vendedorResponsavelId = vendedorResponsavelId;
     }
 
-    /** Os campos do consignado (ADR-0016): o que a dona preenche além do cadastro de sempre. Comissão vazia mantém a que já existe. */
+    /** Os campos do consignado (ADR-0016): o que a dona preenche além do cadastro de sempre. */
     public void alterarConsignado(String documento, String documentoTipo, UUID indicadoPorClienteId, String indicadoPorNome,
-            String comoConheceu, BigDecimal comissaoPercentual) {
+            String comoConheceu) {
         this.documento = documento;
         this.documentoTipo = documentoTipo;
         this.indicadoPorClienteId = indicadoPorClienteId;
         this.indicadoPorNome = indicadoPorNome;
         this.comoConheceu = comoConheceu;
-        if (comissaoPercentual != null) {
-            this.comissaoPercentual = comissaoPercentual;
-        }
     }
 
     public String getDocumento() {

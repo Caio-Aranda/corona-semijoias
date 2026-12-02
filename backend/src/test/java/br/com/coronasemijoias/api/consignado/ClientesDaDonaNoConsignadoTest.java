@@ -120,7 +120,7 @@ class ClientesDaDonaNoConsignadoTest extends ApoioDoConsignado {
         postar(ROTA, dona(), pedido).andExpect(status().isCreated());
 
         assertThat(contar("SELECT count(*) FROM corona.clientes WHERE id = ? AND vendedor_responsavel_id = ? AND documento = ? "
-                + "AND comissao_percentual = 35.00", id, v.vendedorId(), pedido.get("documento"))).isEqualTo(1);
+                + "AND comissao_percentual = 30.00", id, v.vendedorId(), pedido.get("documento"))).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT foto_hash FROM corona.clientes WHERE id = ?", String.class, id))
                 .isEqualTo(sha(jpeg("rosto " + id)));
         assertThat(contar("SELECT count(*) FROM corona.fotos_de_cliente WHERE cliente_id = ?", id)).isEqualTo(3);
@@ -172,10 +172,11 @@ class ClientesDaDonaNoConsignadoTest extends ApoioDoConsignado {
         semContato.remove("whatsapp");
         postar(ROTA, dona(), semContato).andExpect(status().isBadRequest());
 
+        // Comissao do cliente nao existe mais (issue 283): o campo, se vier (app antigo), e aceito e ignorado, mesmo fora de 0 a 40.
         Map<String, Object> comissao = pedido(UUID.randomUUID(), v);
         comissao.put("comissaoPercentual", "41");
-        postar(ROTA, dona(), comissao).andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("COMISSAO_FORA_DO_LIMITE"));
+        postar(ROTA, dona(), comissao).andExpect(status().is2xxSuccessful());
+        assertThat(contar("SELECT count(*) FROM corona.clientes WHERE id = ? AND comissao_percentual = 30", comissao.get("id"))).isEqualTo(1);
     }
 
     @Test
@@ -239,7 +240,7 @@ class ClientesDaDonaNoConsignadoTest extends ApoioDoConsignado {
         alterar(id, m).andExpect(status().isOk());
 
         assertThat(contar("SELECT count(*) FROM corona.clientes WHERE id = ? AND nome = 'Rosa Benítez de López' "
-                + "AND endereco_numero = '456' AND comissao_percentual = 40 AND vendedor_responsavel_id = ? "
+                + "AND endereco_numero = '456' AND comissao_percentual = 30 AND vendedor_responsavel_id = ? "
                 + "AND data_nascimento = DATE '1990-05-02' AND foto_hash IS NOT NULL", id, v.vendedorId())).isEqualTo(1);
         assertThat(contar("SELECT count(*) FROM corona.auditoria WHERE registro_id = ? AND acao = 'CLIENTE_ALTERADO_PELA_DONA'", id))
                 .isEqualTo(1);
@@ -261,7 +262,7 @@ class ClientesDaDonaNoConsignadoTest extends ApoioDoConsignado {
         }
         Map<String, Object> m = alteracao(id);
         m.put("comissaoPercentual", "40.5");
-        alterar(id, m).andExpect(status().isUnprocessableEntity());
+        alterar(id, m).andExpect(status().isOk());
         Map<String, Object> dela = alteracao(id);
         dela.put("indicadoPorClienteId", id);
         alterar(id, dela).andExpect(status().isBadRequest());

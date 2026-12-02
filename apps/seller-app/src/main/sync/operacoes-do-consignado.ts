@@ -1242,7 +1242,6 @@ export function cadastrarClienteDoConsignado(
   if (uf.length > 30) return recusar('CADASTRO_DO_CLIENTE_INCOMPLETO');
   const fotos = [c.fotoHash, c.fotoDocumentoFrenteHash, c.fotoDocumentoVersoHash];
   if (fotos.some((h) => !h || !HASH.test(h))) return recusar('FOTOS_DO_CLIENTE_FALTAM');
-  const comissao = comissaoComDuasCasas(c.comissaoPercentual ?? '30');
   const indicadoPorNome = c.indicadoPorClienteId ? null : limpo(c.indicadoPorNome);
   const documento = limpo(c.documento);
   const tipoDoDocumento = documento ? (limpo(c.documentoTipo) ?? 'OUTRO') : null;
@@ -1264,7 +1263,6 @@ export function cadastrarClienteDoConsignado(
     indicadoPorClienteId: c.indicadoPorClienteId ?? null,
     indicadoPorNome,
     comoConheceu: limpo(c.comoConheceu),
-    comissaoPercentual: comissao,
     observacoes: limpo(c.observacoes),
     fotoHash: c.fotoHash,
     fotoDocumentoFrenteHash: c.fotoDocumentoFrenteHash,
@@ -1287,7 +1285,6 @@ export function cadastrarClienteDoConsignado(
     indicado_por_cliente_id: c.indicadoPorClienteId ?? null,
     indicado_por_nome: indicadoPorNome,
     como_conheceu: limpo(c.comoConheceu),
-    comissao_percentual: comissao,
     observacoes: limpo(c.observacoes),
     foto_hash: c.fotoHash ?? null,
     foto_documento_frente_hash: c.fotoDocumentoFrenteHash ?? null,

@@ -119,6 +119,17 @@ class ConciliacoesDoConsignadoTest extends ApoioDoConsignado {
      * a que tem alerta, como a K5 (antes acusava as duas).
      */
     @Test
+    void aComissaoGravadaNoClienteNaoInfluenciaNenhumaConciliacao() throws Exception {
+        Caso k = caso();
+        jdbc.update("UPDATE corona.clientes SET comissao_percentual = 10 WHERE id = ?", k.cliente());
+        var r = new ConciliacoesDoConsignado(jdbc).conferir();
+        for (var c : r.conferencias()) {
+            assertThat(c.divergencias()).as(c.chave()).isEmpty();
+        }
+        assertThat(r.tudoCerto()).isTrue();
+    }
+
+    @Test
     void c12PerdoaAPecaNegativaComAlertaComoAK5() throws Exception {
         Caso k = caso();
         assertThat(tem(estragarNaFase7("C12", List.of("movimentos_remessa"), saidaDaNota(k, -50)), k.maleta())).isTrue();

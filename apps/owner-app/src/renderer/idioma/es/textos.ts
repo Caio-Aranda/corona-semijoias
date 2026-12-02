@@ -312,8 +312,6 @@ export const ES_TEXTOS: NoMesmoFormato<typeof PT_TEXTOS> = {
         documento: 'Número del documento',
         documentoAjuda:
           'Puede ser CPF, RG, cédula paraguaya... Si es CPF, puede escribirlo con o sin puntos. Si no lo sabe, déjelo en blanco.',
-        comissaoPercentual: 'Comisión del cliente (%)',
-        comissaoPercentualAjuda: 'De 0 a 40. Si no la cambia, vale 30.',
         indicadoPorNome: 'Recomendado por',
         indicadoPorNomeAjuda:
           'Nombre de quien lo recomendó. Si el cliente ya fue recomendado por otro cliente registrado, déjelo en blanco para mantenerlo.',

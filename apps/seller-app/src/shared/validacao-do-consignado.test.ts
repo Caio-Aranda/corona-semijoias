@@ -19,7 +19,6 @@ describe('pedidos do consignado ao cliente na ponte', () => {
         id: ID,
         reciboId: OUTRO,
         notaId: ID,
-        comissaoPercentual: '30',
         devolvidos: [{ produtoId: ID, remessaId: OUTRO, quantidade: 5, preco: '9.99' }],
         formas: [{ forma: 'PIX', valor: '300.00' }],
         totalAReceber: '1.00',

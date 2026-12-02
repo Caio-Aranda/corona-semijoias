@@ -816,6 +816,7 @@ Importação com nome de arquivo inválido, foto duplicada, arquivo corrompido, 
 
 ## 22. Histórico de mudanças
 
+- **v1.44, 02/12/2026 (issue #283):** §23.5 e §23.13: o cadastro do cliente (revendedora) **não tem mais Comissão %**; a dona respondeu à P2 que a regra é a mesma para todas (30% abaixo da meta, 40% na meta), sem exceção por cliente. A coluna `comissao_percentual` continua no banco (legado; nenhum cálculo a lê) e o servidor ainda aceita o campo do app antigo, ignorando-o.
 - **v1.43, 01/12/2026 (plano da issue #358):** §12: os informes de dinheiro da dona passam a contar o consignado ao cliente (venda na Dt. Acerto, comissão da cliente, falta e cobrança do Fechamento da maleta, recibos e pagamentos da cobrança), cada número uma vez só, e os quatro informes do Financeiro que exigem período abrem com o mês atual, sem erro; §13: nova conferência C13; §23.11: remissão. Sem migração. Dúvidas da dona D1 a D5 com padrão seguro (ADR-0017).
 - **v1.42, 01/12/2026:** §19: ordem das listas nos dois apps (código do menor para o maior; sem código, o último cadastrado primeiro).
 - **v1.41, 30/11/2026:** §11: o acesso ao Corona Vendas nasce com o cadastro do representante (com telefone e documento), a senha temporária aparece uma vez, comando `criar-admin` e a dona pode trocar o login de um usuário (issues #323 e #322).
@@ -1027,7 +1028,6 @@ Cada representante tem a sua lista (o Corona Gestão vê todos; o Corona Vendas 
 | Como conheceu | Não | Texto livre. |
 | Telefone / WhatsApp | Sim | Contato e envio de nota e relatórios. |
 | Documento (CPF ou outro) | Não | Avisa cadastro duplicado. |
-| Comissão % | Sim | Padrão 30%, de 0% a 40%. |
 
 - As fotos são **arquivos** (como as de produto, §20; nunca binário no PostgreSQL). Tiradas sem internet ficam no computador e sobem quando houver conexão; a falta de envio da foto **nunca trava** a nota nem o acerto.
 - A maleta **não** é campo do cadastro: o cadastro só **mostra** de quais maletas o cliente está com peças agora, a **pendência atual** e o **histórico de notas**, e tem o botão **Lançar pagamento** (§23.8).
@@ -1114,7 +1114,7 @@ Quando a maleta volta, **a Lucia bipa** as peças no Corona Gestão (o represent
 2. **Falta e sobra não se anulam.** A tela mostra a falta e a sobra em avisos separados, peça por peça. A sobra (lida a mais) não volta ao estoque: só um aviso para conferir se a peça é de outra maleta.
 3. **Peças que voltam depois do fechamento.** A maleta fechada continua fechada (não reabre). Quando a cliente devolve no acerto da nota uma peça de maleta já fechada, a peça volta à maleta (`CONSIGNADO_RETORNO`) e a tela do fechamento mostra **"Peças que voltaram depois: N para ler"** e **quantas ainda estão com clientes**. A dona lê essas peças em **Ler peças que voltaram depois**; cada leitura devolve a peça ao estoque da loja (`DEVOLUCAO_DONA`), **no máximo** o que as clientes já devolveram àquela maleta e ainda não voltou à loja. Peça que, no sistema, ainda está com a cliente é recusada com "Esta peça ainda está com a cliente. Faça o acerto da nota antes de ler.". O limite do representante (§7.1) continua contando essas peças até elas voltarem à loja.
 
-O menu esconde, pela mesma configuração `GET /api/configuracoes/telas` do acerto antigo, também o grupo **Devoluções e créditos** e **Vendas de computador bloqueado** (fluxo antigo de venda ao consumidor); nada é apagado e as rotas continuam. O cadastro de cliente pela dona tem **Comissão %** (0 a 40, padrão 30), documento livre com tipo (CPF, RG, CI ou outro; só o tipo CPF exige dígito válido), indicado por e como conheceu; o representante do cliente não muda depois de definido (D10).
+O menu esconde, pela mesma configuração `GET /api/configuracoes/telas` do acerto antigo, também o grupo **Devoluções e créditos** e **Vendas de computador bloqueado** (fluxo antigo de venda ao consumidor); nada é apagado e as rotas continuam. O cadastro de cliente pela dona **não tem Comissão %** (a comissão é a mesma regra para todas, §23.13), documento livre com tipo (CPF, RG, CI ou outro; só o tipo CPF exige dígito válido), indicado por e como conheceu; o representante do cliente não muda depois de definido (D10).
 
 ### 23.11 Relatórios
 
@@ -1155,3 +1155,4 @@ Decisão da dona (25/11/2026; contrato de consignação): o acerto com a **reven
 5. **Versão em campo (mudou em 27/11/2026, revisão geral, C5):** o acerto mandado pelo Corona Vendas 1.2.0 (formato 1, com a porcentagem) **também é decidido pelo servidor pela meta** (regra `META`): a porcentagem que o computador manda vira só conferência, e, se for diferente da decidida, a dona recebe o alerta `VALOR_DO_ACERTO_RECALCULADO` com as duas. O 1.2.0 mostra a porcentagem e os valores do servidor depois do pull (o acerto da nota vem no pull). A regra `INFORMADA` fica só nos acertos gravados antes desta mudança. Porcentagem fora de 0 a 40 continua recusada (`COMISSAO_FORA_DO_LIMITE`).
 6. Mudar a configuração não muda nada gravado; corrigir é estornar o acerto e fazer de novo (§23.7 item 6), já com a configuração do momento.
 7. O **Relatório do acerto** ganha a linha "Vendido em Guarani: Gs. X (cotação de DD/MM/AAAA). Meta: Gs. 700.000. Comissão: 40% (bateu a meta)." quando a regra é `META`.
+8. **Sem exceção por cliente (decisão da dona, 02/12/2026, resposta à P2: "la regla por el momento igual para todas"):** o cadastro do cliente, nos dois apps, não tem o campo **Comissão %**, e nenhuma conta (acerto, prévia, relatório, conciliação) lê a porcentagem gravada no cliente. A coluna `clientes.comissao_percentual` fica no banco só como legado (padrão 30) e o servidor continua **aceitando e ignorando** o campo `comissaoPercentual` quando um Corona Vendas antigo o manda (cliente novo ou alterado; sem erro, mesmo fora de 0 a 40); o pull ainda devolve o valor gravado, para o app antigo não quebrar.

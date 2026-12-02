@@ -700,7 +700,7 @@ describe('Reposição, Troca e Remarcar', () => {
     pedido([['A-1', 1]]);
     const linha = painel().pedidos[0];
     expect(linha?.situacao).toBe('EM_ABERTO');
-    expect(linha?.comissaoPercentual).toBe('30.00');
+    expect(linha?.comissaoPercentual).toBeNull();
     expect(linha?.comissao).toBe('0.00');
   });
 
@@ -726,8 +726,8 @@ describe('Reposição, Troca e Remarcar', () => {
     expect(linha?.situacao).toBe('REMARCADO');
     expect(linha?.valorVd).toBe('0.00');
     expect(linha?.valorLiquido).toBe('0.00');
-    // Tarefa 9.6: Comis. % não fica vazia; mostra a comissão do cliente (só o valor em R$ é zerado).
-    expect(linha?.comissaoPercentual).toBe('30.00');
+    // Issue 283: sem acerto não há porcentagem (a comissão é a da meta, decidida só no acerto; a tela deixa em branco).
+    expect(linha?.comissaoPercentual).toBeNull();
     expect(linha?.comissao).toBe('0.00');
     expect(() =>
       chamar({
@@ -783,23 +783,6 @@ describe('cliente do representante', () => {
         },
       }),
     ).toThrowError(/Faltam fotos/);
-    expect(() =>
-      chamar({
-        operacao: 'consignado.clienteCadastrar',
-        cliente: {
-          id,
-          nome: 'Comissão alta',
-          telefone: '1',
-          enderecoLogradouro: 'Rua A',
-          enderecoNumero: '1',
-          enderecoBairro: 'Centro',
-          enderecoCidade: 'Ponta Porã',
-          enderecoUf: 'MS',
-          comissaoPercentual: '41',
-          ...fotos,
-        },
-      }),
-    ).toThrowError(/entre 0% e 40%/);
     const c = chamar<ClienteCompleto>({
       operacao: 'consignado.clienteCadastrar',
       cliente: {
@@ -816,7 +799,7 @@ describe('cliente do representante', () => {
         ...fotos,
       },
     });
-    expect(c.comissaoPercentual).toBe('30.00');
+    expect(c).not.toHaveProperty('comissaoPercentual');
     expect(c.fotosEsperandoEnvio).toBe(3);
     const op = b.db
       .prepare("SELECT tipo, formato, dados FROM outbox WHERE tipo = 'CLIENTE_NOVO'")
@@ -824,35 +807,35 @@ describe('cliente do representante', () => {
     expect(op.formato).toBe(2);
     const dados = JSON.parse(op.dados) as Record<string, unknown>;
     expect(dados['fotoHash']).toBe(fotos.fotoHash);
-    expect(dados['comissaoPercentual']).toBe('30.00');
+    // Comissão do cliente não existe mais (issue 283): o computador não manda a porcentagem.
+    expect(dados).not.toHaveProperty('comissaoPercentual');
     expect(dados['documentoTipo']).toBe('CI');
   });
 
-  it('alterar o cadastro guarda antes e depois no formato 2; a comissão acima de 40 é recusada; trocar foto recomeça o envio', () => {
+  it('alterar o cadastro guarda antes e depois no formato 2; a comissão do cliente não é mais um campo; trocar foto recomeça o envio', () => {
     const r = chamar<ClienteCompleto>({
       operacao: 'consignado.clienteAlterar',
       id: cliente,
-      campos: { enderecoCidade: 'Pedro Juan', comissaoPercentual: '35' },
+      campos: { enderecoCidade: 'Pedro Juan' },
     });
     expect(r.enderecoCidade).toBe('Pedro Juan');
-    expect(r.comissaoPercentual).toBe('35.00');
     const op = b.db
       .prepare("SELECT formato, dados FROM outbox WHERE tipo = 'CLIENTE_ALTERADO'")
       .get() as { formato: number; dados: string };
     expect(op.formato).toBe(2);
-    expect(
-      (JSON.parse(op.dados) as { campos: Record<string, unknown> }).campos['comissaoPercentual'],
-    ).toEqual({
-      antes: '30.00',
-      depois: '35.00',
-    });
+    const campos = (JSON.parse(op.dados) as { campos: Record<string, unknown> }).campos;
+    expect(Object.keys(campos)).toEqual(['enderecoCidade']);
+    // Um computador com a tela antiga ainda pode pedir a comissão: o campo é descartado, não vira operação.
     expect(() =>
       chamar({
         operacao: 'consignado.clienteAlterar',
         id: cliente,
-        campos: { comissaoPercentual: '60' },
+        campos: { comissaoPercentual: '60' } as never,
       }),
-    ).toThrowError(/entre 0% e 40%/);
+    ).not.toThrow();
+    expect(
+      b.db.prepare("SELECT count(*) AS n FROM outbox WHERE tipo = 'CLIENTE_ALTERADO'").get(),
+    ).toEqual({ n: 1 });
     chamar({
       operacao: 'consignado.clienteTrocarFoto',
       id: cliente,

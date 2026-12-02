@@ -1015,7 +1015,6 @@ describe('Notas, semanas, clientes e avisos do consignado (só leitura)', () => 
             documentoTipo: 'CI',
             indicadoPor: 'Ana',
             comoConheceu: 'Pela feira',
-            comissaoPercentual: 35,
             representante: 'Joana Representante',
             temFoto: true,
             temFotoDoDocumentoFrente: true,
@@ -1037,7 +1036,7 @@ describe('Notas, semanas, clientes e avisos do consignado (só leitura)', () => 
     expect(screen.getByText('CI: 1234567')).toBeInTheDocument();
     expect(screen.getByText('Ana')).toBeInTheDocument();
     expect(screen.getByText('Pela feira')).toBeInTheDocument();
-    expect(screen.getByText('35%')).toBeInTheDocument();
+    expect(screen.queryByText('Comissão do cliente')).not.toBeInTheDocument();
     expect(screen.getByText(/R\$\s?110,00/)).toBeInTheDocument();
     expect(screen.getByText('0000065-21')).toBeInTheDocument();
     // Foto de documento é dado pessoal: nada é baixado até a pessoa pedir.

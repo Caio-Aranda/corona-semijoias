@@ -38,7 +38,6 @@ const VAZIO: Campos = {
   indicadoPorClienteId: '',
   indicadoPorNome: '',
   comoConheceu: '',
-  comissaoPercentual: '30',
   observacoes: '',
 };
 
@@ -50,7 +49,6 @@ const texto = (v: unknown) => (typeof v === 'string' ? v : '');
 function lerCadastro(bruto: unknown): { version: number; vendedorId: string; campos: Campos } {
   const c = objeto(bruto);
   const e = objeto(c.endereco);
-  const comissao = Number(c.comissaoPercentual);
   return {
     version: Number(c.version),
     vendedorId: texto(c.vendedorResponsavelId),
@@ -70,27 +68,19 @@ function lerCadastro(bruto: unknown): { version: number; vendedorId: string; cam
       indicadoPorClienteId: texto(c.indicadoPorClienteId),
       indicadoPorNome: texto(c.indicadoPorNome),
       comoConheceu: texto(c.comoConheceu),
-      comissaoPercentual: Number.isFinite(comissao) ? String(comissao).replace('.', ',') : '30',
       observacoes: texto(c.observacoes),
     },
   };
 }
 
-/** "" vale 30; aceita vírgula; fora de 0 a 40 vira `null`. */
-function comissaoDigitada(digitada: string): string | null {
-  const t = digitada.trim().replace(',', '.') || '30';
-  return /^\d{1,2}(\.\d{1,2})?$/.test(t) && Number(t) <= 40 ? t : null;
-}
-
 /** O que vai para o servidor: só o que foi preenchido (na correção, o que não vai fica em branco no cadastro). */
-function paraEnviar(v: Campos, comissao: string): DadosDaCliente {
+function paraEnviar(v: Campos): DadosDaCliente {
   const dados: DadosDaCliente = {};
   for (const [campo, valor] of Object.entries(v) as [CampoDaCliente, string][]) {
     if (valor.trim()) dados[campo] = valor.trim();
   }
   if (!dados.documento) delete dados.documentoTipo;
   if (dados.indicadoPorClienteId) delete dados.indicadoPorNome;
-  dados.comissaoPercentual = comissao;
   return dados;
 }
 
@@ -189,7 +179,6 @@ export function FormularioDaCliente({
       v.enderecoUf,
     ];
     if (obrigatorios.some((x) => !x.trim())) return T.faltaObrigatorio;
-    if (comissaoDigitada(v.comissaoPercentual) === null) return T.comissaoInvalida;
     if (!editar && TIPOS_DAS_FOTOS.some((f) => !fotos[f.tipo])) return T.faltaFoto;
     return null;
   }
@@ -250,10 +239,9 @@ export function FormularioDaCliente({
     setFotoNaoSubiu(false);
     const problema = oQueFalta();
     setFalta(problema);
-    const comissao = comissaoDigitada(v.comissaoPercentual);
-    if (problema || comissao === null) return;
+    if (problema) return;
     setSalvando(true);
-    const dados = paraEnviar(v, comissao);
+    const dados = paraEnviar(v);
     await (editar ? corrigir(dados) : registrar(dados));
     setSalvando(false);
   }
@@ -387,11 +375,6 @@ export function FormularioDaCliente({
             {campo('indicadoPorNome', T.indicadoPorNome)}
           </fieldset>
           {campo('comoConheceu', T.comoConheceu)}
-          {campo('comissaoPercentual', T.comissao, {
-            obrigatorio: true,
-            ajuda: T.comissaoAjuda,
-            inputMode: 'decimal',
-          })}
           {campo('observacoes', T.observacoes)}
 
           <fieldset className="gestao-grupo">

@@ -793,3 +793,13 @@ Branch `feat/andamento-da-atualizacao` (Closes #367). A dona ficou presa na 1.2.
 ## CI: exceção documentada para o `tar` no `npm audit` (issue #366, 02/12/2026)
 
 Branch `chore/audit-tar` (Closes #366). O `npm audit --audit-level=high` falhava por `tar <=8.0.1` (13 avisos altos). Os caminhos de atualizar não servem: o `node-gyp` mais novo (13.1.0) ainda pede `tar ^7.5.7`, o `@electron/rebuild` depende dele, e forçar `tar` 8.0.5 quebra o `node-gyp install` (`extract needs input or file`, a API mudou). Decisão provisória da conta 2 (a confirmar pelo Caio): `scripts/auditar-dependencias.mjs` roda `npm audit --json` e reprova qualquer aviso alto ou crítico, menos os do `tar`, e só enquanto o `tar` não estiver nas dependências de produção e até 31/01/2027. O `tar` só é usado para empacotar (`npm ls tar --omit=dev` vazio). Regra e como remover: `docs/excecao-audit-tar.md`. Testes: `scripts/lib/auditoria.test.mjs` (dentro do `npm run scripts:test`). Dependências não mudaram. Nenhum app muda.
+
+## Cadastro do cliente sem Comissão % (issue #283, 02/12/2026)
+
+Branch `feat/cliente-sem-comissao-propria` (Closes #283). A dona respondeu à P2 em 02/12 ("La regla por el momento igual para todas"): a comissão da cliente é a mesma regra para todas (30% abaixo da meta, 40% na meta), sem exceção por cliente.
+
+**Feito:** o campo **Comissão %** saiu do cadastro do cliente no Corona Gestão e no Corona Vendas (formulário, ficha, textos em português e espanhol), e nenhum cálculo o lê mais (o acerto já era decidido só pela meta). **Compatibilidade com o app antigo, sem migração (a última continua a V065):** a coluna `clientes.comissao_percentual` fica como legado; a API e o sync continuam aceitando `comissaoPercentual` se um app antigo o mandar (ignorado, sem erro 400/422, sem mudar dinheiro) e o pull ainda devolve o valor gravado. Num `CLIENTE_ALTERADO` o campo é descartado. Mudança visível no Vendas: a coluna "Comis. %" das notas ainda sem acerto fica em branco até o acerto (antes mostrava a do cliente). Especificação §23.5/§23.13 (v1.44), glossário, plano D9 e adendo no ADR-0016 atualizados.
+
+**Testes:** `AcertoDaNotaPelaMetaTest` (cliente a 10, 40 e 0 dá a mesma comissão), `ConciliacoesDoConsignadoTest`, `SyncDoConsignadoTest` (cliente novo com e sem o campo do app antigo), `CadastrosBasicosTest`, `ClientesDaDonaNoConsignadoTest`, telas da Gestão e do Vendas sem o campo, e o cenário duas pontas do consignado.
+
+**Não feito:** apagar a coluna do banco (seria uma migração nova, V066 ou posterior, quando não houver mais app antigo). Apps mudados: Gestão, Vendas e servidor.

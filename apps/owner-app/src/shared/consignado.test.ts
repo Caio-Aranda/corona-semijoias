@@ -211,7 +211,6 @@ describe('a dona registra e corrige a cliente de um representante (§23.5)', () 
     enderecoBairro: 'Centro',
     enderecoCidade: 'Pedro Juan',
     enderecoUf: 'Amambay',
-    comissaoPercentual: '30',
   };
   const novo = {
     ...cadastro,

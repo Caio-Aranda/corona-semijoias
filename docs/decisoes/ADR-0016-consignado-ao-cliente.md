@@ -270,3 +270,11 @@ Só leitura, no padrão das da Fase 7: (a) `situacao` gravada = situação recal
 4. Data do retorno sugerida = saída + os dias da configuração. Nada gravado muda quando a configuração muda.
 5. Corona Vendas 1.3.0 necessário (Cobrança com a comissão só leitura, formato 2, linha da meta no Relatório do acerto).
 
+
+## Adendo de 02/12/2026: o cliente não tem comissão própria (issue #283, D9 do plano acerto-45-dias)
+
+A dona respondeu à P2: "la regla por el momento igual para todas". Fica decidido:
+
+1. O campo **Comissão %** sai do cadastro do cliente nos dois apps e nenhuma conta o lê (o acerto já era decidido pela meta; a prévia do Corona Vendas e as conciliações não usam o valor do cliente).
+2. **Compatibilidade com o Corona Vendas antigo** (menos arriscado): a coluna `clientes.comissao_percentual` **fica no banco** (legado, padrão 30; sem migração). O servidor continua **aceitando** `comissaoPercentual` no cliente da dona (`/api/dona/clientes`, `/api/dona/consignado/clientes`) e nas operações `CLIENTE_NOVO`/`CLIENTE_ALTERADO` do sync, mas **ignora** o valor (sem erro 400 ou 422, mesmo fora de 0 a 40) e não muda nada de dinheiro. O pull e as respostas da dona continuam devolvendo o valor gravado, para o app antigo não quebrar.
+3. Cliente criado sem o campo recebe o padrão 30 do banco; clientes já cadastrados mantêm o valor que tinham, que não vale para nada.

@@ -20,7 +20,6 @@ import {
   dia,
   dinheiroDigitado,
   FotoDoCliente,
-  porcentagemDigitada,
   reais,
   situacaoNaTela,
   useConsulta,
@@ -232,8 +231,6 @@ function FichaDoCliente({
                 .join(', ')}
               <br />
               {c.documento ? `${TEXTOS.consignado.cadastro.documento}: ${c.documento}` : ''}
-              <br />
-              {TEXTOS.consignado.cadastro.comissao}: {c.comissaoPercentual.replace('.', ',')}
             </p>
             <div className="consignado-fotos">
               <figure>
@@ -609,7 +606,6 @@ const VAZIO = {
   indicadoPorClienteId: '',
   indicadoPorNome: '',
   comoConheceu: '',
-  comissao: '30',
   observacoes: '',
 };
 type Campos = typeof VAZIO;
@@ -669,7 +665,6 @@ function FormularioDoCliente({
       indicadoPorClienteId: existente.indicadoPorClienteId ?? '',
       indicadoPorNome: existente.indicadoPorNome ?? '',
       comoConheceu: existente.comoConheceu ?? '',
-      comissao: existente.comissaoPercentual.replace(/\.00$/, '').replace('.', ','),
       observacoes: existente.observacoes ?? '',
     });
   }, [existente]);
@@ -699,7 +694,6 @@ function FormularioDoCliente({
 
   const set = (campo: keyof Campos) => (e: { target: { value: string } }) =>
     setV((x) => ({ ...x, [campo]: e.target.value }));
-  const comissao = porcentagemDigitada(v.comissao || '30');
   const faltaObrigatorio =
     !v.nome.trim() ||
     !v.enderecoLogradouro.trim() ||
@@ -714,10 +708,6 @@ function FormularioDoCliente({
     setErro(null);
     if (faltaObrigatorio) {
       setErro(TEXTOS.consignado.cadastro.obrigatorios);
-      return;
-    }
-    if (comissao === null) {
-      setErro(TEXTOS.consignado.cobranca.comissaoInvalida);
       return;
     }
     if (faltaFoto) {
@@ -746,7 +736,6 @@ function FormularioDoCliente({
             ? { indicadoPorNome: v.indicadoPorNome }
             : {}),
           ...(v.comoConheceu.trim() ? { comoConheceu: v.comoConheceu } : {}),
-          comissaoPercentual: comissao,
           ...(v.observacoes.trim() ? { observacoes: v.observacoes } : {}),
           fotoHash: fotos.cliente as string,
           fotoDocumentoFrenteHash: fotos.frente as string,
@@ -773,7 +762,6 @@ function FormularioDoCliente({
       ...(v.documento.trim() ? { documentoTipo: v.documentoTipo } : {}),
       indicadoPorNome: v.indicadoPorClienteId ? '' : v.indicadoPorNome,
       comoConheceu: v.comoConheceu,
-      comissaoPercentual: comissao,
       observacoes: v.observacoes,
     };
     const r = await chamar<ClienteCompleto>(ponte, {
@@ -891,13 +879,6 @@ function FormularioDoCliente({
         />
       </fieldset>
       <Campo rotulo={T.comoConheceu} value={v.comoConheceu} onChange={set('comoConheceu')} />
-      <Campo
-        rotulo={`${T.comissao} *`}
-        ajuda={T.comissaoAjuda}
-        inputMode="decimal"
-        value={v.comissao}
-        onChange={set('comissao')}
-      />
       <Campo rotulo={T.observacoes} value={v.observacoes} onChange={set('observacoes')} />
 
       <CapturaDeFoto

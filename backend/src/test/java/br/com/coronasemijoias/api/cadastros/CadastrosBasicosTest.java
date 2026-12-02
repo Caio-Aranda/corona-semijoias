@@ -405,7 +405,8 @@ class CadastrosBasicosTest extends TesteDeIntegracao {
         assertThat(criado.has("cpf") && !criado.get("cpf").isNull()).isFalse();
         assertThat(criado.get("indicadoPorNome").asString()).isEqualTo("Dona Rosa");
         assertThat(criado.get("comoConheceu").asString()).isEqualTo("Feira do bairro");
-        assertThat(comissao(criado)).isEqualByComparingTo("35");
+        // Comissao do cliente nao existe mais (issue 283): o 35 do pedido foi ignorado.
+        assertThat(comissao(criado)).isEqualByComparingTo("30");
         // Do tipo CPF o documento continua conferido: dígito errado é recusado.
         enviar("POST", "/api/dona/clientes", dona(), mapa("nome", unico("CPF ruim"), "documento", "111.111.111-11", "documentoTipo", "CPF"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos[0].campo").value("cpf"));
@@ -414,20 +415,18 @@ class CadastrosBasicosTest extends TesteDeIntegracao {
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos[0].campo").value("documentoTipo"));
         enviar("POST", "/api/dona/clientes", dona(), mapa("nome", unico("Sem numero"), "documentoTipo", "RG"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos[0].campo").value("documento"));
-        // Comissão fora de 0 a 40 é recusada; 0 e 40 valem.
-        for (String ruim : new String[] {"-1", "41", "40.01"}) {
-            enviar("POST", "/api/dona/clientes", dona(), mapa("nome", unico("Comissao ruim"), "comissaoPercentual", ruim))
-                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos[0].campo").value("comissaoPercentual"));
+        // Comissao do cliente nao existe mais (issue 283): qualquer valor do app antigo e aceito (sem erro 400) e ignorado.
+        for (String qualquer : new String[] {"-1", "41", "40.01", "0", "40"}) {
+            assertThat(comissao(criar("/api/dona/clientes", mapa("nome", unico("Comissao ignorada"), "comissaoPercentual", qualquer))))
+                    .isEqualByComparingTo("30");
         }
-        assertThat(comissao(criar("/api/dona/clientes", mapa("nome", unico("Zero"), "comissaoPercentual", "0")))).isEqualByComparingTo("0");
-        assertThat(comissao(criar("/api/dona/clientes", mapa("nome", unico("Quarenta"), "comissaoPercentual", "40")))).isEqualByComparingTo("40");
         // Editar muda a comissão e a indicação (por um cliente que existe), sem tocar no responsável.
         JsonNode editado = json.readTree(enviar("PUT", "/api/dona/clientes/" + criado.get("id").asString(), dona(),
                 mapa("nome", criado.get("nome").asString(), "documento", "A-99", "documentoTipo", "OUTRO", "comissaoPercentual", "20",
                         "indicadoPorClienteId", padrao.get("id").asString(), "vendedorResponsavelId", vendedor.toString(), "version",
                         criado.get("version").asInt()))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
-        assertThat(comissao(editado)).isEqualByComparingTo("20");
+        assertThat(comissao(editado)).isEqualByComparingTo("30");
         assertThat(editado.get("documentoTipo").asString()).isEqualTo("OUTRO");
         assertThat(editado.get("indicadoPorClienteId").asString()).isEqualTo(padrao.get("id").asString());
         assertThat(editado.has("indicadoPorNome") && !editado.get("indicadoPorNome").isNull()).isFalse();
@@ -450,7 +449,7 @@ class CadastrosBasicosTest extends TesteDeIntegracao {
                 .andExpect(jsonPath("$.documentoTipo").value("CI"))
                 .andExpect(jsonPath("$.indicadoPorNome").value("Dona Rosa"))
                 .andExpect(jsonPath("$.comoConheceu").value("Feira do bairro"))
-                .andExpect(jsonPath("$.comissaoPercentual").value("25.00"))
+                .andExpect(jsonPath("$.comissaoPercentual").value("30.00"))
                 .andExpect(jsonPath("$.telefone").value("67 3333-0000"));
     }
 

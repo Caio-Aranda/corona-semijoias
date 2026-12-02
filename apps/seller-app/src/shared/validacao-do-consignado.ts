@@ -26,7 +26,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
 const HASH = /^[0-9a-f]{64}$/;
 const DINHEIRO = /^\d{1,12}(\.\d{1,2})?$/;
-const PORCENTAGEM = /^\d{1,3}(\.\d{1,2})?$/;
 /** Uma foto: JPEG em endereço de dados, até uns 14 MB de texto (a tela já reduz a imagem). */
 const FOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const MAXIMO_DA_FOTO = 14_000_000;
@@ -136,11 +135,6 @@ const cliente = (v: unknown): ClienteDoConsignadoParaCadastrar | null => {
   if (indicado !== undefined && indicado !== null) {
     if (!ehUuid(indicado)) return null;
     saida['indicadoPorClienteId'] = indicado;
-  }
-  const comissao = v['comissaoPercentual'];
-  if (comissao !== undefined && comissao !== null) {
-    if (!ehTexto(comissao) || !PORCENTAGEM.test(comissao)) return null;
-    saida['comissaoPercentual'] = comissao;
   }
   for (const chave of ['fotoHash', 'fotoDocumentoFrenteHash', 'fotoDocumentoVersoHash'] as const) {
     const x = v[chave];

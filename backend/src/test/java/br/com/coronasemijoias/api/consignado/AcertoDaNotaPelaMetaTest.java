@@ -93,6 +93,26 @@ class AcertoDaNotaPelaMetaTest extends ApoioDoConsignado {
         assertThat((BigDecimal) r.get("bruto")).isEqualByComparingTo("378.00");
     }
 
+    /** Decisao da dona (02/12/2026, issue 283): a regra e a mesma para todas as clientes; a comissao gravada no cliente nao conta. */
+    @Test
+    void aComissaoGravadaNoClienteNaoMudaOAcerto() throws Exception {
+        CotacoesDaMassa.doExemplo(jdbc);
+        BigDecimal[] esperado = new BigDecimal[2];
+        String[] gravados = {"10", "40"};
+        for (int i = 0; i < 2; i++) {
+            Cena c = cena("629.99");
+            jdbc.update("UPDATE corona.clientes SET comissao_percentual = ? WHERE id = ?", new BigDecimal(gravados[i]), c.cliente());
+            var r = linha(acertarPelaMeta(c, notaDe(c, "629.99", 1), null));
+            assertThat((BigDecimal) r.get("comissao_percentual")).isEqualByComparingTo("30");
+            esperado[i] = (BigDecimal) r.get("comissao");
+        }
+        assertThat(esperado[0]).isEqualByComparingTo("189.00");
+        assertThat(esperado[1]).isEqualByComparingTo(esperado[0]);
+        Cena na = cena("630.00");
+        jdbc.update("UPDATE corona.clientes SET comissao_percentual = 0 WHERE id = ?", na.cliente());
+        assertThat((BigDecimal) linha(acertarPelaMeta(na, notaDe(na, "630.00", 1), null)).get("comissao_percentual")).isEqualByComparingTo("40");
+    }
+
     @Test
     void umGuaraniAbaixoDaMetaAComissaoEDe30() throws Exception {
         CotacoesDaMassa.doExemplo(jdbc);

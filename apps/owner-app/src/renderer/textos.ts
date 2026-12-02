@@ -316,8 +316,6 @@ export const PT_TEXTOS = {
         documento: 'Número do documento',
         documentoAjuda:
           'Pode ser CPF, RG, cédula paraguaia... Se for CPF, pode digitar com ou sem pontos. Se não souber, deixe em branco.',
-        comissaoPercentual: 'Comissão do cliente (%)',
-        comissaoPercentualAjuda: 'De 0 a 40. Se não mudar, vale 30.',
         indicadoPorNome: 'Indicado por',
         indicadoPorNomeAjuda:
           'Nome de quem indicou. Se o cliente já foi indicado por outro cliente cadastrado, deixe em branco para manter.',

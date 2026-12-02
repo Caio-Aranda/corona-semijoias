@@ -129,7 +129,6 @@ export interface ClienteCompleto {
   indicadoPorClienteId: string | null;
   indicadoPorNome: string | null;
   comoConheceu: string | null;
-  comissaoPercentual: string;
   observacoes: string | null;
   fotoHash: string | null;
   fotoDocumentoFrenteHash: string | null;
@@ -209,7 +208,6 @@ export interface DetalheDaNota {
   itensDx: number;
   valorDx: string;
   /** A Comissão % que vem do cadastro do cliente. */
-  comissaoDoCliente: string;
   /** Os débitos de antes (entram sozinhos no acerto e não se removem). */
   pendenciasAnteriores: DebitoDoCliente[];
   acerto: AcertoDaTela | null;

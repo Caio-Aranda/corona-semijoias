@@ -1,6 +1,6 @@
 import type { BancoAberto } from '../banco/banco-local';
 import { CAMPOS_DO_CLIENTE } from './camada-de-pendentes';
-import { comissaoComDuasCasas, colocarFotoNaFila } from './operacoes-do-consignado';
+import { colocarFotoNaFila } from './operacoes-do-consignado';
 import { ErroDaOperacao } from './operacoes-locais';
 import { enfileirar } from './outbox';
 import { uuidV7 } from './uuid';
@@ -40,7 +40,6 @@ const EDITAVEIS = new Set([
   'enderecoCep',
   'indicadoPorNome',
   'comoConheceu',
-  'comissaoPercentual',
   'observacoes',
 ]);
 
@@ -58,10 +57,9 @@ export function alterarClienteDoConsignado(
   for (const [campo, valor] of Object.entries(novos)) {
     const coluna = CAMPOS_DO_CLIENTE[campo];
     if (!coluna || valor === undefined || !EDITAVEIS.has(campo)) continue;
-    let depois = limpo(valor);
+    const depois = limpo(valor);
     if (OBRIGATORIOS.has(campo) && depois === null)
       throw new ErroDaOperacao('CADASTRO_DO_CLIENTE_INCOMPLETO');
-    if (campo === 'comissaoPercentual') depois = comissaoComDuasCasas(depois ?? '30');
     const antes = (atual[coluna] as string | null | undefined) ?? null;
     if (antes === depois) continue;
     campos[campo] = { antes, depois };
