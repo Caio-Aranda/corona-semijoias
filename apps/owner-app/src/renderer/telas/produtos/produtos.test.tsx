@@ -447,7 +447,8 @@ describe('Produtos: fotos', () => {
       dataTransfer: { files: [arquivo('b.jpg', 'image/jpeg')] },
     });
     await waitFor(() => expect(quantas(m, 'produtos.fotos.enviar')).toBe(2), { timeout: 5000 });
-  });
+    // Três esperas de até 5 s dentro do mesmo teste: o limite do teste (5 s) estourava na CI e na máquina cheia.
+  }, 30_000);
 
   it('remover foto pede confirmação', async () => {
     const m = montar({ 'produtos.fotos.excluir': () => ({ ok: true, dados: null }) });
