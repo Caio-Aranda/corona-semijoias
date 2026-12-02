@@ -23,3 +23,7 @@ O passo `dependencias` do CI roda `node scripts/auditar-dependencias.mjs` no lug
 Quando o `node-gyp` (e o `@electron/rebuild`) aceitar `tar` 8 ou uma versão 7 corrigida: trocar o `overrides` do `package.json` para a versão corrigida, esvaziar `EXCECOES` em `scripts/lib/auditoria.mjs`, apagar o teste da exceção em `scripts/lib/auditoria.test.mjs` e voltar o passo do CI para `npm audit --audit-level=high`.
 
 Os avisos moderados do `minimatch` (via `@electron/universal`) não travam o CI e ficam só no log.
+
+## O OSV-Scanner do mesmo job
+
+O passo "Conferir gravidade" do job `dependencias` (OSV-Scanner, CVSS 7.0 ou mais) também lista o `tar`. O filtro do `jq` em `.github/workflows/ci.yml` ignora o pacote `tar` até 31/01/2027 (`now <= 1801439999`); qualquer outro pacote alto continua reprovando. Para remover a exceção, tire essa condição do `jq` junto com `EXCECOES`.
