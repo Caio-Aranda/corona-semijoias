@@ -232,12 +232,48 @@ class VendedoresDaDonaTest extends TesteDeIntegracao {
     }
 
     @Test
-    void estadoDoRgContinuaLivreNoServidorEFicaGuardado() throws Exception {
-        JsonNode criado = criarVendedor("rgIe", "1234567", "rgUf", "MS");
-        assertThat(criado.get("rgUf").asString()).isEqualTo("MS");
-        // Um valor antigo que não é sigla (a cédula digitada por engano) não impede salvar o cadastro.
-        JsonNode antigo = criarVendedor("rgIe", "1234567", "rgUf", "4567890");
-        assertThat(antigo.get("rgUf").asString()).isEqualTo("4567890");
+    void estadoDoRgAceitaSoAsSiglasDaListaOuEmBranco() throws Exception {
+        for (String uf : new String[] {"AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
+                "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"}) {
+            assertThat(criarVendedor("rgIe", "1234567", "rgUf", uf).get("rgUf").asString()).isEqualTo(uf);
+        }
+        assertThat(criarVendedor("rgUf", "  ").get("rgUf").isNull()).isTrue();
+        enviar("POST", BASE, dona(), mapa("nome", unico("V"), "semLimite", true, "rgUf", "XX"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos[0].campo").value("rgUf"))
+                .andExpect(jsonPath("$.campos[0].mensagem").value("Escolha uma das opções da lista."));
+        // A sigla vale com as letras exatas.
+        enviar("POST", BASE, dona(), mapa("nome", unico("V"), "semLimite", true, "rgUf", "ms"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos[0].campo").value("rgUf"));
+        enviar("POST", BASE, dona(), mapa("nome", unico("V"), "semLimite", true, "rgUf", "4567890"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos[0].campo").value("rgUf"));
+    }
+
+    @Test
+    void cadastroAntigoComEstadoForaDaListaContinuaSalvandoOutrosCamposMasNaoAceitaValorNovo() throws Exception {
+        JsonNode criado = criarVendedor();
+        String id = criado.get("id").asString();
+        jdbc.update("UPDATE corona.vendedores SET rg_uf = '4567890' WHERE id = ?", UUID.fromString(id));
+        JsonNode atual = ler(enviar("GET", BASE + "/" + id, dona(), null).andExpect(status().isOk()));
+        assertThat(atual.get("rgUf").asString()).isEqualTo("4567890");
+
+        JsonNode editado = ler(enviar("PUT", BASE + "/" + id, dona(), mapa("nome", criado.get("nome").asString(),
+                "semLimite", true, "naturalidade", "Assunção", "rgUf", "4567890",
+                "version", atual.get("version").asInt())).andExpect(status().isOk()));
+        assertThat(editado.get("rgUf").asString()).isEqualTo("4567890");
+        assertThat(editado.get("naturalidade").asString()).isEqualTo("Assunção");
+
+        enviar("PUT", BASE + "/" + id, dona(), mapa("nome", criado.get("nome").asString(), "semLimite", true,
+                "rgUf", "999", "version", editado.get("version").asInt()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos[0].campo").value("rgUf"));
+
+        JsonNode trocado = ler(enviar("PUT", BASE + "/" + id, dona(), mapa("nome", criado.get("nome").asString(),
+                "semLimite", true, "rgUf", "MS", "version", editado.get("version").asInt()))
+                .andExpect(status().isOk()));
+        assertThat(trocado.get("rgUf").asString()).isEqualTo("MS");
+        enviar("PUT", BASE + "/" + id, dona(), mapa("nome", criado.get("nome").asString(), "semLimite", true,
+                "rgUf", "4567890", "version", trocado.get("version").asInt()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos[0].campo").value("rgUf"));
     }
 
     // --- limite de consignação obrigatório (V026) ---

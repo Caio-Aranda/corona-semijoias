@@ -109,7 +109,7 @@ export const ES_TEXTOS_DE_VENDEDORES: NoMesmoFormato<typeof PT_TEXTOS_DE_VENDEDO
     sexo: 'Sexo',
     estrangeiro: 'Es extranjero',
     rgIe: 'RG o cédula (CI)',
-    rgUf: 'Estado',
+    rgUf: 'Estado del RG',
     cpfCnpj: 'CPF o CNPJ',
     naturalidade: 'Lugar de nacimiento',
     escolaridade: 'Escolaridad',

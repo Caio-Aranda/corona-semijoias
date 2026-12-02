@@ -90,7 +90,7 @@ public class ServicoDeVendedores extends ServicoDeCadastro<Vendedor> {
      */
     @Transactional
     public Salvo criar(Dados d, UUID cadastradoPor, String loginDoAcesso) {
-        Vendedor criado = gravarNovo(new Vendedor(conferir(d, null), cadastradoPor));
+        Vendedor criado = gravarNovo(new Vendedor(conferir(d, null, null), cadastradoPor));
         return new Salvo(criado, criarAcessoSeCouber(criado, loginDoAcesso, cadastradoPor));
     }
 
@@ -133,7 +133,7 @@ public class ServicoDeVendedores extends ServicoDeCadastro<Vendedor> {
     @Transactional
     public Salvo editar(UUID id, Integer versao, Dados d, UUID quem, String loginDoAcesso) {
         Vendedor antes = obter(id);
-        Dados conferidos = conferir(d, antes.getEscolaridade());
+        Dados conferidos = conferir(d, antes.getEscolaridade(), antes.getRgUf());
         UUID restricaoAntes = antes.getRestricaoId();
         Vendedor editado = editarComVersao(id, Validacoes.versaoDoPedido(versao), vendedor -> vendedor.alterar(conferidos));
         if (!java.util.Objects.equals(restricaoAntes, conferidos.restricaoId())) {
@@ -168,10 +168,10 @@ public class ServicoDeVendedores extends ServicoDeCadastro<Vendedor> {
 
     /**
      * Confere e limpa os campos: o que o banco também recusa, a API recusa antes com o nome do campo.
-     * {@code escolaridadeSalva} é o que o cadastro já tinha (nulo se é novo): um texto livre antigo continua sendo aceito
+     * {@code rgUfSalvo} segue a mesma regra do estado do RG (as 27 siglas ou vazio). {@code escolaridadeSalva} é o que o cadastro já tinha (nulo se é novo): um texto livre antigo continua sendo aceito
      * só nele, para não impedir a dona de salvar outros campos; qualquer outro texto fora da lista é recusado.
      */
-    private Dados conferir(Dados d, String escolaridadeSalva) {
+    private Dados conferir(Dados d, String escolaridadeSalva, String rgUfSalvo) {
         // O limite é obrigatório: um valor em reais (zero vale zero) OU "Sem limite" marcado de propósito, nunca os dois.
         BigDecimal limite = d.limiteConsignacao();
         if (d.semLimite()) {
@@ -195,10 +195,14 @@ public class ServicoDeVendedores extends ServicoDeCadastro<Vendedor> {
                 && !escolaridade.equals(Validacoes.limpar(escolaridadeSalva))) {
             throw Validacoes.recusar("escolaridade", "Escolha uma das opções da lista.");
         }
+        String rgUf = Validacoes.limpar(d.rgUf());
+        if (rgUf != null && !EstadoDoRg.ehSigla(rgUf) && !rgUf.equals(Validacoes.limpar(rgUfSalvo))) {
+            throw Validacoes.recusar("rgUf", "Escolha uma das opções da lista.");
+        }
         conferirExiste("pracas", d.pracaId(), "pracaId");
         conferirExiste("restricoes", d.restricaoId(), "restricaoId");
         return new Dados(d.nome().strip(), d.dataNascimento(), Validacoes.limpar(d.sexo()), d.estrangeiro(),
-                Validacoes.limpar(d.rgIe()), Validacoes.limpar(d.rgUf()), cpfOuCnpj(d.cpfCnpj()),
+                Validacoes.limpar(d.rgIe()), rgUf, cpfOuCnpj(d.cpfCnpj()),
                 Validacoes.limpar(d.naturalidade()), escolaridade,
                 Validacoes.limpar(d.telefone1()), Validacoes.limpar(d.telefone2()), Validacoes.limpar(d.whatsapp()),
                 Validacoes.limpar(d.email()), Validacoes.limpar(d.facebook()), Validacoes.limpar(d.outrasMidias()),

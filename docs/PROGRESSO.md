@@ -731,3 +731,11 @@ Branch `fix/hora-em-24-horas` (Closes #355). Em espanhol a hora depois do meio-d
 **Feito:** `dataEHora` e os outros três formatadores de hora dos dois apps (`cotacao-da-loja.ts`, `chamadas.tsx`, `IndicadorDeEnvio.tsx`) passam a usar `hourCycle: 'h23'` (24 horas, sem "24:05" à meia-noite), em português e em espanhol. Não havia formatador de hora em `packages/*`. Um teste por app confere 18:42 e 00:05 em `es-PY` e `pt-BR` e varre o código para que nenhum formatador de hora fique sem 24 horas.
 
 **Não feito:** capturas antes e depois das telas 01, 02 e 03 (só por testes). Apps mudados: Gestão e Vendas.
+
+## Estado do RG: largura, rótulo e servidor recusando sigla inválida (issue #357, 01/12/2026)
+
+Branch `fix/estado-do-rg` (Closes #357). Continuação da #345 (o que a #345 diz do servidor aceitar texto livre no estado do RG deixa de valer).
+
+**Feito:** a lista "Estado" ao lado do RG passou de 8 rem para 12 rem (cabe "No informado" e as siglas, RG na mesma linha em 1366 px); rótulo "Estado do RG" em português e "Estado del RG" em espanhol; o servidor (`ServicoDeVendedores` + `EstadoDoRg`) só aceita uma das 27 siglas (maiúsculas) ou vazio e recusa o resto com "Escolha uma das opções da lista." no campo `rgUf`; um cadastro antigo com valor fora da lista continua salvando os outros campos (o valor igual ao já gravado vale), como a escolaridade. Sem migração. Testes: `VendedoresDaDonaTest` (27 siglas, vazio, inválidas recusadas, cadastro antigo) e `estado-do-rg.test.ts` + `vendedores.test.tsx`.
+
+**Não feito:** captura em 1366 x 768 (a largura foi conferida só pelo CSS e por teste). Apps mudados: Gestão e servidor.

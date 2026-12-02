@@ -114,7 +114,7 @@ export const PT_TEXTOS_DE_VENDEDORES = {
     sexo: 'Sexo',
     estrangeiro: 'É estrangeiro',
     rgIe: 'RG ou inscrição estadual',
-    rgUf: 'Estado',
+    rgUf: 'Estado do RG',
     cpfCnpj: 'CPF ou CNPJ',
     naturalidade: 'Naturalidade',
     escolaridade: 'Escolaridade',
