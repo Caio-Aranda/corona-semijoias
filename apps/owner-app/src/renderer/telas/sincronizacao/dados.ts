@@ -150,6 +150,7 @@ export function dataEHora(instante: string | null): string {
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    hourCycle: 'h23',
   }).formatToParts(d);
   const v = (t: string) => partes.find((p) => p.type === t)?.value ?? '';
   return `${v('day')}/${v('month')}/${v('year')} ${SOLTOS.arquivo.as} ${v('hour')}:${v('minute')}`;

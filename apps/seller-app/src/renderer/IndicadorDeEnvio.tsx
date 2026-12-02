@@ -24,7 +24,7 @@ export function dataEHoraParaTela(iso: string): string {
     month: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false,
+    hourCycle: 'h23',
   }).formatToParts(d);
   const p = (tipo: string) => partes.find((x) => x.type === tipo)?.value ?? '';
   return TEXTOS.envio.diaEHora(`${p('day')}/${p('month')}`, `${p('hour')}:${p('minute')}`);
