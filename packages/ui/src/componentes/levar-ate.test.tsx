@@ -148,6 +148,30 @@ describe('Campo: levar até o primeiro campo com erro', () => {
     expect(screen.getByLabelText('Nome')).toHaveFocus();
   });
 
+  it('põe o campo no meio da tela, para o rótulo e a mensagem acima dele também ficarem à vista', async () => {
+    render(<Formulario />);
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    expect(rolar).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
+  });
+
+  it('erro no próprio campo em que a pessoa digita: rola só o necessário, sem pular para o meio', async () => {
+    function Tela() {
+      const [erro, setErro] = useState(false);
+      return (
+        <Campo
+          rotulo="Quantidade"
+          onChange={() => setErro(true)}
+          {...(erro ? { erro: 'Escreva um número.' } : {})}
+        />
+      );
+    }
+    render(<Tela />);
+    await userEvent.type(screen.getByLabelText('Quantidade'), 'x');
+    expect(screen.getByLabelText('Quantidade')).toHaveFocus();
+    expect(rolar).toHaveBeenCalledWith(expect.objectContaining({ block: 'nearest' }));
+    expect(rolar).not.toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
+  });
+
   it('não rola quando o campo não tem erro', () => {
     render(<Campo rotulo="Nome" />);
     expect(rolar).not.toHaveBeenCalled();
@@ -166,6 +190,107 @@ describe('Campo: levar até o primeiro campo com erro', () => {
     render(<Tela />);
     await userEvent.type(screen.getByLabelText('Outro'), 'x');
     expect(screen.getByLabelText('Outro')).toHaveFocus();
+    expect(rolar).not.toHaveBeenCalled();
+  });
+});
+
+describe('Salvar com Enter dentro de um campo', () => {
+  function Formulario({ validarAoDigitar = false }: { validarAoDigitar?: boolean }) {
+    const [nome, setNome] = useState('');
+    const [tentou, setTentou] = useState(false);
+    const [obs, setObs] = useState('');
+    // Validação na hora: observação grande pede o telefone (erro em outro campo, sem envio).
+    const telefoneComErro = validarAoDigitar && obs.length > 3;
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          setTentou(true);
+        }}
+      >
+        <Campo
+          rotulo="Nome"
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          {...(tentou && !nome ? { erro: 'Escreva o nome.' } : {})}
+        />
+        <Campo rotulo="Observação" value={obs} onChange={(e) => setObs(e.target.value)} />
+        <Campo rotulo="Telefone" {...(telefoneComErro ? { erro: 'Escreva o telefone.' } : {})} />
+        <button type="submit">Guardar</button>
+      </form>
+    );
+  }
+
+  it('o foco vai ao primeiro campo com erro, igual ao clique em Guardar', async () => {
+    render(<Formulario />);
+    await userEvent.type(screen.getByLabelText('Telefone'), '99{Enter}');
+    expect(screen.getByText('Escreva o nome.')).toBeInTheDocument();
+    expect(rolar.mock.contexts.at(-1)).toBe(screen.getByLabelText('Nome'));
+    expect(screen.getByLabelText('Nome')).toHaveFocus();
+  });
+
+  it('erro que aparece enquanto a pessoa digita (sem enviar) não tira o foco dela', async () => {
+    render(<Formulario validarAoDigitar />);
+    // Um envio antes: o que vale é o que acontece depois dele, digitando.
+    await userEvent.type(screen.getByLabelText('Nome'), 'Ana{Enter}');
+    await userEvent.type(screen.getByLabelText('Telefone'), '9');
+    rolar.mockReset();
+    await userEvent.type(screen.getByLabelText('Observação'), 'abcd');
+    expect(screen.getByText('Escreva o telefone.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Observação')).toHaveFocus();
+    expect(rolar).not.toHaveBeenCalled();
+  });
+
+  it('Enter no leitor de código não leva a um erro de outro formulário da tela', async () => {
+    function Tela() {
+      const [lidos, setLidos] = useState(0);
+      return (
+        <div>
+          <form>
+            <Campo rotulo="Nome" {...(lidos > 0 ? { erro: 'Escreva o nome.' } : {})} />
+          </form>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setLidos((n) => n + 1);
+            }}
+          >
+            <Campo rotulo="Código da peça" />
+            <button type="submit">Ler</button>
+          </form>
+        </div>
+      );
+    }
+    render(<Tela />);
+    await userEvent.type(screen.getByLabelText('Código da peça'), '123{Enter}');
+    expect(screen.getByText('Escreva o nome.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Código da peça')).toHaveFocus();
+  });
+
+  it('Enter num campo de uma janela aberta não leva a um campo atrás dela', async () => {
+    function Tela() {
+      const [tentou, setTentou] = useState(false);
+      return (
+        <div>
+          <Campo rotulo="Nome" {...(tentou ? { erro: 'Escreva o nome.' } : {})} />
+          <div role="dialog" aria-modal="true">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setTentou(true);
+              }}
+            >
+              <Campo rotulo="Motivo" />
+              <button type="submit">Confirmar</button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+    render(<Tela />);
+    await userEvent.type(screen.getByLabelText('Motivo'), 'x{Enter}');
+    expect(screen.getByText('Escreva o nome.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Motivo')).toHaveFocus();
     expect(rolar).not.toHaveBeenCalled();
   });
 });

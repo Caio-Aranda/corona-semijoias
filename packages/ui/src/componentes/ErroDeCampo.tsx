@@ -12,7 +12,8 @@ export interface ErroDeCampoProps {
 /**
  * Mensagem de erro de um campo, no mesmo tratamento do Aviso: quando aparece (ou o texto muda),
  * leva a tela até o primeiro campo com erro e dá o foco a ele. Sem campo ao lado (erro de uma
- * linha de lista), leva até a própria mensagem. Nunca tira o foco de quem está digitando.
+ * linha de lista), leva até a própria mensagem. Não tira o foco de quem está digitando, a não ser
+ * logo depois de salvar com Enter dentro de um campo do mesmo formulário.
  * Toda mensagem de erro de campo escrita à mão nas telas usa este componente.
  */
 export function ErroDeCampo({ id, className, children }: ErroDeCampoProps) {

@@ -840,3 +840,9 @@ Branch `feat/botoes-de-escolha` (Closes #377). Só o componente: nenhum texto, r
 **Testes:** `EscolhaEmBotoes.test.tsx` (clique, setas, marcado, `radiogroup`); testes de tela e e2e ajustados. lint, typecheck, format:check, vitest de ui/owner-app/seller-app, `scripts:test`, `seller:empacotar` + `barreira:varrer` e e2e inteiro (isolado) passaram. Capturas antes e depois em `docs/capturas/377/` (espanhol, 1366 x 768, só dados de teste).
 
 **Não feito:** listas de opções com bolinha em coluna (acerto, pendência, contagem e ajuste do estoque, código principal), abas e a escolha de maleta na Cobrança (são botões de ação) continuam como eram. O e2e usa nome de projeto Docker e portas fixos: duas rodadas ao mesmo tempo no computador se atrapalham. Apps mudados: Gestão e Vendas.
+
+## Salvar com Enter leva o foco ao primeiro erro e capturas pendentes (issue #379, 02/12/2026)
+
+Branch `fix/enter-leva-ao-erro` (Closes #379). Decisão do Caio (02/12): ao salvar com Enter dentro de um campo, o foco também vai para o primeiro campo com erro, igual ao clique em "Guardar".
+
+**Feito:** `levar-ate.ts` (`packages/ui`) passa a mover o foco ao primeiro campo com erro quando o erro vem de um envio do formulário, mesmo com a pessoa num campo de texto; a validação enquanto se digita continua sem roubar o foco. Ao levar até o campo, a tela deixa visíveis o rótulo e a mensagem acima dele (o campo vai para o meio da tela se não estava à vista). Testes do utilitário e de Enter em Maleta nova e Produto novo. Capturas depois, em espanhol a 1366 x 768 no ambiente isolado, em `docs/revisoes/capturas-3/`: `01`–`03` (hora em 24 horas), `04`–`07`, `06b` e `07b` (espanhol sem português e Vendas em "usted"), `12`–`14` e `14b` (erro levando ao campo, inclusive com Enter). Apps mudados: Gestão e Vendas (pelo `packages/ui`).

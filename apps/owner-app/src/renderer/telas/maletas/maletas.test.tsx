@@ -254,6 +254,27 @@ describe('Nova maleta', () => {
     expect(representante).toHaveFocus();
   });
 
+  it('com o teclado (escolhe a semana na lista, vai ao botão e aperta Enter), rola e o foco vai ao Representante', async () => {
+    const rolar = vi.fn();
+    Element.prototype.scrollIntoView = rolar;
+    const m = montar();
+    const u = await abrirMontagem(m);
+    await screen.findByRole('option', { name: 'Semana 12' });
+    await u.selectOptions(screen.getByLabelText('Semana'), 'Semana 12');
+    expect(screen.getByLabelText('Semana')).toHaveFocus();
+    // As listas não salvam com Enter (no Chromium, Enter numa lista não envia): vai ao botão.
+    await u.tab();
+    await u.tab();
+    await u.tab();
+    expect(screen.getByRole('button', { name: 'Começar a montar' })).toHaveFocus();
+    await u.keyboard('{Enter}');
+    await screen.findByText('Escolha o representante.');
+    const representante = screen.getByLabelText('Representante');
+    expect(rolar.mock.contexts.at(-1)).toBe(representante);
+    expect(representante).toHaveFocus();
+    expect(chamadasDe(m, 'maletas.criar')).toHaveLength(0);
+  });
+
   it('representante com restrição: mostra a mensagem do servidor e não segue', async () => {
     const m = montar({
       'maletas.criar': () => ({
