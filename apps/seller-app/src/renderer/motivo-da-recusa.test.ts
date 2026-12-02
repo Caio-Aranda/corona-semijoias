@@ -4,7 +4,7 @@ import { chamar } from './chamadas';
 import { definirIdioma } from './idioma';
 
 const GERAL_PT = 'Alguns dados não estão corretos. Revise o que preencheu e tente de novo.';
-const GERAL_ES = 'Algunos datos no están correctos. Revisá lo que completaste e intentá de nuevo.';
+const GERAL_ES = 'Algunos datos no están correctos. Revise lo que completó e intente de nuevo.';
 
 function ponteQueRecusa(campos?: { campo: string; mensagem: string }[]) {
   return {

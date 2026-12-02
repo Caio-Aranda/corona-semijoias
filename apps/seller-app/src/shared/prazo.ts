@@ -40,15 +40,15 @@ export interface TextoDeAviso {
 const TEXTOS_DO_PRAZO_ES = {
   hoje: 'Hoy esta computadora necesita internet.',
   faltam: (d: number) => `Faltan ${d} días para que esta computadora necesite internet.`,
-  avisoTitulo: 'Conectá esta computadora a internet pronto.',
+  avisoTitulo: 'Conecte esta computadora a internet pronto.',
   avisoTexto: (prazo: string) =>
-    `${prazo} Tus ventas están guardadas y se enviarán apenas te conectes.`,
+    `${prazo} Sus ventas están guardadas y se enviarán apenas se conecte.`,
   relogioTitulo: 'La fecha de esta computadora parece estar mal.',
   relogioTexto:
-    'Revisá la fecha y la hora de la computadora y conectate a internet para seguir vendiendo. Tus ventas están guardadas y se enviarán apenas te conectes.',
+    'Revise la fecha y la hora de la computadora y conéctese a internet para seguir vendiendo. Sus ventas están guardadas y se enviarán apenas se conecte.',
   esgotadoTitulo: 'Esta computadora estuvo muchos días sin internet.',
   esgotadoTexto:
-    'Tus ventas están guardadas y se enviarán apenas te conectes. Para hacer ventas nuevas, conectate a internet.',
+    'Sus ventas están guardadas y se enviarán apenas se conecte. Para hacer ventas nuevas, conéctese a internet.',
 };
 
 /**
