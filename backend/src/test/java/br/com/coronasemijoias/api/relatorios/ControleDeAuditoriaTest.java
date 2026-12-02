@@ -35,6 +35,12 @@ class ControleDeAuditoriaTest extends ApoioDoControle {
     final UUID usuarioCriado = UUID.randomUUID();
     final UUID devolucao = UUID.randomUUID();
     final UUID autorizacao = UUID.randomUUID();
+    final UUID acertoDaNota = UUID.randomUUID();
+    UUID cadastroDoVendedor;
+    final UUID idDaNota = UUID.randomUUID();
+    final UUID idDoComputador = UUID.randomUUID();
+    UsuarioDeTeste carla;
+    final UUID clienteDaNota = UUID.randomUUID();
 
     @BeforeAll
     void massa() {
@@ -46,6 +52,24 @@ class ControleDeAuditoriaTest extends ApoioDoControle {
         segredos.put("senhaTemporaria", "segredo-123");
         segredos.put("token", "tok-secreto");
         segredos.put("ativo", true);
+        carla = usuarios.criarVendedor();
+        jdbc.update("INSERT INTO corona.clientes (id, nome) VALUES (?, ?)", clienteDaNota, "Maria da Silva");
+        cadastroDoVendedor = usuarios.criarCadastroDeVendedor();
+        Map<String, Object> acerto = new LinkedHashMap<>();
+        acerto.put("nota_id", idDaNota.toString());
+        acerto.put("vendedor_id", cadastroDoVendedor.toString());
+        acerto.put("dispositivo_id", idDoComputador.toString());
+        // Cada tipo de id passa pela consulta do nome; sem registro com esse id, o campo some (as consultas não podem dar erro).
+        for (String chave : new String[] {"remessa_id", "produto_id", "fornecedor_id", "categoria_id", "semana_id", "vendedor_destino_id"}) {
+            acerto.put(chave, UUID.randomUUID().toString());
+        }
+        acerto.put("cliente_id", clienteDaNota.toString());
+        acerto.put("bruto", "720.00");
+        acerto.put("formato", 2);
+        acerto.put("status", "RASCUNHO");
+        acerto.put("total_pecas", 3);
+        transacao.executeWithoutResult(s -> auditoria.registrar(Ator.usuario(carla.id()), "ACERTO_NOTA_REGISTRADO", "acertos_nota",
+                acertoDaNota, null, acerto));
         transacao.executeWithoutResult(s -> auditoria.registrar(Ator.usuario(ana.id()), "PRECO_VENDA_ALTERADO", "produtos",
                 produto, Map.of("preco_venda", "10.00"), Map.of("preco_venda", "12.50")));
         // O teste de ordem precisa de instantes diferentes: no mesmo milissegundo, a ordem do id (UUID v7) é sorteada.
@@ -101,7 +125,7 @@ class ControleDeAuditoriaTest extends ApoioDoControle {
         JsonNode linha = r.get("itens").get(0);
         assertThat(linha.get("quem").asString()).isEqualTo("Pelo servidor");
         assertThat(linha.get("usuarioId").isNull()).isTrue();
-        assertThat(linha.get("antes").asString()).isEqualTo("Situação: PEDIDA");
+        assertThat(linha.get("antes").asString()).isEqualTo("Situação: Pedida");
         assertThat(total(r, "pelo-servidor").get("quantidade").asInt()).isEqualTo(1);
     }
 
@@ -123,7 +147,7 @@ class ControleDeAuditoriaTest extends ApoioDoControle {
         assertThat(r.get("recorte").asString()).isEqualTo("por-pessoas");
         assertThat(r.get("itens")).hasSize(1);
         assertThat(r.get("itens").get(0).get("depois").asString())
-                .contains("Valor reembolsado: 5.00").contains("Dentro da garantia: Sim").contains("Forma do reembolso: DINHEIRO");
+                .contains("Valor reembolsado: 5.00").contains("Dentro da garantia: Sim").contains("Forma do reembolso: Dinheiro");
         chamar("/auditoria?recorte=nao-existe").andExpect(status().isBadRequest());
         chamar("/auditoria?usuarioId=nao-e-uuid").andExpect(status().isBadRequest());
     }
@@ -145,5 +169,23 @@ class ControleDeAuditoriaTest extends ApoioDoControle {
             }
         }
         throw new AssertionError("Sem a linha " + acao);
+    }
+
+    /** Revisão 3, achados 1.7 e 1.8: ação nova em palavras da loja, id trocado pelo nome e nada de UUID, hash ou formato cru. */
+    @Test
+    void acaoNovaEmPalavrasDaLojaEIdTrocadoPeloNome() throws Exception {
+        JsonNode r = ler("/auditoria?registroId=" + acertoDaNota);
+        assertThat(r.get("total").asInt()).isEqualTo(1);
+        JsonNode linha = r.get("itens").get(0);
+        assertThat(linha.get("oQueFoi").asString()).isEqualTo("Acerto da nota registrado");
+        assertThat(linha.get("area").asString()).isEqualTo("Acerto da nota");
+        String depois = linha.get("depois").asString();
+        assertThat(depois).contains("Vendedor: Vendedor de Teste " + cadastroDoVendedor).contains("Cliente: Maria da Silva").contains("Bruto: 720.00")
+                .contains("Situação: Rascunho").contains("Total de peças: 3");
+        // O id da nota não existe no banco do teste (some) e o computador e o formato são técnicos (somem): nenhum UUID na tela.
+        assertThat(depois).doesNotContain("Nota").doesNotContain("Formato").doesNotContain("Dispositivo")
+                .doesNotContain(idDaNota.toString()).doesNotContain(idDoComputador.toString());
+        assertThat(depois).doesNotContain("id:").doesNotContain("pecas").doesNotContain("RASCUNHO");
+        assertThat(json.writeValueAsString(r)).doesNotContain("Acerto nota registrado").doesNotContain("Total pecas");
     }
 }

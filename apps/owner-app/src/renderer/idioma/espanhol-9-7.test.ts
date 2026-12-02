@@ -262,7 +262,7 @@ describe('Acesso ao Corona Vendas em espanhol (issue #323)', () => {
       'Para crear el acceso al Corona Vendas, complete el teléfono y la cédula.',
     );
     expect(TEXTOS.usuarios.senha.mensagem('Olga', 'olga.rios', 'Abc123')).toContain(
-      'La primera vez el programa te pide crear tu contraseña.',
+      'La primera vez el programa le pide crear su contraseña.',
     );
     expect(TEXTOS.usuarios.trocarLogin.botao).toBe('Cambiar el usuario');
     expect(PORTUGUES.test(TEXTOS.usuarios.trocarLogin.feito('lucy'))).toBe(false);

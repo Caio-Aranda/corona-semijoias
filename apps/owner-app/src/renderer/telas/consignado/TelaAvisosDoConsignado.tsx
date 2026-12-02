@@ -1,4 +1,5 @@
-import { Botao, CaixaDeMarcar, EstadoDaLista, Tabela } from '@corona/ui';
+import { Botao, CaixaDeMarcar, Tabela } from '@corona/ui';
+import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';

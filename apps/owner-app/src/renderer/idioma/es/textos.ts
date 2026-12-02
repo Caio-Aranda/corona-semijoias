@@ -395,7 +395,7 @@ export const ES_TEXTOS: NoMesmoFormato<typeof PT_TEXTOS> = {
       copiarMensagem: 'Copiar mensaje para WhatsApp',
       mensagemCopiada: 'Mensaje copiado. Péguelo en la conversación de WhatsApp.',
       mensagem: (nome: string, login: string, senha: string) =>
-        `¡Hola, ${nome}! Ya está listo tu acceso al Corona Vendas.\nUsuario: ${login}\nContraseña temporal: ${senha}\nLa primera vez el programa te pide crear tu contraseña.`,
+        `¡Hola, ${nome}! Ya está listo su acceso al Corona Vendas.\nUsuario: ${login}\nContraseña temporal: ${senha}\nLa primera vez el programa le pide crear su contraseña.`,
     },
     trocarLogin: {
       botao: 'Cambiar el usuario',

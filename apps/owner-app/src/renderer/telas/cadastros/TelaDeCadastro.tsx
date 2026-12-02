@@ -1,12 +1,5 @@
-import {
-  Aviso,
-  Botao,
-  Campo,
-  EstadoDaLista,
-  JanelaDeConfirmacao,
-  Paginacao,
-  Tabela,
-} from '@corona/ui';
+import { Aviso, Botao, Campo, JanelaDeConfirmacao, Paginacao, Tabela } from '@corona/ui';
+import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useEffect, useState } from 'react';
 import { TEM_ATIVO, type NomeDoCadastro } from '../../../shared/cadastros';
 import type { PonteDoCorona } from '../../../shared/ponte';

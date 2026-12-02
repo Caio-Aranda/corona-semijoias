@@ -330,7 +330,7 @@ class PainelSemanalTest extends MassaDoPainel {
     void semanaOuSituacaoDesconhecidaDa400EmPortuguesSimples() throws Exception {
         var semanaErrada = ler(ROTA + "?semana=" + UUID.randomUUID(), dona()).andExpect(status().isBadRequest());
         assertThat(semanaErrada.andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
-                .contains("Escolha a semana.");
+                .contains("Cadastre a semana em Cadastros");
         var situacaoErrada = ler(ROTA + "?semana=" + semana + "&situacao=QUALQUER", dona()).andExpect(status().isBadRequest());
         assertThat(situacaoErrada.andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
                 .contains("Escolha em aberto, em acerto ou acertado.");
@@ -353,7 +353,7 @@ class PainelSemanalTest extends MassaDoPainel {
                     () -> consultas.painel(new ConsultasDoPainelSemanal.Filtros(null, null, null, null)))
                     .isInstanceOf(br.com.coronasemijoias.api.comum.erros.ErroDaApi.class)
                     .satisfies(e -> assertThat(json.writeValueAsString(((br.com.coronasemijoias.api.comum.erros.ErroDaApi) e)
-                            .getBody())).contains("Escolha a semana."));
+                            .getBody())).contains("Cadastre a semana em Cadastros"));
         } finally {
             relogio.reiniciar();
         }

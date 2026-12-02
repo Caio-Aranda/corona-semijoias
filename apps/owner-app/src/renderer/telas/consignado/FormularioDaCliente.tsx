@@ -1,4 +1,5 @@
-import { Aviso, Botao, Campo, EstadoDaLista } from '@corona/ui';
+import { Aviso, Botao, Campo } from '@corona/ui';
+import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type {
   CampoDaCliente,
