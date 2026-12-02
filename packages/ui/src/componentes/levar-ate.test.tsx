@@ -148,6 +148,30 @@ describe('Campo: levar até o primeiro campo com erro', () => {
     expect(screen.getByLabelText('Nome')).toHaveFocus();
   });
 
+  it('põe o campo no meio da tela, para o rótulo e a mensagem acima dele também ficarem à vista', async () => {
+    render(<Formulario />);
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    expect(rolar).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
+  });
+
+  it('erro no próprio campo em que a pessoa digita: rola só o necessário, sem pular para o meio', async () => {
+    function Tela() {
+      const [erro, setErro] = useState(false);
+      return (
+        <Campo
+          rotulo="Quantidade"
+          onChange={() => setErro(true)}
+          {...(erro ? { erro: 'Escreva um número.' } : {})}
+        />
+      );
+    }
+    render(<Tela />);
+    await userEvent.type(screen.getByLabelText('Quantidade'), 'x');
+    expect(screen.getByLabelText('Quantidade')).toHaveFocus();
+    expect(rolar).toHaveBeenCalledWith(expect.objectContaining({ block: 'nearest' }));
+    expect(rolar).not.toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
+  });
+
   it('não rola quando o campo não tem erro', () => {
     render(<Campo rotulo="Nome" />);
     expect(rolar).not.toHaveBeenCalled();

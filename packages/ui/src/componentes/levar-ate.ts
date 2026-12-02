@@ -33,10 +33,23 @@ function atrasDeUmaJanela(elemento: HTMLElement): boolean {
   return janela !== null && !janela.contains(elemento);
 }
 
-function rolarAte(elemento: HTMLElement): void {
+function rolarAte(elemento: HTMLElement, bloco: ScrollLogicalPosition = 'nearest'): void {
   const reduzir = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   // O jsdom (testes) não implementa scrollIntoView.
-  elemento.scrollIntoView?.({ behavior: reduzir ? 'auto' : 'smooth', block: 'nearest' });
+  elemento.scrollIntoView?.({ behavior: reduzir ? 'auto' : 'smooth', block: bloco });
+}
+
+/** Espaço acima do campo para o rótulo e a mensagem de erro, que costumam vir antes dele. */
+const ESPACO_DO_ROTULO_PX = 120;
+
+/**
+ * Campo: se ele (com o rótulo e a mensagem acima) já está à vista, não mexe na tela; senão, põe o
+ * campo no meio da tela. Rolar só até a borda deixaria o rótulo e a mensagem escondidos no alto.
+ */
+function rolarAteOCampo(campo: HTMLElement): void {
+  const r = campo.getBoundingClientRect();
+  const aVista = r.height > 0 && r.top >= ESPACO_DO_ROTULO_PX && r.bottom <= window.innerHeight;
+  if (!aVista) rolarAte(campo, 'center');
 }
 
 /** Rola até o aviso e dá o foco a ele (leitor de tela), a não ser que a pessoa esteja digitando. */
@@ -95,7 +108,9 @@ export function levarAteOCampo(campo: HTMLElement): void {
   const agora = Date.now();
   if (ultimoCampo?.campo === campo && agora - ultimoCampo.quando < 300) return;
   ultimoCampo = { campo, quando: agora };
-  rolarAte(campo);
+  // Quem já está no próprio campo só precisa vê-lo: nada de pular a tela para o meio.
+  if (ativo === campo) rolarAte(campo);
+  else rolarAteOCampo(campo);
   campo.focus({ preventScroll: true });
 }
 
