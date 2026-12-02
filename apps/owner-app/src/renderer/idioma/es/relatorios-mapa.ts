@@ -660,6 +660,9 @@ export const RELATORIOS_EM_ESPANHOL: Record<string, string> = {
   Vendas: 'Ventas',
   'Vendas canceladas': 'Ventas canceladas',
   'Vendas canceladas (fora do total)': 'Ventas canceladas (fuera del total)',
+  'Acertos de nota desfeitos (já descontados no mês em que foram desfeitos)':
+    'Acertos de nota anulados (ya descontados en el mes en que se anularon)',
+  'Fora da curva (acerto desfeito)': 'Fuera de la curva (acerto anulado)',
   'Vendas feitas': 'Ventas hechas',
   'Vendas por categoria': 'Ventas por categoría',
   'Vendas por cliente': 'Ventas por cliente',

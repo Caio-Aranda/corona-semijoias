@@ -1989,6 +1989,7 @@ export type LinhaDeVenda = {
     documento?: string;
     estornadaEm?: string;
     estornadaPor?: string;
+    estorno?: boolean;
     liquido?: string;
     liquidoEmDolar?: string;
     liquidoEmGuarani?: string;

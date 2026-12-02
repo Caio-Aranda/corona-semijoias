@@ -20,8 +20,15 @@ import java.util.UUID;
  *
  * <p>Desde o ADR-0017 a consulta tem duas origens ({@code origem}): {@code VENDA} (as vendas do Corona Vendas) e {@code NOTA}
  * (o consignado ao cliente: uma linha por item do acerto da nota com peças vendidas, VD = DX - DV, pelo preço da maleta, no
- * dia do acerto; o DV é peça que não foi vendida, não devolução; o acerto estornado fica como {@code ESTORNADA}). A coluna
- * {@code documento} é o número da nota (semana-sequência) e só vem preenchida na origem {@code NOTA}.
+ * dia do acerto; o DV é peça que não foi vendida, não devolução). A coluna {@code documento} é o número da nota
+ * (semana-sequência) e só vem preenchida na origem {@code NOTA}.
+ *
+ * <p>Acerto da nota desfeito (issue #378; adendo de 02/12/2026 do ADR-0017): a linha do acerto continua {@code CONCLUIDA} no
+ * dia do acerto, mesmo estornado, e o estorno ganha, por item, uma linha {@code CONCLUIDA} com {@code estorno = true}, no dia
+ * de Brasília do estorno, com peças, vendido e líquido de sinal trocado, a MESMA cotação do acerto e o custo do dia do acerto
+ * ({@code dia_do_custo}): o par soma zero em Real, Dólar, Guarani e custo, e o mês do acerto não muda. Só a origem
+ * {@code NOTA} faz isso; a venda do Corona Vendas estornada continua {@code ESTORNADA}, fora dos totais. {@code dia_do_custo}
+ * é o dia em que o custo da peça é lido (nas outras linhas, o próprio {@code dia}).
  */
 public final class VendidoLiquido {
 
@@ -41,7 +48,8 @@ public final class VendidoLiquido {
                    iv.quantidade - coalesce(dv.pecas, 0) AS pecas,
                    CASE WHEN ct.origem = 'DONA' THEN to_char(ct.vigente_desde AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI')
                         ELSE ct.data_cotacao::text END AS data_cotacao, ct.usd_venda, ct.pyg_venda,
-                   'VENDA' AS origem, NULL::text AS documento
+                   'VENDA' AS origem, NULL::text AS documento, false AS estorno,
+                   (v.vendida_em AT TIME ZONE 'America/Sao_Paulo')::date AS dia_do_custo
               FROM corona.itens_venda iv
               JOIN corona.vendas v ON v.id = iv.venda_id AND v.deleted_at IS NULL
               JOIN corona.vendedores vd ON vd.id = v.vendedor_id
@@ -61,7 +69,7 @@ public final class VendidoLiquido {
                    ca.nome AS categoria, p.foto_principal_hash,
                    (SELECT cd.codigo FROM corona.produto_codigos cd WHERE cd.produto_id = p.id AND cd.deleted_at IS NULL
                      ORDER BY cd.principal DESC, cd.created_at LIMIT 1) AS codigo,
-                   CASE WHEN a.estornado_em IS NULL THEN 'CONCLUIDA' ELSE 'ESTORNADA' END AS status,
+                   'CONCLUIDA' AS status,
                    a.acertado_em AS vendida_em, (a.acertado_em AT TIME ZONE 'America/Sao_Paulo')::date AS dia,
                    a.estornado_em AS estornada_em, NULL::text AS estornada_por, a.motivo_estorno,
                    ia.qtd_dx - ia.qtd_dv AS qtd_vendida,
@@ -71,9 +79,39 @@ public final class VendidoLiquido {
                    ia.qtd_dx - ia.qtd_dv AS pecas,
                    CASE WHEN ct.origem = 'DONA' THEN to_char(ct.vigente_desde AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI')
                         ELSE ct.data_cotacao::text END AS data_cotacao, ct.usd_venda, ct.pyg_venda,
-                   'NOTA' AS origem, lpad(s.numero::text, 7, '0') || '-' || lpad(n.sequencia::text, 2, '0') AS documento
+                   'NOTA' AS origem, lpad(s.numero::text, 7, '0') || '-' || lpad(n.sequencia::text, 2, '0') AS documento,
+                   false AS estorno, (a.acertado_em AT TIME ZONE 'America/Sao_Paulo')::date AS dia_do_custo
               FROM corona.itens_acerto_nota ia
               JOIN corona.acertos_nota a ON a.id = ia.acerto_id AND a.deleted_at IS NULL
+              JOIN corona.notas_consignado n ON n.id = a.nota_id
+              JOIN corona.semanas_vendedor s ON s.id = n.semana_id
+              JOIN corona.vendedores vd ON vd.id = a.vendedor_id
+              LEFT JOIN corona.pracas pc ON pc.id = vd.praca_id
+              JOIN corona.clientes cl ON cl.id = n.cliente_id
+              JOIN corona.produtos p ON p.id = ia.produto_id
+              JOIN corona.categorias ca ON ca.id = p.categoria_id
+              LEFT JOIN corona.cotacoes ct ON ct.id = a.cotacao_id
+             WHERE ia.qtd_dx > ia.qtd_dv
+            UNION ALL
+            SELECT md5(ia.id::text || 'estorno')::uuid AS item_id, a.id AS venda_id, a.vendedor_id, vd.nome AS vendedor, vd.praca_id,
+                   pc.nome AS praca, n.cliente_id, cl.nome AS cliente, ia.produto_id, p.nome AS produto, p.referencia, p.categoria_id,
+                   ca.nome AS categoria, p.foto_principal_hash,
+                   (SELECT cd.codigo FROM corona.produto_codigos cd WHERE cd.produto_id = p.id AND cd.deleted_at IS NULL
+                     ORDER BY cd.principal DESC, cd.created_at LIMIT 1) AS codigo,
+                   'CONCLUIDA' AS status,
+                   a.estornado_em AS vendida_em, (a.estornado_em AT TIME ZONE 'America/Sao_Paulo')::date AS dia,
+                   a.estornado_em AS estornada_em, NULL::text AS estornada_por, a.motivo_estorno,
+                   -(ia.qtd_dx - ia.qtd_dv) AS qtd_vendida,
+                   -((ia.qtd_dx - ia.qtd_dv) * ia.preco_unitario) AS bruto, 0::numeric AS desconto,
+                   0 AS qtd_devolvida, 0::numeric AS devolvido,
+                   -((ia.qtd_dx - ia.qtd_dv) * ia.preco_unitario) AS liquido,
+                   -(ia.qtd_dx - ia.qtd_dv) AS pecas,
+                   CASE WHEN ct.origem = 'DONA' THEN to_char(ct.vigente_desde AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI')
+                        ELSE ct.data_cotacao::text END AS data_cotacao, ct.usd_venda, ct.pyg_venda,
+                   'NOTA' AS origem, lpad(s.numero::text, 7, '0') || '-' || lpad(n.sequencia::text, 2, '0') AS documento,
+                   true AS estorno, (a.acertado_em AT TIME ZONE 'America/Sao_Paulo')::date AS dia_do_custo
+              FROM corona.itens_acerto_nota ia
+              JOIN corona.acertos_nota a ON a.id = ia.acerto_id AND a.deleted_at IS NULL AND a.estornado_em IS NOT NULL
               JOIN corona.notas_consignado n ON n.id = a.nota_id
               JOIN corona.semanas_vendedor s ON s.id = n.semana_id
               JOIN corona.vendedores vd ON vd.id = a.vendedor_id

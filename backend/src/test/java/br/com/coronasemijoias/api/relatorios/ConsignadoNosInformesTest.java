@@ -418,7 +418,7 @@ class ConsignadoNosInformesTest extends ApoioDoConsignado {
     // --- os estornos ---
 
     @Test
-    void acertoRefeitoComDuasPecasDevolvidasSaiDoPeriodoOriginalEEntraSoOConferido() throws Exception {
+    void acertoRefeitoNoMesmoMesSomaSoOConferido() throws Exception {
         Caso c = montar("2294-07");
         UUID primeiro = acertarEm(c, "2294-07-10", c.nota(), List.of(), 2, "720.00");
         JsonNode antes = resultado(c.periodo());
@@ -434,14 +434,17 @@ class ConsignadoNosInformesTest extends ApoioDoConsignado {
         reais(linha(dre, "DEVOLUCOES"), "0.00");
         reais(linha(dre, "LUCRO_BRUTO"), "660.00");
 
-        // O acerto estornado aparece em "Vendas canceladas", fora do total.
+        // A linha do estorno aparece em Vendas canceladas, no dia do estorno (issue #378).
         String filtro = c.periodo() + "&vendedorId=" + c.v().vendedorId();
         JsonNode canceladas = pegar(VENDAS + "/canceladas", filtro);
         assertThat(canceladas.get("itens")).hasSize(1);
         assertThat(canceladas.get("itens").get(0).get("vendaId").asString()).isEqualTo(primeiro.toString());
         assertThat(canceladas.get("itens").get(0).get("motivoDoEstorno").asString()).isEqualTo("Contei errado");
+        assertThat(dec(canceladas.get("itens").get(0).get("vendido"))).isEqualByComparingTo("-1200.00");
+        assertThat(canceladas.get("itens").get(0).get("estorno").asBoolean()).isTrue();
+        // Vendas feitas: o acerto (+1.200,00), o estorno (-1.200,00) e o acerto refeito (+900,00), no mesmo mês.
         JsonNode feitas = pegar(VENDAS + "/vendas", filtro);
-        assertThat(feitas.get("itens")).hasSize(1);
+        assertThat(feitas.get("itens")).hasSize(3);
         assertThat(valorDoTotal(feitas, "liquido")).isEqualByComparingTo("900.00");
 
         // O recibo do acerto estornado ganhou a linha oposta no dia do estorno; o do acerto novo, uma só.
