@@ -42,7 +42,7 @@ import org.springframework.context.annotation.Primary;
 class ConferenciaDiariaTest extends MassaDoEstoqueCompleto {
 
     private static final List<String> TREZE = List.of("ESTOQUE", "DEVOLUCAO_E_TROCA", "C1", "C2", "C3", "C4", "C5", "C7", "C8", "C9",
-            "C10", "C11", "C12");
+            "C10", "C11", "C12", "C13");
     private static final List<String> TABELAS = List.of("vendas", "pagamentos_cliente", "devolucoes", "contas_receber", "baixas_receber",
             "acertos", "acerto_eventos", "comissoes", "pendencias_acerto", "recebimentos_vendedor", "lancamentos_caixa", "contas_pagar",
             "baixas_pagar", "compras", "itens_compra", "itens_venda", "itens_devolucao", "itens_acerto", "inventarios", "itens_inventario",
@@ -197,7 +197,7 @@ class ConferenciaDiariaTest extends MassaDoEstoqueCompleto {
         extra = List::of;
         UUID id = UUID.randomUUID();
         servico.rodar(id, Origem.AUTOMATICA, null);
-        assertThat(texto(rodada(id).get("chaves_conferidas"))).hasSize(14).endsWith("TESTE");
+        assertThat(texto(rodada(id).get("chaves_conferidas"))).hasSize(15).endsWith("TESTE");
     }
 
     @Test

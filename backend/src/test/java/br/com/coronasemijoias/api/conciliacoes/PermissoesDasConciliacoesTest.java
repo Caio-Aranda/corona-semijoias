@@ -17,7 +17,7 @@ class PermissoesDasConciliacoesTest extends ApoioDasConciliacoes {
     @Test
     void aDonaLeAsNoveEUmaSo() throws Exception {
         JsonNode todas = corpoDe(ler(ROTA, dona()).andExpect(status().isOk()));
-        assertThat(todas.get("conferencias").size()).isEqualTo(11);
+        assertThat(todas.get("conferencias").size()).isEqualTo(12);
         assertThat(todas.has("tudoCerto")).isTrue();
         assertThat(todas.has("geradaEm")).isTrue();
         JsonNode uma = corpoDe(ler(ROTA + "?chave=C4", dona()).andExpect(status().isOk()));
@@ -43,7 +43,7 @@ class PermissoesDasConciliacoesTest extends ApoioDasConciliacoes {
 
     @Test
     void chaveVagaOuInventadaDa400EmPortugues() throws Exception {
-        for (String chave : new String[] {"C6", "C13", "XYZ"}) {
+        for (String chave : new String[] {"C6", "C14", "XYZ"}) {
             ler(ROTA + "?chave=" + chave, dona()).andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.campos[0].campo").value("chave"))
                     .andExpect(jsonPath("$.campos[0].mensagem").value(org.hamcrest.Matchers.containsString("conferência")));

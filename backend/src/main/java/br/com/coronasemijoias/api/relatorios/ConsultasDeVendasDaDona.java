@@ -54,7 +54,7 @@ public class ConsultasDeVendasDaDona {
             String cliente, String situacao, boolean cancelada, long pecas, BigDecimal vendido, BigDecimal vendidoEmDolar,
             BigDecimal vendidoEmGuarani, BigDecimal devolvido, BigDecimal devolvidoEmDolar, BigDecimal devolvidoEmGuarani,
             BigDecimal liquido, BigDecimal liquidoEmDolar, BigDecimal liquidoEmGuarani, String dataDaCotacao,
-            Instant estornadaEm, String estornadaPor, String motivoDoEstorno) {
+            Instant estornadaEm, String estornadaPor, String motivoDoEstorno, String origem, String documento) {
     }
 
     /** Como agrupar as linhas do vendido líquido. */
@@ -203,7 +203,7 @@ public class ConsultasDeVendasDaDona {
             }
             default -> throw Validacoes.recusar("situacao", "Escolha feitas, canceladas ou todas.");
         }
-        String agrupado = "SELECT l.venda_id, l.vendida_em, l.vendedor_id, l.vendedor, l.praca, l.cliente_id, l.cliente, l.status, "
+        String agrupado = "SELECT l.venda_id, l.vendida_em, l.vendedor_id, l.vendedor, l.praca, l.cliente_id, l.cliente, l.status, l.origem, l.documento, "
                 + "max(l.data_cotacao) AS data_cotacao, max(l.estornada_em) AS estornada_em, max(l.estornada_por) AS estornada_por, "
                 + "max(l.motivo_estorno) AS motivo_estorno, sum(l.pecas) AS pecas, sum(l.bruto) AS vendido" + MOEDAS_DO_VENDIDO
                 + ", sum(l.devolvido) AS devolvido" + MOEDAS_DO_DEVOLVIDO
@@ -212,7 +212,7 @@ public class ConsultasDeVendasDaDona {
                 + ", CASE WHEN l.status = 'CONCLUIDA' THEN " + somaEmGuarani("l.liquido") + " ELSE 0 END AS liquido_guarani"
                 + " FROM (" + VendidoLiquido.FONTE + ") l"
                 + (filtros.condicoes.isEmpty() ? "" : " WHERE " + String.join(" AND ", filtros.condicoes))
-                + " GROUP BY l.venda_id, l.vendida_em, l.vendedor_id, l.vendedor, l.praca, l.cliente_id, l.cliente, l.status";
+                + " GROUP BY l.venda_id, l.vendida_em, l.vendedor_id, l.vendedor, l.praca, l.cliente_id, l.cliente, l.status, l.origem, l.documento";
         String feita = "x.status = 'CONCLUIDA'";
         List<DefinicaoDeTotal> totais = List.of(
                 emTresMoedas("liquido", "Vendido líquido", feita, "x.pecas", "x.liquido", "x.liquido_dolar", "x.liquido_guarani"),
@@ -231,7 +231,7 @@ public class ConsultasDeVendasDaDona {
                 MotorDeRelatorio.reais(rs, "devolvido"), rs.getBigDecimal("devolvido_dolar"), rs.getBigDecimal("devolvido_guarani"),
                 MotorDeRelatorio.reais(rs, "liquido"), rs.getBigDecimal("liquido_dolar"), rs.getBigDecimal("liquido_guarani"),
                 rs.getString("data_cotacao"), instante(rs, "estornada_em"), rs.getString("estornada_por"),
-                rs.getString("motivo_estorno")));
+                rs.getString("motivo_estorno"), rs.getString("origem"), rs.getString("documento")));
     }
 
     static Instant instante(ResultSet rs, String coluna) throws SQLException {

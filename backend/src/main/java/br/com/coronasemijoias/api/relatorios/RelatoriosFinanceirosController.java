@@ -96,18 +96,19 @@ public class RelatoriosFinanceirosController {
     @Operation(operationId = "relatorioDeContasAReceber", summary = "Contas a receber",
             description = "Uma parcela por linha, do cliente (deve ao vendedor) e do vendedor (deve à loja): valor, recebido, "
                     + "cancelado e o que falta. situacao: ABERTA, PARCIAL, PAGA, CANCELADA ou VENCIDA (calculada pela data de "
-                    + "hoje em Brasília). Filtros: vendedorId, clienteId, devedor (CLIENTE ou VENDEDOR), situacao, busca, "
+                    + "hoje em Brasília). Desde o ADR-0017 a lista tem três origens (campo origem): CONTA (as de sempre), NOTA_CONSIGNADO (o débito de cada acerto da nota ativo) e FALTA_DA_MALETA (a falta cobrada do representante no Fechamento da maleta); as duas últimas nunca ficam VENCIDAS e ficam fora da inadimplência. Filtros: vendedorId, clienteId, devedor (CLIENTE ou VENDEDOR), origem, situacao, busca, "
                     + "de e ate (do vencimento)." + PADRAO)
     @GetMapping("/contas-a-receber")
     public RelatorioDeCadastro<LinhaDeConta> contasAReceber(@RequestParam(required = false) String busca,
             @RequestParam(required = false) String vendedorId, @RequestParam(required = false) String clienteId,
             @RequestParam(required = false) String devedor, @RequestParam(required = false) String situacao,
+            @RequestParam(required = false) String origem,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate,
             @RequestParam(required = false) String recorte, @RequestParam(required = false) Integer pagina,
             @RequestParam(required = false) Integer tamanho) {
         return consultas.contasAReceber(new Filtros(busca, vendedorId, null, clienteId, null, null, null, null, situacao,
-                devedor, null, null, null, de, ate, recorte, pagina, tamanho));
+                devedor, null, origem, null, de, ate, recorte, pagina, tamanho));
     }
 
     @Operation(operationId = "relatorioDeContasAPagar", summary = "Contas a pagar",
@@ -157,19 +158,19 @@ public class RelatoriosFinanceirosController {
     }
 
     @Operation(operationId = "relatorioDeRecebimentosPorForma", summary = "Recebimentos por forma de pagamento",
-            description = "O que os vendedores repassaram à loja: dinheiro, transferência e boleto (o estorno vem marcado, "
-                    + "negativo). Filtros: vendedorId, forma, momento (ACERTO ou AVULSO), busca, de e ate." + PADRAO)
+            description = "O que entrou, por forma de pagamento: o que os vendedores repassaram à loja (REPRESENTANTE), o que o representante recebeu das clientes do consignado (CLIENTE_DO_CONSIGNADO, que fica com ele até o acerto em dinheiro fora do sistema) e o que ele pagou da falta da maleta (COBRANCA_DA_MALETA). O rodapé separa entrouNoCaixa (REPRESENTANTE e COBRANCA_DA_MALETA) de recebidoPeloRepresentante. Dinheiro, transferência, boleto, débito e crédito (o estorno vem marcado, "
+                    + "negativo). Filtros: vendedorId, forma, origem, momento (ACERTO ou AVULSO), busca, de e ate." + PADRAO)
     @GetMapping("/recebimentos-por-forma")
     public RelatorioDeCadastro<LinhaDeRecebimento> recebimentosPorForma(@RequestParam(required = false) String busca,
             @RequestParam(required = false) String vendedorId, @RequestParam(required = false) String forma,
-            @RequestParam(required = false) String momento,
+            @RequestParam(required = false) String momento, @RequestParam(required = false) String origem,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate,
             @RequestParam(required = false) String pracaId,
             @RequestParam(required = false) String recorte, @RequestParam(required = false) Integer pagina,
             @RequestParam(required = false) Integer tamanho) {
         return consultas.recebimentosPorForma(new Filtros(busca, vendedorId, null, null, null, null, null, null, null, null,
-                forma, null, momento, de, ate, recorte, pagina, tamanho, pracaId));
+                forma, origem, momento, de, ate, recorte, pagina, tamanho, pracaId));
     }
 
     @Operation(operationId = "relatorioDeComissoes", summary = "Comissões por vendedor e semana",

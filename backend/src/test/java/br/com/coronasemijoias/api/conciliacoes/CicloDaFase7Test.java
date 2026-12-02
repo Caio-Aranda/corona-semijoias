@@ -176,7 +176,9 @@ class CicloDaFase7Test extends ApoioDasConciliacoes {
         // 10. As nove conciliações, sobre tudo o que este ciclo criou: nenhuma diferença.
         for (String chave : ConciliacoesDaFase7.CHAVES) {
             var conferencia = conciliacoes.conferir(chave).conferencias().get(0);
-            assertThat(conferencia.conferidos()).as(chave).isPositive();
+            if (!chave.equals("C13")) { // a C13 só tem o que olhar quando há nota acertada ou maleta fechada
+                assertThat(conferencia.conferidos()).as(chave).isPositive();
+            }
             assertThat(daMassa(conferencia.divergencias())).as(chave + " no ciclo").isEmpty();
         }
     }

@@ -271,9 +271,9 @@ class FechamentoDaSemanaTest extends MassaDoPainel {
 
     @Test
     void aRodadaDaConferenciaFicaSemDiferencaEDepoisAvisaUmDadoEstragado() throws Exception {
-        // 1. A semana inteira confere: nenhuma das treze conferências acha diferença nos registros desta semana.
+        // 1. A semana inteira confere: nenhuma das catorze conferências acha diferença nos registros desta semana.
         JsonNode limpa = conferirAgora();
-        assertThat(limpa.get("rodada").get("chavesConferidas").size()).isEqualTo(13);
+        assertThat(limpa.get("rodada").get("chavesConferidas").size()).isEqualTo(14);
         assertThat(limpa.get("rodada").get("chavesComFalha")).isEmpty();
         assertThat(diferencasDaSemana(limpa)).as("nada da semana fora do lugar").isEmpty();
         int totalLimpa = limpa.get("rodada").get("totalDiferencas").asInt();

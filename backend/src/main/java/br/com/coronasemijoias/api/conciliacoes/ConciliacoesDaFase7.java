@@ -3,6 +3,8 @@ package br.com.coronasemijoias.api.conciliacoes;
 import br.com.coronasemijoias.api.cadastros.Validacoes;
 import br.com.coronasemijoias.api.comum.dinheiro.Dinheiro;
 import br.com.coronasemijoias.api.estoque.ServicoDeEstoque;
+import br.com.coronasemijoias.api.relatorios.ConsultasDoResultado;
+import br.com.coronasemijoias.api.relatorios.VendidoLiquido;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -15,7 +17,7 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * As conciliações da Fase 7 (tarefa 7.8; ADR-0012, item 17): C1 a C5 e C7 a C10 (a C6, de cheque, fica vaga e não aparece), mais a C11 e a C12 do estoque completo (tarefa 8.3): as onze.
+ * As conciliações da Fase 7 (tarefa 7.8; ADR-0012, item 17): C1 a C5 e C7 a C10 (a C6, de cheque, fica vaga e não aparece), mais a C11 e a C12 do estoque completo (tarefa 8.3) e a C13 do consignado nos informes de dinheiro (ADR-0017): as doze.
  * Cada uma é uma consulta única sobre o banco, em Real, com os valores gravados (Dólar e Guarani nunca entram), e devolve cada
  * linha que não bate com o que era esperado e o que está gravado. Só leitura, num retrato só do banco (uma transação de leitura
  * com isolamento repetível), e nunca corrige nada: quem acha a diferença avisa o suporte. A única conta de dinheiro feita aqui é a
@@ -24,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ConciliacoesDaFase7 {
 
-    public static final List<String> CHAVES = List.of("C1", "C2", "C3", "C4", "C5", "C7", "C8", "C9", "C10", "C11", "C12");
+    public static final List<String> CHAVES = List.of("C1", "C2", "C3", "C4", "C5", "C7", "C8", "C9", "C10", "C11", "C12", "C13");
 
     public enum Unidade {
         REAIS, PECAS, REGISTROS, PERCENTUAL
@@ -48,7 +50,7 @@ public class ConciliacoesDaFase7 {
         this.jdbc = jdbc;
     }
 
-    /** As onze, num retrato só do banco. */
+    /** As doze, num retrato só do banco. */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, noRollbackFor = RuntimeException.class)
     public Resultado conferir() {
         return resultado(CHAVES);
@@ -59,7 +61,7 @@ public class ConciliacoesDaFase7 {
     public Resultado conferir(String chave) {
         String limpa = chave == null ? "" : chave.strip().toUpperCase(Locale.ROOT);
         if (!CHAVES.contains(limpa)) {
-            throw Validacoes.recusar("chave", "Escolha uma das conferências da lista: C1, C2, C3, C4, C5, C7, C8, C9, C10, C11 ou C12.");
+            throw Validacoes.recusar("chave", "Escolha uma das conferências da lista: C1, C2, C3, C4, C5, C7, C8, C9, C10, C11, C12 ou C13.");
         }
         return resultado(List.of(limpa));
     }
@@ -78,7 +80,8 @@ public class ConciliacoesDaFase7 {
                 case "C9" -> c9();
                 case "C10" -> c10();
                 case "C11" -> c11();
-                default -> c12();
+                case "C12" -> c12();
+                default -> c13();
             });
         }
         boolean certo = conferencias.stream().allMatch(c -> c.divergencias().isEmpty());
@@ -514,6 +517,49 @@ public class ConciliacoesDaFase7 {
                         + "negativa (salvo com alerta do consignado) e a maleta cancelada não guarda peça.",
                 contar("SELECT count(*) FROM corona.remessas r JOIN corona.itens_remessa i ON i.remessa_id = r.id AND i.deleted_at IS NULL"
                         + " WHERE r.deleted_at IS NULL AND r.status IN ('ENVIADA', 'CONFERIDA', 'EM_ACERTO', 'FECHADA', 'ACERTADA', 'CANCELADA')"),
+                d);
+    }
+
+    // --- C13: o consignado nos informes de dinheiro (ADR-0017, item 8) ---
+
+    private Conferencia c13() {
+        // O vendido de cada acerto da nota nos informes: a soma das linhas NOTA concluídas da fonte do vendido líquido.
+        String vendidoNosInformes = "(SELECT x.venda_id, sum(x.bruto) AS vendido, sum(x.pecas) AS pecas FROM (" + VendidoLiquido.FONTE
+                + ") x WHERE x.origem = 'NOTA' AND x.status = 'CONCLUIDA' GROUP BY x.venda_id) l";
+        List<Diferenca> d = juntar(
+                achar("""
+                        SELECT 'ACERTO_DA_NOTA', a.id, 'O vendido desta nota nos informes não é o valor VD gravado no acerto.', a.valor_vd,
+                               coalesce(l.vendido, 0)
+                          FROM corona.acertos_nota a LEFT JOIN %s ON l.venda_id = a.id
+                         WHERE a.estornado_em IS NULL AND a.deleted_at IS NULL AND a.valor_vd <> coalesce(l.vendido, 0)
+                         ORDER BY a.id""".formatted(vendidoNosInformes), Unidade.REAIS),
+                achar("""
+                        SELECT 'ACERTO_DA_NOTA', a.id, 'As peças vendidas desta nota nos informes não são as do VD gravado no acerto.', a.itens_vd,
+                               coalesce(l.pecas, 0)
+                          FROM corona.acertos_nota a LEFT JOIN %s ON l.venda_id = a.id
+                         WHERE a.estornado_em IS NULL AND a.deleted_at IS NULL AND a.itens_vd <> coalesce(l.pecas, 0)
+                         ORDER BY a.id""".formatted(vendidoNosInformes), Unidade.PECAS),
+                achar("""
+                        SELECT 'ACERTO_DA_NOTA', a.id, 'Este acerto foi estornado, mas ainda conta como vendido nos informes.', 0, l.vendido
+                          FROM corona.acertos_nota a JOIN %s ON l.venda_id = a.id
+                         WHERE a.estornado_em IS NOT NULL ORDER BY a.id""".formatted(vendidoNosInformes), Unidade.REAIS),
+                achar("""
+                        SELECT 'FECHAMENTO_DA_MALETA', f.id,
+                               'O cobrado do representante nos informes não é a soma das faltas cobradas deste fechamento.',
+                               coalesce(s.valor, 0), coalesce(b.cobrado, 0)
+                          FROM corona.fechamentos_maleta f
+                          LEFT JOIN (SELECT pm.fechamento_id, sum(pm.valor) AS valor FROM corona.pendencias_da_maleta pm
+                                      WHERE pm.decisao = 'COBRAR_DO_REPRESENTANTE' GROUP BY pm.fechamento_id) s ON s.fechamento_id = f.id
+                          LEFT JOIN (SELECT b.fechamento_id, sum(b.valor) AS cobrado FROM %s WHERE b.tipo = 'MALETA'
+                                      GROUP BY b.fechamento_id) b ON b.fechamento_id = f.id
+                         WHERE f.situacao = 'CONCLUIDO' AND coalesce(s.valor, 0) <> coalesce(b.cobrado, 0)
+                         ORDER BY f.id""".formatted(ConsultasDoResultado.COBRADO_DE), Unidade.REAIS));
+        return new Conferencia("C13", "Consignado nos informes de dinheiro",
+                "Para cada acerto da nota ativo, o vendido e as peças das linhas do consignado nos informes são o VD gravado no acerto; o "
+                        + "acerto estornado não tem linha vendida; e o cobrado do representante de cada fechamento da maleta é a soma das "
+                        + "faltas cobradas dele.",
+                contar("SELECT (SELECT count(*) FROM corona.acertos_nota WHERE deleted_at IS NULL)"
+                        + " + (SELECT count(*) FROM corona.fechamentos_maleta WHERE situacao = 'CONCLUIDO')"),
                 d);
     }
 }

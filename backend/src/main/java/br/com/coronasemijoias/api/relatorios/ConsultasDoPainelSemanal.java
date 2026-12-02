@@ -453,10 +453,10 @@ public class ConsultasDoPainelSemanal {
                 new OrigemDoNumero(ROTA_DE_TROCAS, filtrosDoPeriodo), new OrigemDoNumero(ROTA_DE_CREDITOS, filtrosDoPeriodo));
 
         var recebimentos = financeiras.recebimentosPorForma(new ConsultasFinanceiras.Filtros(null, vendedorId, null, null, null, null,
-                null, null, null, null, null, null, "ACERTO", semana.inicio(), semana.fim(), null, 0, 1, pracaId));
+                null, null, null, null, null, "REPRESENTANTE", "ACERTO", semana.inicio(), semana.fim(), null, 0, 1, pracaId));
         BlocoRecebido recebido = new BlocoRecebido(valor(recebimentos, "DINHEIRO"), valor(recebimentos, "PIX"),
                 valor(recebimentos, "BOLETO"), valor(recebimentos, "total"),
-                new OrigemDoNumero(ROTA_DE_RECEBIMENTOS, com(filtrosDoPeriodo, "momento", "ACERTO")));
+                new OrigemDoNumero(ROTA_DE_RECEBIMENTOS, com(com(filtrosDoPeriodo, "momento", "ACERTO"), "origem", "REPRESENTANTE")));
 
         BlocoTotal total = new BlocoTotal(novas.quantidade() + reposicoes.quantidade(), novas.pecas() + reposicoes.pecas(),
                 ValorEmMoedas.somar(List.of(novas.valor(), reposicoes.valor())), blocoDeVendas.quantidade(), blocoDeVendas.vendido(),

@@ -43,7 +43,7 @@ public class ConferenciaDiariaDaDonaController {
     }
 
     @Operation(operationId = "conferirAgora", summary = "Conferir agora",
-            description = "Roda todas as conferências (estoque, devolução e troca, C1 a C5 e C7 a C12) num retrato só do banco e guarda o "
+            description = "Roda todas as conferências (estoque, devolução e troca, C1 a C5 e C7 a C13) num retrato só do banco e guarda o "
                     + "resultado. Nada é corrigido. Devolve a rodada com as diferenças: 201 na primeira vez, 200 se o mesmo id já "
                     + "foi gravado, 409 se outra conferência está rodando. Sem id, 400.")
     @PostMapping

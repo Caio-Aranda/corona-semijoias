@@ -28,10 +28,12 @@ class ConciliacoesDaFase7Test extends MassaDaFase7 {
         JsonNode r = corpoDe(ler("/api/dona/conciliacoes", dona()).andExpect(status().isOk()));
         List<String> chaves = new ArrayList<>();
         Set<UUID> meus = idsDaMassa();
-        assertThat(r.get("conferencias").size()).isEqualTo(11);
+        assertThat(r.get("conferencias").size()).isEqualTo(12);
         for (JsonNode c : r.get("conferencias")) {
             chaves.add(c.get("chave").asString());
-            assertThat(c.get("conferidos").asLong()).as(c.get("chave").asString() + " conferiu registros").isPositive();
+            if (!c.get("chave").asString().equals("C13")) { // a C13 (consignado nos informes) só tem o que olhar quando há nota acertada ou maleta fechada
+                assertThat(c.get("conferidos").asLong()).as(c.get("chave").asString() + " conferiu registros").isPositive();
+            }
             assertThat(c.get("titulo").asString()).isNotBlank();
             assertThat(c.get("explicacao").asString()).isNotBlank();
             Set<String> daMassa = new HashSet<>();
@@ -42,7 +44,7 @@ class ConciliacoesDaFase7Test extends MassaDaFase7 {
             }
             assertThat(daMassa).as(c.get("chave").asString() + " na massa").isEmpty();
         }
-        assertThat(chaves).containsExactly("C1", "C2", "C3", "C4", "C5", "C7", "C8", "C9", "C10", "C11", "C12");
+        assertThat(chaves).containsExactly("C1", "C2", "C3", "C4", "C5", "C7", "C8", "C9", "C10", "C11", "C12", "C13");
     }
 
     @Test
@@ -51,7 +53,9 @@ class ConciliacoesDaFase7Test extends MassaDaFase7 {
             var conferencia = conciliacoes.conferir(chave).conferencias();
             assertThat(conferencia).as(chave).hasSize(1);
             assertThat(conferencia.get(0).chave()).isEqualTo(chave);
-            assertThat(conferencia.get(0).conferidos()).as(chave).isPositive();
+            if (!chave.equals("C13")) { // a C13 só tem o que olhar quando há nota acertada ou maleta fechada
+                assertThat(conferencia.get(0).conferidos()).as(chave).isPositive();
+            }
             assertThat(daMassa(conferencia.get(0).divergencias())).as(chave + " na massa").isEmpty();
         }
     }

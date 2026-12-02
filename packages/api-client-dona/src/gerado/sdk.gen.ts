@@ -747,7 +747,7 @@ export const desfazer1 = <ThrowOnError extends boolean = false>(options: Options
 /**
  * Conferências do dinheiro (vendas, acertos, comissão, caixa, contas, estoque)
  *
- * Confere o banco inteiro num retrato só: C1 vendas e o que falta receber, C2 acerto do vendedor, C3 comissão, C4 caixa, C5 contas a receber e a pagar, C7 estoque e maletas, C8 maletas acertadas e faltas, C9 cada venda, estorno e devolução em um acerto só, C10 compras e parcelas, C11 estoque completo peça por peça (loja mais maletas contra compras, vendas, devoluções e acertos) e C12 saldo de cada maleta enviada (a C6 está vaga). Cada conferência traz quantos registros olhou e as diferenças (o que não bate, com o esperado e o encontrado); tudoCerto = nenhuma diferença. Com chave (por exemplo C4) devolve só aquela conferência; chave desconhecida dá 400. Só leitura: nada é corrigido.
+ * Confere o banco inteiro num retrato só: C1 vendas e o que falta receber, C2 acerto do vendedor, C3 comissão, C4 caixa, C5 contas a receber e a pagar, C7 estoque e maletas, C8 maletas acertadas e faltas, C9 cada venda, estorno e devolução em um acerto só, C10 compras e parcelas, C11 estoque completo peça por peça (loja mais maletas contra compras, vendas, devoluções e acertos) C12 saldo de cada maleta enviada e C13 consignado nos informes de dinheiro (a C6 está vaga). Cada conferência traz quantos registros olhou e as diferenças (o que não bate, com o esperado e o encontrado); tudoCerto = nenhuma diferença. Com chave (por exemplo C4) devolve só aquela conferência; chave desconhecida dá 400. Só leitura: nada é corrigido.
  */
 export const conferirODinheiroDaFase7 = <ThrowOnError extends boolean = false>(options?: Options<ConferirODinheiroDaFase7Data, ThrowOnError>): RequestResult<ConferirODinheiroDaFase7Responses, unknown, ThrowOnError> => (options?.client ?? client).get<ConferirODinheiroDaFase7Responses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -769,7 +769,7 @@ export const listarConferencias = <ThrowOnError extends boolean = false>(options
 /**
  * Conferir agora
  *
- * Roda todas as conferências (estoque, devolução e troca, C1 a C5 e C7 a C12) num retrato só do banco e guarda o resultado. Nada é corrigido. Devolve a rodada com as diferenças: 201 na primeira vez, 200 se o mesmo id já foi gravado, 409 se outra conferência está rodando. Sem id, 400.
+ * Roda todas as conferências (estoque, devolução e troca, C1 a C5 e C7 a C13) num retrato só do banco e guarda o resultado. Nada é corrigido. Devolve a rodada com as diferenças: 201 na primeira vez, 200 se o mesmo id já foi gravado, 409 se outra conferência está rodando. Sem id, 400.
  */
 export const conferirAgora = <ThrowOnError extends boolean = false>(options: Options<ConferirAgoraData, ThrowOnError>): RequestResult<ConferirAgoraResponses, unknown, ThrowOnError> => (options.client ?? client).post<ConferirAgoraResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2404,7 +2404,7 @@ export const relatorioDeContasAPagar = <ThrowOnError extends boolean = false>(op
 /**
  * Contas a receber
  *
- * Uma parcela por linha, do cliente (deve ao vendedor) e do vendedor (deve à loja): valor, recebido, cancelado e o que falta. situacao: ABERTA, PARCIAL, PAGA, CANCELADA ou VENCIDA (calculada pela data de hoje em Brasília). Filtros: vendedorId, clienteId, devedor (CLIENTE ou VENDEDOR), situacao, busca, de e ate (do vencimento). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
+ * Uma parcela por linha, do cliente (deve ao vendedor) e do vendedor (deve à loja): valor, recebido, cancelado e o que falta. situacao: ABERTA, PARCIAL, PAGA, CANCELADA ou VENCIDA (calculada pela data de hoje em Brasília). Desde o ADR-0017 a lista tem três origens (campo origem): CONTA (as de sempre), NOTA_CONSIGNADO (o débito de cada acerto da nota ativo) e FALTA_DA_MALETA (a falta cobrada do representante no Fechamento da maleta); as duas últimas nunca ficam VENCIDAS e ficam fora da inadimplência. Filtros: vendedorId, clienteId, devedor (CLIENTE ou VENDEDOR), origem, situacao, busca, de e ate (do vencimento). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
  */
 export const relatorioDeContasAReceber = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeContasAReceberData, ThrowOnError>): RequestResult<RelatorioDeContasAReceberResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeContasAReceberResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2481,7 +2481,7 @@ export const relatorioDePendenciasDoAcerto = <ThrowOnError extends boolean = fal
 /**
  * Recebimentos por forma de pagamento
  *
- * O que os vendedores repassaram à loja: dinheiro, transferência e boleto (o estorno vem marcado, negativo). Filtros: vendedorId, forma, momento (ACERTO ou AVULSO), busca, de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
+ * O que entrou, por forma de pagamento: o que os vendedores repassaram à loja (REPRESENTANTE), o que o representante recebeu das clientes do consignado (CLIENTE_DO_CONSIGNADO, que fica com ele até o acerto em dinheiro fora do sistema) e o que ele pagou da falta da maleta (COBRANCA_DA_MALETA). O rodapé separa entrouNoCaixa (REPRESENTANTE e COBRANCA_DA_MALETA) de recebidoPeloRepresentante. Dinheiro, transferência, boleto, débito e crédito (o estorno vem marcado, negativo). Filtros: vendedorId, forma, origem, momento (ACERTO ou AVULSO), busca, de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
  */
 export const relatorioDeRecebimentosPorForma = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeRecebimentosPorFormaData, ThrowOnError>): RequestResult<RelatorioDeRecebimentosPorFormaResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeRecebimentosPorFormaResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

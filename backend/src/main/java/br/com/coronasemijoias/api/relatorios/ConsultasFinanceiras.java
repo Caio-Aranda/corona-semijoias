@@ -78,7 +78,7 @@ public class ConsultasFinanceiras {
             BigDecimal valorEmReais, BigDecimal valorEmDolar, BigDecimal valorEmGuarani, BigDecimal pagoEmReais,
             BigDecimal pagoEmDolar, BigDecimal pagoEmGuarani, BigDecimal canceladoEmReais, BigDecimal canceladoEmDolar,
             BigDecimal canceladoEmGuarani, BigDecimal emAbertoEmReais, BigDecimal emAbertoEmDolar,
-            BigDecimal emAbertoEmGuarani) {
+            BigDecimal emAbertoEmGuarani, String origem, String documento) {
     }
 
     public record LinhaDeCaixa(UUID id, LocalDate data, String tipo, String forma, String categoria, String origem,
@@ -89,7 +89,7 @@ public class ConsultasFinanceiras {
     public record LinhaDeRecebimento(UUID id, UUID vendedorId, String vendedor, String forma, String momento,
             String aplicadoEm, Instant recebidoEm, boolean estorno, String motivo, BigDecimal valorEmReais,
             BigDecimal valorEmDolar, BigDecimal valorEmGuarani, String dataDaCotacao, String moeda,
-            BigDecimal valorNaMoeda) {
+            BigDecimal valorNaMoeda, String origem, String cliente, String documento) {
     }
 
     public record LinhaDeComissao(UUID id, UUID vendedorId, String vendedor, UUID semanaId, int semana, Instant fechadoEm,
@@ -112,7 +112,50 @@ public class ConsultasFinanceiras {
     static final String DE_ACERTO = "corona.acertos a JOIN corona.vendedores v ON v.id = a.vendedor_id "
             + "JOIN corona.semanas s ON s.id = a.semana_id " + COTACAO_GRAVADA;
 
-    private static final String DE_CONTA_A_RECEBER = "corona.contas_receber cr LEFT JOIN corona.vendas vd ON vd.id = cr.venda_id "
+    /** O dia (de Brasília) de um instante. */
+    private static String diaDe(String instante) {
+        return "(" + instante + " AT TIME ZONE 'America/Sao_Paulo')::date";
+    }
+
+    /** A situação de um débito pelo valor e pelo pago (nunca vencida: o consignado não tem prazo, ADR-0017, item 4). */
+    private static String situacaoDoDebito(String valor, String pago) {
+        return "CASE WHEN " + valor + " - " + pago + " <= 0 THEN 'PAGA' WHEN " + pago + " > 0 THEN 'PARCIAL' ELSE 'ABERTA' END";
+    }
+
+    /** O número semana-sequência (nota ou recibo do consignado). */
+    private static String numeroDaSemana(String semana, String sequencia) {
+        return "lpad(" + semana + ".numero::text, 7, '0') || '-' || lpad(" + sequencia + "::text, 2, '0')";
+    }
+
+    /** A cotação vigente no momento (timestamptz) dado: só o id, para a linha de uma união que não tem cotação gravada. */
+    private static String cotacaoDoMomento(String momento) {
+        return "(SELECT k.id FROM corona.cotacoes k WHERE k.vigente_desde <= " + momento + " ORDER BY k.vigente_desde DESC, k.id DESC "
+                + "LIMIT 1)";
+    }
+
+    /**
+     * As contas a receber de três origens, com as mesmas colunas da tabela e mais {@code origem} e {@code documento} (ADR-0017,
+     * item 4): {@code CONTA} (as de sempre), {@code NOTA_CONSIGNADO} (o débito do acerto da nota ativo: o bruto, abatido pelas
+     * aplicações dos recibos) e {@code FALTA_DA_MALETA} (a falta cobrada do representante no Fechamento da maleta, abatida pelos
+     * pagamentos da cobrança). As duas últimas têm uma parcela só, na data do acerto ou da conclusão do fechamento.
+     */
+    private static final String CONTAS_DE_TODAS_AS_ORIGENS = "(SELECT cr.id, cr.devedor_tipo, cr.vendedor_id, cr.cliente_id, cr.venda_id, "
+            + "cr.parcela, cr.total_parcelas, cr.vencimento, cr.status, cr.valor, cr.valor_pago, cr.valor_cancelado, cr.deleted_at, "
+            + "cr.created_at, 'CONTA' AS origem, NULL::text AS documento FROM corona.contas_receber cr "
+            + "UNION ALL SELECT a.id, 'CLIENTE', a.vendedor_id, n.cliente_id, NULL::uuid, 1, 1, " + diaDe("a.acertado_em") + ", "
+            + situacaoDoDebito("a.bruto", "g.pago") + ", a.bruto, g.pago, 0::numeric, a.deleted_at, a.acertado_em, 'NOTA_CONSIGNADO', "
+            + numeroDaSemana("s", "n.sequencia") + " FROM corona.acertos_nota a JOIN corona.notas_consignado n ON n.id = a.nota_id "
+            + "JOIN corona.semanas_vendedor s ON s.id = n.semana_id CROSS JOIN LATERAL (SELECT coalesce(sum(ap.valor), 0) AS pago "
+            + "FROM corona.aplicacoes_recibo ap WHERE ap.acerto_id = a.id) g WHERE a.estornado_em IS NULL "
+            + "UNION ALL SELECT pm.id, 'VENDEDOR', pm.vendedor_id, NULL::uuid, NULL::uuid, 1, 1, " + diaDe("f.concluido_em") + ", "
+            + situacaoDoDebito("pm.valor", "g.pago") + ", pm.valor, g.pago, 0::numeric, NULL::timestamptz, f.concluido_em, "
+            + "'FALTA_DA_MALETA', r.codigo FROM corona.pendencias_da_maleta pm "
+            + "JOIN corona.fechamentos_maleta f ON f.id = pm.fechamento_id AND f.situacao = 'CONCLUIDO' "
+            + "JOIN corona.remessas r ON r.id = pm.remessa_id CROSS JOIN LATERAL (SELECT coalesce(sum(pg.valor), 0) AS pago "
+            + "FROM corona.pagamentos_cobranca_maleta pg WHERE pg.pendencia_id = pm.id) g "
+            + "WHERE pm.decisao = 'COBRAR_DO_REPRESENTANTE') cr";
+
+    private static final String DE_CONTA_A_RECEBER = CONTAS_DE_TODAS_AS_ORIGENS + " LEFT JOIN corona.vendas vd ON vd.id = cr.venda_id "
             + "LEFT JOIN corona.clientes cl ON cl.id = cr.cliente_id "
             + "LEFT JOIN corona.vendedores v ON v.id = coalesce(cr.vendedor_id, vd.vendedor_id) "
             + cotacaoNoMomento(MOMENTO_DE_CRIACAO);
@@ -329,18 +372,18 @@ public class ConsultasFinanceiras {
                         soma("pago", "Já recebido", "cr.valor_pago > 0", "cr.valor_pago"),
                         soma("cancelado", "Cancelado", "cr.valor_cancelado > 0", "cr.valor_cancelado"),
                         soma("aberto", "Falta receber", NAO_PAGA, EM_ABERTO),
-                        soma("vencido", "Vencido", NAO_PAGA + " AND cr.vencimento < :hoje", EM_ABERTO));
+                        soma("vencido", "Vencido", NAO_PAGA + " AND cr.vencimento < :hoje AND cr.origem = 'CONTA'", EM_ABERTO));
         Consulta c = new Consulta("cr.id, cr.devedor_tipo, coalesce(cl.nome, vm.nome) AS parte, "
                 + "coalesce(cr.vendedor_id, vd.vendedor_id) AS vendedor_id, v.nome AS vendedor, cr.parcela, "
                 + "cr.total_parcelas, cr.vencimento, cr.status, " + CotacaoVigente.SQL_DATA_DA_COTACAO + ", (:hoje - cr.vencimento) AS atraso, "
-                + colunasEmMoedas("cr.valor", "valor") + ", " + colunasEmMoedas("cr.valor_pago", "pago") + ", "
+                + "cr.origem, cr.documento, " + colunasEmMoedas("cr.valor", "valor") + ", " + colunasEmMoedas("cr.valor_pago", "pago") + ", "
                 + colunasEmMoedas("cr.valor_cancelado", "cancelado") + ", " + colunasEmMoedas(EM_ABERTO, "em_aberto"),
                 DE_CONTA_A_RECEBER + " LEFT JOIN corona.vendedores vm ON vm.id = cr.vendedor_id",
                 "cr.vencimento, cr.id", totais);
         c.parametros.addValue("hoje", hoje());
         c.onde("cr.deleted_at IS NULL");
         if (soVencidas) {
-            c.onde(NAO_PAGA).onde("cr.vencimento < :hoje");
+            c.onde(NAO_PAGA).onde("cr.vencimento < :hoje").onde("cr.origem = 'CONTA'");
         }
         uuid(c, f.vendedorId(), "vendedor", "coalesce(cr.vendedor_id, vd.vendedor_id) = :vendedor");
         uuid(c, f.clienteId(), "cliente", "cr.cliente_id = :cliente");
@@ -352,26 +395,32 @@ public class ConsultasFinanceiras {
             String situacao = escolha(f.situacao(), List.of("ABERTA", "PARCIAL", "PAGA", "CANCELADA", "VENCIDA"), "situacao",
                     "Escolha aberta, parcial, paga, cancelada ou vencida.");
             if ("VENCIDA".equals(situacao)) {
-                c.onde(NAO_PAGA).onde("cr.vencimento < :hoje");
+                c.onde(NAO_PAGA).onde("cr.vencimento < :hoje").onde("cr.origem = 'CONTA'");
             } else if (situacao != null) {
                 c.onde("cr.status = :situacao", "situacao", situacao);
             }
         }
         periodoEmDias(c, "cr.vencimento", f.de(), f.ate());
+        String origem = escolha(f.origem(), List.of("CONTA", "NOTA_CONSIGNADO", "FALTA_DA_MALETA"), "origem",
+                "Escolha conta, nota do consignado ou falta da maleta.");
+        if (origem != null) {
+            c.onde("cr.origem = :origem", "origem", origem);
+        }
         c.busca(f.busca(), "cl.nome", "vm.nome", "v.nome");
         return executar(c, f, (rs, n) -> {
             String status = rs.getString("status");
             int atraso = rs.getInt("atraso");
             boolean aberta = "ABERTA".equals(status) || "PARCIAL".equals(status);
+            boolean vencivel = "CONTA".equals(rs.getString("origem"));
             return new LinhaDeConta(rs.getObject("id", UUID.class), rs.getString("devedor_tipo"), rs.getString("parte"),
                     rs.getObject("vendedor_id", UUID.class), rs.getString("vendedor"), rs.getInt("parcela"),
                     rs.getInt("total_parcelas"), rs.getObject("vencimento", LocalDate.class),
-                    aberta && atraso > 0 ? "VENCIDA" : status, aberta ? Math.max(atraso, 0) : 0,
+                    aberta && vencivel && atraso > 0 ? "VENCIDA" : status, aberta && vencivel ? Math.max(atraso, 0) : 0,
                     rs.getString("data_cotacao"), reais(rs, "valor"), rs.getBigDecimal("valor_d"),
                     rs.getBigDecimal("valor_g"), reais(rs, "pago"), rs.getBigDecimal("pago_d"),
                     rs.getBigDecimal("pago_g"), reais(rs, "cancelado"), rs.getBigDecimal("cancelado_d"),
                     rs.getBigDecimal("cancelado_g"), reais(rs, "em_aberto"), rs.getBigDecimal("em_aberto_d"),
-                    rs.getBigDecimal("em_aberto_g"));
+                    rs.getBigDecimal("em_aberto_g"), rs.getString("origem"), rs.getString("documento"));
         });
     }
 
@@ -418,7 +467,7 @@ public class ConsultasFinanceiras {
                     rs.getBigDecimal("valor_d"), rs.getBigDecimal("valor_g"), reais(rs, "pago"),
                     rs.getBigDecimal("pago_d"), rs.getBigDecimal("pago_g"), reais(rs, "cancelado"),
                     rs.getBigDecimal("cancelado_d"), rs.getBigDecimal("cancelado_g"), reais(rs, "em_aberto"),
-                    rs.getBigDecimal("em_aberto_d"), rs.getBigDecimal("em_aberto_g"));
+                    rs.getBigDecimal("em_aberto_d"), rs.getBigDecimal("em_aberto_g"), null, null);
         });
     }
 
@@ -466,26 +515,65 @@ public class ConsultasFinanceiras {
 
     // --- 8. recebimentos por forma ---
 
+    /**
+     * O que entrou, de três origens, com as colunas do recebimento do representante e mais a origem, o cliente, o documento e a
+     * cotação de cada linha (ADR-0017, item 5): {@code REPRESENTANTE} (os recebimentos do representante, sem mudança),
+     * {@code CLIENTE_DO_CONSIGNADO} (uma linha por forma de cada recibo da cliente, no dia do pagamento; o recibo estornado ganha
+     * a linha oposta no dia do estorno) e {@code COBRANCA_DA_MALETA} (cada pagamento da cobrança, com os estornos negativos, no
+     * dia do pagamento). A cotação é a gravada no recibo, ou a vigente no momento da linha.
+     */
+    private static final String RECEBIMENTOS_DE_TODAS_AS_ORIGENS = "(SELECT rv.id, 'REPRESENTANTE' AS origem, rv.vendedor_id, rv.forma, "
+            + "rv.momento, rv.aplicado_em, rv.recebido_em, (rv.estorna_id IS NOT NULL) AS estorno, rv.motivo, rv.valor, rv.moeda, "
+            + "rv.valor_na_moeda, NULL::text AS cliente, NULL::text AS documento, " + cotacaoDoMomento("rv.recebido_em")
+            + " AS cotacao_id FROM corona.recebimentos_vendedor rv "
+            + "UNION ALL SELECT f.id, 'CLIENTE_DO_CONSIGNADO', rc.vendedor_id, f.forma, NULL, NULL, rc.pago_em, false, NULL, f.valor, "
+            + "'REAL', NULL, cl.nome, " + numeroDaSemana("s", "rc.sequencia") + ", rc.cotacao_id "
+            + "FROM corona.formas_recibo_consignado f JOIN corona.recibos_consignado rc ON rc.id = f.recibo_id "
+            + "JOIN corona.clientes cl ON cl.id = rc.cliente_id JOIN corona.semanas_vendedor s ON s.id = rc.semana_id "
+            + "UNION ALL SELECT md5(f.id::text || 'estorno')::uuid, 'CLIENTE_DO_CONSIGNADO', rc.vendedor_id, f.forma, NULL, NULL, "
+            + "rc.estornado_em, true, rc.motivo_estorno, -f.valor, 'REAL', NULL, cl.nome, " + numeroDaSemana("s", "rc.sequencia")
+            + ", " + cotacaoDoMomento("rc.estornado_em") + " FROM corona.formas_recibo_consignado f "
+            + "JOIN corona.recibos_consignado rc ON rc.id = f.recibo_id AND rc.estornado_em IS NOT NULL "
+            + "JOIN corona.clientes cl ON cl.id = rc.cliente_id JOIN corona.semanas_vendedor s ON s.id = rc.semana_id "
+            + "UNION ALL SELECT pg.id, 'COBRANCA_DA_MALETA', pg.vendedor_id, pg.forma, NULL, NULL, "
+            + "(pg.data_pagamento::timestamp + interval '12 hours') AT TIME ZONE 'America/Sao_Paulo', (pg.estorna_id IS NOT NULL), "
+            + "pg.motivo, pg.valor, pg.moeda, pg.valor_na_moeda, NULL, r.codigo, "
+            + cotacaoDoMomento(CotacaoVigente.fimDoDiaSql("pg.data_pagamento"))
+            + " FROM corona.pagamentos_cobranca_maleta pg JOIN corona.pendencias_da_maleta pm ON pm.id = pg.pendencia_id "
+            + "JOIN corona.remessas r ON r.id = pm.remessa_id) rv";
+
     @Transactional(readOnly = true)
     public RelatorioDeCadastro<LinhaDeRecebimento> recebimentosPorForma(Filtros f) {
         String valor = "rv.valor";
+        String doCaixa = "rv.origem IN ('REPRESENTANTE', 'COBRANCA_DA_MALETA')";
         List<DefinicaoDeTotal> totais = List.of(
                 soma("DINHEIRO", "Dinheiro", "rv.forma = 'DINHEIRO'", valor),
                 soma("PIX", "Transferência", "rv.forma = 'PIX'", valor),
                 soma("BOLETO", "Boleto", "rv.forma = 'BOLETO'", valor),
+                soma("DEBITO", "Débito", "rv.forma = 'DEBITO'", valor),
+                soma("CREDITO", "Crédito", "rv.forma = 'CREDITO'", valor),
+                soma("entrouNoCaixa", "Entrou no caixa da loja", doCaixa, valor),
+                soma("recebidoPeloRepresentante", "Recebido pelo representante das clientes",
+                        "rv.origem = 'CLIENTE_DO_CONSIGNADO'", valor),
                 soma("total", "Total recebido", TODOS, valor));
-        Consulta c = new Consulta("rv.id, rv.vendedor_id, v.nome AS vendedor, rv.forma, rv.momento, rv.aplicado_em, "
-                + "rv.recebido_em, (rv.estorna_id IS NOT NULL) AS estorno, rv.motivo, rv.valor, " + dolar(valor)
-                + " AS dolar, " + guarani(valor) + " AS guarani, " + CotacaoVigente.SQL_DATA_DA_COTACAO + ", rv.moeda, rv.valor_na_moeda",
-                "corona.recebimentos_vendedor rv JOIN corona.vendedores v ON v.id = rv.vendedor_id "
-                        + cotacaoNoMomento("rv.recebido_em"),
+        Consulta c = new Consulta("rv.id, rv.origem, rv.vendedor_id, v.nome AS vendedor, rv.forma, rv.momento, rv.aplicado_em, "
+                + "rv.recebido_em, rv.estorno, rv.motivo, rv.valor, " + dolar(valor)
+                + " AS dolar, " + guarani(valor) + " AS guarani, " + CotacaoVigente.SQL_DATA_DA_COTACAO
+                + ", rv.moeda, rv.valor_na_moeda, rv.cliente, rv.documento",
+                RECEBIMENTOS_DE_TODAS_AS_ORIGENS + " JOIN corona.vendedores v ON v.id = rv.vendedor_id "
+                        + "LEFT JOIN corona.cotacoes ct ON ct.id = rv.cotacao_id",
                 "rv.recebido_em DESC, rv.id", totais);
         uuid(c, f.vendedorId(), "vendedor", "rv.vendedor_id = :vendedor");
         uuid(c, f.pracaId(), "praca", "v.praca_id = :praca");
-        String forma = escolha(f.forma(), List.of("DINHEIRO", "PIX", "BOLETO"), "forma",
-                "Escolha dinheiro, transferência ou boleto.");
+        String forma = escolha(f.forma(), List.of("DINHEIRO", "PIX", "BOLETO", "DEBITO", "CREDITO"), "forma",
+                "Escolha dinheiro, transferência, boleto, débito ou crédito.");
         if (forma != null) {
             c.onde("rv.forma = :forma", "forma", forma);
+        }
+        String origem = escolha(f.origem(), List.of("REPRESENTANTE", "CLIENTE_DO_CONSIGNADO", "COBRANCA_DA_MALETA"), "origem",
+                "Escolha representante, cliente do consignado ou cobrança da maleta.");
+        if (origem != null) {
+            c.onde("rv.origem = :origem", "origem", origem);
         }
         String momento = escolha(f.momento(), List.of("ACERTO", "AVULSO"), "momento", "Escolha no acerto ou depois do acerto.");
         if (momento != null) {
@@ -493,13 +581,13 @@ public class ConsultasFinanceiras {
         }
         c.periodo("rv.recebido_em", f.de(), f.ate());
         MotorDeRelatorio.conferirPeriodo(f.de(), f.ate());
-        c.busca(f.busca(), "v.nome");
+        c.busca(f.busca(), "v.nome", "rv.cliente");
         return executar(c, f, (rs, n) -> new LinhaDeRecebimento(rs.getObject("id", UUID.class),
                 rs.getObject("vendedor_id", UUID.class), rs.getString("vendedor"), rs.getString("forma"),
                 rs.getString("momento"), rs.getString("aplicado_em"), instante(rs, "recebido_em"), rs.getBoolean("estorno"),
                 rs.getString("motivo"), MotorDeRelatorio.reais(rs, "valor"), rs.getBigDecimal("dolar"),
                 rs.getBigDecimal("guarani"), rs.getString("data_cotacao"), rs.getString("moeda"),
-                rs.getBigDecimal("valor_na_moeda")));
+                rs.getBigDecimal("valor_na_moeda"), rs.getString("origem"), rs.getString("cliente"), rs.getString("documento")));
     }
 
     // --- 9. comissões ---
