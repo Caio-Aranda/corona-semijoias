@@ -22,6 +22,10 @@ export const PT_TEXTOS_DE_RELATORIOS_DE_VENDAS = {
     C: 'C',
   } as Record<string, string>,
   semPraca: 'Sem praça',
+  deOndeVeio: {
+    venda: 'Venda',
+    nota: (numero: string) => (numero ? `Nota do consignado ${numero}` : 'Nota do consignado'),
+  },
 } as const;
 
 export const TEXTOS_DE_RELATORIOS_DE_VENDAS = textosVivos(

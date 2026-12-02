@@ -326,8 +326,8 @@ const RELATORIO_DA_ROTA: Record<string, NomeDoRelatorio> = {
 
 export interface RegistrosParaAbrir {
   relatorio: NomeDoRelatorio;
-  /** Só os filtros que a tela de relatório entende: semana, vendedor, praça e período. */
-  filtros: Partial<Record<'semanaId' | 'vendedorId' | 'pracaId' | 'de' | 'ate', string>>;
+  /** Só os filtros que a tela de relatório entende: semana, vendedor, praça, período e, nos recebimentos, de onde veio. */
+  filtros: Partial<Record<'semanaId' | 'vendedorId' | 'pracaId' | 'de' | 'ate' | 'origem', string>>;
 }
 
 /** Para onde o clique num total leva: o relatório de onde o número saiu, já com os mesmos filtros. */
@@ -336,7 +336,7 @@ export function registrosDaOrigem(origem: Origem): RegistrosParaAbrir | null {
   const relatorio = m ? RELATORIO_DA_ROTA[m[1]!] : undefined;
   if (!relatorio) return null;
   const filtros: RegistrosParaAbrir['filtros'] = {};
-  for (const chave of ['semanaId', 'vendedorId', 'pracaId', 'de', 'ate'] as const) {
+  for (const chave of ['semanaId', 'vendedorId', 'pracaId', 'de', 'ate', 'origem'] as const) {
     const v = origem.filtros[chave];
     if (v) filtros[chave] = v;
   }

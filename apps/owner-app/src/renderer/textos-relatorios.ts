@@ -27,6 +27,8 @@ export const PT_TEXTOS_RELATORIOS = {
     qualquerUm: 'Todos',
     limpar: 'Limpar filtros',
     periodoInvertido: 'A data final não pode ser antes da data inicial.',
+    escolhaOPeriodo: 'Escolha de que dia até que dia.',
+    escolhaALinha: 'Escolha a linha do resultado.',
     meses: [
       'Janeiro',
       'Fevereiro',

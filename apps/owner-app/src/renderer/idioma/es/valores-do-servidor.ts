@@ -47,6 +47,7 @@ const TOTAIS: Record<string, string> = {
   'Compras registradas (total geral)': 'Compras registradas (total general)',
   Computadores: 'Computadoras',
   Criados: 'Creados',
+  Crédito: 'Crédito',
   'Créditos cancelados (fora do total)': 'Créditos cancelados (fuera del total)',
   'Créditos em aberto': 'Créditos abiertos',
   'Créditos gerados (valem no total)': 'Créditos generados (cuentan en el total)',
@@ -68,6 +69,7 @@ const TOTAIS: Record<string, string> = {
   Devolvido: 'Devuelto',
   'Diferença (lidas menos esperadas)': 'Diferencia (leídas menos esperadas)',
   'Diferença a pagar': 'Diferencia a pagar',
+  Débito: 'Débito',
   Dinheiro: 'Dinero',
   'Dinheiro devolvido (já sem o que foi desfeito)': 'Dinero devuelto (ya sin lo que se deshizo)',
   'Em Pix': 'En Pix',
@@ -78,6 +80,7 @@ const TOTAIS: Record<string, string> = {
   'Entradas (peças)': 'Entradas (piezas)',
   'Entradas e compras': 'Entradas y compras',
   'Esperando a sua liberação': 'Esperando su habilitación',
+  'Entrou no caixa da loja': 'Entró en la caja de la tienda',
   'Esperando você': 'Esperándola a usted',
   'Falta pagar': 'Falta pagar',
   'Falta pagar nesta maleta': 'Falta pagar en esta maleta',
@@ -146,6 +149,7 @@ const TOTAIS: Record<string, string> = {
   'Produtos sem código de barras': 'Productos sin código de barras',
   'Produtos sem foto': 'Productos sin foto',
   'Recebido no acerto': 'Cobrado en el acerto',
+  'Recebido pelo representante das clientes': 'Cobrado por el representante de las clientes',
   'Receita líquida': 'Ingreso neto',
   Recusados: 'Rechazados',
   'Reduções de custo': 'Reducciones de costo',
@@ -249,7 +253,33 @@ const VALORES: Record<string, string> = {
   'Inventário com menos peças': 'Inventario con menos piezas',
   'Inventário desfeito': 'Inventario deshecho',
   'Falta cobrada no acerto': 'Faltante cobrado en el acerto',
+  'Nota do consignado acertada': 'Nota del consignado acertada',
+  'Custo da peça vendida (nota do consignado)': 'Costo de la pieza vendida (nota del consignado)',
+  'Falta da maleta cobrada do representante': 'Faltante de la maleta cobrado al representante',
 };
+
+/** Textos do resultado com o número da nota ou o código da maleta no meio (ADR-0017): troca só as palavras. */
+const COM_NUMERO: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Comissão da cliente na nota (.+)$/, (m) => `Comisión de la cliente en la nota ${m[1]!}`],
+  [
+    /^Falta na maleta (.+) \(cobrada do representante\)$/,
+    (m) => `Faltante en la maleta ${m[1]!} (cobrado al representante)`,
+  ],
+  [
+    /^Falta na maleta (.+) \(perda da loja\)$/,
+    (m) => `Faltante en la maleta ${m[1]!} (pérdida de la tienda)`,
+  ],
+];
+
+/** O texto que o servidor escreve numa linha do resultado: a tabela dos fixos, depois os que levam número ou código. */
+function descricaoDoResultado(texto: string): string {
+  if (Object.hasOwn(VALORES, texto)) return VALORES[texto]!;
+  for (const [padrao, traduzir] of COM_NUMERO) {
+    const m = padrao.exec(texto);
+    if (m) return traduzir(m);
+  }
+  return texto;
+}
 
 /** Auditoria: o nome da ação (`TextoDaAuditoria.acoes`). */
 const ACOES: Record<string, string> = {
@@ -446,7 +476,7 @@ const CAMPOS_DAS_LINHAS: Record<string, Record<string, (texto: string) => string
   },
   // A linha do caixa traz o nome da categoria, que a dona cadastra: só os nomes fixos estão na tabela.
   'financeiro-resultado': { titulo: (t) => buscar(VALORES, t) },
-  'financeiro-resultado-registros': { descricao: (t) => buscar(VALORES, t) },
+  'financeiro-resultado-registros': { descricao: descricaoDoResultado },
 };
 
 /** A linha como veio do servidor, com os valores conhecidos em espanhol. */
