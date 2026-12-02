@@ -494,7 +494,8 @@ public class ConsultasDoPainelSemanal {
                 + VendidoLiquido.CONCLUIDA + (filtros.condicoes.isEmpty() ? "" : " AND " + String.join(" AND ", filtros.condicoes)),
                 filtros.parametros, (rs, n) -> new ValorEmMoedas(Dinheiro.arredondar(rs.getBigDecimal("valor")), rs.getBigDecimal("dolar"),
                         rs.getBigDecimal("guarani")));
-        return new BlocoDeVendas(quantidade(r, "liquido"), valor(r, "vendido"), descontos, valor(r, "devolvido"), valor(r, "liquido"),
+        // A linha do acerto da nota desfeito entra nos valores, mas não conta como venda (issue #378).
+        return new BlocoDeVendas(quantidade(r, "liquido") - quantidade(r, "acertosDesfeitos"), valor(r, "vendido"), descontos, valor(r, "devolvido"), valor(r, "liquido"),
                 new OrigemDoNumero(ROTA_DE_VENDAS, filtros("de", de, "ate", ate, "vendedorId", vendedorId, "pracaId", pracaId)));
     }
 

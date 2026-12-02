@@ -523,26 +523,61 @@ public class ConciliacoesDaFase7 {
     // --- C13: o consignado nos informes de dinheiro (ADR-0017, item 8) ---
 
     private Conferencia c13() {
-        // O vendido de cada acerto da nota nos informes: a soma das linhas NOTA concluídas da fonte do vendido líquido.
-        String vendidoNosInformes = "(SELECT x.venda_id, sum(x.bruto) AS vendido, sum(x.pecas) AS pecas FROM (" + VendidoLiquido.FONTE
-                + ") x WHERE x.origem = 'NOTA' AND x.status = 'CONCLUIDA' GROUP BY x.venda_id) l";
+        // O vendido de cada acerto da nota nos informes, separado em linha do acerto e linha do estorno (issue #378).
+        String vendidoNosInformes = "(SELECT x.venda_id, sum(x.bruto) FILTER (WHERE NOT x.estorno) AS vendido, "
+                + "sum(x.pecas) FILTER (WHERE NOT x.estorno) AS pecas, sum(x.bruto) FILTER (WHERE x.estorno) AS estornado, "
+                + "sum(x.pecas) FILTER (WHERE x.estorno) AS pecas_estornadas, count(*) FILTER (WHERE x.estorno) AS linhas_de_estorno "
+                + "FROM (" + VendidoLiquido.FONTE + ") x WHERE x.origem = 'NOTA' AND x.status = 'CONCLUIDA' GROUP BY x.venda_id) l";
+        // A comissão da cliente de cada acerto nos informes: a do acerto e a do estorno.
+        String comissaoNosInformes = "(SELECT c.acerto_da_nota, sum(c.valor) FILTER (WHERE c.tipo = 'CLIENTE') AS cliente, "
+                + "sum(c.valor) FILTER (WHERE c.tipo = 'ESTORNO_CLIENTE') AS estorno FROM " + ConsultasDoResultado.COMISSOES_DE
+                + " WHERE c.acerto_da_nota IS NOT NULL GROUP BY c.acerto_da_nota) m";
+        String acertos = "corona.acertos_nota a LEFT JOIN " + vendidoNosInformes + " ON l.venda_id = a.id LEFT JOIN " + comissaoNosInformes
+                + " ON m.acerto_da_nota = a.id";
         List<Diferenca> d = juntar(
                 achar("""
                         SELECT 'ACERTO_DA_NOTA', a.id, 'O vendido desta nota nos informes não é o valor VD gravado no acerto.', a.valor_vd,
                                coalesce(l.vendido, 0)
-                          FROM corona.acertos_nota a LEFT JOIN %s ON l.venda_id = a.id
-                         WHERE a.estornado_em IS NULL AND a.deleted_at IS NULL AND a.valor_vd <> coalesce(l.vendido, 0)
-                         ORDER BY a.id""".formatted(vendidoNosInformes), Unidade.REAIS),
+                          FROM %s
+                         WHERE a.deleted_at IS NULL AND a.valor_vd <> coalesce(l.vendido, 0)
+                         ORDER BY a.id""".formatted(acertos), Unidade.REAIS),
                 achar("""
                         SELECT 'ACERTO_DA_NOTA', a.id, 'As peças vendidas desta nota nos informes não são as do VD gravado no acerto.', a.itens_vd,
                                coalesce(l.pecas, 0)
-                          FROM corona.acertos_nota a LEFT JOIN %s ON l.venda_id = a.id
-                         WHERE a.estornado_em IS NULL AND a.deleted_at IS NULL AND a.itens_vd <> coalesce(l.pecas, 0)
-                         ORDER BY a.id""".formatted(vendidoNosInformes), Unidade.PECAS),
+                          FROM %s
+                         WHERE a.deleted_at IS NULL AND a.itens_vd <> coalesce(l.pecas, 0)
+                         ORDER BY a.id""".formatted(acertos), Unidade.PECAS),
                 achar("""
-                        SELECT 'ACERTO_DA_NOTA', a.id, 'Este acerto foi estornado, mas ainda conta como vendido nos informes.', 0, l.vendido
-                          FROM corona.acertos_nota a JOIN %s ON l.venda_id = a.id
-                         WHERE a.estornado_em IS NOT NULL ORDER BY a.id""".formatted(vendidoNosInformes), Unidade.REAIS),
+                        SELECT 'ACERTO_DA_NOTA', a.id, 'Este acerto não foi desfeito, mas tem linha de estorno nos informes.', 0,
+                               l.linhas_de_estorno
+                          FROM %s
+                         WHERE a.deleted_at IS NULL AND a.estornado_em IS NULL AND l.linhas_de_estorno > 0
+                         ORDER BY a.id""".formatted(acertos), Unidade.REGISTROS),
+                achar("""
+                        SELECT 'ACERTO_DA_NOTA', a.id, 'O estorno deste acerto nos informes não desfaz o vendido: o par não soma zero.',
+                               -a.valor_vd, coalesce(l.estornado, 0)
+                          FROM %s
+                         WHERE a.deleted_at IS NULL AND a.estornado_em IS NOT NULL AND coalesce(l.estornado, 0) <> -a.valor_vd
+                         ORDER BY a.id""".formatted(acertos), Unidade.REAIS),
+                achar("""
+                        SELECT 'ACERTO_DA_NOTA', a.id, 'O estorno deste acerto nos informes não desfaz as peças vendidas: o par não soma zero.',
+                               -a.itens_vd, coalesce(l.pecas_estornadas, 0)
+                          FROM %s
+                         WHERE a.deleted_at IS NULL AND a.estornado_em IS NOT NULL AND coalesce(l.pecas_estornadas, 0) <> -a.itens_vd
+                         ORDER BY a.id""".formatted(acertos), Unidade.PECAS),
+                achar("""
+                        SELECT 'ACERTO_DA_NOTA', a.id, 'A comissão da cliente desta nota nos informes não é a gravada no acerto.', a.comissao,
+                               coalesce(m.cliente, 0)
+                          FROM %s
+                         WHERE a.deleted_at IS NULL AND coalesce(m.cliente, 0) <> a.comissao
+                         ORDER BY a.id""".formatted(acertos), Unidade.REAIS),
+                achar("""
+                        SELECT 'ACERTO_DA_NOTA', a.id, 'O estorno da comissão da cliente desta nota nos informes não desfaz a comissão do acerto.',
+                               CASE WHEN a.estornado_em IS NULL THEN 0 ELSE -a.comissao END, coalesce(m.estorno, 0)
+                          FROM %s
+                         WHERE a.deleted_at IS NULL
+                           AND coalesce(m.estorno, 0) <> CASE WHEN a.estornado_em IS NULL THEN 0 ELSE -a.comissao END
+                         ORDER BY a.id""".formatted(acertos), Unidade.REAIS),
                 achar("""
                         SELECT 'FECHAMENTO_DA_MALETA', f.id,
                                'O cobrado do representante nos informes não é a soma das faltas cobradas deste fechamento.',
@@ -555,9 +590,11 @@ public class ConciliacoesDaFase7 {
                          WHERE f.situacao = 'CONCLUIDO' AND coalesce(s.valor, 0) <> coalesce(b.cobrado, 0)
                          ORDER BY f.id""".formatted(ConsultasDoResultado.COBRADO_DE), Unidade.REAIS));
         return new Conferencia("C13", "Consignado nos informes de dinheiro",
-                "Para cada acerto da nota ativo, o vendido e as peças das linhas do consignado nos informes são o VD gravado no acerto; o "
-                        + "acerto estornado não tem linha vendida; e o cobrado do representante de cada fechamento da maleta é a soma das "
-                        + "faltas cobradas dele.",
+                "Para cada acerto da nota, estornado ou não, o vendido e as peças das linhas do acerto nos informes são o VD gravado "
+                        + "nele; o acerto ativo não tem linha de estorno; o acerto estornado tem as linhas de estorno e o par (acerto mais "
+                        + "estorno) soma zero em vendido e em peças; a comissão da cliente nos informes é a gravada no acerto e, no acerto "
+                        + "estornado, o par da comissão também soma zero; e o cobrado do representante de cada fechamento da maleta é a "
+                        + "soma das faltas cobradas dele.",
                 contar("SELECT (SELECT count(*) FROM corona.acertos_nota WHERE deleted_at IS NULL)"
                         + " + (SELECT count(*) FROM corona.fechamentos_maleta WHERE situacao = 'CONCLUIDO')"),
                 d);

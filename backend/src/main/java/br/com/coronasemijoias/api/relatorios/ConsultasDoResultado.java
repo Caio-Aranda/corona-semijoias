@@ -38,17 +38,26 @@ public class ConsultasDoResultado {
     private static final String DIA_DE_BRASILIA = "(%s AT TIME ZONE 'America/Sao_Paulo')::date";
     private static final String NO_PERIODO = " BETWEEN :de AND :ate";
 
+    private static final String DOCUMENTO_DA_NOTA = "lpad(s.numero::text, 7, '0') || '-' || lpad(n.sequencia::text, 2, '0')";
+    private static final String ACERTOS_DA_NOTA = " FROM corona.acertos_nota a JOIN corona.notas_consignado n ON n.id = a.nota_id "
+            + "JOIN corona.semanas_vendedor s ON s.id = n.semana_id WHERE a.deleted_at IS NULL";
+
     /**
-     * As comissões, de duas origens (ADR-0017, item 2): a do acerto antigo, com os estornos, pela data do fechamento do acerto
-     * ({@code tipo} COMISSAO ou ESTORNO), e a comissão da cliente gravada em cada acerto da nota ativo, pela Data do acerto
-     * ({@code tipo} CLIENTE). {@code quando} é o instante que decide o dia; {@code documento} é o número da nota.
+     * As comissões, de três origens (ADR-0017, item 2, e o adendo de 02/12/2026): a do acerto antigo, com os estornos, pela data
+     * do fechamento do acerto ({@code tipo} COMISSAO ou ESTORNO); a comissão da cliente gravada em cada acerto da nota, estornado
+     * ou não, pela Data do acerto ({@code tipo} CLIENTE); e, no acerto da nota estornado, a mesma comissão com o sinal trocado no
+     * dia do estorno, uma vez por acerto e pela cotação do acerto ({@code tipo} ESTORNO_CLIENTE). {@code id} é o do acerto (ou
+     * o do estorno, derivado dele); {@code quando} é o instante que decide o dia; {@code documento} é o número da nota. Pública
+     * para a C13 conferir o par com o que está gravado.
      */
-    private static final String COMISSOES_DE = "(SELECT c.id, c.vendedor_id, c.valor, c.tipo, a.fechado_em AS quando, a.cotacao_id, "
-            + "NULL::text AS documento FROM corona.comissoes c JOIN corona.acertos a ON a.id = c.acerto_id AND a.status = 'ACERTADO' "
-            + "UNION ALL SELECT a.id, a.vendedor_id, a.comissao, 'CLIENTE', a.acertado_em, a.cotacao_id, "
-            + "lpad(s.numero::text, 7, '0') || '-' || lpad(n.sequencia::text, 2, '0') FROM corona.acertos_nota a "
-            + "JOIN corona.notas_consignado n ON n.id = a.nota_id JOIN corona.semanas_vendedor s ON s.id = n.semana_id "
-            + "WHERE a.estornado_em IS NULL AND a.deleted_at IS NULL) c LEFT JOIN corona.cotacoes ct ON ct.id = c.cotacao_id";
+    public static final String COMISSOES_DE = "(SELECT c.id, c.vendedor_id, c.valor, c.tipo, a.fechado_em AS quando, a.cotacao_id, "
+            + "NULL::text AS documento, NULL::uuid AS acerto_da_nota FROM corona.comissoes c JOIN corona.acertos a ON a.id = c.acerto_id "
+            + "AND a.status = 'ACERTADO' "
+            + "UNION ALL SELECT a.id, a.vendedor_id, a.comissao, 'CLIENTE', a.acertado_em, a.cotacao_id, " + DOCUMENTO_DA_NOTA + ", a.id"
+            + ACERTOS_DA_NOTA
+            + " UNION ALL SELECT md5(a.id::text || 'estorno')::uuid, a.vendedor_id, -a.comissao, 'ESTORNO_CLIENTE', a.estornado_em, "
+            + "a.cotacao_id, " + DOCUMENTO_DA_NOTA + ", a.id" + ACERTOS_DA_NOTA + " AND a.estornado_em IS NOT NULL) c "
+            + "LEFT JOIN corona.cotacoes ct ON ct.id = c.cotacao_id";
 
     /** As linhas do resultado, pelo dia delas: a comissão paga, com os estornos, e a da cliente no acerto da nota. */
     private static final String COMISSOES = COMISSOES_DE + " WHERE " + dia("c.quando") + NO_PERIODO;
@@ -179,8 +188,8 @@ public class ConsultasDoResultado {
         exigirPeriodo(de, ate);
         String vendido = "SELECT " + trio("vendas", "l.bruto", "l") + ", " + trio("dev", "l.devolvido", "l") + ", "
                 + trio("liq", "l.liquido", "l") + ", " + trio("custo", "l.pecas * cu.custo", "l")
-                + ", coalesce(sum(l.pecas) FILTER (WHERE cu.cadastro), 0) AS pecas_cadastro FROM (" + VendidoLiquido.FONTE + ") l"
-                + CustoDaPeca.juntar("cu", "l.produto_id", "l.dia") + "WHERE " + CONCLUIDA + " AND l.dia" + NO_PERIODO;
+                + ", coalesce(sum(l.pecas) FILTER (WHERE cu.cadastro AND NOT l.estorno), 0) AS pecas_cadastro FROM (" + VendidoLiquido.FONTE + ") l"
+                + CustoDaPeca.juntar("cu", "l.produto_id", "l.dia_do_custo") + "WHERE " + CONCLUIDA + " AND l.dia" + NO_PERIODO;
         String comissoes = "SELECT " + trio("comissoes", "c.valor", "ct") + " FROM " + COMISSOES;
         String cobrado = "SELECT " + trio("cobrado", "b.valor", "ct") + " FROM " + COBRADO_DE + " WHERE " + dia("b.quando")
                 + NO_PERIODO;
@@ -250,7 +259,8 @@ public class ConsultasDoResultado {
         String qual = linha == null ? "" : linha.strip().toUpperCase();
         UUID categoria = idOpcional(categoriaId, "categoria");
         String registros = switch (qual) {
-            case "VENDAS" -> registrosDeVendas("l.bruto", "CASE WHEN l.origem = 'NOTA' THEN 'Nota do consignado acertada' ELSE 'Venda' END",
+            case "VENDAS" -> registrosDeVendas("l.bruto", "CASE WHEN l.estorno THEN 'Acerto da nota desfeito' "
+                    + "WHEN l.origem = 'NOTA' THEN 'Nota do consignado acertada' ELSE 'Venda' END",
                     "l.qtd_vendida", "true");
             case "DEVOLUCOES" -> registrosDeVendas("l.devolvido", "'Devolução ou troca (abate o mês da venda)'",
                     "l.qtd_devolvida", "l.devolvido <> 0");
@@ -288,17 +298,19 @@ public class ConsultasDoResultado {
     }
 
     private static String registrosDeCusto() {
-        return "SELECT l.item_id AS id, l.dia AS data, CASE WHEN l.origem = 'NOTA' THEN 'Custo da peça vendida (nota do consignado)' "
+        return "SELECT l.item_id AS id, l.dia AS data, CASE WHEN l.estorno THEN 'Custo da peça (acerto da nota desfeito)' "
+                + "WHEN l.origem = 'NOTA' THEN 'Custo da peça vendida (nota do consignado)' "
                 + "ELSE 'Custo da peça vendida' END AS descricao, l.vendedor, l.produto, "
                 + "l.pecas::int AS quantidade, cu.custo AS custo_unitario, cu.cadastro AS cadastro, l.pecas * cu.custo AS valor, "
                 + colunasDeConversao("l.pecas * cu.custo", "l") + " FROM (" + VendidoLiquido.FONTE + ") l"
-                + CustoDaPeca.juntar("cu", "l.produto_id", "l.dia") + "WHERE " + CONCLUIDA + " AND l.pecas <> 0 AND l.dia"
+                + CustoDaPeca.juntar("cu", "l.produto_id", "l.dia_do_custo") + "WHERE " + CONCLUIDA + " AND l.pecas <> 0 AND l.dia"
                 + NO_PERIODO;
     }
 
     private static String registrosDeComissao() {
         return "SELECT c.id, " + dia("c.quando") + " AS data, CASE c.tipo WHEN 'COMISSAO' THEN 'Comissão da venda' "
-                + "WHEN 'CLIENTE' THEN 'Comissão da cliente na nota ' || c.documento ELSE 'Estorno da comissão' END AS descricao, "
+                + "WHEN 'CLIENTE' THEN 'Comissão da cliente na nota ' || c.documento "
+                + "WHEN 'ESTORNO_CLIENTE' THEN 'Estorno da comissão da cliente na nota ' || c.documento ELSE 'Estorno da comissão' END AS descricao, "
                 + "vd.nome AS vendedor, NULL::text AS produto, NULL::int AS quantidade, "
                 + "NULL::numeric AS custo_unitario, false AS cadastro, c.valor AS valor, " + colunasDeConversao("c.valor", "ct")
                 + " FROM " + COMISSOES_DE + " JOIN corona.vendedores vd ON vd.id = c.vendedor_id WHERE " + dia("c.quando") + NO_PERIODO;
@@ -345,7 +357,7 @@ public class ConsultasDoResultado {
                 + trio("receita", "l.liquido", "l") + ", " + trio("custo", "l.pecas * cu.custo", "l") + ", "
                 + trio("lucro", lucro, "l") + ", coalesce(bool_or(cu.cadastro AND l.pecas <> 0), false) AS cadastro, "
                 + "row_number() OVER (ORDER BY sum(" + lucro + ") DESC, l.produto, l.produto_id) AS posicao FROM ("
-                + VendidoLiquido.FONTE + ") l" + CustoDaPeca.juntar("cu", "l.produto_id", "l.dia") + "WHERE " + CONCLUIDA
+                + VendidoLiquido.FONTE + ") l" + CustoDaPeca.juntar("cu", "l.produto_id", "l.dia_do_custo") + "WHERE " + CONCLUIDA
                 + (filtros.condicoes.isEmpty() ? "" : " AND " + String.join(" AND ", filtros.condicoes))
                 + " GROUP BY l.produto_id, l.produto";
         List<DefinicaoDeTotal> totais = List.of(
@@ -397,7 +409,7 @@ public class ConsultasDoResultado {
         }
         String vendas = "SELECT l.vendedor_id, " + trio("rec", "l.liquido", "l") + ", " + trio("cus", "l.pecas * cu.custo", "l")
                 + ", coalesce(bool_or(cu.cadastro AND l.pecas <> 0), false) AS cadastro FROM (" + VendidoLiquido.FONTE + ") l"
-                + CustoDaPeca.juntar("cu", "l.produto_id", "l.dia") + "WHERE " + CONCLUIDA + " AND l.dia" + NO_PERIODO
+                + CustoDaPeca.juntar("cu", "l.produto_id", "l.dia_do_custo") + "WHERE " + CONCLUIDA + " AND l.dia" + NO_PERIODO
                 + " GROUP BY l.vendedor_id";
         String comissoes = "SELECT c.vendedor_id, " + trio("com", "c.valor", "ct") + " FROM " + COMISSOES + " GROUP BY c.vendedor_id";
         // As colunas derivadas (lucro bruto e lucro) saem da conta feita sobre as colunas já escolhidas.

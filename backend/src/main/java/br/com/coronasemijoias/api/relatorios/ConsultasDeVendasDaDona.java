@@ -27,8 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
  * consulta do vendido líquido ({@link VendidoLiquido}), a que a curva ABC também usa: o número de uma peça é o mesmo aqui e lá.
  * Só leitura, no motor dos demais relatórios (linhas, rodapé e detalhamento saem das mesmas condições). Tudo em Real; Dólar e
  * Guarani são calculados na leitura pela cotação do dia da venda, linha a linha, e o rodapé soma as linhas já convertidas.
- * A venda estornada fica fora de todo total e aparece marcada. O ticket médio é o vendido líquido dividido pelo número de
- * vendas, arredondado uma vez em {@link Dinheiro}. Nenhum custo aparece aqui.
+ * A venda estornada fica fora de todo total e aparece marcada; o acerto da nota desfeito entra nos totais no dia do estorno,
+ * negativo, e não conta como venda (issue #378). O ticket médio é o vendido líquido dividido pelo número de vendas, arredondado
+ * uma vez em {@link Dinheiro}, e fica vazio sem venda. Nenhum custo aparece aqui.
  */
 @Service
 public class ConsultasDeVendasDaDona {
@@ -49,9 +50,13 @@ public class ConsultasDeVendasDaDona {
             BigDecimal liquido, BigDecimal liquidoEmDolar, BigDecimal liquidoEmGuarani, BigDecimal ticketMedio) {
     }
 
-    /** Uma venda: o que saiu, o que voltou, o líquido e, se foi estornada, quem estornou e por quê. */
+    /**
+     * Uma venda: o que saiu, o que voltou, o líquido e, se foi estornada, quem estornou e por quê. {@code estorno} marca a linha
+     * do acerto da nota desfeito (no dia do estorno, com valores negativos, dentro dos totais; issue #378); {@code cancelada}
+     * continua sendo só a venda estornada do Corona Vendas (fora dos totais).
+     */
     public record LinhaDeVenda(UUID vendaId, Instant vendidaEm, UUID vendedorId, String vendedor, String praca, UUID clienteId,
-            String cliente, String situacao, boolean cancelada, long pecas, BigDecimal vendido, BigDecimal vendidoEmDolar,
+            String cliente, String situacao, boolean cancelada, boolean estorno, long pecas, BigDecimal vendido, BigDecimal vendidoEmDolar,
             BigDecimal vendidoEmGuarani, BigDecimal devolvido, BigDecimal devolvidoEmDolar, BigDecimal devolvidoEmGuarani,
             BigDecimal liquido, BigDecimal liquidoEmDolar, BigDecimal liquidoEmGuarani, String dataDaCotacao,
             Instant estornadaEm, String estornadaPor, String motivoDoEstorno, String origem, String documento) {
@@ -149,7 +154,7 @@ public class ConsultasDeVendasDaDona {
     private RelatorioDeCadastro<LinhaDeVendido> agrupado(Grupo g, Ordem ordem, Filtros f) {
         Consulta filtros = VendidoLiquido.filtrar(f.recorteDasVendas());
         String agrupado = "SELECT " + g.chave + "::text AS chave, " + g.nome + " AS nome, " + g.detalhe + " AS detalhe, "
-                + "max(l.codigo) AS codigo, max(l.foto_principal_hash) AS foto, count(DISTINCT l.venda_id) AS vendas, "
+                + "max(l.codigo) AS codigo, max(l.foto_principal_hash) AS foto, count(DISTINCT l.venda_id) FILTER (WHERE NOT l.estorno) AS vendas, "
                 + "coalesce(sum(l.pecas), 0) AS pecas, sum(l.bruto) AS vendido" + MOEDAS_DO_VENDIDO
                 + ", sum(l.devolvido) AS devolvido" + MOEDAS_DO_DEVOLVIDO + ", sum(l.liquido) AS liquido" + MOEDAS_DO_LIQUIDO
                 + ", row_number() OVER (ORDER BY sum(l.liquido) DESC, " + g.nome + ", " + g.chave + "::text) AS posicao"
@@ -164,7 +169,7 @@ public class ConsultasDeVendasDaDona {
         String ordenar = switch (ordem) {
             case ALFABETICA -> g.ordemAlfabetica;
             case RANKING -> "x.posicao";
-            case TICKET_MEDIO -> "x.liquido / x.vendas DESC, lower(x.nome), x.chave";
+            case TICKET_MEDIO -> "x.liquido / NULLIF(x.vendas, 0) DESC NULLS LAST, lower(x.nome), x.chave";
         };
         Consulta c = new Consulta("x.*", "(" + agrupado + ") x", ordenar, totais);
         c.parametros.addValues(filtros.parametros.getValues());
@@ -176,7 +181,7 @@ public class ConsultasDeVendasDaDona {
                     MotorDeRelatorio.reais(rs, "vendido"), rs.getBigDecimal("vendido_dolar"), rs.getBigDecimal("vendido_guarani"),
                     MotorDeRelatorio.reais(rs, "devolvido"), rs.getBigDecimal("devolvido_dolar"),
                     rs.getBigDecimal("devolvido_guarani"), liquido, rs.getBigDecimal("liquido_dolar"),
-                    rs.getBigDecimal("liquido_guarani"), vendas == 0 ? null : Dinheiro.dividir(liquido, vendas));
+                    rs.getBigDecimal("liquido_guarani"), vendas <= 0 ? null : Dinheiro.dividir(liquido, vendas));
         });
     }
 
@@ -198,12 +203,12 @@ public class ConsultasDeVendasDaDona {
         Consulta filtros = VendidoLiquido.filtrar(f.recorteDasVendas());
         switch (situacao) {
             case "REGISTRADAS" -> filtros.onde(CONCLUIDA);
-            case "CANCELADAS" -> filtros.onde("l.status = 'ESTORNADA'");
+            case "CANCELADAS" -> filtros.onde("(l.status = 'ESTORNADA' OR l.estorno)");
             case "TODAS" -> {
             }
             default -> throw Validacoes.recusar("situacao", "Escolha feitas, canceladas ou todas.");
         }
-        String agrupado = "SELECT l.venda_id, l.vendida_em, l.vendedor_id, l.vendedor, l.praca, l.cliente_id, l.cliente, l.status, l.origem, l.documento, "
+        String agrupado = "SELECT l.venda_id, l.vendida_em, l.vendedor_id, l.vendedor, l.praca, l.cliente_id, l.cliente, l.status, l.origem, l.documento, l.estorno, "
                 + "max(l.data_cotacao) AS data_cotacao, max(l.estornada_em) AS estornada_em, max(l.estornada_por) AS estornada_por, "
                 + "max(l.motivo_estorno) AS motivo_estorno, sum(l.pecas) AS pecas, sum(l.bruto) AS vendido" + MOEDAS_DO_VENDIDO
                 + ", sum(l.devolvido) AS devolvido" + MOEDAS_DO_DEVOLVIDO
@@ -212,7 +217,8 @@ public class ConsultasDeVendasDaDona {
                 + ", CASE WHEN l.status = 'CONCLUIDA' THEN " + somaEmGuarani("l.liquido") + " ELSE 0 END AS liquido_guarani"
                 + " FROM (" + VendidoLiquido.FONTE + ") l"
                 + (filtros.condicoes.isEmpty() ? "" : " WHERE " + String.join(" AND ", filtros.condicoes))
-                + " GROUP BY l.venda_id, l.vendida_em, l.vendedor_id, l.vendedor, l.praca, l.cliente_id, l.cliente, l.status, l.origem, l.documento";
+                + " GROUP BY l.venda_id, l.vendida_em, l.vendedor_id, l.vendedor, l.praca, l.cliente_id, l.cliente, l.status, l.origem, l.documento, "
+                + "l.estorno";
         String feita = "x.status = 'CONCLUIDA'";
         List<DefinicaoDeTotal> totais = List.of(
                 emTresMoedas("liquido", "Vendido líquido", feita, "x.pecas", "x.liquido", "x.liquido_dolar", "x.liquido_guarani"),
@@ -220,13 +226,15 @@ public class ConsultasDeVendasDaDona {
                 emTresMoedas("devolvido", "Devolvido", feita + " AND x.devolvido > 0", null, "x.devolvido", "x.devolvido_dolar",
                         "x.devolvido_guarani"),
                 emTresMoedas("canceladas", "Vendas canceladas (fora do total)", "x.status = 'ESTORNADA'", null, "x.vendido",
-                        "x.vendido_dolar", "x.vendido_guarani"));
+                        "x.vendido_dolar", "x.vendido_guarani"),
+                emTresMoedas("acertosDesfeitos", "Acertos de nota desfeitos (já descontados no mês em que foram desfeitos)", "x.estorno",
+                        "x.pecas", "x.vendido", "x.vendido_dolar", "x.vendido_guarani"));
         Consulta c = new Consulta("x.*", "(" + agrupado + ") x", "x.vendida_em DESC, x.venda_id", totais);
         c.parametros.addValues(filtros.parametros.getValues());
         return motor.executar(c, f.recorte(), f.pagina(), f.tamanho(), (rs, n) -> new LinhaDeVenda(
                 rs.getObject("venda_id", UUID.class), instante(rs, "vendida_em"), rs.getObject("vendedor_id", UUID.class),
                 rs.getString("vendedor"), rs.getString("praca"), rs.getObject("cliente_id", UUID.class), rs.getString("cliente"),
-                rs.getString("status"), "ESTORNADA".equals(rs.getString("status")), rs.getLong("pecas"),
+                rs.getString("status"), "ESTORNADA".equals(rs.getString("status")), rs.getBoolean("estorno"), rs.getLong("pecas"),
                 MotorDeRelatorio.reais(rs, "vendido"), rs.getBigDecimal("vendido_dolar"), rs.getBigDecimal("vendido_guarani"),
                 MotorDeRelatorio.reais(rs, "devolvido"), rs.getBigDecimal("devolvido_dolar"), rs.getBigDecimal("devolvido_guarani"),
                 MotorDeRelatorio.reais(rs, "liquido"), rs.getBigDecimal("liquido_dolar"), rs.getBigDecimal("liquido_guarani"),
