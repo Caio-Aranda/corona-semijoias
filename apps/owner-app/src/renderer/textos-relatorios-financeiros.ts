@@ -7,7 +7,9 @@ import { ES_TEXTOS_DE_RELATORIOS_FINANCEIROS } from './idioma/es/relatorios-fina
 export const PT_TEXTOS_DE_RELATORIOS_FINANCEIROS = {
   grupoDoMenu: 'Relatórios financeiros',
   resultadoNota:
-    'A devolução abate o mês em que a venda foi feita; por isso o resultado de um mês pode mudar depois. O custo das peças é o da compra mais recente até o dia da venda; onde não há compra, vale o custo do cadastro (aparece avisado), que muda se o cadastro mudar. Perdas, cobrado e caixa são da loja: não se dividem por peça nem por representante.',
+    'A devolução abate o mês em que a venda foi feita; por isso o resultado de um mês pode mudar depois. O custo das peças é o da compra mais recente até o dia da venda; onde não há compra, vale o custo do cadastro (aparece avisado), que muda se o cadastro mudar. Perdas, cobrado e caixa são da loja: não se dividem por peça nem por representante. Nas vendas das notas dos clientes, o que o representante fica do valor vendido não é descontado aqui: o acerto em dinheiro com ele é feito fora do sistema.',
+  recebimentosNota:
+    'O que os clientes pagaram ao representante fica com ele até o acerto em dinheiro, que é feito fora do sistema: não entra no caixa da loja nem no resultado.',
   lucroNota:
     'Receita líquida (vendas menos devoluções e trocas) menos o custo das peças vendidas. "Custo do cadastro" quer dizer que não havia compra registrada até a venda: é uma estimativa.',
   sinaisDaLinha: { SOMA: '(+) ', SUBTRAI: '(−) ', TOTAL: '= ', AVISO: '' } as Record<
@@ -44,10 +46,13 @@ export const PT_TEXTOS_DE_RELATORIOS_FINANCEIROS = {
     APROVADA: 'Defeito aprovado',
     RECUSADA: 'Defeito recusado',
   } as Record<string, string>,
-  formas: { DINHEIRO: 'Dinheiro', PIX: 'Transferência', BOLETO: 'Boleto' } as Record<
-    string,
-    string
-  >,
+  formas: {
+    DINHEIRO: 'Dinheiro',
+    PIX: 'Transferência',
+    BOLETO: 'Boleto',
+    DEBITO: 'Débito',
+    CREDITO: 'Crédito',
+  } as Record<string, string>,
   tiposDoCaixa: { ENTRADA: 'Entrada', SAIDA: 'Saída' } as Record<string, string>,
   origensDoCaixa: {
     RECEBIMENTO_VENDEDOR: 'Recebido do representante',
@@ -55,6 +60,18 @@ export const PT_TEXTOS_DE_RELATORIOS_FINANCEIROS = {
     PAGAMENTO_FORNECEDOR: 'Pago a fornecedor',
     MANUAL: 'Lançado por você',
   } as Record<string, string>,
+  /** A coluna "De onde veio" (ADR-0017): a venda de sempre, a nota do consignado, o recibo do cliente, a falta da maleta. */
+  deOndeVeio: {
+    venda: 'Venda',
+    nota: (numero: string) => (numero ? `Nota do consignado ${numero}` : 'Nota do consignado'),
+    falta: (maleta: string) => (maleta ? `Falta da maleta ${maleta}` : 'Falta da maleta'),
+    repasse: 'Repassado pelo representante',
+    recibo: (cliente: string, numero: string) =>
+      [cliente, numero ? `recibo R ${numero}` : ''].filter(Boolean).join(', ') ||
+      'Pago pelo cliente',
+    cobranca: (maleta: string) =>
+      maleta ? `Cobrança da falta da maleta ${maleta}` : 'Cobrança da falta da maleta',
+  },
   momentos: { ACERTO: 'No acerto', AVULSO: 'Depois do acerto' } as Record<string, string>,
   estorno: 'Estorno',
   comissaoPaga: 'Paga no acerto',

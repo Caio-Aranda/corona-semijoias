@@ -81,6 +81,7 @@ const COLUNAS_DA_VENDA: ColunaDoRelatorio[] = [
   { chave: 'vendedor', titulo: 'Representante', tipo: 'texto' },
   { chave: 'praca', titulo: 'Praça', tipo: 'texto' },
   { chave: 'cliente', titulo: 'Cliente', tipo: 'texto' },
+  { chave: 'deOndeVeioNaTela', titulo: 'De onde veio', tipo: 'texto' },
   { chave: 'pecas', titulo: 'Peças', tipo: 'inteiro' },
   dinheiro('vendido', 'Vendido'),
   dinheiro('devolvido', 'Devolvido'),
@@ -281,6 +282,10 @@ export function prepararLinhaDeVendas(
         ...linha,
         praca: typeof linha.praca === 'string' && linha.praca !== '' ? linha.praca : T.semPraca,
         situacaoNaTela: T.situacaoDaVenda[situacao] ?? '',
+        deOndeVeioNaTela:
+          linha.origem === 'NOTA'
+            ? T.deOndeVeio.nota(typeof linha.documento === 'string' ? linha.documento : '')
+            : T.deOndeVeio.venda,
       };
     }
     default:

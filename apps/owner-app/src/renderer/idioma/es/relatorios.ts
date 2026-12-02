@@ -27,6 +27,8 @@ export const ES_TEXTOS_RELATORIOS: NoMesmoFormato<typeof PT_TEXTOS_RELATORIOS> =
     qualquerUm: 'Todos',
     limpar: 'Limpiar filtros',
     periodoInvertido: 'La fecha final no puede ser anterior a la fecha inicial.',
+    escolhaOPeriodo: 'Elija el período.',
+    escolhaALinha: 'Elija la línea del resultado.',
     meses: [
       'Enero',
       'Febrero',

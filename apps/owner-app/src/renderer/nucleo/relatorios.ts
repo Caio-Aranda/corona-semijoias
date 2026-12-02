@@ -116,6 +116,13 @@ export interface DefinicaoDeRelatorio {
   notaDaCotacao?: string;
   /** Maletas: o campo da linha com o código da maleta; a linha ganha o botão "Ver a maleta". */
   fichaDaMaleta?: string;
+  /**
+   * O servidor exige o período (de e até): o relatório abre com o mês atual preenchido e, sem as duas datas, não pergunta
+   * nada ao servidor e pede o período (issue #358, achado 1.2 da revisão 3).
+   */
+  periodoObrigatorio?: boolean;
+  /** Registros do resultado: sem a linha escolhida o servidor não é chamado e a tela pede a linha. */
+  linhaObrigatoria?: boolean;
   /** Fora do menu: só abre a partir de outra linha. */
   soAbreDeUmaLinha?: boolean;
   /**

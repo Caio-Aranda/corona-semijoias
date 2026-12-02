@@ -1555,10 +1555,12 @@ export type LinhaDeConta = {
     dataDaCotacao?: string;
     devedorTipo?: string;
     diasDeAtraso?: number;
+    documento?: string;
     emAbertoEmDolar?: string;
     emAbertoEmGuarani?: string;
     emAbertoEmReais?: string;
     id?: string;
+    origem?: string;
     pagoEmDolar?: string;
     pagoEmGuarani?: string;
     pagoEmReais?: string;
@@ -1868,13 +1870,16 @@ export type LinhaDeProdutoParado = {
 
 export type LinhaDeRecebimento = {
     aplicadoEm?: string;
+    cliente?: string;
     dataDaCotacao?: string;
+    documento?: string;
     estorno?: boolean;
     forma?: string;
     id?: string;
     moeda?: string;
     momento?: string;
     motivo?: string;
+    origem?: string;
     recebidoEm?: string;
     valorEmDolar?: string;
     valorEmGuarani?: string;
@@ -1981,12 +1986,14 @@ export type LinhaDeVenda = {
     devolvido?: string;
     devolvidoEmDolar?: string;
     devolvidoEmGuarani?: string;
+    documento?: string;
     estornadaEm?: string;
     estornadaPor?: string;
     liquido?: string;
     liquidoEmDolar?: string;
     liquidoEmGuarani?: string;
     motivoDoEstorno?: string;
+    origem?: string;
     pecas?: number;
     praca?: string;
     situacao?: string;
@@ -7902,6 +7909,7 @@ export type RelatorioDeContasAReceberData = {
         clienteId?: string;
         devedor?: string;
         situacao?: string;
+        origem?: string;
         de?: string;
         ate?: string;
         recorte?: string;
@@ -8086,6 +8094,7 @@ export type RelatorioDeRecebimentosPorFormaData = {
         vendedorId?: string;
         forma?: string;
         momento?: string;
+        origem?: string;
         de?: string;
         ate?: string;
         pracaId?: string;

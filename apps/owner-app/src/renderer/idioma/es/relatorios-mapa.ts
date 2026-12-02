@@ -51,8 +51,8 @@ export const RELATORIOS_EM_ESPANHOL: Record<string, string> = {
     'Las maletas que todavía tienen piezas con el representante. Quedan como "Atrasada" las enviadas hace más días que el plazo elegido.',
   'As parcelas das compras que a loja deve aos fornecedores.':
     'Las cuotas de las compras que la tienda debe a los proveedores.',
-  'As parcelas que os clientes devem aos representantes e o que os representantes devem à loja: valor, o que já foi pago e o que falta.':
-    'Las cuotas que los clientes deben a los representantes y lo que los representantes deben a la tienda: valor, lo que ya se pagó y lo que falta.',
+  'As parcelas que os clientes devem aos representantes (vendas e notas do consignado) e o que os representantes devem à loja (inclusive faltas de maleta): valor, o que já foi pago e o que falta.':
+    'Las cuotas que los clientes deben a los representantes (ventas y notas del consignado) y lo que los representantes deben a la tienda (incluso faltantes de maleta): valor, lo que ya se pagó y lo que falta.',
   'As peças desta compra, com a quantidade, o custo de cada uma e o total.':
     'Las piezas de esta compra, con la cantidad, el costo de cada una y el total.',
   'As peças que chegaram ao estoque mínimo ou estão com menos, e quantas faltam para voltar ao mínimo.':
@@ -224,6 +224,16 @@ export const RELATORIOS_EM_ESPANHOL: Record<string, string> = {
   Enviada: 'Enviada',
   Enviadas: 'Enviadas',
   'Envios com problema': 'Envíos con problema',
+  'Repassado pelo representante': 'Repasado por el representante',
+  'Pago pelo cliente ao representante': 'Pagado por el cliente al representante',
+  'Cobrança da falta da maleta': 'Cobro del faltante de la maleta',
+  'Nota do consignado': 'Nota del consignado',
+  'Falta da maleta': 'Faltante de la maleta',
+  Venda: 'Venta',
+  Débito: 'Débito',
+  Crédito: 'Crédito',
+  'Entrou no caixa da loja': 'Entró en la caja de la tienda',
+  'Recebido pelo representante das clientes': 'Cobrado por el representante de las clientes',
   'Escolha o período para ver o resultado.': 'Elija el período para ver el resultado.',
   'Escolha uma linha': 'Elija una línea',
   Esperadas: 'Esperadas',
@@ -364,8 +374,8 @@ export const RELATORIOS_EM_ESPANHOL: Record<string, string> = {
   'O que foi': 'Qué fue',
   'O que foi importado': 'Qué se importó',
   'O que mudou': 'Qué cambió',
-  'O que os representantes repassaram à loja, separado em dinheiro, transferência e boleto. O estorno vem marcado e aparece negativo.':
-    'Lo que los representantes pasaron a la tienda, separado en efectivo, transferencia y boleto. La anulación viene marcada y aparece negativa.',
+  'O que entrou, separado por forma de pagamento: o que os representantes repassaram à loja, o que os clientes pagaram ao representante nas notas do consignado e o que o representante pagou da falta da maleta. O estorno vem marcado e aparece negativo.':
+    'Lo que entró, separado por forma de pago: lo que los representantes pasaron a la tienda, lo que los clientes pagaron al representante en las notas del consignado y lo que el representante pagó del faltante de la maleta. La anulación viene marcada y aparece negativa.',
   'O que é': 'Qué es',
   Observação: 'Observación',
   'Os clientes, com o representante responsável e a praça dele.':
@@ -487,8 +497,8 @@ export const RELATORIOS_EM_ESPANHOL: Record<string, string> = {
     'Cuánto compró cada cliente, ya descontado lo que devolvió o cambió.',
   'Quanto cada peça deu de lucro no período: o que entrou, o custo das peças vendidas, o lucro e a margem. Escolha de que dia até que dia.':
     'Cuánta ganancia dio cada pieza en el período: lo que entró, el costo de las piezas vendidas, la ganancia y el margen. Elija desde qué día hasta qué día.',
-  'Quanto cada representante deixou de lucro no período: receita líquida menos o custo das peças e menos a comissão do acerto. Escolha de que dia até que dia.':
-    'Cuánta ganancia dejó cada representante en el período: ingreso neto menos el costo de las piezas y menos la comisión del acerto. Elija desde qué día hasta qué día.',
+  'Quanto cada representante deixou de lucro no período: receita líquida menos o custo das peças e menos a comissão do acerto e a dos clientes das notas. Escolha de que dia até que dia.':
+    'Cuánta ganancia dejó cada representante en el período: ingreso neto menos el costo de las piezas y menos la comisión del acerto y la de los clientes de las notas. Elija desde qué día hasta qué día.',
   'Quanto cada representante devolveu do que vendeu':
     'Cuánto devolvió cada representante de lo que vendió',
   'Quanto cada representante vendeu: vendas, peças, vendido, devolvido, vendido líquido e valor médio por venda.':

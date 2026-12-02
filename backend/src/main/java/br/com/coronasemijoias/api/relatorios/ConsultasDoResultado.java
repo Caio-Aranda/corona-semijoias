@@ -38,12 +38,47 @@ public class ConsultasDoResultado {
     private static final String DIA_DE_BRASILIA = "(%s AT TIME ZONE 'America/Sao_Paulo')::date";
     private static final String NO_PERIODO = " BETWEEN :de AND :ate";
 
-    /** As linhas do resultado, pela data do fechamento do acerto: a comissão paga, com os estornos. */
-    private static final String COMISSOES = "corona.comissoes c JOIN corona.acertos a ON a.id = c.acerto_id AND a.status = 'ACERTADO' "
-            + "LEFT JOIN corona.cotacoes ct ON ct.id = a.cotacao_id WHERE " + dia("a.fechado_em") + NO_PERIODO;
+    /**
+     * As comissões, de duas origens (ADR-0017, item 2): a do acerto antigo, com os estornos, pela data do fechamento do acerto
+     * ({@code tipo} COMISSAO ou ESTORNO), e a comissão da cliente gravada em cada acerto da nota ativo, pela Data do acerto
+     * ({@code tipo} CLIENTE). {@code quando} é o instante que decide o dia; {@code documento} é o número da nota.
+     */
+    private static final String COMISSOES_DE = "(SELECT c.id, c.vendedor_id, c.valor, c.tipo, a.fechado_em AS quando, a.cotacao_id, "
+            + "NULL::text AS documento FROM corona.comissoes c JOIN corona.acertos a ON a.id = c.acerto_id AND a.status = 'ACERTADO' "
+            + "UNION ALL SELECT a.id, a.vendedor_id, a.comissao, 'CLIENTE', a.acertado_em, a.cotacao_id, "
+            + "lpad(s.numero::text, 7, '0') || '-' || lpad(n.sequencia::text, 2, '0') FROM corona.acertos_nota a "
+            + "JOIN corona.notas_consignado n ON n.id = a.nota_id JOIN corona.semanas_vendedor s ON s.id = n.semana_id "
+            + "WHERE a.estornado_em IS NULL AND a.deleted_at IS NULL) c LEFT JOIN corona.cotacoes ct ON ct.id = c.cotacao_id";
 
-    /** Uma peça perdida: falta no acerto, falta encontrada depois, avaria do estoque e inventário com menos peças. */
-    private static final String PERDAS = "SELECT p.id, 'FALTA' AS tipo, 'Falta no acerto' AS descricao, p.vendedor_id, p.produto_id, "
+    /** As linhas do resultado, pelo dia delas: a comissão paga, com os estornos, e a da cliente no acerto da nota. */
+    private static final String COMISSOES = COMISSOES_DE + " WHERE " + dia("c.quando") + NO_PERIODO;
+
+    /**
+     * O que a dona cobra do representante, de duas origens: a falta cobrada no acerto antigo (dia do fechamento do acerto) e a
+     * falta do Fechamento da maleta que a dona decidiu cobrar (valor da falta, no dia da conclusão do fechamento). A cotação do
+     * acerto é a gravada nele; a da falta da maleta é a vigente ao fim do dia da conclusão.
+     */
+    public static final String COBRADO_DE = "(SELECT a.id, a.vendedor_id, a.faltas_cobradas AS valor, a.fechado_em AS quando, "
+            + "a.cotacao_id, 'ACERTO' AS tipo, NULL::text AS produto, NULL::int AS qtd, NULL::uuid AS fechamento_id FROM corona.acertos a "
+            + "WHERE a.status = 'ACERTADO' "
+            + "UNION ALL SELECT pm.id, pm.vendedor_id, pm.valor, f.concluido_em, "
+            + "(SELECT k.id FROM corona.cotacoes k WHERE k.vigente_desde <= " + CotacaoVigente.fimDoDiaSql(dia("f.concluido_em"))
+            + " ORDER BY k.vigente_desde DESC, k.id DESC LIMIT 1), 'MALETA', pr.nome, pm.quantidade, pm.fechamento_id FROM corona.pendencias_da_maleta pm "
+            + "JOIN corona.fechamentos_maleta f ON f.id = pm.fechamento_id AND f.situacao = 'CONCLUIDO' "
+            + "JOIN corona.produtos pr ON pr.id = pm.produto_id WHERE pm.decisao = 'COBRAR_DO_REPRESENTANTE') b "
+            + "LEFT JOIN corona.cotacoes ct ON ct.id = b.cotacao_id";
+
+    /**
+     * Uma peça perdida: falta no acerto, falta encontrada depois, avaria do estoque, inventário com menos peças e a falta do
+     * Fechamento da maleta (cobrada do representante ou perda da loja: as duas contam, pelo custo, no dia da conclusão).
+     */
+    private static final String PERDAS = "SELECT pm.id, 'FALTA_DA_MALETA' AS tipo, 'Falta na maleta ' || r.codigo || CASE pm.decisao "
+            + "WHEN 'COBRAR_DO_REPRESENTANTE' THEN ' (cobrada do representante)' ELSE ' (perda da loja)' END AS descricao, "
+            + "pm.vendedor_id, pm.produto_id, pm.quantidade AS qtd, " + dia("f.concluido_em") + " AS dia, " + dia("f.concluido_em")
+            + " AS dia_do_custo FROM corona.pendencias_da_maleta pm "
+            + "JOIN corona.fechamentos_maleta f ON f.id = pm.fechamento_id AND f.situacao = 'CONCLUIDO' "
+            + "JOIN corona.remessas r ON r.id = pm.remessa_id "
+            + "UNION ALL SELECT p.id, 'FALTA' AS tipo, 'Falta no acerto' AS descricao, p.vendedor_id, p.produto_id, "
             + "p.quantidade AS qtd, " + dia("a.fechado_em") + " AS dia, " + dia("a.fechado_em") + " AS dia_do_custo "
             + "FROM corona.pendencias_acerto p JOIN corona.acertos a ON a.id = p.acerto_id AND a.status = 'ACERTADO' "
             + "WHERE p.tipo = 'FALTA' "
@@ -147,8 +182,7 @@ public class ConsultasDoResultado {
                 + ", coalesce(sum(l.pecas) FILTER (WHERE cu.cadastro), 0) AS pecas_cadastro FROM (" + VendidoLiquido.FONTE + ") l"
                 + CustoDaPeca.juntar("cu", "l.produto_id", "l.dia") + "WHERE " + CONCLUIDA + " AND l.dia" + NO_PERIODO;
         String comissoes = "SELECT " + trio("comissoes", "c.valor", "ct") + " FROM " + COMISSOES;
-        String cobrado = "SELECT " + trio("cobrado", "a.faltas_cobradas", "ct") + " FROM corona.acertos a "
-                + "LEFT JOIN corona.cotacoes ct ON ct.id = a.cotacao_id WHERE a.status = 'ACERTADO' AND " + dia("a.fechado_em")
+        String cobrado = "SELECT " + trio("cobrado", "b.valor", "ct") + " FROM " + COBRADO_DE + " WHERE " + dia("b.quando")
                 + NO_PERIODO;
         String perdas = "SELECT " + trio("perdas", "x.qtd * cu.custo", "ct") + " FROM (" + PERDAS + ") x"
                 + CustoDaPeca.juntar("cu", "x.produto_id", "x.dia_do_custo") + cotacaoDoDia("x.dia")
@@ -216,7 +250,8 @@ public class ConsultasDoResultado {
         String qual = linha == null ? "" : linha.strip().toUpperCase();
         UUID categoria = idOpcional(categoriaId, "categoria");
         String registros = switch (qual) {
-            case "VENDAS" -> registrosDeVendas("l.bruto", "'Venda'", "l.qtd_vendida", "true");
+            case "VENDAS" -> registrosDeVendas("l.bruto", "CASE WHEN l.origem = 'NOTA' THEN 'Nota do consignado acertada' ELSE 'Venda' END",
+                    "l.qtd_vendida", "true");
             case "DEVOLUCOES" -> registrosDeVendas("l.devolvido", "'Devolução ou troca (abate o mês da venda)'",
                     "l.qtd_devolvida", "l.devolvido <> 0");
             case "CUSTO" -> registrosDeCusto();
@@ -253,7 +288,8 @@ public class ConsultasDoResultado {
     }
 
     private static String registrosDeCusto() {
-        return "SELECT l.item_id AS id, l.dia AS data, 'Custo da peça vendida' AS descricao, l.vendedor, l.produto, "
+        return "SELECT l.item_id AS id, l.dia AS data, CASE WHEN l.origem = 'NOTA' THEN 'Custo da peça vendida (nota do consignado)' "
+                + "ELSE 'Custo da peça vendida' END AS descricao, l.vendedor, l.produto, "
                 + "l.pecas::int AS quantidade, cu.custo AS custo_unitario, cu.cadastro AS cadastro, l.pecas * cu.custo AS valor, "
                 + colunasDeConversao("l.pecas * cu.custo", "l") + " FROM (" + VendidoLiquido.FONTE + ") l"
                 + CustoDaPeca.juntar("cu", "l.produto_id", "l.dia") + "WHERE " + CONCLUIDA + " AND l.pecas <> 0 AND l.dia"
@@ -261,10 +297,11 @@ public class ConsultasDoResultado {
     }
 
     private static String registrosDeComissao() {
-        return "SELECT c.id, " + dia("a.fechado_em") + " AS data, CASE c.tipo WHEN 'COMISSAO' THEN 'Comissão da venda' "
-                + "ELSE 'Estorno da comissão' END AS descricao, vd.nome AS vendedor, NULL::text AS produto, NULL::int AS quantidade, "
+        return "SELECT c.id, " + dia("c.quando") + " AS data, CASE c.tipo WHEN 'COMISSAO' THEN 'Comissão da venda' "
+                + "WHEN 'CLIENTE' THEN 'Comissão da cliente na nota ' || c.documento ELSE 'Estorno da comissão' END AS descricao, "
+                + "vd.nome AS vendedor, NULL::text AS produto, NULL::int AS quantidade, "
                 + "NULL::numeric AS custo_unitario, false AS cadastro, c.valor AS valor, " + colunasDeConversao("c.valor", "ct")
-                + " FROM " + COMISSOES.replace("WHERE", "JOIN corona.vendedores vd ON vd.id = c.vendedor_id WHERE");
+                + " FROM " + COMISSOES_DE + " JOIN corona.vendedores vd ON vd.id = c.vendedor_id WHERE " + dia("c.quando") + NO_PERIODO;
     }
 
     private static String registrosDePerda() {
@@ -276,12 +313,12 @@ public class ConsultasDoResultado {
     }
 
     private static String registrosDeCobranca() {
-        return "SELECT a.id, " + dia("a.fechado_em") + " AS data, 'Falta cobrada no acerto' AS descricao, vd.nome AS vendedor, "
-                + "NULL::text AS produto, NULL::int AS quantidade, NULL::numeric AS custo_unitario, false AS cadastro, "
-                + "a.faltas_cobradas AS valor, " + colunasDeConversao("a.faltas_cobradas", "ct")
-                + " FROM corona.acertos a JOIN corona.vendedores vd ON vd.id = a.vendedor_id "
-                + "LEFT JOIN corona.cotacoes ct ON ct.id = a.cotacao_id WHERE a.status = 'ACERTADO' AND a.faltas_cobradas <> 0 AND "
-                + dia("a.fechado_em") + NO_PERIODO;
+        return "SELECT b.id, " + dia("b.quando") + " AS data, CASE b.tipo WHEN 'ACERTO' THEN 'Falta cobrada no acerto' "
+                + "ELSE 'Falta da maleta cobrada do representante' END AS descricao, vd.nome AS vendedor, "
+                + "b.produto AS produto, b.qtd AS quantidade, NULL::numeric AS custo_unitario, false AS cadastro, "
+                + "b.valor AS valor, " + colunasDeConversao("b.valor", "ct")
+                + " FROM " + COBRADO_DE + " JOIN corona.vendedores vd ON vd.id = b.vendedor_id "
+                + "WHERE b.valor <> 0 AND " + dia("b.quando") + NO_PERIODO;
     }
 
     private static String registrosDoCaixa(boolean daCategoria) {

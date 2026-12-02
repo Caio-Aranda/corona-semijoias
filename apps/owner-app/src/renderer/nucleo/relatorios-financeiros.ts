@@ -54,6 +54,46 @@ const FORMA: ExtraDoRelatorio = {
   ],
 };
 
+/** Recebimentos: o que entrou, com a forma de débito e de crédito dos clientes do consignado. */
+const FORMA_DO_RECEBIMENTO: ExtraDoRelatorio = {
+  ...FORMA,
+  opcoes: [
+    ...FORMA.opcoes,
+    { valor: 'DEBITO', rotulo: 'Débito' },
+    { valor: 'CREDITO', rotulo: 'Crédito' },
+  ],
+};
+
+const ORIGEM_DO_RECEBIMENTO: ExtraDoRelatorio = {
+  chave: 'origem',
+  rotulo: 'De onde veio',
+  tipo: 'escolha',
+  qualquer: 'Todas',
+  opcoes: [
+    { valor: 'REPRESENTANTE', rotulo: 'Repassado pelo representante' },
+    { valor: 'CLIENTE_DO_CONSIGNADO', rotulo: 'Pago pelo cliente ao representante' },
+    { valor: 'COBRANCA_DA_MALETA', rotulo: 'Cobrança da falta da maleta' },
+  ],
+};
+
+const ORIGEM_DA_CONTA: ExtraDoRelatorio = {
+  chave: 'origem',
+  rotulo: 'De onde veio',
+  tipo: 'escolha',
+  qualquer: 'Todas',
+  opcoes: [
+    { valor: 'CONTA', rotulo: 'Venda' },
+    { valor: 'NOTA_CONSIGNADO', rotulo: 'Nota do consignado' },
+    { valor: 'FALTA_DA_MALETA', rotulo: 'Falta da maleta' },
+  ],
+};
+
+const DE_ONDE_VEIO: ColunaDoRelatorio = {
+  chave: 'deOndeVeioNaTela',
+  titulo: 'De onde veio',
+  tipo: 'texto',
+};
+
 const QUEM_DEVE: ExtraDoRelatorio = {
   chave: 'devedor',
   rotulo: 'Quem deve',
@@ -132,6 +172,7 @@ export const RELATORIOS_FINANCEIROS: Record<NomeDoRelatorioFinanceiro, Definicao
     explicacao:
       'Quanto a loja ganhou ou perdeu no período: vendas, devoluções, custo das peças, comissões, perdas, o que foi cobrado dos representantes e as despesas da loja. Escolha de que dia até que dia.',
     filtros: ['periodo'],
+    periodoObrigatorio: true,
     buscaRotulo: 'Buscar',
     colunas: [{ chave: 'tituloNaTela', titulo: 'Linha', tipo: 'texto' }, reais('valor', 'Valor')],
     totaisDeValor: {},
@@ -147,6 +188,8 @@ export const RELATORIOS_FINANCEIROS: Record<NomeDoRelatorioFinanceiro, Definicao
     explicacao:
       'Os registros que formam uma linha do resultado do período: a venda, a devolução, a comissão, a perda, a cobrança ou o lançamento do caixa. Escolha o período e a linha.',
     filtros: ['periodo'],
+    periodoObrigatorio: true,
+    linhaObrigatoria: true,
     extras: [LINHAS_DO_RESULTADO],
     buscaRotulo: 'Buscar',
     colunas: [
@@ -173,6 +216,7 @@ export const RELATORIOS_FINANCEIROS: Record<NomeDoRelatorioFinanceiro, Definicao
     explicacao:
       'Quanto cada peça deu de lucro no período: o que entrou, o custo das peças vendidas, o lucro e a margem. Escolha de que dia até que dia.',
     filtros: ['busca', 'vendedor', 'praca', 'categoria', 'periodo'],
+    periodoObrigatorio: true,
     buscaRotulo: 'Buscar por peça, código ou representante',
     colunas: [
       { chave: 'fotoPrincipalHash', titulo: 'Foto', tipo: 'foto' },
@@ -202,8 +246,9 @@ export const RELATORIOS_FINANCEIROS: Record<NomeDoRelatorioFinanceiro, Definicao
     grupo: 'financeiro',
     titulo: 'Lucro por representante',
     explicacao:
-      'Quanto cada representante deixou de lucro no período: receita líquida menos o custo das peças e menos a comissão do acerto. Escolha de que dia até que dia.',
+      'Quanto cada representante deixou de lucro no período: receita líquida menos o custo das peças e menos a comissão do acerto e a dos clientes das notas. Escolha de que dia até que dia.',
     filtros: ['busca', 'vendedor', 'praca', 'periodo'],
+    periodoObrigatorio: true,
     buscaRotulo: 'Buscar por representante',
     colunas: [
       { chave: 'vendedor', titulo: 'Representante', tipo: 'texto' },
@@ -374,12 +419,18 @@ export const RELATORIOS_FINANCEIROS: Record<NomeDoRelatorioFinanceiro, Definicao
     grupo: 'financeiro',
     titulo: 'Parcelas a receber',
     explicacao:
-      'As parcelas que os clientes devem aos representantes e o que os representantes devem à loja: valor, o que já foi pago e o que falta.',
+      'As parcelas que os clientes devem aos representantes (vendas e notas do consignado) e o que os representantes devem à loja (inclusive faltas de maleta): valor, o que já foi pago e o que falta.',
     filtros: ['busca', 'vendedor', 'periodo', 'situacao'],
-    extras: [QUEM_DEVE],
+    extras: [QUEM_DEVE, ORIGEM_DA_CONTA],
     situacoes: SITUACOES_DA_CONTA,
     buscaRotulo: 'Buscar por cliente ou representante',
-    colunas: COLUNAS_DA_CONTA,
+    colunas: [
+      COLUNAS_DA_CONTA[0]!,
+      COLUNAS_DA_CONTA[1]!,
+      COLUNAS_DA_CONTA[2]!,
+      DE_ONDE_VEIO,
+      ...COLUNAS_DA_CONTA.slice(3),
+    ],
     totaisDeValor: TOTAIS_DA_CONTA,
     rotulosDosTotais: {
       valor: 'Valor das parcelas',
@@ -503,10 +554,11 @@ export const RELATORIOS_FINANCEIROS: Record<NomeDoRelatorioFinanceiro, Definicao
     grupo: 'financeiro',
     titulo: 'Recebimentos por forma de pagamento',
     explicacao:
-      'O que os representantes repassaram à loja, separado em dinheiro, transferência e boleto. O estorno vem marcado e aparece negativo.',
+      'O que entrou, separado por forma de pagamento: o que os representantes repassaram à loja, o que os clientes pagaram ao representante nas notas do consignado e o que o representante pagou da falta da maleta. O estorno vem marcado e aparece negativo.',
     filtros: ['busca', 'vendedor', 'periodo'],
     extras: [
-      FORMA,
+      FORMA_DO_RECEBIMENTO,
+      ORIGEM_DO_RECEBIMENTO,
       {
         chave: 'momento',
         rotulo: 'Quando',
@@ -522,6 +574,7 @@ export const RELATORIOS_FINANCEIROS: Record<NomeDoRelatorioFinanceiro, Definicao
     colunas: [
       { chave: 'recebidoEm', titulo: 'Recebido em', tipo: 'dataHora' },
       { chave: 'vendedor', titulo: 'Representante', tipo: 'texto' },
+      DE_ONDE_VEIO,
       { chave: 'formaNaTela', titulo: 'Forma', tipo: 'texto' },
       { chave: 'momentoNaTela', titulo: 'Quando', tipo: 'texto' },
       reais('valor', 'Valor'),
@@ -533,15 +586,24 @@ export const RELATORIOS_FINANCEIROS: Record<NomeDoRelatorioFinanceiro, Definicao
       DINHEIRO: 'valorEmReais',
       PIX: 'valorEmReais',
       BOLETO: 'valorEmReais',
+      DEBITO: 'valorEmReais',
+      CREDITO: 'valorEmReais',
+      entrouNoCaixa: 'valorEmReais',
+      recebidoPeloRepresentante: 'valorEmReais',
       total: 'valorEmReais',
     },
     rotulosDosTotais: {
       DINHEIRO: 'Dinheiro',
       PIX: 'Transferência',
       BOLETO: 'Boleto',
+      DEBITO: 'Débito',
+      CREDITO: 'Crédito',
+      entrouNoCaixa: 'Entrou no caixa da loja',
+      recebidoPeloRepresentante: 'Recebido pelo representante das clientes',
       total: 'Total recebido',
     },
     notaDaCotacao: T.cotacao,
+    nota: T.recebimentosNota,
     itens: { um: 'recebimento', varios: 'recebimentos' },
     vazio: 'Nenhum recebimento com estes filtros.',
   },
@@ -601,6 +663,33 @@ const numero = (l: Record<string, unknown>, campo: string) =>
 const traducirNaTela = (texto: string) =>
   idiomaAtual() === 'es' ? traducirDefinicion(texto) : texto;
 
+/** A conta a receber: a venda de sempre, a nota do consignado ou a falta da maleta (a conta a pagar não tem origem). */
+function deOndeVeioDaConta(linha: Record<string, unknown>): string {
+  switch (texto(linha, 'origem')) {
+    case 'CONTA':
+      return T.deOndeVeio.venda;
+    case 'NOTA_CONSIGNADO':
+      return T.deOndeVeio.nota(texto(linha, 'documento'));
+    case 'FALTA_DA_MALETA':
+      return T.deOndeVeio.falta(texto(linha, 'documento'));
+    default:
+      return '';
+  }
+}
+
+function deOndeVeioDoRecebimento(linha: Record<string, unknown>): string {
+  switch (texto(linha, 'origem')) {
+    case 'REPRESENTANTE':
+      return T.deOndeVeio.repasse;
+    case 'CLIENTE_DO_CONSIGNADO':
+      return T.deOndeVeio.recibo(texto(linha, 'cliente'), texto(linha, 'documento'));
+    case 'COBRANCA_DA_MALETA':
+      return T.deOndeVeio.cobranca(texto(linha, 'documento'));
+    default:
+      return '';
+  }
+}
+
 export function prepararLinhaFinanceira(
   nome: NomeDoRelatorio,
   linha: Record<string, unknown>,
@@ -618,6 +707,7 @@ export function prepararLinhaFinanceira(
       return {
         ...linha,
         quemDeve: T.quemDeve[texto(linha, 'devedorTipo')] ?? '',
+        deOndeVeioNaTela: deOndeVeioDaConta(linha),
         parcelaNaTela: `${numero(linha, 'parcela')}/${numero(linha, 'totalParcelas')}`,
         situacaoNaTela: T.situacoesDaConta[texto(linha, 'situacao')] ?? '',
       };
@@ -633,6 +723,7 @@ export function prepararLinhaFinanceira(
       return {
         ...linha,
         formaNaTela: T.formas[texto(linha, 'forma')] ?? '',
+        deOndeVeioNaTela: deOndeVeioDoRecebimento(linha),
         momentoNaTela: T.momentos[texto(linha, 'momento')] ?? '',
         moedaRecebidaNaTela: moedaRecebida(linha),
         situacaoNaTela: linha.estorno === true ? T.estorno : '',

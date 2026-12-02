@@ -85,6 +85,12 @@ const SEM_FILTROS: Filtros = {
   extras: {},
 };
 
+/** Do dia 1 do mês até hoje, em Brasília (os campos De e Até já preenchidos). */
+function mesAtual(): { de: string; ate: string } {
+  const hoje = hojeEmBrasilia();
+  return { de: `${hoje.slice(0, 8)}01`, ate: hoje };
+}
+
 function mesDeHoje(): string {
   const partes = new Intl.DateTimeFormat(localeAtual(), {
     timeZone: 'America/Sao_Paulo',
@@ -361,7 +367,10 @@ export interface TelaDeRelatorioProps {
   /** Relatórios de maleta: abre a ficha da maleta da linha (na tela Maletas). */
   aoAbrirMaleta?: (id: string) => void;
   /** Relatório aberto a partir do painel da semana: já começa com estes filtros. */
-  filtrosIniciais?: Partial<Pick<Filtros, 'semanaId' | 'vendedorId' | 'pracaId' | 'de' | 'ate'>>;
+  filtrosIniciais?: Partial<Pick<Filtros, 'semanaId' | 'vendedorId' | 'pracaId' | 'de' | 'ate'>> & {
+    /** Recebimentos: só o que veio de um lugar (REPRESENTANTE no "Recebido no acerto" do painel). */
+    origem?: string;
+  };
 }
 
 /**
@@ -387,7 +396,16 @@ export function TelaDeRelatorio({
   const [aberto, setAberto] = useState<{ relatorio: NomeDoRelatorio; fixo: FiltroFixo } | null>(
     null,
   );
-  const [inicio] = useState<Filtros>(() => ({ ...SEM_FILTROS, ...filtrosIniciais }));
+  // Informe que o servidor só responde com período: abre com o mês atual (dia 1 até hoje), para não abrir com erro.
+  const [semFiltros] = useState<Filtros>(() => ({
+    ...SEM_FILTROS,
+    ...(def.periodoObrigatorio ? mesAtual() : {}),
+  }));
+  const [inicio] = useState<Filtros>(() => {
+    const { origem, ...comuns } = filtrosIniciais ?? {};
+    const extras: Record<string, string> = origem ? { origem } : {};
+    return { ...semFiltros, ...comuns, extras };
+  });
   const [rascunho, setRascunho] = useState<Filtros>(inicio);
   const [filtros, setFiltros] = useState<Filtros>(inicio);
   const [pagina, setPagina] = useState(0);
@@ -421,17 +439,31 @@ export function TelaDeRelatorio({
   const mostraATabela = aba ? aba.comTabela : true;
 
   const consulta = useMemo(() => consultaDe(def, filtros, filtroFixo), [def, filtros, filtroFixo]);
+  // Sem o que o servidor exige (as duas datas, a linha do resultado) ele nem é chamado: a tela pede o que falta.
+  const faltaOPeriodo = Boolean(def.periodoObrigatorio) && !(filtros.de && filtros.ate);
+  const faltaALinha = Boolean(def.linhaObrigatoria) && !filtros.extras.linha;
+  const semConsulta = faltaOPeriodo || faltaALinha;
+  const textoVazio = faltaOPeriodo
+    ? T.filtros.escolhaOPeriodo
+    : faltaALinha
+      ? T.filtros.escolhaALinha
+      : def.vazio;
   const chaveDosFiltros = `${relatorio}|${JSON.stringify(consulta)}`;
 
   const lista = useBusca(
     () =>
-      chamar<unknown>(ponte, 'relatorios.cadastros', {
-        relatorio,
-        ...consulta,
-        ...(recorte ? { recorte } : {}),
-        pagina,
-        tamanho: TAMANHO,
-      }),
+      semConsulta
+        ? Promise.resolve<Retorno<unknown>>({
+            ok: true,
+            dados: { itens: [], total: 0, pagina: 0, tamanho: TAMANHO, totais: [] },
+          })
+        : chamar<unknown>(ponte, 'relatorios.cadastros', {
+            relatorio,
+            ...consulta,
+            ...(recorte ? { recorte } : {}),
+            pagina,
+            tamanho: TAMANHO,
+          }),
     `${chaveDosFiltros}|${recorte ?? ''}|${pagina}`,
   );
   const dados: RelatorioLido | null = lista.dados ? lerRelatorio(lista.dados, relatorio) : null;
@@ -461,6 +493,7 @@ export function TelaDeRelatorio({
   } | null>(null);
   function carregarTodas(): Promise<Retorno<Record<string, unknown>[]>> {
     if (todasAsLinhas.current?.chave === chaveDosFiltros) return todasAsLinhas.current.promessa;
+    if (semConsulta) return Promise.resolve({ ok: true, dados: [] });
     const promessa = (async (): Promise<Retorno<Record<string, unknown>[]>> => {
       const linhas: Record<string, unknown>[] = [];
       for (let p = 0; p < MAXIMO_DE_LINHAS_NO_ARQUIVO / TAMANHO_DA_BUSCA_COMPLETA; p++) {
@@ -604,7 +637,7 @@ export function TelaDeRelatorio({
     );
   }
 
-  const filtrando = JSON.stringify(rascunho) !== JSON.stringify(SEM_FILTROS);
+  const filtrando = JSON.stringify(rascunho) !== JSON.stringify(semFiltros);
   const colunasDaTabela = def.colunas.map((c) => ({
     chave: c.chave,
     titulo: c.titulo,
@@ -916,8 +949,8 @@ export function TelaDeRelatorio({
         {filtrando ? (
           <Botao
             onClick={() => {
-              setRascunho(SEM_FILTROS);
-              setFiltros(SEM_FILTROS);
+              setRascunho(semFiltros);
+              setFiltros(semFiltros);
               setPagina(0);
               setRecorte(null);
             }}
@@ -949,9 +982,9 @@ export function TelaDeRelatorio({
               legenda={def.titulo}
               colunas={colunasDaTabela}
               linhas={linhasDaTabela}
-              textoVazio={def.vazio}
+              textoVazio={textoVazio}
             />
-            {dados ? (
+            {dados && !semConsulta ? (
               <Paginacao
                 pagina={dados.pagina}
                 tamanho={dados.tamanho}

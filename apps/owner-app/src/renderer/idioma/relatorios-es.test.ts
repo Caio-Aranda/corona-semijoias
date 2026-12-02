@@ -242,3 +242,115 @@ describe('Informes em espanhol: nada em português (revisão 2, item 3.1)', () =
     ).toMatchObject(linha);
   });
 });
+
+describe('Informes de dinero con el consignado en español (issue #358, ADR-0017)', () => {
+  const opciones = {
+    usuarios: [],
+    categorias: [],
+    fornecedores: [],
+    pracas: [],
+    restricoes: [],
+    vendedores: [],
+    semanas: [],
+  };
+
+  it('los textos nuevos del detalle del resultado, con número o código en medio, salen en español', async () => {
+    abrirEm('es');
+    const { prepararLinha } = await import('../nucleo/relatorios');
+    const descricao = (d: string) =>
+      prepararLinha('financeiro-resultado-registros', { descricao: d }, opciones).descricao;
+    expect(descricao('Nota do consignado acertada')).toBe('Nota del consignado acertada');
+    expect(descricao('Comissão da cliente na nota 0000047-02')).toBe(
+      'Comisión de la cliente en la nota 0000047-02',
+    );
+    expect(descricao('Falta na maleta 0003 (cobrada do representante)')).toBe(
+      'Faltante en la maleta 0003 (cobrado al representante)',
+    );
+    expect(descricao('Falta na maleta 0003 (perda da loja)')).toBe(
+      'Faltante en la maleta 0003 (pérdida de la tienda)',
+    );
+    expect(descricao('Falta da maleta cobrada do representante')).toBe(
+      'Faltante de la maleta cobrado al representante',
+    );
+    expect(descricao('Custo da peça vendida (nota do consignado)')).toBe(
+      'Costo de la pieza vendida (nota del consignado)',
+    );
+    // Texto que a tabela não conhece fica como veio.
+    expect(descricao('Comissão qualquer')).toBe('Comissão qualquer');
+  });
+
+  it('en portugués el texto del servidor no cambia', async () => {
+    abrirEm('pt');
+    const { prepararLinha } = await import('../nucleo/relatorios');
+    expect(
+      prepararLinha(
+        'financeiro-resultado-registros',
+        { descricao: 'Comissão da cliente na nota 0000047-02' },
+        opciones,
+      ).descricao,
+    ).toBe('Comissão da cliente na nota 0000047-02');
+  });
+
+  it('los totales y los valores nuevos (origen, forma) salen en español', async () => {
+    abrirEm('es');
+    const { doServidor } = await import('./es/valores-do-servidor');
+    expect(doServidor('Entrou no caixa da loja')).toBe('Entró en la caja de la tienda');
+    expect(doServidor('Recebido pelo representante das clientes')).toBe(
+      'Cobrado por el representante de las clientes',
+    );
+    expect(doServidor('Débito')).toBe('Débito');
+    expect(doServidor('Crédito')).toBe('Crédito');
+    const { prepararLinha } = await import('../nucleo/relatorios');
+    const recebimento = prepararLinha(
+      'financeiro-recebimentos',
+      {
+        forma: 'DEBITO',
+        origem: 'CLIENTE_DO_CONSIGNADO',
+        cliente: 'Rosa',
+        documento: '0000047-01',
+      },
+      opciones,
+    );
+    expect(recebimento.deOndeVeioNaTela).toBe('Rosa, recibo R 0000047-01');
+    expect(recebimento.formaNaTela).toBe('Débito');
+    expect(
+      prepararLinha(
+        'financeiro-recebimentos',
+        { origem: 'COBRANCA_DA_MALETA', documento: '0003' },
+        opciones,
+      ).deOndeVeioNaTela,
+    ).toBe('Cobro del faltante de la maleta 0003');
+    expect(
+      prepararLinha(
+        'financeiro-a-receber',
+        { origem: 'NOTA_CONSIGNADO', documento: '0000047-02' },
+        opciones,
+      ).deOndeVeioNaTela,
+    ).toBe('Nota del consignado 0000047-02');
+    expect(
+      prepararLinha(
+        'financeiro-a-receber',
+        { origem: 'FALTA_DA_MALETA', documento: '0003' },
+        opciones,
+      ).deOndeVeioNaTela,
+    ).toBe('Faltante de la maleta 0003');
+    expect(
+      prepararLinha('vendas-lista', { origem: 'NOTA', documento: '0000047-02' }, opciones)
+        .deOndeVeioNaTela,
+    ).toBe('Nota del consignado 0000047-02');
+  });
+
+  it('las pantallas nuevas piden el período y la línea en español', async () => {
+    abrirEm('es');
+    const { TEXTOS_RELATORIOS } = await import('../textos-relatorios');
+    expect(TEXTOS_RELATORIOS.filtros.escolhaOPeriodo).toBe('Elija el período.');
+    expect(TEXTOS_RELATORIOS.filtros.escolhaALinha).toBe('Elija la línea del resultado.');
+    const { RELATORIOS } = await import('../nucleo/relatorios');
+    expect(RELATORIOS['financeiro-recebimentos'].colunas.map((c) => c.titulo)).toContain(
+      'De dónde vino',
+    );
+    expect(RELATORIOS['financeiro-recebimentos'].rotulosDosTotais?.entrouNoCaixa).toBe(
+      'Entró en la caja de la tienda',
+    );
+  });
+});

@@ -21,4 +21,8 @@ export const ES_TEXTOS_DE_RELATORIOS_DE_VENDAS: NoMesmoFormato<
     C: 'C',
   },
   semPraca: 'Sin plaza',
+  deOndeVeio: {
+    venda: 'Venta',
+    nota: (numero: string) => (numero ? `Nota del consignado ${numero}` : 'Nota del consignado'),
+  },
 };

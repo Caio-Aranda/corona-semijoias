@@ -11,8 +11,8 @@ import java.util.function.Supplier;
 import org.springframework.stereotype.Component;
 
 /**
- * As treze conferências da rodada diária, em ordem fixa (tarefa 8.4): estoque (ADR-0008), devolução e troca (6.10) e C1 a C5 e C7 a
- * C12 (a C6 está vaga), uma chave para cada, para que o erro de uma não derrube as outras. Cada uma só chama a classe de produção
+ * As catorze conferências da rodada diária, em ordem fixa (tarefa 8.4): estoque (ADR-0008), devolução e troca (6.10) e C1 a C5 e C7 a
+ * C13 (a C6 está vaga), uma chave para cada, para que o erro de uma não derrube as outras. Cada uma só chama a classe de produção
  * que já existe: a fórmula é uma só, a mesma da rota de cada conferência.
  */
 @Component

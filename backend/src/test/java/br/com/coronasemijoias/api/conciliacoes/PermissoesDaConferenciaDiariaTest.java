@@ -33,7 +33,7 @@ class PermissoesDaConferenciaDiariaTest extends ApoioDasConciliacoes {
         assertThat(nova.get("rodada").get("id").asString()).isEqualTo(id.toString());
         assertThat(nova.get("rodada").get("origem").asString()).isEqualTo("PEDIDA");
         assertThat(nova.get("rodada").get("pedidaPor").asString()).isNotBlank();
-        assertThat(nova.get("rodada").get("chavesConferidas").size()).isEqualTo(13);
+        assertThat(nova.get("rodada").get("chavesConferidas").size()).isEqualTo(14);
         assertThat(nova.get("grupos").isArray()).isTrue();
 
         JsonNode igual = corpoDe(postarDona(ROTA, mapa("id", id)).andExpect(status().isOk()));
