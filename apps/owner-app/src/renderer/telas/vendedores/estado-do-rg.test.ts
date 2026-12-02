@@ -9,7 +9,7 @@ describe('Estado do RG: largura e rótulo (issue #357)', () => {
     const css = readFileSync(resolve(__dirname, '../../estilos.css'), 'utf8');
     const bloco = /\.gestao-linha-de-campos > \.cs-campo--estreito\s*\{([^}]*)\}/.exec(css);
     expect(bloco).not.toBeNull();
-    const rem = /flex:\s*0 0 ([\d.]+)rem/.exec(bloco![1]);
+    const rem = /flex:\s*0 0 ([\d.]+)rem/.exec(bloco![1] ?? '');
     expect(rem).not.toBeNull();
     const largura = Number(rem![1]);
     expect(largura).toBeGreaterThanOrEqual(11);
