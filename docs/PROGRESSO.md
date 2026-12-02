@@ -749,3 +749,17 @@ Branch `feat/erro-de-campo-leva-ate-o-campo` (Closes #360). Continuação da #34
 **Testes:** `ErroDeCampo.test.tsx`, Maleta nova e Produto novo vazios levam ao primeiro campo com erro, varredura.
 
 **Não feito:** capturas 12, 13 e 14; as mensagens soltas em `<p role="status">` da seção 4 da revisão (a issue pede só `cs-campo__erro`); quando se envia com Enter dentro de um campo de texto, o foco fica nele (a tela rola até o erro, mas o foco não sai de quem digita). Apps mudados: Gestão e Vendas.
+
+## Informes de dinheiro incluem o consignado ao cliente (issue #358, 02/12/2026)
+
+Branch `feat/informes-com-consignado` (Closes #358). Tarefa crítica: plano em Opus (ADR-0017 e §12/§13 da especificação), testes antes da regra, servidor calcula. Sem migração (a última continua a V065).
+
+**Feito (servidor):** `VendidoLiquido` virou a união de duas origens (`VENDA` e `NOTA`; uma linha por item do acerto da nota, VD = DX − DV pelo preço da maleta, no dia do acerto; acerto estornado fica `ESTORNADA` e sai dos totais). Com isso Resultado do período, Lucro por produto e por representante, curva ABC, Vendas feitas e o "Vendido na semana" contam o consignado pela mesma consulta. No Resultado: comissão da cliente (acertos da nota ativos), perdas pelo custo de toda falta do Fechamento da maleta e cobrado = faltas cobradas, no dia da conclusão; a linha Caixa continua lendo só lançamentos `MANUAL` (o pagamento da cobrança não conta duas vezes; o recibo da cliente não é receita). Parcelas a receber ganham o débito de cada acerto da nota e cada falta cobrada (nunca vencidas; Inadimplência não muda). Recebimentos por forma ganham os recibos e pagamentos da cobrança, Débito e Crédito, filtro `origem` e dois totais separados ("Entrou no caixa da loja" e "Recebido pelo representante das clientes"). O bloco "Recebido no acerto" do painel não mudou (`origem=REPRESENTANTE`). Nova conferência C13 (a conferência do dinheiro passa a 12 e a diária a 14).
+
+**Feito (Corona Gestão):** Resultado do período, Registros do resultado, Lucro por produto e Lucro por representante abrem com o mês atual preenchido e sem o aviso vermelho (sem período não chamam o servidor e dizem o que escolher); colunas "De onde veio", filtros e totais novos; avisos de que a parte do representante não entra no resultado; textos em espanhol.
+
+**Testes:** `ConsignadoNosInformesTest` (cenário da Rosa e da Ana com os números do plano, três casos de estorno, comparações obrigatórias, C13 acusando defeito plantado), contagens de conferências ajustadas, e `relatorios-consignado.test.tsx` no Gestão. `./mvnw verify`: 2104 testes verdes.
+
+**Dúvidas para a dona (padrão seguro já vale):** D1 a parte do representante sai do resultado? (padrão: não, e a tela avisa); D2 a venda conta no dia do acerto da nota?; D3 a falta cobrada conta pelo valor cobrado no dia do fechamento?; D4 o que a cliente ficou devendo tem prazo? (padrão: sem prazo, fora da Inadimplência); D5 o que a cliente pagou ao representante aparece em Recebimentos? (padrão: sim, separado do caixa). Dúvida para o Caio: o acerto da nota estornado sai do período original (padrão, como a venda estornada) ou entra como estorno no dia do estorno?
+
+**Não feito:** capturas em espanhol. Apps mudados: Gestão e servidor (Vendas não muda).
