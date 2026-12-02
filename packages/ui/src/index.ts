@@ -1,10 +1,18 @@
-// Estilos: o app importa '@corona/ui/estilos.css' uma vez (fontes empacotadas, tokens e componentes).
+﻿// Estilos: o app importa '@corona/ui/estilos.css' uma vez (fontes empacotadas, tokens e componentes).
 export { Botao, RodapeDeAcoes } from './componentes/Botao';
 export type { BotaoProps, RodapeDeAcoesProps } from './componentes/Botao';
 export { Tabela } from './componentes/Tabela';
 export type { ColunaDaTabela, TabelaProps } from './componentes/Tabela';
 export { Campo } from './componentes/Campo';
 export type { CampoProps } from './componentes/Campo';
+export { GradeDeCampos } from './componentes/GradeDeCampos';
+export type { GradeDeCamposProps } from './componentes/GradeDeCampos';
+export { BlocoDoFormulario } from './componentes/BlocoDoFormulario';
+export type { BlocoDoFormularioProps } from './componentes/BlocoDoFormulario';
+export { BarraDoFormulario } from './componentes/BarraDoFormulario';
+export type { BarraDoFormularioProps } from './componentes/BarraDoFormulario';
+export { classeDaCelula } from './componentes/largura';
+export type { LarguraDoCampo } from './componentes/largura';
 export { ErroDeCampo } from './componentes/ErroDeCampo';
 export type { ErroDeCampoProps } from './componentes/ErroDeCampo';
 export { CaixaDeMarcar } from './componentes/CaixaDeMarcar';

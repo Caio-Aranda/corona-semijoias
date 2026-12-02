@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+﻿import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 export interface BotaoProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variante?: 'primario' | 'secundario' | 'perigoso';
@@ -25,12 +25,16 @@ export interface RodapeDeAcoesProps {
   cancelar?: ReactNode;
   /** Botão principal ("Salvar", "Continuar", "Concluir" ou a ação nomeada). Fica à direita. */
   principal: ReactNode;
+  /** Formulário longo: a barra fica presa no pé da janela. */
+  presa?: boolean;
 }
 
 /** Rodapé de tela ou janela: Cancelar à esquerda, botão principal à direita (glossário, parte 4). */
-export function RodapeDeAcoes({ cancelar, principal }: RodapeDeAcoesProps) {
+export function RodapeDeAcoes({ cancelar, principal, presa = false }: RodapeDeAcoesProps) {
   return (
-    <div className={`cs-rodape-acoes${cancelar ? '' : ' cs-rodape-acoes--so-principal'}`}>
+    <div
+      className={`cs-rodape-acoes${cancelar ? '' : ' cs-rodape-acoes--so-principal'}${presa ? ' cs-rodape-acoes--presa' : ''}`}
+    >
       {cancelar}
       {principal}
     </div>

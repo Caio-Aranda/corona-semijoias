@@ -1,5 +1,6 @@
-import { useId, useState, type InputHTMLAttributes } from 'react';
+﻿import { useId, useState, type InputHTMLAttributes } from 'react';
 import { ErroDeCampo } from './ErroDeCampo';
+import { classeDaCelula, type LarguraDoCampo } from './largura';
 
 export interface CampoProps extends InputHTMLAttributes<HTMLInputElement> {
   rotulo: string;
@@ -9,6 +10,10 @@ export interface CampoProps extends InputHTMLAttributes<HTMLInputElement> {
   /** Rótulos do botão que mostra ou esconde a senha (padrão em português; o Corona Vendas passa os do idioma). */
   rotuloMostrar?: string;
   rotuloOcultar?: string;
+  /** Largura na grade de 12 colunas (GradeDeCampos), pelo que se digita. */
+  largura?: LarguraDoCampo;
+  /** Texto fixo dentro do campo, antes do que se digita (ex.: R$). */
+  prefixo?: string;
 }
 
 /** Campo de formulário com rótulo sempre visível e erro ligado ao campo. */
@@ -19,6 +24,8 @@ export function Campo({
   id,
   rotuloMostrar = 'Mostrar',
   rotuloOcultar = 'Ocultar',
+  largura,
+  prefixo,
   ...resto
 }: CampoProps) {
   const gerado = useId();
@@ -29,7 +36,9 @@ export function Campo({
   const ehSenha = resto.type === 'password';
   const descricao = [ajuda ? idAjuda : '', erro ? idErro : ''].filter(Boolean).join(' ');
   return (
-    <div className={`cs-campo${erro ? ' cs-campo--erro' : ''}`}>
+    <div
+      className={`cs-campo${largura ? ' ' + classeDaCelula(largura) : ''}${erro ? ' cs-campo--erro' : ''}`}
+    >
       <label htmlFor={idCampo}>{rotulo}</label>
       {ehSenha ? (
         <div className="cs-campo__com-ver">
@@ -65,6 +74,18 @@ export function Campo({
             </svg>
             {visivel ? rotuloOcultar : rotuloMostrar}
           </button>
+        </div>
+      ) : prefixo ? (
+        <div className="cs-campo__com-prefixo">
+          <span className="cs-campo__prefixo" aria-hidden="true">
+            {prefixo}
+          </span>
+          <input
+            {...resto}
+            id={idCampo}
+            aria-invalid={erro ? true : resto['aria-invalid']}
+            aria-describedby={descricao || undefined}
+          />
         </div>
       ) : (
         <input
