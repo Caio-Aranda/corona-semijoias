@@ -127,4 +127,85 @@ Tudo é leitura das tabelas que já existem (V050 a V063). Nenhuma tabela, colun
   - **D3.** A falta cobrada do representante conta no dia do fechamento pelo valor cobrado (padrão) ou só quando ele paga?
   - **D4.** O que a cliente ficou devendo tem prazo? Padrão: aparece em Parcelas a receber, sem prazo, nunca atrasado, fora da Inadimplência.
   - **D5.** O que a cliente pagou ao representante deve aparecer em Recebimentos? Padrão: aparece, separado do que entrou no caixa.
-- **Para o responsável:** acerto da nota estornado sai do período original (padrão, como a venda estornada) ou entra como estorno no dia do estorno?
+- **Para o responsável:** acerto da nota estornado sai do período original (padrão, como a venda estornada) ou entra como estorno no dia do estorno? **Respondida em 02/12/2026: entra como estorno no dia do estorno (ver o adendo abaixo).**
+
+## Adendo de 02/12/2026: o acerto da nota estornado entra como estorno no dia do estorno (issue #378)
+
+- **Origem:** resposta do responsável (02/12/2026) à dúvida "Para o responsável" acima. Continuação da issue #358.
+- **O que muda:** o item 1 dizia que o acerto estornado fica `ESTORNADA` e sai de todo total, como a venda estornada (o período original mudava). Agora o acerto da nota estornado **continua contado no dia do acerto** e **entra como estorno no dia do estorno**. Um mês já fechado continua igual. O resto deste ADR vale como está.
+- **Especificação:** §12 ("Acerto da nota desfeito"), §13 (C13) e §22 (v1.45).
+
+### A1. Na consulta do vendido líquido (`VendidoLiquido`)
+
+A origem `NOTA` passa a ter duas partes, e a fonte ganha duas colunas: `estorno` (verdadeiro só na linha de estorno) e `dia_do_custo` (o dia cujo custo vale para a linha).
+
+- **Linha do acerto:** uma por item com peças vendidas de **todo** acerto da nota não excluído, estornado ou não; `status` sempre `CONCLUIDA`; dia = Dt. Acerto; `estornada_em` e `motivo_estorno` preenchidos quando o acerto foi estornado (só para a tela mostrar quando foi desfeito); `estorno` = falso; `dia_do_custo` = Dt. Acerto.
+- **Linha do estorno:** uma por item com peças vendidas de cada acerto da nota estornado. `item_id` = `md5(id do item || 'estorno')::uuid` (a convenção que o recibo estornado já usa nos Recebimentos); `venda_id` = o id do acerto (o mesmo da linha do acerto: o estorno desfaz aquele evento de venda); `status` = `CONCLUIDA` (entra nos totais); `vendida_em` = `estornado_em`; dia = dia de Brasília de `estornado_em`; `qtd_vendida`, `pecas`, `bruto` e `liquido` com o sinal trocado; desconto e devolvido zero; `estorno` = verdadeiro; `dia_do_custo` = Dt. Acerto; **cotação = a gravada no acerto** (`acertos_nota.cotacao_id`).
+- A origem `VENDA` não muda (`estorno` = falso, `dia_do_custo` = dia da venda). A venda estornada continua `ESTORNADA` e fora de todo total, no período dela.
+
+**Por que a cotação do acerto (ADR-0006):** o ADR-0006 (item 15, adendo de 23/11/2026) diz que quem grava `cotacao_id` "continua com a sua para sempre". O estorno do acerto da nota não é um lançamento novo com valor próprio: é a marca de estorno no mesmo registro (`acertos_nota.estornado_em`, `estorno_id`, `motivo_estorno`), que não tem cotação própria. O valor desfeito é exatamente o que foi lançado com a cotação gravada, então converte por ela. Assim o par acerto + estorno soma zero em Real, em Dólar e em Guarani: o mês do estorno não ganha nem perde dinheiro "de câmbio", e a soma dos dois meses é igual ao período que cobre os dois. O arredondamento de cada linha é simétrico (`round` do PostgreSQL afasta do zero), então `round(−x/t) = −round(x/t)` e o par zera também nas moedas. O recibo estornado junto com o acerto continua como está (linha oposta pela cotação vigente no momento do estorno), porque é dinheiro que andou, como o estorno do caixa: o par do recibo pode não zerar em Dólar e Guarani.
+
+**Por que o custo do dia do acerto:** o custo da peça muda com a compra (`CustoDaPeca`, último custo até o dia). Se a linha do estorno usasse o custo do dia do estorno, uma compra entre o acerto e o estorno deixaria o par do custo diferente de zero (lucro aparecendo do nada). As perdas já usam a mesma separação (`dia` e `dia_do_custo`).
+
+### A2. Resultado do período, linha por linha
+
+| Linha | O estorno do acerto da nota | Dia |
+| --- | --- | --- |
+| Vendas | o VD de cada item, negativo | dia do estorno |
+| (−) Devoluções e trocas | nada | — |
+| (−) Custo das peças vendidas | peças × custo do dia do acerto, negativo | dia do estorno |
+| (−) Comissões | `acertos_nota.comissao`, negativa (uma linha por acerto, não por peça), pela cotação do acerto | dia do estorno |
+| (−) Perdas, (+) Cobrado, caixa | nada (o estorno do acerto não mexe no Fechamento da maleta nem no caixa) | — |
+
+O estorno entra em **Vendas** e não em **Devoluções e trocas** porque: (a) a devolução é a volta de peças de uma venda feita e abate o **mês da venda** (ADR-0015, item 2); o estorno desfaz o próprio evento de venda e, pela decisão, cai no mês do estorno; pôr o estorno em Devoluções misturaria duas regras de dia numa linha só; (b) a venda estornada do Corona Vendas também sai de Vendas, nunca de Devoluções; (c) o DV do consignado já ficou fora de Devoluções (item 1), e o estorno do acerto desfaz VD, não DV.
+
+"Peças com custo do cadastro" do resultado conta só as linhas que não são estorno (a peça vendida com custo estimado; a linha do estorno repete um custo já avisado no mês do acerto) e nunca fica negativa.
+
+### A3. Lucro por produto e por representante
+
+Mesma consulta: a peça e o representante têm, no mês do estorno, receita, custo e lucro negativos; por representante, a comissão da cliente negativa (a mesma subconsulta da linha Comissões). A margem fica vazia quando a receita não é positiva (regra que já existe).
+
+### A4. Relatórios de vendas, curva ABC e painel
+
+- **Vendas feitas** (e "Feitas e canceladas"): a linha do estorno aparece no dia do estorno, com valores negativos e a situação **Acerto desfeito**, e entra nos totais; a linha do acerto continua no dia do acerto, como feita, com a data em que foi desfeito. Novo total **Acertos de nota desfeitos** (só as linhas de estorno).
+- **Vendas canceladas:** as vendas estornadas (como antes: no dia da venda, fora do total, total "Vendas canceladas (fora do total)") e as linhas de estorno do acerto da nota (no dia do estorno), com o total à parte **Acertos de nota desfeitos (já descontados no mês em que foram desfeitos)**. O acerto estornado **não** aparece mais como cancelado no mês do acerto.
+- **Agrupados** (por representante, praça, cliente, peça, categoria, dia, rankings e ticket médio): o estorno entra no vendido, nas peças e no líquido do grupo; a **quantidade de vendas** conta só as linhas que não são estorno; o ticket médio fica vazio quando a quantidade é zero (e a ordem pelo ticket não pode dividir por zero).
+- **Curva ABC:** hoje só entram peças com vendido líquido positivo. Passa a entrar também a peça com vendido líquido **negativo** no período (zero continua fora): ela fica no fim, **fora da curva** (sem classe, sem percentual e sem acumulado), e o total geral dos percentuais e das classes continua sendo só o das peças positivas. Novo total **Fora da curva**. Assim o total "Vendido líquido" da curva continua igual ao dos outros relatórios em todo período.
+- **Painel da semana:** o bloco Vendas (e o Total) continua saindo de Vendas feitas; o estorno entra negativo na semana do estorno; a quantidade de vendas do bloco é a de Vendas feitas menos as linhas de estorno.
+
+### A5. O que não muda
+
+- **Parcelas a receber:** mostra o que se deve hoje, não um período; o débito do acerto estornado deixa de existir, como antes.
+- **Recebimentos por forma de pagamento:** já tinha a linha oposta do recibo estornado no dia do estorno.
+- **Caixa e Fluxo de caixa:** o estorno do acerto da nota não lança nada no caixa; o resultado continua lendo só o caixa `MANUAL`.
+- **A venda estornada do Corona Vendas** continua saindo do período dela (`status = 'ESTORNADA'`), e a devolução continua abatendo o mês da venda. O precedente de "estorno no período em que acontece" já existia para a comissão do acerto antigo (`comissoes.tipo = 'ESTORNO'`, contada no dia do fechamento do acerto que a processou, não no da comissão original) e para o caixa e os recebimentos; o vendido da venda estornada nunca seguiu essa regra e continua assim. Mudar a venda fica para outra decisão, se o responsável quiser.
+- Os relatórios operacionais do consignado (§23.11), os débitos da cliente, a semana do representante e o Fechamento da maleta continuam olhando só o acerto ativo.
+- Sem migração, sem rota nova; campos novos nas respostas (`estorno` na linha da venda; a classe da curva pode vir vazia; totais novos), com os clientes gerados de novo.
+
+### A6. Conferência C13
+
+Para cada acerto da nota não excluído (estornado ou não): a soma das linhas do acerto (`origem = 'NOTA'`, não estorno) é o `valor_vd` e as peças são o `itens_vd`; o acerto ativo não tem linha de estorno; o acerto estornado tem as linhas de estorno e a soma delas é `−valor_vd` e `−itens_vd` (o par soma zero); a comissão da cliente nos informes é a `comissao` gravada no acerto e, no estornado, o estorno da comissão é `−comissao`. A parte do cobrado do Fechamento da maleta não muda. A contagem do que foi conferido continua a mesma (acertos da nota mais fechamentos concluídos).
+
+### A7. Exemplo (cotação US$ 1 = R$ 5,00 e Gs. 1 = R$ 0,001 até março; R$ 4,00 e R$ 0,0008 desde 01/04)
+
+Nota da Rosa com 8 colares (R$ 150,00; custo 40,00). Acerto em 10/03: VD 1.200,00, comissão 40% = 480,00. Estorno em 05/04. Acerto refeito em 06/04 com 2 colares devolvidos: VD 900,00 (6 peças), comissão 360,00.
+
+| | Março | Abril | Março e abril juntos |
+| --- | --- | --- | --- |
+| Vendas | 1.200,00 (US$ 240,00; Gs. 1.200.000) | −300,00 (US$ −15,00; Gs. −75.000) | 900,00 (US$ 225,00; Gs. 1.125.000) |
+| Custo | 320,00 | −80,00 | 240,00 |
+| Comissões | 480,00 | −120,00 | 360,00 |
+| Resultado | 400,00 (US$ 80,00; Gs. 400.000) | −100,00 (US$ −5,00; Gs. −25.000) | 300,00 (US$ 75,00; Gs. 375.000) |
+
+Abril = estorno pela cotação do acerto de março (−1.200,00 = US$ −240,00) mais o acerto novo pela cotação de abril (900,00 = US$ 225,00). Sem o acerto refeito, abril teria Vendas −1.200,00, Custo −320,00, Comissões −480,00 e Resultado −400,00 (US$ −80,00; Gs. −400.000), e os dois meses juntos dariam zero nas três moedas.
+
+### Consequências do adendo
+
+- **Boas:** um mês fechado não muda mais por causa de um acerto da nota desfeito depois; o estorno fica visível no mês em que aconteceu, com data, motivo e número da nota; a soma dos meses é igual ao período inteiro.
+- **Ruins:** um mês pode ter vendido, custo, lucro ou comissão negativos (peça ou representante só com estorno); a venda estornada do Corona Vendas e o acerto da nota estornado seguem regras de dia diferentes, e a tela de Vendas canceladas precisa dizer isso; a Dt. Acerto lançada no passado continua mudando um período já visto (isso não é estorno e não muda).
+
+### Alternativas consideradas no adendo
+
+- **Cotação do dia do estorno na linha negativa:** seguiria a "cotação do dia do lançamento", mas o par deixaria resto em Dólar e Guarani (no exemplo, US$ −300,00 em vez de US$ −240,00, e os dois meses juntos dariam US$ −60,00 de venda que não existiu). Descartada.
+- **Estorno em "Devoluções e trocas":** misturaria a regra do mês da venda com a do mês do estorno numa linha só. Descartada.
+- **Mudar também a venda estornada do Corona Vendas:** fora da decisão (o vendedor só estorna no mesmo dia; depois, só a dona). Fica como está.
