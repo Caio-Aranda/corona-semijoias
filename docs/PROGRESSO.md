@@ -763,3 +763,17 @@ Branch `feat/informes-com-consignado` (Closes #358). Tarefa crítica: plano em O
 **Dúvidas para a dona (padrão seguro já vale):** D1 a parte do representante sai do resultado? (padrão: não, e a tela avisa); D2 a venda conta no dia do acerto da nota?; D3 a falta cobrada conta pelo valor cobrado no dia do fechamento?; D4 o que a cliente ficou devendo tem prazo? (padrão: sem prazo, fora da Inadimplência); D5 o que a cliente pagou ao representante aparece em Recebimentos? (padrão: sim, separado do caixa). Dúvida para o Caio: o acerto da nota estornado sai do período original (padrão, como a venda estornada) ou entra como estorno no dia do estorno?
 
 **Não feito:** capturas em espanhol. Apps mudados: Gestão e servidor (Vendas não muda).
+
+## Textos em português na versão em espanhol e Corona Vendas em "usted" (issue #356, 02/12/2026)
+
+Branch `fix/textos-em-espanhol-e-usted` (Closes #356). Achados 1.3, 1.7, 1.8 e 1.11 (tratamento) da revisão 3.
+
+**Feito:**
+- **Corona Vendas em "usted":** todos os textos em espanhol do Vendas (`textos-es.ts`, `erros-es.ts`, prazo) passaram do "vos" para "usted" ("Cree su contraseña", "Lea el código", "Haga doble clic", "Revise el código"). Um teste de voseo (`packages/shared/src/voseo.ts`, `voseo.test.ts`, mais `usted.test.ts` em cada app) barra "vos", "tenés/podés/querés/sos", "tu/tus" dirigido à pessoa e os imperativos agudos nos textos `es` dos dois apps. Regra registrada no `docs/glossario-interface.md`.
+- **Auditoria em palavras da loja (achado 1.8):** o servidor troca o id pelo nome ou número ("Nota 0000047-01") e não mostra mais pares "chave: valor" crus (`TextoDaAuditoria`, `NomesDosIdsDaAuditoria`).
+- **Painel da semana:** sem semana para hoje, o servidor diz o que fazer ("Registre la semana en Registros › Semanas") e fala de "representante", não de "vendedor".
+- **Tudo que o servidor escreve em português e aparece na tela passa pela tradução** (`idioma/es/valores-do-servidor.ts`): categorias da caixa criadas pelo sistema, ações da auditoria, "Tentar de novo" e outros, com varredura e testes.
+
+**Testes:** `voseo.test.ts`, `usted.test.ts` (Gestão e Vendas), `TextoDaAuditoriaTest`, `ControleDeAuditoriaTest`, `PainelSemanalTest`, `tentar-de-novo.test.tsx`.
+
+**Não feito:** capturas das telas 04 a 07 depois da correção. Apps mudados: Gestão, Vendas e servidor.
