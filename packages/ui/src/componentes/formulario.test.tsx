@@ -48,7 +48,7 @@ describe('GradeDeCampos', () => {
 
   it('a CSS tem a grade de 12 colunas e as larguras', () => {
     expect(css).toMatch(/\.cs-grade\s*{[^}]*repeat\(12,/);
-    for (const l of ['inteira', 'metade', 'terco', 'estreita', 'data', 'valor']) {
+    for (const l of ['inteira', 'larga', 'metade', 'terco', 'estreita', 'data', 'valor']) {
       expect(css).toContain(`.cs-grade > .cs-celula--${l}`);
     }
   });

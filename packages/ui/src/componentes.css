@@ -562,11 +562,19 @@ body {
 .cs-grade > .cs-celula--inteira {
   grid-column: span 12;
 }
+/* Rua ao lado do número. */
+.cs-grade > .cs-celula--larga {
+  grid-column: span 10;
+}
 .cs-grade > .cs-celula--metade {
   grid-column: span 6;
 }
 .cs-grade > .cs-celula--terco {
   grid-column: span 4;
+}
+/* Alinha uma caixa de marcar com os campos de texto da mesma linha (pula a altura do rótulo). */
+.cs-grade > .cs-celula--caixa {
+  padding-top: 1.75rem;
 }
 /* Número, CEP, comissão, quantidade. */
 .cs-grade > .cs-celula--estreita {
@@ -579,6 +587,9 @@ body {
 }
 @media (max-width: 720px) {
   .cs-grade > * {
+    grid-column: span 12;
+  }
+  .cs-grade > .cs-celula--larga {
     grid-column: span 12;
   }
   .cs-grade > .cs-celula--estreita,

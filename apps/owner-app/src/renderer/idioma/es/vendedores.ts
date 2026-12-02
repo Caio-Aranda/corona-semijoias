@@ -102,6 +102,7 @@ export const ES_TEXTOS_DE_VENDEDORES: NoMesmoFormato<typeof PT_TEXTOS_DE_VENDEDO
   opcaoAntiga: 'Opción ya elegida antes',
   limiteAjuda:
     'El valor máximo, en reales, de las piezas que el representante puede tener en mano (por el precio de venta). Complete el valor o marque "Sin límite".',
+  blocos: { dadosPessoais: 'Datos personales', contato: 'Contacto', consignado: 'Consignación' },
   limiteObrigatorio: 'Informe el límite en reales o marque "Sin límite".',
   rotulos: {
     nome: 'Nombre del representante',

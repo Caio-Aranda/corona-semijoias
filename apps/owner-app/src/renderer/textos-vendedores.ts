@@ -107,6 +107,7 @@ export const PT_TEXTOS_DE_VENDEDORES = {
   opcaoAntiga: 'Opção já escolhida antes',
   limiteAjuda:
     'O valor máximo, em reais, das peças que o representante pode ter em mãos (pelo preço de venda). Preencha o valor ou marque "Sem limite".',
+  blocos: { dadosPessoais: 'Dados pessoais', contato: 'Contato', consignado: 'Consignado' },
   limiteObrigatorio: 'Informe o limite em reais ou marque "Sem limite".',
   rotulos: {
     nome: 'Nome do representante',

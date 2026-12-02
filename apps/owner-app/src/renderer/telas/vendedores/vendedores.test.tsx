@@ -1,4 +1,4 @@
-﻿// @vitest-environment jsdom
+// @vitest-environment jsdom
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -400,10 +400,10 @@ describe('Representantes: ficha, aba Cadastro', () => {
     const estado = screen.getByLabelText('Estado do RG');
     expect(estado.tagName).toBe('SELECT');
     // Mesma linha: os dois campos moram no mesmo bloco, e o estado é o estreito.
-    const linha = rg.closest('.gestao-linha-de-campos');
+    const linha = rg.closest('.cs-grade');
     expect(linha).not.toBeNull();
     expect(linha).toContainElement(estado);
-    expect(estado.closest('.cs-campo')).toHaveClass('cs-campo--estreito');
+    expect(estado.closest('.cs-campo')).toHaveClass('cs-celula--data');
     const opcoes = within(estado).getAllByRole('option');
     expect(opcoes.map((o) => o.textContent)).toEqual([
       'Não informado',
