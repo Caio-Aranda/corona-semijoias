@@ -1,4 +1,4 @@
-import { Aviso, Botao, Campo, JanelaDeConfirmacao, Tabela } from '@corona/ui';
+import { Aviso, Botao, Campo, JanelaDeConfirmacao, Tabela, ErroDeCampo } from '@corona/ui';
 import { useRef, useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import {
@@ -163,11 +163,7 @@ export function AbaDocumentos({ ponte, vendedorId }: AbaDocumentosProps) {
               setErroLocal(null);
             }}
           />
-          {erroLocal ? (
-            <span role="alert" className="cs-campo__erro">
-              {erroLocal}
-            </span>
-          ) : null}
+          {erroLocal ? <ErroDeCampo>{erroLocal}</ErroDeCampo> : null}
         </div>
         <Campo
           id="doc-descricao"

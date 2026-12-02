@@ -1,4 +1,4 @@
-import { Aviso, Botao, Campo } from '@corona/ui';
+import { Aviso, Botao, Campo, useLevarAteOPrimeiroCampoComErro } from '@corona/ui';
 import { useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { TIPOS_DE_CODIGO, type TipoDeCodigo } from '../../../shared/produtos';
@@ -68,6 +68,8 @@ export function CamposDeCodigos({
   erro,
   focoAutomatico,
 }: CamposDeCodigosProps) {
+  // O erro da lista de códigos é um aviso acima dos campos: leva até o primeiro Código marcado.
+  useLevarAteOPrimeiroCampoComErro([erro]);
   const detectores = useRef(new Map<string, DetectorDeLeitor>());
   const [duplicados, setDuplicados] = useState<Record<string, Duplicado | null>>({});
   const [lidos, setLidos] = useState<Record<string, boolean>>({});
@@ -134,7 +136,11 @@ export function CamposDeCodigos({
     <fieldset className="gestao-grupo">
       <legend>{T.titulo}</legend>
       <p className="gestao-texto">{T.ajuda}</p>
-      {erro ? <Aviso tipo="erro">{erro}</Aviso> : null}
+      {erro ? (
+        <Aviso tipo="erro" rolar={false}>
+          {erro}
+        </Aviso>
+      ) : null}
       {linhas.map((l, i) => {
         const aviso = avaliarCodigo(l.codigo, l.tipo);
         const duplicado = duplicados[l.chave];
@@ -153,6 +159,7 @@ export function CamposDeCodigos({
               autoComplete="off"
               spellCheck={false}
               {...(focoAutomatico && i === 0 ? { autoFocus: true } : {})}
+              {...(erro && i === 0 ? { 'aria-invalid': true } : {})}
               {...(aviso?.nivel === 'erro' ? { erro: aviso.mensagem } : {})}
               {...(aviso?.nivel === 'aviso' ? { ajuda: aviso.mensagem } : {})}
               onChange={(e) => {

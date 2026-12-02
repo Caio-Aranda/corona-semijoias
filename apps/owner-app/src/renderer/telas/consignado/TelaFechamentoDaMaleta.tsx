@@ -1,5 +1,5 @@
 import { ordenarPorCodigo } from '@corona/shared/ordem';
-import { Aviso, Botao, EstadoDaLista, JanelaDeConfirmacao } from '@corona/ui';
+import { Aviso, Botao, EstadoDaLista, JanelaDeConfirmacao, ErroDeCampo } from '@corona/ui';
 import { useRef, useState } from 'react';
 import { MAXIMO_DO_MOTIVO, type DecisaoDaFalta } from '../../../shared/consignado';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -497,16 +497,8 @@ function ControlesDoFechamento({
                     <span className="cs-campo__ajuda">{T.decidir.motivoAjuda}</span>
                   </div>
                 ) : null}
-                {faltaEscolha ? (
-                  <span role="alert" className="cs-campo__erro">
-                    {T.decidir.falta}
-                  </span>
-                ) : null}
-                {faltaMotivo ? (
-                  <span role="alert" className="cs-campo__erro">
-                    {T.decidir.faltaMotivo}
-                  </span>
-                ) : null}
+                {faltaEscolha ? <ErroDeCampo>{T.decidir.falta}</ErroDeCampo> : null}
+                {faltaMotivo ? <ErroDeCampo>{T.decidir.faltaMotivo}</ErroDeCampo> : null}
               </fieldset>
             );
           })}

@@ -61,11 +61,20 @@ export function levarAteOCampo(campo: HTMLElement): void {
 }
 
 /** Campos (de texto, lista ou área) marcados com erro pelo componente Campo ou pelas telas (`cs-campo--erro`). */
-const SELETOR_DO_ERRO = '.cs-campo--erro :is(input, select, textarea)';
+const SELETOR_DO_ERRO =
+  '.cs-campo--erro :is(input, select, textarea), :is(input, select, textarea)[aria-invalid="true"]';
 
-/** Leva até o primeiro campo com erro da tela, na ordem em que aparecem. */
+/** Mensagem de erro de campo sem campo ao lado (erro de uma linha de lista, por exemplo). */
+const SELETOR_DA_MENSAGEM = '.cs-campo__erro';
+
+/**
+ * Leva até o primeiro campo com erro da tela, na ordem em que aparecem. Sem nenhum campo marcado
+ * (erro de uma linha de lista), leva até a primeira mensagem de erro de campo.
+ */
 export function levarAteOPrimeiroCampoComErro(): void {
-  const primeiro = document.querySelector<HTMLElement>(SELETOR_DO_ERRO);
+  const primeiro =
+    document.querySelector<HTMLElement>(SELETOR_DO_ERRO) ??
+    document.querySelector<HTMLElement>(SELETOR_DA_MENSAGEM);
   if (primeiro) levarAteOCampo(primeiro);
 }
 

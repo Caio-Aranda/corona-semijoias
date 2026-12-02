@@ -1,4 +1,4 @@
-import { Aviso, Botao } from '@corona/ui';
+import { Aviso, Botao, ErroDeCampo } from '@corona/ui';
 import { useRef, useState } from 'react';
 import { FORMAS_DO_FINANCEIRO } from '../../../shared/financeiro';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -115,7 +115,7 @@ export function RegistrarRecebimento({
         opcoes={vendedores.opcoes}
         vazio={T.escolhaVendedor}
       />
-      {tentou && !vendedorId ? <p className="cs-campo__erro">{T.avisoVendedor}</p> : null}
+      {tentou && !vendedorId ? <ErroDeCampo>{T.avisoVendedor}</ErroDeCampo> : null}
       {vendedorId ? (
         <CampoDeEscolha
           id="recebimento-conta"

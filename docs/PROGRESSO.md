@@ -739,3 +739,13 @@ Branch `fix/estado-do-rg` (Closes #357). Continuação da #345 (o que a #345 diz
 **Feito:** a lista "Estado" ao lado do RG passou de 8 rem para 12 rem (cabe "No informado" e as siglas, RG na mesma linha em 1366 px); rótulo "Estado do RG" em português e "Estado del RG" em espanhol; o servidor (`ServicoDeVendedores` + `EstadoDoRg`) só aceita uma das 27 siglas (maiúsculas) ou vazio e recusa o resto com "Escolha uma das opções da lista." no campo `rgUf`; um cadastro antigo com valor fora da lista continua salvando os outros campos (o valor igual ao já gravado vale), como a escolaridade. Sem migração. Testes: `VendedoresDaDonaTest` (27 siglas, vazio, inválidas recusadas, cadastro antigo) e `estado-do-rg.test.ts` + `vendedores.test.tsx`.
 
 **Não feito:** captura em 1366 x 768 (a largura foi conferida só pelo CSS e por teste). Apps mudados: Gestão e servidor.
+
+## Erro de campo leva a tela até o primeiro campo com erro (issue #360, 01/12/2026)
+
+Branch `feat/erro-de-campo-leva-ate-o-campo` (Closes #360). Continuação da #340: o `Aviso` já levava até a mensagem, mas os erros de campo escritos à mão não.
+
+**Feito:** componente comum `ErroDeCampo` no `packages/ui` (mesma regra do `Aviso`: ao aparecer ou mudar de texto, leva até o primeiro campo com erro e dá o foco; sem campo marcado, leva até a própria mensagem; respeita "reduzir movimento", não tira o foco de quem digita nem age atrás de janela modal). O `Campo` comum passou a usá-lo, e as 17 telas do Gestão que escreviam `cs-campo__erro` à mão (Nova maleta, Montagem, Repor, Passar, Devolver peças, Receber pela leitura, Cabeçalho da compra, Cadastro rápido, Importação de compra, Fechamento da maleta, Ficha do produto, Formulário de usuário, entre outras) também. Produto novo: o erro da lista de códigos agora leva ao Código (antes o foco ia ao Nome). O Corona Vendas não tinha erro solto; os campos dele usam o `Campo` comum. Um teste de varredura proíbe `cs-campo__erro` escrito à mão nas telas.
+
+**Testes:** `ErroDeCampo.test.tsx`, Maleta nova e Produto novo vazios levam ao primeiro campo com erro, varredura.
+
+**Não feito:** capturas 12, 13 e 14; as mensagens soltas em `<p role="status">` da seção 4 da revisão (a issue pede só `cs-campo__erro`); quando se envia com Enter dentro de um campo de texto, o foco fica nele (a tela rola até o erro, mas o foco não sai de quem digita). Apps mudados: Gestão e Vendas.

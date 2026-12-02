@@ -1,4 +1,4 @@
-import { Campo, JanelaDeConfirmacao } from '@corona/ui';
+import { Campo, JanelaDeConfirmacao, ErroDeCampo } from '@corona/ui';
 import { useRef, useState } from 'react';
 import { MAXIMO_DO_MOTIVO_DE_PASSAR } from '../../../shared/maletas';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -97,11 +97,7 @@ export function PassarMaleta({ ponte, maleta, aoFeito, aoCancelar }: PassarMalet
               </option>
             ))}
           </select>
-          {aviso ? (
-            <span role="alert" className="cs-campo__erro">
-              {T.nova.vendedorAviso}
-            </span>
-          ) : null}
+          {aviso ? <ErroDeCampo>{T.nova.vendedorAviso}</ErroDeCampo> : null}
         </div>
         <Campo
           rotulo={P.motivo}

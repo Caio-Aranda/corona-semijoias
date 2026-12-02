@@ -1,4 +1,4 @@
-import { Aviso, Botao, Tabela } from '@corona/ui';
+import { Aviso, Botao, Tabela, ErroDeCampo } from '@corona/ui';
 import { useMemo, useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
@@ -285,9 +285,9 @@ export function ImportacaoDeCompra({ ponte }: ImportacaoDeCompraProps) {
                   <>
                     {l.motivo ?? ''}
                     {msgsDoServidor.map((m) => (
-                      <span key={m} role="alert" className="cs-campo__erro gestao-erro-da-linha">
+                      <ErroDeCampo key={m} className="gestao-erro-da-linha">
                         {m}
-                      </span>
+                      </ErroDeCampo>
                     ))}
                   </>
                 ),

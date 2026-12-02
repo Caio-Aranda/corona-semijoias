@@ -1,4 +1,4 @@
-import { Aviso, Botao, Campo, JanelaDeConfirmacao, RodapeDeAcoes } from '@corona/ui';
+import { Aviso, Botao, Campo, JanelaDeConfirmacao, RodapeDeAcoes, ErroDeCampo } from '@corona/ui';
 import { useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
@@ -206,11 +206,7 @@ export function FormularioDeUsuario({
           <option value="VENDEDOR">{TEXTOS.usuarios.acesso.VENDEDOR}</option>
           <option value="ADMIN">{TEXTOS.usuarios.acesso.ADMIN}</option>
         </select>
-        {mensagem('perfil') ? (
-          <span role="alert" className="cs-campo__erro">
-            {mensagem('perfil')}
-          </span>
-        ) : null}
+        {mensagem('perfil') ? <ErroDeCampo>{mensagem('perfil')}</ErroDeCampo> : null}
       </div>
       {perfil === 'VENDEDOR' ? (
         <div className={`cs-campo${mensagem('vendedorId') ? ' cs-campo--erro' : ''}`}>
@@ -233,11 +229,7 @@ export function FormularioDeUsuario({
             ))}
           </select>
           {semVendedor ? <span className="cs-campo__ajuda">{T.semVendedores}</span> : null}
-          {mensagem('vendedorId') ? (
-            <span role="alert" className="cs-campo__erro">
-              {mensagem('vendedorId')}
-            </span>
-          ) : null}
+          {mensagem('vendedorId') ? <ErroDeCampo>{mensagem('vendedorId')}</ErroDeCampo> : null}
         </div>
       ) : null}
       {vendedores.erro ? (

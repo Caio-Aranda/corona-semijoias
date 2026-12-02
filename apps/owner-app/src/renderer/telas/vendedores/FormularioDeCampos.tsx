@@ -1,4 +1,11 @@
-import { Aviso, Botao, CaixaDeMarcar, Campo, useLevarAteOPrimeiroCampoComErro } from '@corona/ui';
+import {
+  Aviso,
+  Botao,
+  CaixaDeMarcar,
+  Campo,
+  useLevarAteOPrimeiroCampoComErro,
+  ErroDeCampo,
+} from '@corona/ui';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { CampoDeDinheiro } from '../../componentes/CampoDeDinheiro';
@@ -179,11 +186,7 @@ export function FormularioDeCampos({
                 </option>
               ))}
             </select>
-            {msg ? (
-              <span role="alert" className="cs-campo__erro">
-                {msg}
-              </span>
-            ) : null}
+            {msg ? <ErroDeCampo>{msg}</ErroDeCampo> : null}
           </div>
         );
       }
@@ -211,11 +214,7 @@ export function FormularioDeCampos({
               autoFocus={foco}
               onChange={(e) => mudar(c.nome, e.target.value)}
             />
-            {msg ? (
-              <span role="alert" className="cs-campo__erro">
-                {msg}
-              </span>
-            ) : null}
+            {msg ? <ErroDeCampo>{msg}</ErroDeCampo> : null}
           </div>
         );
       default:

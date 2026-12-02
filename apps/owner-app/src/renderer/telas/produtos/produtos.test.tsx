@@ -269,6 +269,20 @@ describe('Produtos: cadastro e códigos', () => {
     expect(quantas(m, 'produtos.criar')).toBe(0);
   });
 
+  it('salvar sem preencher leva ao primeiro campo com erro: o Código, não o Nome', async () => {
+    const rolar = vi.fn();
+    Element.prototype.scrollIntoView = rolar;
+    const m = montar();
+    const u = await abrirCadastroNovo(m);
+    // Quem salva com o mouse já saiu do campo de código.
+    await u.click(screen.getByLabelText('Nome'));
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+    await screen.findByText('Informe pelo menos um código para a peça.');
+    expect(screen.getByLabelText('Código')).toHaveFocus();
+    expect(rolar.mock.contexts.at(-1)).toBe(screen.getByLabelText('Código'));
+    expect(screen.getByLabelText('Nome')).not.toHaveFocus();
+  });
+
   it('gerar código da loja usa o número que o servidor entrega', async () => {
     const m = montar({ 'produtos.codigoProximo': () => ({ ok: true, dados: { codigo: '4821' } }) });
     const u = await abrirCadastroNovo(m);
