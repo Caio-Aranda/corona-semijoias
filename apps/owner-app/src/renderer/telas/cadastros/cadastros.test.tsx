@@ -194,6 +194,25 @@ describe('Cadastros: criar e editar', () => {
     });
   });
 
+  it.each([
+    ['Clientes', 'Novo cliente', /Ainda não há nenhum cliente\./],
+    ['Fornecedores', 'Novo fornecedor', /Ainda não há nenhum fornecedor\./],
+  ])(
+    '%s: o formulário tem o título grande e "Voltar para a lista" (revisão 3, E)',
+    async (area, novo, vazio) => {
+      const m = montar({
+        'clientes.listar': () => pagina([]),
+        'fornecedores.listar': () => pagina([]),
+      });
+      const u = await abrir(m, area, vazio);
+      await u.click(screen.getByRole('button', { name: novo }));
+      const titulo = await screen.findByRole('heading', { level: 1, name: novo });
+      expect(titulo).toHaveClass('gestao-titulo');
+      await u.click(screen.getByRole('button', { name: 'Voltar para a lista' }));
+      expect(await screen.findByRole('button', { name: novo })).toBeInTheDocument();
+    },
+  );
+
   it('cliente: escolhe o representante responsável pela lista', async () => {
     const m = montar({
       'clientes.listar': () => pagina([]),

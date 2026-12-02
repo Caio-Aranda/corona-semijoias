@@ -175,6 +175,7 @@ export const ES_TEXTOS: NoMesmoFormato<typeof PT_TEXTOS> = {
     salvar: 'Guardar',
     cancelar: 'Cancelar',
     voltar: 'Volver',
+    voltarALista: 'Volver a la lista',
     salvando: 'Guardando...',
     alteradoPorOutraPessoa:
       'Este registro fue cambiado por otra persona. Actualice la pantalla y haga el cambio de nuevo.',

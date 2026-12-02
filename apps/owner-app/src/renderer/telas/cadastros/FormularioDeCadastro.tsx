@@ -277,9 +277,12 @@ export function FormularioDeCadastro({
 
   return (
     <form className="gestao-formulario" onSubmit={(e) => void enviar(e)} noValidate>
-      <h2 className="gestao-subtitulo">
-        {novo ? T.formulario.tituloNovo : T.formulario.tituloEditar}
-      </h2>
+      <div className="gestao-tela__topo">
+        <h1 className="gestao-titulo">
+          {novo ? T.formulario.tituloNovo : T.formulario.tituloEditar}
+        </h1>
+        <Botao onClick={aoCancelar}>{TEXTOS.formulario.voltarALista}</Botao>
+      </div>
       {erro && erro.tipo !== 'campos' ? (
         <AvisoDeErro erro={erro} aoAtualizar={aoAtualizar} />
       ) : null}

@@ -179,6 +179,7 @@ export const PT_TEXTOS = {
     salvar: 'Salvar',
     cancelar: 'Cancelar',
     voltar: 'Voltar',
+    voltarALista: 'Voltar para a lista',
     salvando: 'Salvando...',
     alteradoPorOutraPessoa:
       'Este cadastro foi alterado por outra pessoa. Atualize a tela e faça a alteração de novo.',

@@ -158,6 +158,21 @@ describe('Caixa', () => {
     expect(await screen.findByText('Lançamento estornado.')).toBeInTheDocument();
   });
 
+  it('Entrou e Saiu são dois botões grandes (verde e vermelho discretos), com o mesmo valor gravado (revisão 3, F)', async () => {
+    const m = servidor();
+    const u = await abrirCaixa(m);
+    await u.click(screen.getByRole('button', { name: 'Lançar no caixa' }));
+    const grupo = screen.getByRole('radiogroup', { name: 'O dinheiro' });
+    expect(grupo).toHaveClass('gestao-escolha');
+    const entrou = within(grupo).getByRole('radio', { name: 'Entrou' });
+    const saiu = within(grupo).getByRole('radio', { name: 'Saiu' });
+    expect(entrou.closest('label')).toHaveClass('gestao-escolha__opcao--entrada');
+    expect(saiu.closest('label')).toHaveClass('gestao-escolha__opcao--saida');
+    expect(entrou).toBeChecked();
+    await u.click(saiu);
+    expect(saiu).toBeChecked();
+  });
+
   it('lançar no caixa: só as três formas, só categorias da loja do mesmo tipo, valor como texto com ponto', async () => {
     const m = servidor();
     const u = await abrirCaixa(m);

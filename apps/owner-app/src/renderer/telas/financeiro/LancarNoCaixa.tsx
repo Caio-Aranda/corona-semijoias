@@ -80,22 +80,27 @@ export function LancarNoCaixa({
       }}
     >
       <h2 className="gestao-subtitulo">{T.titulo}</h2>
-      <fieldset className="gestao-opcoes">
+      <fieldset className="gestao-escolha" role="radiogroup">
         <legend>{T.tipo}</legend>
-        {TIPOS_DO_CAIXA.map((t) => (
-          <label key={t} className="gestao-opcao">
-            <input
-              type="radio"
-              name="tipo-do-lancamento"
-              checked={tipo === t}
-              onChange={() => {
-                setTipo(t);
-                setCategoriaId('');
-              }}
-            />{' '}
-            {t === 'ENTRADA' ? T.entrou : T.saiu}
-          </label>
-        ))}
+        <div className="gestao-escolha__opcoes">
+          {TIPOS_DO_CAIXA.map((t) => (
+            <label
+              key={t}
+              className={`gestao-escolha__opcao gestao-escolha__opcao--${t === 'ENTRADA' ? 'entrada' : 'saida'}`}
+            >
+              <input
+                type="radio"
+                name="tipo-do-lancamento"
+                checked={tipo === t}
+                onChange={() => {
+                  setTipo(t);
+                  setCategoriaId('');
+                }}
+              />
+              {t === 'ENTRADA' ? T.entrou : T.saiu}
+            </label>
+          ))}
+        </div>
       </fieldset>
       <GradeDeCampos>
         <Campo
