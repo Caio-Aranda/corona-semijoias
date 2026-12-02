@@ -189,6 +189,9 @@ const TOTAIS: Record<string, string> = {
   'Vencido há mais de 60 dias': 'Vencido hace más de 60 días',
   Vencidos: 'Vencidos',
   'Vendas canceladas (fora do total)': 'Ventas canceladas (fuera del total)',
+  'Acertos de nota desfeitos (já descontados no mês em que foram desfeitos)':
+    'Acertos de nota anulados (ya descontados en el mes en que se anularon)',
+  'Fora da curva (acerto desfeito)': 'Fuera de la curva (acerto anulado)',
   Vendedores: 'Representantes',
   'Vendedores acima do limite': 'Representantes por encima del límite',
   'Vendedores com devolução': 'Representantes con devolución',
@@ -276,12 +279,18 @@ const VALORES: Record<string, string> = {
   'Falta cobrada no acerto': 'Faltante cobrado en el acerto',
   'Nota do consignado acertada': 'Nota del consignado acertada',
   'Custo da peça vendida (nota do consignado)': 'Costo de la pieza vendida (nota del consignado)',
+  'Acerto da nota desfeito': 'Acerto de la nota anulado',
+  'Custo da peça (acerto da nota desfeito)': 'Costo de la pieza (acerto de la nota anulado)',
   'Falta da maleta cobrada do representante': 'Faltante de la maleta cobrado al representante',
 };
 
 /** Textos do resultado com o número da nota ou o código da maleta no meio (ADR-0017): troca só as palavras. */
 const COM_NUMERO: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Comissão da cliente na nota (.+)$/, (m) => `Comisión de la cliente en la nota ${m[1]!}`],
+  [
+    /^Estorno da comissão da cliente na nota (.+)$/,
+    (m) => `Anulación de la comisión de la cliente en la nota ${m[1]!}`,
+  ],
   [
     /^Falta na maleta (.+) \(cobrada do representante\)$/,
     (m) => `Faltante en la maleta ${m[1]!} (cobrado al representante)`,

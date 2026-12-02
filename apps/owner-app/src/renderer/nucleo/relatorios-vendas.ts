@@ -9,6 +9,7 @@ import { TEXTOS_DE_RELATORIOS_DE_VENDAS } from '../textos-relatorios-vendas';
 import type { ColunaDoRelatorio } from './exportacao/grade';
 import type { DefinicaoDeRelatorio } from './relatorios';
 import { idiomaAtual } from '../idioma/idioma';
+import { hojeEmBrasilia } from './datas';
 import { traducirDefinicion } from '../idioma/es/relatorios-mapa';
 
 const T = TEXTOS_DE_RELATORIOS_DE_VENDAS;
@@ -104,12 +105,18 @@ export const RELATORIOS_DE_VENDAS: Record<NomeDoRelatorioDeVendas, DefinicaoDeRe
     ],
     buscaRotulo: BUSCA,
     colunas: [...COLUNAS_DA_VENDA, { chave: 'situacaoNaTela', titulo: 'Situação', tipo: 'texto' }],
-    totaisDeValor: { ...TOTAIS_AGRUPADOS, canceladas: 'vendido' },
-    rotulosDosTotais: { ...ROTULOS_AGRUPADOS, canceladas: 'Vendas canceladas (fora do total)' },
+    totaisDeValor: { ...TOTAIS_AGRUPADOS, canceladas: 'vendido', acertosDesfeitos: 'vendido' },
+    rotulosDosTotais: {
+      ...ROTULOS_AGRUPADOS,
+      canceladas: 'Vendas canceladas (fora do total)',
+      acertosDesfeitos: 'Acertos de nota desfeitos (já descontados no mês em que foram desfeitos)',
+    },
     linhasDoTotal: {
       liquido: (l) => l.cancelada !== true,
       vendido: (l) => l.cancelada !== true,
       devolvido: (l) => l.cancelada !== true,
+      canceladas: (l) => l.cancelada === true,
+      acertosDesfeitos: (l) => l.estorno === true,
     },
     notaDaCotacao: T.cotacao,
     nota: T.liquido,
@@ -129,10 +136,19 @@ export const RELATORIOS_DE_VENDAS: Record<NomeDoRelatorioDeVendas, DefinicaoDeRe
       { chave: 'estornadaEm', titulo: 'Cancelada em', tipo: 'dataHora' },
       { chave: 'estornadaPor', titulo: 'Cancelada por', tipo: 'texto' },
       { chave: 'motivoDoEstorno', titulo: 'Motivo', tipo: 'texto' },
+      { chave: 'situacaoNaTela', titulo: 'Situação', tipo: 'texto' },
     ],
-    totaisDeValor: { canceladas: 'vendido' },
-    rotulosDosTotais: { canceladas: 'Vendas canceladas (fora do total)' },
+    totaisDeValor: { canceladas: 'vendido', acertosDesfeitos: 'vendido' },
+    rotulosDosTotais: {
+      canceladas: 'Vendas canceladas (fora do total)',
+      acertosDesfeitos: 'Acertos de nota desfeitos (já descontados no mês em que foram desfeitos)',
+    },
+    linhasDoTotal: {
+      canceladas: (l) => l.cancelada === true,
+      acertosDesfeitos: (l) => l.estorno === true,
+    },
     notaDaCotacao: T.cotacao,
+    nota: T.desfeitos,
     itens: { um: 'venda cancelada', varios: 'vendas canceladas' },
     vazio: 'Nenhuma venda cancelada com estes filtros.',
   },
@@ -231,19 +247,21 @@ export const RELATORIOS_DE_VENDAS: Record<NomeDoRelatorioDeVendas, DefinicaoDeRe
       dinheiro('liquido', 'Vendido líquido'),
       { chave: 'percentual', titulo: 'Parte do total', tipo: 'percentual' },
       { chave: 'percentualAcumulado', titulo: 'Soma até aqui', tipo: 'percentual' },
-      { chave: 'classe', titulo: 'Classe', tipo: 'texto' },
+      { chave: 'classeNaTela', titulo: 'Classe', tipo: 'texto' },
     ],
     totaisDeValor: {
       liquido: 'liquido',
       'classe-a': 'liquido',
       'classe-b': 'liquido',
       'classe-c': 'liquido',
+      'fora-da-curva': 'liquido',
     },
     rotulosDosTotais: {
       liquido: 'Vendido líquido de todos',
       'classe-a': 'Classe A (até 80%)',
       'classe-b': 'Classe B (de 80% a 95%)',
       'classe-c': 'Classe C (o resto)',
+      'fora-da-curva': 'Fora da curva (acerto desfeito)',
     },
     notaDaCotacao: T.cotacao,
     nota: T.curva,
@@ -269,7 +287,30 @@ export const ORDEM_DOS_RELATORIOS_DE_VENDAS: NomeDoRelatorio[] = [
 /** O que fica no menu do grupo Estoque, além dos relatórios de estoque. */
 export const RELATORIOS_DE_VENDAS_NO_ESTOQUE: NomeDoRelatorio[] = ['vendas-curva-abc'];
 
-/** Acrescenta às linhas o texto da tela (a situação da venda em palavras da loja, a praça que falta). */
+/** "05/02": o dia e o mês de Brasília de um instante da API. */
+function diaEMes(instante: string): string {
+  const [, mes, dia] = hojeEmBrasilia(new Date(instante)).split('-');
+  return `${dia}/${mes}`;
+}
+
+/**
+ * A situação da venda em palavras da loja. O acerto da nota desfeito (issue #378) tem duas linhas: a do acerto, que continua
+ * feita no dia dele e diz quando foi desfeita, e a do estorno, no dia em que foi desfeito.
+ */
+function situacaoNaTela(linha: Record<string, unknown>): string {
+  if (linha.estorno === true) return T.acertoDesfeito;
+  const situacao = typeof linha.situacao === 'string' ? linha.situacao : '';
+  if (
+    linha.origem === 'NOTA' &&
+    situacao === 'CONCLUIDA' &&
+    typeof linha.estornadaEm === 'string' &&
+    linha.estornadaEm !== ''
+  )
+    return T.feitaDesfeitaEm(diaEMes(linha.estornadaEm));
+  return T.situacaoDaVenda[situacao] ?? '';
+}
+
+/** Acrescenta às linhas o texto da tela (a situação da venda em palavras da loja, a praça que falta, a classe da curva). */
 export function prepararLinhaDeVendas(
   nome: NomeDoRelatorio,
   linha: Record<string, unknown>,
@@ -277,17 +318,27 @@ export function prepararLinhaDeVendas(
   switch (nome) {
     case 'vendas-lista':
     case 'vendas-canceladas': {
-      const situacao = typeof linha.situacao === 'string' ? linha.situacao : '';
+      const documento = typeof linha.documento === 'string' ? linha.documento : '';
       return {
         ...linha,
         praca: typeof linha.praca === 'string' && linha.praca !== '' ? linha.praca : T.semPraca,
-        situacaoNaTela: T.situacaoDaVenda[situacao] ?? '',
+        situacaoNaTela: situacaoNaTela(linha),
         deOndeVeioNaTela:
-          linha.origem === 'NOTA'
-            ? T.deOndeVeio.nota(typeof linha.documento === 'string' ? linha.documento : '')
-            : T.deOndeVeio.venda,
+          linha.origem !== 'NOTA'
+            ? T.deOndeVeio.venda
+            : linha.estorno === true
+              ? T.deOndeVeio.estorno(documento)
+              : T.deOndeVeio.nota(documento),
       };
     }
+    case 'vendas-curva-abc':
+      return {
+        ...linha,
+        classeNaTela:
+          typeof linha.classe === 'string' && linha.classe !== ''
+            ? (T.classes[linha.classe] ?? linha.classe)
+            : T.foraDaCurva,
+      };
     default:
       return linha;
   }

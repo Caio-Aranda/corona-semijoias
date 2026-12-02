@@ -10,7 +10,8 @@ import {
 const ehTexto = (v: unknown): v is string => typeof v === 'string';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATA = /^\d{4}-\d{2}-\d{2}$/;
-const RECORTE = /^[a-z0-9-]{1,40}$/;
+// O nome de um total: letras, números e hífen (há totais em camelCase, como "acertosDesfeitos").
+const RECORTE = /^[a-zA-Z0-9-]{1,40}$/;
 const VALOR = /^\d{1,12}(\.\d{1,2})?$/;
 const SIM_NAO = ['SIM', 'NAO'];
 /** "tipo" é do resultado das importações ou do tipo do lançamento no estoque. */

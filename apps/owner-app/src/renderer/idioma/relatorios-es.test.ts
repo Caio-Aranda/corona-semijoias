@@ -275,6 +275,14 @@ describe('Informes de dinero con el consignado en español (issue #358, ADR-0017
     expect(descricao('Custo da peça vendida (nota do consignado)')).toBe(
       'Costo de la pieza vendida (nota del consignado)',
     );
+    // O acerto da nota desfeito (issue #378).
+    expect(descricao('Acerto da nota desfeito')).toBe('Acerto de la nota anulado');
+    expect(descricao('Custo da peça (acerto da nota desfeito)')).toBe(
+      'Costo de la pieza (acerto de la nota anulado)',
+    );
+    expect(descricao('Estorno da comissão da cliente na nota 0000047-02')).toBe(
+      'Anulación de la comisión de la cliente en la nota 0000047-02',
+    );
     // Texto que a tabela não conhece fica como veio.
     expect(descricao('Comissão qualquer')).toBe('Comissão qualquer');
   });

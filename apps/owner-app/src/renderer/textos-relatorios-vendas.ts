@@ -9,9 +9,14 @@ export const PT_TEXTOS_DE_RELATORIOS_DE_VENDAS = {
   cotacao:
     'Dólar e Guarani pela cotação do Banco Central do dia de cada venda. Tudo é gravado em Real.',
   liquido:
-    'Vendido líquido é o que foi vendido menos o que o cliente devolveu ou trocou. Vendas canceladas ficam fora dos totais.',
+    'Vendido líquido é o que foi vendido menos o que o cliente devolveu ou trocou. Vendas canceladas ficam fora dos totais. O acerto de nota desfeito entra, negativo, no dia em que foi desfeito.',
   curva:
-    'Classe A: as peças que somam até 80% do vendido líquido. Classe B: até 95%. Classe C: o resto. Peça sem venda no período não aparece. Dólar e Guarani pela cotação do dia de cada venda.',
+    'Classe A: as peças que somam até 80% do vendido líquido. Classe B: até 95%. Classe C: o resto. Peça sem venda no período não aparece. A peça que ficou negativa porque um acerto de nota foi desfeito aparece no fim, fora da curva. Dólar e Guarani pela cotação do dia de cada venda.',
+  desfeitos:
+    'A venda cancelada sai do mês em que foi feita e fica fora dos totais. O acerto de nota desfeito continua no mês do acerto e aparece no dia em que foi desfeito, negativo, e entra nos totais desse mês.',
+  acertoDesfeito: 'Acerto desfeito',
+  feitaDesfeitaEm: (dia: string) => `Feita (desfeita em ${dia})`,
+  foraDaCurva: 'Fora da curva',
   situacaoDaVenda: {
     CONCLUIDA: 'Feita',
     ESTORNADA: 'Cancelada',
@@ -25,6 +30,8 @@ export const PT_TEXTOS_DE_RELATORIOS_DE_VENDAS = {
   deOndeVeio: {
     venda: 'Venda',
     nota: (numero: string) => (numero ? `Nota do consignado ${numero}` : 'Nota do consignado'),
+    estorno: (numero: string) =>
+      numero ? `Nota do consignado ${numero} (estorno)` : 'Nota do consignado (estorno)',
   },
 } as const;
 

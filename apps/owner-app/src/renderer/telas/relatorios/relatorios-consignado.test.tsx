@@ -312,3 +312,151 @@ describe('Colunas e totais do consignado (ADR-0017)', () => {
     expect(screen.getByText('Venda')).toBeInTheDocument();
   });
 });
+
+describe('Acerto da nota desfeito: entra no dia em que foi desfeito (issue #378)', () => {
+  const linhaDaNota = (extra: Linha): Linha => ({
+    vendaId: ID,
+    vendidaEm: '2026-11-10T15:00:00Z',
+    vendedor: 'Ana Prado',
+    praca: 'Centro',
+    cliente: 'Rosa Lima',
+    pecas: 8,
+    situacao: 'CONCLUIDA',
+    cancelada: false,
+    estorno: false,
+    dataDaCotacao: '2026-11-10',
+    vendido: '1200.00',
+    vendidoEmDolar: '240.00',
+    vendidoEmGuarani: '1200000',
+    devolvido: '0.00',
+    devolvidoEmDolar: '0.00',
+    devolvidoEmGuarani: '0',
+    liquido: '1200.00',
+    liquidoEmDolar: '240.00',
+    liquidoEmGuarani: '1200000',
+    estornadaEm: '2026-12-05T15:00:00Z',
+    motivoDoEstorno: 'Contei errado',
+    origem: 'NOTA',
+    documento: '0000047-01',
+    ...extra,
+  });
+  const estorno = linhaDaNota({
+    vendidaEm: '2026-12-05T15:00:00Z',
+    pecas: -8,
+    estorno: true,
+    vendido: '-1200.00',
+    vendidoEmDolar: '-240.00',
+    vendidoEmGuarani: '-1200000',
+    liquido: '-1200.00',
+    liquidoEmDolar: '-240.00',
+    liquidoEmGuarani: '-1200000',
+  });
+  const desfeitos = {
+    chave: 'acertosDesfeitos',
+    rotulo: 'Acertos de nota desfeitos (já descontados no mês em que foram desfeitos)',
+    quantidade: 1,
+    pecas: -8,
+    valorEmReais: '-1200.00',
+    valorEmDolar: '-240.00',
+    valorEmGuarani: '-1200000',
+  };
+  const responder = (itens: Linha[], totais: unknown[]) =>
+    montar(() => ({
+      ok: true,
+      dados: { itens, total: itens.length, pagina: 0, tamanho: 20, totais },
+    }));
+
+  it('Vendas feitas: o acerto diz quando foi desfeito e a linha do estorno diz "Acerto desfeito"', async () => {
+    const m = responder([linhaDaNota({}), estorno], [desfeitos]);
+    await abrir(m, 'Vendas feitas');
+    expect(await screen.findByText('Feita (desfeita em 05/12)')).toBeInTheDocument();
+    const tabela = screen.getByRole('table');
+    expect(within(tabela).getByText('Acerto desfeito')).toBeInTheDocument();
+    expect(within(tabela).getByText('Nota do consignado 0000047-01 (estorno)')).toBeInTheDocument();
+    expect(within(tabela).getByText('Nota do consignado 0000047-01')).toBeInTheDocument();
+    const totais = screen.getByRole('region', { name: 'Totais' });
+    expect(within(totais).getByText(desfeitos.rotulo)).toBeInTheDocument();
+    expect(screen.getByText(/entra, negativo, no dia em que foi desfeito/)).toBeInTheDocument();
+  });
+
+  it('Vendas canceladas: explica que o acerto desfeito entra no dia em que foi desfeito e a venda cancelada sai do mês dela', async () => {
+    const m = responder(
+      [estorno],
+      [
+        {
+          chave: 'canceladas',
+          rotulo: 'Vendas canceladas (fora do total)',
+          quantidade: 0,
+          valorEmReais: '0.00',
+          valorEmDolar: '0.00',
+          valorEmGuarani: '0',
+        },
+        desfeitos,
+      ],
+    );
+    const u = await abrir(m, 'Vendas canceladas');
+    expect(
+      await screen.findByText(
+        /A venda cancelada sai do mês em que foi feita e fica fora dos totais/,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/aparece no dia em que foi desfeito, negativo/)).toBeInTheDocument();
+    expect(within(screen.getByRole('table')).getByText('Acerto desfeito')).toBeInTheDocument();
+    // O total dos acertos desfeitos abre as linhas dele (o nome do total passa na ponte).
+    const totais = screen.getByRole('region', { name: 'Totais' });
+    expect(within(totais).getByText(desfeitos.rotulo)).toBeInTheDocument();
+    await u.click(
+      within(totais).getByRole('button', {
+        name: new RegExp(`: ${desfeitos.rotulo.slice(0, 20)}`),
+      }),
+    );
+    await waitFor(() =>
+      expect(dosRelatorios(m).at(-1)).toMatchObject({ recorte: 'acertosDesfeitos' }),
+    );
+    expect(
+      conferirRelatorio({ relatorio: 'vendas-canceladas', recorte: 'acertosDesfeitos' }),
+    ).not.toBeNull();
+  });
+
+  it('Curva ABC: a peça negativa aparece "Fora da curva", sem classe', async () => {
+    const m = responder(
+      [
+        {
+          posicao: 1,
+          produtoId: ID,
+          nome: 'Colar Luna',
+          referencia: null,
+          codigo: 'CL-1',
+          fotoPrincipalHash: null,
+          categoria: 'Colares',
+          pecas: -8,
+          percentual: null,
+          percentualAcumulado: null,
+          classe: null,
+          liquido: '-1200.00',
+          liquidoEmDolar: '-240.00',
+          liquidoEmGuarani: '-1200000',
+        },
+      ],
+      [
+        {
+          chave: 'fora-da-curva',
+          rotulo: 'Fora da curva (acerto desfeito)',
+          quantidade: 1,
+          pecas: -8,
+          valorEmReais: '-1200.00',
+          valorEmDolar: '-240.00',
+          valorEmGuarani: '-1200000',
+        },
+      ],
+    );
+    await abrir(m, 'Curva ABC dos produtos');
+    expect(await screen.findByText('Colar Luna')).toBeInTheDocument();
+    expect(within(screen.getByRole('table')).getByText('Fora da curva')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: 'Totais' })).getByText(
+        'Fora da curva (acerto desfeito)',
+      ),
+    ).toBeInTheDocument();
+  });
+});

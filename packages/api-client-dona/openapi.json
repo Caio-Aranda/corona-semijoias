@@ -6893,6 +6893,9 @@
           "estornadaPor" : {
             "type" : "string"
           },
+          "estorno" : {
+            "type" : "boolean"
+          },
           "liquido" : {
             "example" : "123.45",
             "format" : "decimal",
