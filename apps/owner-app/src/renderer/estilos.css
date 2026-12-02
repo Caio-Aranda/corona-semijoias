@@ -345,7 +345,8 @@
 }
 
 /* Salvar (e o que anda com ele) à esquerda, presos no pé da janela em formulário longo. */
-.cs-barra-do-formulario.gestao-rodape-do-formulario {
+.cs-barra-do-formulario.gestao-rodape-do-formulario,
+.cs-barra-do-formulario.gestao-acoes-da-linha {
   justify-content: flex-start;
 }
 
