@@ -1,5 +1,5 @@
-import { useEffect, useId, useState, type InputHTMLAttributes } from 'react';
-import { levarAteOPrimeiroCampoComErro } from './levar-ate';
+import { useId, useState, type InputHTMLAttributes } from 'react';
+import { ErroDeCampo } from './ErroDeCampo';
 
 export interface CampoProps extends InputHTMLAttributes<HTMLInputElement> {
   rotulo: string;
@@ -27,10 +27,6 @@ export function Campo({
   const idErro = `${idCampo}-erro`;
   const [visivel, setVisivel] = useState(false);
   const ehSenha = resto.type === 'password';
-  // Quando surge um erro (a pessoa tentou salvar), leva até o primeiro campo com erro da tela.
-  useEffect(() => {
-    if (erro) levarAteOPrimeiroCampoComErro();
-  }, [erro]);
   const descricao = [ajuda ? idAjuda : '', erro ? idErro : ''].filter(Boolean).join(' ');
   return (
     <div className={`cs-campo${erro ? ' cs-campo--erro' : ''}`}>
@@ -41,7 +37,7 @@ export function Campo({
             {...resto}
             type={visivel ? 'text' : 'password'}
             id={idCampo}
-            aria-invalid={erro ? true : undefined}
+            aria-invalid={erro ? true : resto['aria-invalid']}
             aria-describedby={descricao || undefined}
           />
           <button
@@ -74,7 +70,7 @@ export function Campo({
         <input
           {...resto}
           id={idCampo}
-          aria-invalid={erro ? true : undefined}
+          aria-invalid={erro ? true : resto['aria-invalid']}
           aria-describedby={descricao || undefined}
         />
       )}
@@ -83,11 +79,7 @@ export function Campo({
           {ajuda}
         </span>
       ) : null}
-      {erro ? (
-        <span id={idErro} role="alert" className="cs-campo__erro">
-          {erro}
-        </span>
-      ) : null}
+      {erro ? <ErroDeCampo id={idErro}>{erro}</ErroDeCampo> : null}
     </div>
   );
 }

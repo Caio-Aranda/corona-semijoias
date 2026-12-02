@@ -1,5 +1,5 @@
 import { ordenarPorCodigo } from '@corona/shared/ordem';
-import { Aviso, Botao, JanelaDeConfirmacao, Tabela } from '@corona/ui';
+import { Aviso, Botao, JanelaDeConfirmacao, Tabela, ErroDeCampo } from '@corona/ui';
 import { useRef, useState } from 'react';
 import { MAXIMO_DA_QUANTIDADE_NA_MALETA } from '../../../shared/maletas';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -220,9 +220,7 @@ export function DevolverPecas({ ponte, maleta, saldo, aoVoltar }: DevolverPecasP
                   size={6}
                 />
                 {ruim === l.produtoId ? (
-                  <span role="alert" className="cs-campo__erro">
-                    {D.quantidadeInvalida(l.saldo)}
-                  </span>
+                  <ErroDeCampo>{D.quantidadeInvalida(l.saldo)}</ErroDeCampo>
                 ) : null}
               </div>
             ),

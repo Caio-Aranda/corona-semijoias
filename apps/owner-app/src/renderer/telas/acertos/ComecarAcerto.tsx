@@ -1,4 +1,4 @@
-import { Botao } from '@corona/ui';
+import { Botao, ErroDeCampo } from '@corona/ui';
 import { useEffect, useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
@@ -92,11 +92,7 @@ export function ComecarAcerto({ ponte, aoComecar, aoVoltar }: ComecarAcertoProps
               </option>
             ))}
           </select>
-          {tentou && !vendedorId ? (
-            <span role="alert" className="cs-campo__erro">
-              {T.vendedorAviso}
-            </span>
-          ) : null}
+          {tentou && !vendedorId ? <ErroDeCampo>{T.vendedorAviso}</ErroDeCampo> : null}
         </div>
         {semMaleta ? <p className="gestao-texto">{T.semMaleta}</p> : null}
         <div>

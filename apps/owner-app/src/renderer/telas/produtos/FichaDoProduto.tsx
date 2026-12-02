@@ -1,5 +1,5 @@
 import { SaldoDaLoja } from '../../componentes/SaldoDaLoja';
-import { Aviso, Botao, Campo, JanelaDeConfirmacao } from '@corona/ui';
+import { Aviso, Botao, Campo, JanelaDeConfirmacao, ErroDeCampo } from '@corona/ui';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
@@ -416,14 +416,10 @@ export function FichaDoProduto({ ponte, produtoId, aoVoltar, aoAbrirOutro }: Fic
               ))}
             </select>
             {tentouSalvar && !form.categoriaId ? (
-              <span role="alert" className="cs-campo__erro">
-                {T.escolhaCategoriaAviso}
-              </span>
+              <ErroDeCampo>{T.escolhaCategoriaAviso}</ErroDeCampo>
             ) : null}
             {campoDoServidor('categoriaId') ? (
-              <span role="alert" className="cs-campo__erro">
-                {campoDoServidor('categoriaId')}
-              </span>
+              <ErroDeCampo>{campoDoServidor('categoriaId')}</ErroDeCampo>
             ) : null}
           </div>
           <div className="cs-campo">

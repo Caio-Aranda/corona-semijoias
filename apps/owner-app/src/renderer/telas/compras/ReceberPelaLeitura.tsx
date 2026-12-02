@@ -1,4 +1,11 @@
-import { Aviso, Botao, JanelaDeConfirmacao, Tabela, ValorTresMoedas } from '@corona/ui';
+import {
+  Aviso,
+  Botao,
+  JanelaDeConfirmacao,
+  Tabela,
+  ValorTresMoedas,
+  ErroDeCampo,
+} from '@corona/ui';
 import { useMemo, useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
@@ -184,9 +191,9 @@ export function ReceberPelaLeitura({ ponte, aoVerLista }: ReceberPelaLeituraProp
         <>
           {l.nome}
           {doServidor.map((m) => (
-            <span key={m} role="alert" className="cs-campo__erro gestao-erro-da-linha">
+            <ErroDeCampo key={m} className="gestao-erro-da-linha">
               {m}
-            </span>
+            </ErroDeCampo>
           ))}
         </>
       ),
@@ -203,9 +210,7 @@ export function ReceberPelaLeitura({ ponte, aoVerLista }: ReceberPelaLeituraProp
             onChange={(e) => mudarLinha(l.produtoId, { quantidade: e.target.value })}
           />
           {mostrarProblema && p.quantidade ? (
-            <span role="alert" className="cs-campo__erro gestao-erro-da-linha">
-              {p.quantidade}
-            </span>
+            <ErroDeCampo className="gestao-erro-da-linha">{p.quantidade}</ErroDeCampo>
           ) : null}
         </>
       ),
@@ -221,9 +226,7 @@ export function ReceberPelaLeitura({ ponte, aoVerLista }: ReceberPelaLeituraProp
             onChange={(e) => mudarLinha(l.produtoId, { custo: e.target.value })}
           />
           {mostrarProblema && p.custo ? (
-            <span role="alert" className="cs-campo__erro gestao-erro-da-linha">
-              {p.custo}
-            </span>
+            <ErroDeCampo className="gestao-erro-da-linha">{p.custo}</ErroDeCampo>
           ) : null}
         </>
       ),

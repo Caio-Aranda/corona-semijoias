@@ -241,6 +241,18 @@ describe('Nova maleta', () => {
     expect(chamadasDe(m, 'maletas.criar')).toHaveLength(0);
   });
 
+  it('ao tentar começar com campos vazios, a tela rola até o primeiro campo com erro e o foco vai para ele', async () => {
+    const rolar = vi.fn();
+    Element.prototype.scrollIntoView = rolar;
+    const m = montar();
+    const u = await abrirMontagem(m);
+    await u.click(await screen.findByRole('button', { name: 'Começar a montar' }));
+    await screen.findByText('Escolha o representante.');
+    const representante = screen.getByLabelText('Representante');
+    expect(rolar.mock.contexts).toContain(representante);
+    expect(representante).toHaveFocus();
+  });
+
   it('representante com restrição: mostra a mensagem do servidor e não segue', async () => {
     const m = montar({
       'maletas.criar': () => ({

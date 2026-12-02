@@ -1,4 +1,4 @@
-import { Campo } from '@corona/ui';
+import { Campo, ErroDeCampo } from '@corona/ui';
 import { hojeEmBrasilia } from '../../nucleo/datas';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { FaltaDeCadastro } from '../../componentes/FaltaDeCadastro';
@@ -81,11 +81,7 @@ export function CabecalhoDaCompra({
               </option>
             ))}
           </select>
-          {erroDoFornecedor ? (
-            <span role="alert" className="cs-campo__erro">
-              {erroDoFornecedor}
-            </span>
-          ) : null}
+          {erroDoFornecedor ? <ErroDeCampo>{erroDoFornecedor}</ErroDeCampo> : null}
         </div>
         <Campo
           id={`${idBase}-data`}

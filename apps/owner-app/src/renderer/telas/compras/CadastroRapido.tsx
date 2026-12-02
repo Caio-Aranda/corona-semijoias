@@ -1,4 +1,4 @@
-import { Aviso, Botao, Campo } from '@corona/ui';
+import { Aviso, Botao, Campo, ErroDeCampo } from '@corona/ui';
 import { useRef, useState, type FormEvent } from 'react';
 import { TIPOS_DE_CODIGO, type TipoDeCodigo } from '../../../shared/produtos';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -182,16 +182,8 @@ export function CadastroRapido({
               </option>
             ))}
           </select>
-          {tentou && !categoriaId ? (
-            <span role="alert" className="cs-campo__erro">
-              {T.escolhaCategoriaAviso}
-            </span>
-          ) : null}
-          {campo('categoriaId') ? (
-            <span role="alert" className="cs-campo__erro">
-              {campo('categoriaId')}
-            </span>
-          ) : null}
+          {tentou && !categoriaId ? <ErroDeCampo>{T.escolhaCategoriaAviso}</ErroDeCampo> : null}
+          {campo('categoriaId') ? <ErroDeCampo>{campo('categoriaId')}</ErroDeCampo> : null}
         </div>
         <CampoDeDinheiro
           id="rapido-venda"

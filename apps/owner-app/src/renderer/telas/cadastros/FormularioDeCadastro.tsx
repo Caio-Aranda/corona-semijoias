@@ -5,6 +5,7 @@ import {
   Campo,
   RodapeDeAcoes,
   useLevarAteOPrimeiroCampoComErro,
+  ErroDeCampo,
 } from '@corona/ui';
 import { useState, type FormEvent } from 'react';
 import { ACEITA_ID_NO_APP } from '../../../shared/cadastros';
@@ -211,11 +212,7 @@ export function FormularioDeCadastro({
             valorInicial(registro, c) !== '' ? (
               <span className="cs-campo__ajuda">{c.ajuda}</span>
             ) : null}
-            {msg ? (
-              <span role="alert" className="cs-campo__erro">
-                {msg}
-              </span>
-            ) : null}
+            {msg ? <ErroDeCampo>{msg}</ErroDeCampo> : null}
           </div>
         );
       }
@@ -243,11 +240,7 @@ export function FormularioDeCadastro({
               autoFocus={primeiro}
               onChange={(e) => mudar(c, e.target.value)}
             />
-            {msg ? (
-              <span role="alert" className="cs-campo__erro">
-                {msg}
-              </span>
-            ) : null}
+            {msg ? <ErroDeCampo>{msg}</ErroDeCampo> : null}
           </div>
         );
       default:

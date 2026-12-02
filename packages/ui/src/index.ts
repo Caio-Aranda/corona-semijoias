@@ -5,6 +5,8 @@ export { Tabela } from './componentes/Tabela';
 export type { ColunaDaTabela, TabelaProps } from './componentes/Tabela';
 export { Campo } from './componentes/Campo';
 export type { CampoProps } from './componentes/Campo';
+export { ErroDeCampo } from './componentes/ErroDeCampo';
+export type { ErroDeCampoProps } from './componentes/ErroDeCampo';
 export { CaixaDeMarcar } from './componentes/CaixaDeMarcar';
 export type { CaixaDeMarcarProps } from './componentes/CaixaDeMarcar';
 export { Aviso } from './componentes/Aviso';

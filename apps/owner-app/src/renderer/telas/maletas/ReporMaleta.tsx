@@ -1,4 +1,4 @@
-import { Botao } from '@corona/ui';
+import { Botao, ErroDeCampo } from '@corona/ui';
 import { useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
@@ -140,11 +140,7 @@ export function ReporMaleta({
               </option>
             ))}
           </select>
-          {tentou && !semanaId ? (
-            <span role="alert" className="cs-campo__erro">
-              {T.semanaAviso}
-            </span>
-          ) : null}
+          {tentou && !semanaId ? <ErroDeCampo>{T.semanaAviso}</ErroDeCampo> : null}
         </div>
       </div>
       {erro ? <AvisoDeErro erro={erro} aoTentarDeNovo={() => void comecar()} /> : null}

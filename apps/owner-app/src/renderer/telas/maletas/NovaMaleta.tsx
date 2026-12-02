@@ -1,4 +1,4 @@
-import { Botao } from '@corona/ui';
+import { Botao, ErroDeCampo } from '@corona/ui';
 import { useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { TIPOS_DE_MALETA, type TipoDeMaleta } from '../../../shared/maletas';
@@ -111,11 +111,7 @@ export function NovaMaleta({ ponte, aoCriar }: NovaMaletaProps) {
               </option>
             ))}
           </select>
-          {tentou && !vendedorId ? (
-            <span role="alert" className="cs-campo__erro">
-              {T.vendedorAviso}
-            </span>
-          ) : null}
+          {tentou && !vendedorId ? <ErroDeCampo>{T.vendedorAviso}</ErroDeCampo> : null}
         </div>
         <div className={`cs-campo${tentou && !semanaId ? ' cs-campo--erro' : ''}`}>
           <label htmlFor="maleta-semana">{T.semana}</label>
@@ -134,11 +130,7 @@ export function NovaMaleta({ ponte, aoCriar }: NovaMaletaProps) {
               </option>
             ))}
           </select>
-          {tentou && !semanaId ? (
-            <span role="alert" className="cs-campo__erro">
-              {T.semanaAviso}
-            </span>
-          ) : null}
+          {tentou && !semanaId ? <ErroDeCampo>{T.semanaAviso}</ErroDeCampo> : null}
         </div>
         <div className="cs-campo">
           <label htmlFor="maleta-praca">{T.praca}</label>
