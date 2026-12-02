@@ -299,7 +299,9 @@ describe('Produtos: cadastro e códigos', () => {
     const campos = screen.getAllByLabelText('Código');
     await u.type(campos[0]!, '1');
     await u.type(campos[1]!, '2');
-    const radios = screen.getAllByRole('radio');
+    const radios = screen
+      .getAllByRole('radio')
+      .filter((r) => r.getAttribute('name') === 'codigo-principal');
     expect(radios[0]).toBeChecked();
     await u.click(radios[1]!);
     expect(radios[0]).not.toBeChecked();

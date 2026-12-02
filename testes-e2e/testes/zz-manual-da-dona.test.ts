@@ -565,7 +565,7 @@ test('manual y video de la dueña: todas las pantallas, en español', async () =
       resaltar: botonDelMenu(janela, 'Maletas'),
       accion: async () => {
         await menu(janela, 'Maletas');
-        await janela.getByRole('button', { name: 'Por representante', exact: true }).click();
+        await janela.getByRole('radio', { name: 'Por representante', exact: true }).click();
       },
     });
     const reponer = janela.getByRole('button', { name: `Nueva reposición para ${MARIA}` });

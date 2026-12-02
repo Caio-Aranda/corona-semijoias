@@ -13,6 +13,8 @@ export { BarraDoFormulario } from './componentes/BarraDoFormulario';
 export type { BarraDoFormularioProps } from './componentes/BarraDoFormulario';
 export { classeDaCelula } from './componentes/largura';
 export type { LarguraDoCampo } from './componentes/largura';
+export { EscolhaEmBotoes } from './componentes/EscolhaEmBotoes';
+export type { EscolhaEmBotoesProps, OpcaoEmBotao } from './componentes/EscolhaEmBotoes';
 export { ErroDeCampo } from './componentes/ErroDeCampo';
 export type { ErroDeCampoProps } from './componentes/ErroDeCampo';
 export { CaixaDeMarcar } from './componentes/CaixaDeMarcar';

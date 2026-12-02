@@ -25,11 +25,11 @@ async function foto(janela: Page, idioma: string, nome: string): Promise<void> {
 }
 
 async function escolher(janela: Page, idioma: 'ES' | 'PT'): Promise<void> {
-  await janela.getByRole('button', { name: idioma === 'ES' ? 'Español' : 'Português' }).click();
+  await janela.getByRole('radio', { name: idioma === 'ES' ? 'Español' : 'Português' }).check();
   await janela.waitForLoadState('domcontentloaded');
   await expect(
-    janela.getByRole('button', { name: idioma === 'ES' ? 'Español' : 'Português' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+    janela.getByRole('radio', { name: idioma === 'ES' ? 'Español' : 'Português' }),
+  ).toBeChecked();
 }
 
 test('o programa abre em espanhol, troca para português na hora e lembra a escolha', async () => {

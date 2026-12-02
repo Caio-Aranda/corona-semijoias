@@ -1,4 +1,4 @@
-import { Botao, Tabela } from '@corona/ui';
+import { Botao, Tabela, EscolhaEmBotoes } from '@corona/ui';
 import { useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
@@ -37,21 +37,17 @@ export function ListaDeMaletas({ ponte, chave, aoAbrir, aoRepor }: ListaDeMaleta
   const [aba, setAba] = useState<Aba>('todas');
   return (
     <div>
-      <div className="gestao-acoes-da-linha" role="group" aria-label={G.titulo}>
-        <Botao
-          variante={aba === 'todas' ? 'primario' : 'secundario'}
-          aria-pressed={aba === 'todas'}
-          onClick={() => setAba('todas')}
-        >
-          {G.abas.todas}
-        </Botao>
-        <Botao
-          variante={aba === 'porVendedor' ? 'primario' : 'secundario'}
-          aria-pressed={aba === 'porVendedor'}
-          onClick={() => setAba('porVendedor')}
-        >
-          {G.abas.porVendedor}
-        </Botao>
+      <div className="gestao-acoes-da-linha">
+        <EscolhaEmBotoes<Aba>
+          rotulo={G.titulo}
+          rotuloEscondido
+          valor={aba}
+          opcoes={[
+            { valor: 'todas', texto: G.abas.todas },
+            { valor: 'porVendedor', texto: G.abas.porVendedor },
+          ]}
+          aoMudar={setAba}
+        />
       </div>
       {aba === 'todas' ? (
         <TodasAsMaletas ponte={ponte} chave={chave} aoAbrir={aoAbrir} />

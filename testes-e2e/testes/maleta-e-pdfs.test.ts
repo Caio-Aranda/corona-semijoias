@@ -212,7 +212,7 @@ test('relatório de produtos em PDF sai em português e, trocando o idioma, em e
   }
   expect(emPortugues).not.toMatch(/undefined|NaN/);
 
-  await janela.getByRole('button', { name: 'Español' }).click();
+  await janela.getByRole('radio', { name: 'Español' }).check();
   await janela.waitForLoadState('domcontentloaded');
   await expect(janela.getByRole('button', { name: 'Salir' })).toBeVisible();
   const emEspanhol = await baixar('Descargar en PDF');

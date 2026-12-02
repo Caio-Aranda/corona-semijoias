@@ -332,7 +332,7 @@ describe('Usuários: cadastro', () => {
     const u = await abrirUsuarios(m);
     await u.click(screen.getByRole('button', { name: 'Novo usuário' }));
     const grupo = await screen.findByRole('radiogroup', { name: 'Tipo de acesso' });
-    expect(grupo).toHaveClass('gestao-escolha');
+    expect(grupo).toHaveClass('cs-escolha');
     const representante = within(grupo).getByRole('radio', { name: 'Representante' });
     const dona = within(grupo).getByRole('radio', { name: 'Dona' });
     expect(representante).toBeChecked();
