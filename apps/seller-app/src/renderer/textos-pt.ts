@@ -37,9 +37,13 @@ export const TEXTOS_PT = {
       numeros: 'Meus números',
     },
   },
-  /** Atualização automática (Fase 9): a versão nova já foi baixada e entra quando a pessoa fecha o programa. */
+  /** Atualização automática (Fase 9; andamento na issue 367): baixando, pronta (com botão) e erro. */
   atualizacao: {
-    pronta: 'Há uma versão nova. Ela será instalada quando você fechar o programa.',
+    baixando: (percentual: number) => `Baixando atualização… ${percentual} %`,
+    naoFechar: 'Não feche o programa até terminar.',
+    pronta: 'Atualização pronta. Feche e abra o programa para usá-la.',
+    atualizarAgora: 'Atualizar agora',
+    erro: 'Não foi possível baixar a atualização. Vamos tentar de novo mais tarde.',
   },
   semInternet: {
     titulo: 'Sem internet.',

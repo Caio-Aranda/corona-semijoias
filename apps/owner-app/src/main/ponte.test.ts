@@ -82,6 +82,54 @@ describe('atualização automática na ponte', () => {
     expect(ouvintes.has(CANAIS.atualizacaoMudou)).toBe(false);
   });
 
+  it('o aviso limpo guarda só os campos conhecidos de cada estado (percentual limitado de 0 a 100)', async () => {
+    await import('../preload/index');
+    invocar.mockResolvedValue({ estado: 'nenhuma' });
+    const ponte = exposto['corona'] as {
+      aoMudarAAtualizacao: (f: (a: unknown) => void) => () => void;
+    };
+    const recebido = vi.fn();
+    ponte.aoMudarAAtualizacao(recebido);
+    const escuta = ouvintes.get(CANAIS.atualizacaoMudou)!;
+    escuta({}, { estado: 'baixando', percentual: 45.4, extra: 'x' });
+    expect(recebido).toHaveBeenLastCalledWith({ estado: 'baixando', percentual: 45 });
+    escuta({}, { estado: 'baixando', percentual: 900 });
+    expect(recebido).toHaveBeenLastCalledWith({ estado: 'baixando', percentual: 100 });
+    escuta({}, { estado: 'baixando', percentual: 'abc' });
+    expect(recebido).toHaveBeenLastCalledWith({ estado: 'baixando', percentual: 0 });
+    escuta({}, { estado: 'erro', motivo: 'ERR_SECRETO' });
+    expect(recebido).toHaveBeenLastCalledWith({ estado: 'erro' });
+    escuta({}, { estado: 'qualquer-coisa' });
+    expect(recebido).toHaveBeenLastCalledWith({ estado: 'nenhuma' });
+  });
+
+  it('"Atualizar agora": a ponte só pede, e o processo principal só atende a janela do app', async () => {
+    await import('../preload/index');
+    invocar.mockResolvedValue(true);
+    const ponte = exposto['corona'] as { instalarAtualizacao: () => Promise<void> };
+    await ponte.instalarAtualizacao();
+    expect(invocar).toHaveBeenCalledWith(CANAIS.atualizacaoInstalar);
+
+    const { registrarAtualizacao } = await import('./ipc');
+    const servico = {
+      estado: () => ({ estado: 'pronta', versao: '1.2.16' }),
+      instalarAgora: vi.fn(() => Promise.resolve(true)),
+    };
+    registrarAtualizacao(servico as never, () => true);
+    await expect(
+      manipuladores.get(CANAIS.atualizacaoInstalar)!({} as IpcMainInvokeEvent),
+    ).resolves.toBe(true);
+    expect(servico.instalarAgora).toHaveBeenCalledTimes(1);
+
+    manipuladores.clear();
+    servico.instalarAgora.mockClear();
+    registrarAtualizacao(servico as never, () => false);
+    await expect(
+      Promise.resolve(manipuladores.get(CANAIS.atualizacaoInstalar)!({} as IpcMainInvokeEvent)),
+    ).rejects.toThrow('Chamada recusada.');
+    expect(servico.instalarAgora).not.toHaveBeenCalled();
+  });
+
   it('o processo principal só responde o estado da atualização para a janela do app', async () => {
     const { registrarAtualizacao } = await import('./ipc');
     const servico = { estado: () => ({ estado: 'nenhuma' }) };
@@ -167,6 +215,7 @@ describe('ponte (processo principal)', () => {
       CANAIS.sessaoMudou,
       CANAIS.atualizacaoMudou,
       CANAIS.atualizacaoEstado,
+      CANAIS.atualizacaoInstalar,
       // Copiar é registrado à parte (registrarCopia) e tem teste próprio.
       CANAIS.copiarTexto,
       // O idioma é registrado à parte (registrarIdioma), com ipcMain.on.

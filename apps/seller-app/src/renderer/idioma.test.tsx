@@ -172,6 +172,7 @@ function ponteDeFora(): PonteDoCorona {
     }),
     aoMudarASessao: vi.fn().mockReturnValue(() => undefined),
     aoMudarAAtualizacao: vi.fn().mockReturnValue(() => undefined),
+    instalarAtualizacao: vi.fn().mockResolvedValue(undefined),
     aoMudarASincronizacao: vi.fn().mockReturnValue(() => undefined),
   } as unknown as PonteDoCorona;
 }

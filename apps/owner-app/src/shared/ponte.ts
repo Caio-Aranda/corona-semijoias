@@ -63,6 +63,7 @@ export const CANAIS = {
   sessaoMudou: 'corona:sessao-mudou',
   atualizacaoEstado: 'corona:atualizacao-estado',
   atualizacaoMudou: 'corona:atualizacao-mudou',
+  atualizacaoInstalar: 'corona:atualizacao-instalar',
   idiomaLer: 'corona:idioma-ler',
   idiomaGuardar: 'corona:idioma-guardar',
   copiarTexto: 'corona:copiar-texto',
@@ -77,6 +78,7 @@ export const FUNCOES_DA_PONTE = [
   'chamarApi',
   'aoMudarASessao',
   'aoMudarAAtualizacao',
+  'instalarAtualizacao',
   'lerIdioma',
   'guardarIdioma',
   'copiarTexto',
@@ -149,7 +151,11 @@ export interface AvisoDeSessao {
 }
 
 /** Estado da atualização automática do aplicativo (ADR-0009). Só o processo principal decide. */
-export type AvisoDeAtualizacao = { estado: 'nenhuma' } | { estado: 'pronta'; versao: string };
+export type AvisoDeAtualizacao =
+  | { estado: 'nenhuma' }
+  | { estado: 'baixando'; percentual: number }
+  | { estado: 'pronta'; versao: string }
+  | { estado: 'erro' };
 
 /** O que a tela enxerga em `window.corona`. */
 export interface PonteDoCorona {
@@ -165,6 +171,8 @@ export interface PonteDoCorona {
    * sempre que mudar. Devolve a função que cancela o aviso.
    */
   aoMudarAAtualizacao(ouvinte: (aviso: AvisoDeAtualizacao) => void): () => void;
+  /** "Atualizar agora": fecha o programa, instala a versão já baixada e abre o programa de novo. Sem versão pronta, não faz nada. */
+  instalarAtualizacao(): Promise<void>;
   /** O idioma guardado neste computador ("es" ou "pt"), lido na hora; outro valor quer dizer que não há escolha. */
   lerIdioma?(): string;
   /** Guarda o idioma escolhido neste computador. */

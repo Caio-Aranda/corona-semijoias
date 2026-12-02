@@ -216,6 +216,7 @@ function montar(extras: Record<string, Manipulador> = {}, avisos: unknown[] = []
     }),
     aoMudarASessao: () => () => undefined,
     aoMudarAAtualizacao: () => () => undefined,
+    instalarAtualizacao: () => Promise.resolve(),
   };
   return { ponte, chamadas };
 }

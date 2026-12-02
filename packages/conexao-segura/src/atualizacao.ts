@@ -1,5 +1,17 @@
-/** Estado da atualização automática do aplicativo (ADR-0009). Só o processo principal decide. */
-export type AvisoDeAtualizacao = { estado: 'nenhuma' } | { estado: 'pronta'; versao: string };
+import { appendFileSync, mkdirSync, renameSync, statSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+/**
+ * Estado da atualização automática do aplicativo (ADR-0009). Só o processo principal decide.
+ * - `baixando`: a versão nova está vindo do servidor (percentual de 0 a 100); a pessoa não deve fechar o programa;
+ * - `pronta`: já baixou; entra ao fechar o programa ou pelo botão "Atualizar agora";
+ * - `erro`: o download falhou no meio (sem detalhe técnico: o motivo vai para o registro) e será tentado de novo.
+ */
+export type AvisoDeAtualizacao =
+  | { estado: 'nenhuma' }
+  | { estado: 'baixando'; percentual: number }
+  | { estado: 'pronta'; versao: string }
+  | { estado: 'erro' };
 
 export interface Relogio {
   agora(): number;
@@ -11,8 +23,8 @@ export interface Relogio {
  * Atualização automática dos aplicativos Corona (ADR-0009, item 3). Usa o `electron-updater` sobre o MESMO canal
  * fixado da API: o certificado do servidor é conferido pelo verificador da sessão (conexao-fixada.ts) e o
  * SHA-512 do instalador, publicado em latest.yml, é conferido pelo próprio atualizador antes de instalar.
- * Instalador com hash diferente é descartado. A pessoa nunca reinstala: a versão nova é baixada em segundo
- * plano e instalada quando ela fecha o programa.
+ * Instalador com hash diferente é descartado. A versão nova é baixada em segundo plano e instalada quando a
+ * pessoa fecha o programa ou aperta "Atualizar agora".
  */
 
 /** O pedaço do `autoUpdater` do electron-updater que interessa (facilita o teste). */
@@ -25,7 +37,11 @@ export interface AtualizadorDoElectron {
   logger: unknown;
   setFeedURL(opcoes: { provider: 'generic'; url: string; channel: string }): void;
   checkForUpdates(): Promise<unknown>;
+  /** Fecha o programa, roda o instalador e, com `isForceRunAfter`, abre o programa de novo. */
+  quitAndInstall(isSilent?: boolean, isForceRunAfter?: boolean): void;
   on(evento: 'update-downloaded', ouvinte: (info: { version?: string }) => void): unknown;
+  on(evento: 'update-available', ouvinte: (info: { version?: string }) => void): unknown;
+  on(evento: 'download-progress', ouvinte: (progresso: { percent?: number }) => void): unknown;
   on(evento: 'error', ouvinte: (erro: Error) => void): unknown;
 }
 
@@ -37,8 +53,10 @@ interface Opcoes {
   pasta?: string;
   relogio: Relogio;
   aoMudar: (aviso: AvisoDeAtualizacao) => void;
-  /** Só para o registro técnico (nunca vai para a tela). */
+  /** Só para o registro técnico (nunca vai para a tela). Com ele, o que o atualizador conta também é registrado. */
   registrar?: (mensagem: string) => void;
+  /** Roda antes de o instalador abrir (o Corona Vendas termina o envio e fecha o banco). Falha não impede de instalar. */
+  antesDeInstalar?: () => Promise<unknown>;
 }
 
 const SEGUNDOS = 1_000;
@@ -56,14 +74,25 @@ const INTERVALO_MAXIMO = 6 * HORAS;
  */
 export const PARTICAO_DO_ATUALIZADOR = 'electron-updater';
 
+function percentualInteiro(bruto: unknown): number {
+  const n = typeof bruto === 'number' && Number.isFinite(bruto) ? bruto : 0;
+  return Math.min(100, Math.max(0, Math.round(n)));
+}
+
 export class ServicoDeAtualizacao {
   private atual: AvisoDeAtualizacao = { estado: 'nenhuma' };
   private conferindo = false;
+  private instalando: Promise<boolean> | null = null;
 
   constructor(private readonly opcoes: Opcoes) {}
 
   estado(): AvisoDeAtualizacao {
     return this.atual;
+  }
+
+  /** Há um download em andamento (o processo principal pergunta antes de deixar a pessoa fechar). */
+  baixando(): boolean {
+    return this.atual.estado === 'baixando';
   }
 
   iniciar(): void {
@@ -75,24 +104,77 @@ export class ServicoDeAtualizacao {
     a.allowDowngrade = false;
     a.allowPrerelease = false;
     a.disableDifferentialDownload = true;
-    a.logger = null;
+    const registrar = this.opcoes.registrar;
+    // Sem registro técnico o atualizador fica calado; com ele, o que conta (cache reaproveitado, hash, erro) vai para o suporte.
+    a.logger = registrar
+      ? {
+          info: (m: unknown) => registrar(`[atualizador] ${String(m)}`),
+          warn: (m: unknown) => registrar(`[atualizador] ${String(m)}`),
+          error: (m: unknown) => registrar(`[atualizador] ${String(m)}`),
+        }
+      : null;
     a.setFeedURL({
       provider: 'generic',
       url: `${this.opcoes.endereco.replace(/\/+$/, '')}/${(this.opcoes.pasta ?? 'atualizacoes').replace(/^\/+|\/+$/g, '')}/`,
       channel: 'latest',
     });
 
+    a.on('update-available', () => {
+      // O download começa sozinho; já mostra 0 % para a pessoa saber que não deve fechar.
+      if (!this.estaPronta()) this.baixandoAgora(0);
+    });
+    a.on('download-progress', (progresso) => {
+      if (this.estaPronta()) return;
+      this.baixandoAgora(percentualInteiro(progresso.percent));
+    });
     a.on('update-downloaded', (info) => {
       const versao = /^\d+\.\d+\.\d+$/.test(info.version ?? '') ? (info.version ?? '') : '';
-      this.atual = { estado: 'pronta', versao };
-      this.opcoes.aoMudar(this.atual);
+      this.mudar({ estado: 'pronta', versao });
     });
-    // Falha de rede, certificado diferente ou hash errado: nada de tela de erro para a dona; tenta de novo depois.
+    // Falha de rede, certificado diferente ou hash errado. No meio de um download, a tela avisa em português simples
+    // e tenta de novo na próxima conferência; ao só procurar versão (sem rede), nada de tela de erro.
     a.on('error', (erro) => {
       this.opcoes.registrar?.(`Falha na atualização: ${erro.message}`);
+      if (this.atual.estado === 'baixando') this.mudar({ estado: 'erro' });
     });
 
     this.agendar(ESPERA_AO_ABRIR);
+  }
+
+  /**
+   * "Atualizar agora": fecha o programa, instala e abre sozinho de novo. Só vale com a versão já baixada.
+   * O instalador aparece com o andamento (não é silencioso: assim a pessoa vê que está instalando e não
+   * clica no atalho no meio) e reabre o programa ao terminar (`isForceRunAfter`).
+   */
+  instalarAgora(): Promise<boolean> {
+    if (!this.estaPronta()) return Promise.resolve(false);
+    this.instalando ??= this.instalar();
+    return this.instalando;
+  }
+
+  private async instalar(): Promise<boolean> {
+    try {
+      await this.opcoes.antesDeInstalar?.();
+    } catch (erro) {
+      this.opcoes.registrar?.(
+        `Preparo antes de instalar: ${erro instanceof Error ? erro.message : String(erro)}`,
+      );
+    }
+    this.opcoes.registrar?.('Instalando a versão nova agora (a pessoa pediu).');
+    this.opcoes.atualizador.quitAndInstall(false, true);
+    return true;
+  }
+
+  private mudar(aviso: AvisoDeAtualizacao): void {
+    this.atual = aviso;
+    this.opcoes.aoMudar(aviso);
+  }
+
+  private baixandoAgora(percentual: number): void {
+    const a = this.atual;
+    // Só avisa a tela quando o número inteiro muda: o download manda centenas de eventos.
+    if (a.estado === 'baixando' && a.percentual === percentual) return;
+    this.mudar({ estado: 'baixando', percentual });
   }
 
   /** Função à parte: o estado muda por evento do atualizador, e o TypeScript não enxerga isso no meio de um método. */
@@ -104,21 +186,102 @@ export class ServicoDeAtualizacao {
     this.opcoes.relogio.agendar(ms, () => void this.conferir());
   }
 
+  private proximaConferencia(): number {
+    return INTERVALO_MINIMO + Math.random() * (INTERVALO_MAXIMO - INTERVALO_MINIMO);
+  }
+
   private async conferir(): Promise<void> {
     // Versão já baixada: nada a procurar até reiniciar.
-    if (this.estaPronta() || this.conferindo) return;
+    if (this.estaPronta()) return;
+    // Download em andamento (ou conferência em curso): não começa outro, mas a próxima tentativa continua marcada.
+    if (this.baixando() || this.conferindo) {
+      this.agendar(this.proximaConferencia());
+      return;
+    }
     this.conferindo = true;
     try {
-      await this.opcoes.atualizador.checkForUpdates();
+      const resultado = await this.opcoes.atualizador.checkForUpdates();
+      // O download corre à parte; seu erro já chega pelo evento "error", então a promessa não pode ficar solta.
+      const download = (resultado as { downloadPromise?: Promise<unknown> | null } | null)
+        ?.downloadPromise;
+      download?.catch(() => undefined);
     } catch (erro) {
       this.opcoes.registrar?.(
         `Não foi possível procurar versão nova: ${erro instanceof Error ? erro.message : String(erro)}`,
       );
     } finally {
       this.conferindo = false;
-      if (!this.estaPronta()) {
-        this.agendar(INTERVALO_MINIMO + Math.random() * (INTERVALO_MAXIMO - INTERVALO_MINIMO));
-      }
+      if (!this.estaPronta()) this.agendar(this.proximaConferencia());
     }
   }
+}
+
+/** O que a pessoa responde ao ser avisada do download: esperar terminar ou fechar assim mesmo. */
+export type RespostaAoFechar = 'esperar' | 'fechar';
+
+/**
+ * Segura o fechamento do programa enquanto uma atualização está sendo baixada e pergunta o que fazer
+ * (issue 367: a dona fechava o programa no meio do download de ~120 MB e a versão nova nunca entrava).
+ * Serve para o `close` da janela E para o `before-quit` do app: ambos chamam `aoFechar`.
+ * "Esperar" mantém tudo aberto; "Fechar assim mesmo" libera o fechamento (o download recomeça na próxima abertura).
+ */
+export class GuardaDoDownload {
+  private liberado = false;
+  private perguntando = false;
+
+  constructor(
+    private readonly baixando: () => boolean,
+    private readonly perguntar: () => Promise<RespostaAoFechar>,
+  ) {}
+
+  aoFechar(evento: { preventDefault(): void }, fechar: () => void): void {
+    if (this.liberado || !this.baixando()) return;
+    evento.preventDefault();
+    if (this.perguntando) return;
+    this.perguntando = true;
+    void this.perguntar()
+      .catch((): RespostaAoFechar => 'esperar')
+      .then((resposta) => {
+        this.perguntando = false;
+        if (resposta === 'fechar') {
+          this.liberado = true;
+          fechar();
+        }
+      });
+  }
+}
+
+export interface OpcoesDoRegistroEmArquivo {
+  /** Passou deste tamanho, o arquivo vira `.antigo` (um só) e começa outro. Padrão 256 KB. */
+  limiteEmBytes?: number;
+  agora?: () => Date;
+}
+
+/**
+ * Registro técnico em arquivo (para o suporte; nunca vai para a tela). Cada linha leva a data em UTC.
+ * Nunca lança: se o disco não deixar gravar, o programa segue normalmente.
+ */
+export function criarRegistroEmArquivo(
+  caminho: string,
+  opcoes: OpcoesDoRegistroEmArquivo = {},
+): (mensagem: string) => void {
+  const limite = opcoes.limiteEmBytes ?? 256 * 1024;
+  const agora = opcoes.agora ?? (() => new Date());
+  return (mensagem) => {
+    try {
+      mkdirSync(dirname(caminho), { recursive: true });
+      try {
+        if (statSync(caminho).size > limite) renameSync(caminho, `${caminho}.antigo`);
+      } catch {
+        // Ainda não existe: nada a girar.
+      }
+      appendFileSync(
+        caminho,
+        `${agora().toISOString()} ${mensagem.replace(/\r?\n/g, ' ')}\n`,
+        'utf8',
+      );
+    } catch {
+      // Sem como gravar o registro: segue sem ele.
+    }
+  };
 }

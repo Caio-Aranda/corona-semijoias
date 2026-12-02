@@ -198,6 +198,7 @@ function criarPonte(
     }),
     aoMudarASessao: () => () => undefined,
     aoMudarAAtualizacao: () => () => undefined,
+    instalarAtualizacao: () => Promise.resolve(),
     aoMudarASincronizacao: () => () => undefined,
     lerIdioma: () => Promise.resolve(null),
     gravarIdioma: () => Promise.resolve(),

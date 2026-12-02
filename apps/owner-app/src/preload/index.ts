@@ -36,11 +36,24 @@ const ponte: PonteDoCorona = {
   aoMudarAAtualizacao: (ouvinte) => {
     // Só entrega o aviso já limpo (estado e versão), nunca o objeto do evento do Electron.
     const entregar = (aviso: AvisoDeAtualizacao): void => {
-      ouvinte(
-        aviso.estado === 'pronta'
-          ? { estado: 'pronta', versao: String(aviso.versao) }
-          : { estado: 'nenhuma' },
-      );
+      switch (aviso.estado) {
+        case 'pronta':
+          ouvinte({ estado: 'pronta', versao: String(aviso.versao) });
+          break;
+        case 'baixando': {
+          const n = Number(aviso.percentual);
+          ouvinte({
+            estado: 'baixando',
+            percentual: Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : 0,
+          });
+          break;
+        }
+        case 'erro':
+          ouvinte({ estado: 'erro' });
+          break;
+        default:
+          ouvinte({ estado: 'nenhuma' });
+      }
     };
     const escuta = (_evento: unknown, aviso: AvisoDeAtualizacao): void => {
       entregar(aviso);
@@ -53,6 +66,9 @@ const ponte: PonteDoCorona = {
     return () => {
       ipcRenderer.removeListener(CANAIS.atualizacaoMudou, escuta);
     };
+  },
+  instalarAtualizacao: async () => {
+    await ipcRenderer.invoke(CANAIS.atualizacaoInstalar);
   },
 };
 

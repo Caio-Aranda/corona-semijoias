@@ -1,4 +1,6 @@
 import {
+  criarRegistroEmArquivo,
+  GuardaDoDownload,
   instalarCertificadoFixado,
   PARTICAO_DO_ATUALIZADOR,
   ServicoDeAtualizacao,
@@ -37,7 +39,9 @@ import {
 } from './ipc';
 import { montarCoronaVendas } from './montagem';
 import { SaidaDosRelatorios } from './saida-dos-relatorios';
+import { lerIdiomaGuardado } from './idioma-guardado';
 import { enderecoDoApp } from './seguranca';
+import { textosDoFechamento } from './textos-atualizacao';
 import { PreparoDaAtualizacao, prepararAntesDeInstalar } from './sync/preparo-da-atualizacao';
 import type { Cofre, Relogio } from './tipos';
 
@@ -49,6 +53,8 @@ const arquivoDoApp = join(__dirname, '../renderer/index.html');
 app.setName(NOME_DO_APP);
 
 let janela: BrowserWindow | null = null;
+/** Segura o fechamento do programa enquanto uma atualização está sendo baixada (issue 367). */
+let guardaDoDownload: GuardaDoDownload | null = null;
 
 const cofre: Cofre = {
   disponivel: () => safeStorage.isAsyncEncryptionAvailable(),
@@ -121,6 +127,8 @@ function criarJanela(): void {
   });
   travarNavegacao(janela.webContents);
   janela.once('ready-to-show', () => janela?.show());
+  // Fechar a janela no meio do download pergunta antes; "Fechar assim mesmo" fecha de verdade.
+  janela.on('close', (evento) => guardaDoDownload?.aoFechar(evento, () => janela?.close()));
   janela.on('closed', () => {
     janela = null;
   });
@@ -255,13 +263,24 @@ async function iniciar(): Promise<void> {
   });
 
   // Atualização automática (canal próprio do Corona Vendas: /atualizacoes/vendas/), só no app instalado.
+  // Antes de instalar a versão nova (tarefa 5.13): para o motor, espera o envio (30 s), tenta mais um e fecha o banco.
+  // As vendas aguardando atravessam a atualização no próprio banco.
+  const preparoDaAtualizacao = new PreparoDaAtualizacao({
+    motor: motorDoApp,
+    fecharBanco: () => bancoLocal.fechar(),
+    relogio,
+    registrar: (mensagem) => console.warn(mensagem),
+  });
   const atualizacao = new ServicoDeAtualizacao({
     atualizador: electronUpdater.autoUpdater,
     endereco: enderecoDoServidor,
     pasta: 'atualizacoes/vendas',
     relogio,
     aoMudar: avisarAtualizacao,
-    registrar: (mensagem) => console.warn(mensagem),
+    // O motivo técnico das falhas fica num arquivo da pasta do programa, para o suporte (nunca na tela).
+    registrar: criarRegistroEmArquivo(join(app.getPath('userData'), 'registro-atualizacao.txt')),
+    // "Atualizar agora" também termina o envio das vendas e fecha o banco antes de instalar.
+    antesDeInstalar: () => preparoDaAtualizacao.preparar(),
   });
   registrarAtualizacao(atualizacao, (e) => {
     const quadro = e.senderFrame;
@@ -272,17 +291,34 @@ async function iniciar(): Promise<void> {
       enderecoDoApp(quadro.url, enderecoDeDesenvolvimento, arquivoDoApp)
     );
   });
+  guardaDoDownload = new GuardaDoDownload(
+    () => atualizacao.baixando(),
+    async () => {
+      const t = textosDoFechamento(lerIdiomaGuardado(app.getPath('userData')));
+      const opcoes = {
+        type: 'question' as const,
+        title: NOME_DO_APP,
+        message: t.mensagem,
+        buttons: [t.esperar, t.fecharAssimMesmo],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+      };
+      const r =
+        janela && !janela.isDestroyed()
+          ? await dialog.showMessageBox(janela, opcoes)
+          : await dialog.showMessageBox(opcoes);
+      return r.response === 1 ? 'fechar' : 'esperar';
+    },
+  );
+  // Registrado ANTES do preparo: durante o download, a pergunta vem primeiro (a versão ainda não está pronta,
+  // então o preparo abaixo nem entra em cena).
+  app.on('before-quit', (evento) => guardaDoDownload?.aoFechar(evento, () => app.quit()));
   if (app.isPackaged) atualizacao.iniciar();
-  // Antes de instalar a versão nova (tarefa 5.13): para o motor, espera o envio (30 s), tenta mais um e fecha o banco.
-  // As vendas aguardando atravessam a atualização no próprio banco.
+  // Fechou com a versão nova já baixada: o preparo segura o fechamento até terminar o envio.
   prepararAntesDeInstalar(
     app,
-    new PreparoDaAtualizacao({
-      motor: motorDoApp,
-      fecharBanco: () => bancoLocal.fechar(),
-      relogio,
-      registrar: (mensagem) => console.warn(mensagem),
-    }),
+    preparoDaAtualizacao,
     () => atualizacao.estado().estado === 'pronta',
   );
 

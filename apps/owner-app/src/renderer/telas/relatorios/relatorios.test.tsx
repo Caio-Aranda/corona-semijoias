@@ -119,6 +119,7 @@ function montar(manipuladores: Record<string, Manipulador> = {}, comCotacao = tr
     }),
     aoMudarASessao: () => () => undefined,
     aoMudarAAtualizacao: () => () => undefined,
+    instalarAtualizacao: () => Promise.resolve(),
   };
   return { ponte, chamadas };
 }

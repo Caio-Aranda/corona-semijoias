@@ -51,6 +51,7 @@ function montar(respostas: Record<string, Manipulador>, hash = '') {
     }),
     aoMudarASessao: () => () => undefined,
     aoMudarAAtualizacao: () => () => undefined,
+    instalarAtualizacao: () => Promise.resolve(),
   };
   window.location.hash = hash;
   return { ponte, chamadas };

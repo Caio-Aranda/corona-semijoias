@@ -1,9 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ServicoDeAtualizacao, type AtualizadorDoElectron, type Relogio } from './atualizacao';
+import {
+  criarRegistroEmArquivo,
+  GuardaDoDownload,
+  ServicoDeAtualizacao,
+  type AtualizadorDoElectron,
+  type AvisoDeAtualizacao,
+  type Relogio,
+} from './atualizacao';
 
 type Atualizador = AtualizadorDoElectron & {
   checkForUpdates: ReturnType<typeof vi.fn<() => Promise<unknown>>>;
   setFeedURL: ReturnType<typeof vi.fn<AtualizadorDoElectron['setFeedURL']>>;
+  quitAndInstall: ReturnType<typeof vi.fn<AtualizadorDoElectron['quitAndInstall']>>;
 };
 
 function atualizadorDeMentira() {
@@ -17,6 +25,7 @@ function atualizadorDeMentira() {
     logger: undefined,
     setFeedURL: vi.fn<AtualizadorDoElectron['setFeedURL']>(),
     checkForUpdates: vi.fn<() => Promise<unknown>>(() => Promise.resolve(null)),
+    quitAndInstall: vi.fn<AtualizadorDoElectron['quitAndInstall']>(),
     on: (evento: string, fn: (...args: never[]) => void) => {
       ouvintes.set(evento, fn);
       return atualizador;
@@ -122,7 +131,7 @@ describe('atualização automática', () => {
     expect(avisos).toEqual([{ estado: 'pronta', versao: '1.0.1' }]);
   });
 
-  it('erro de rede ou de arquivo não aparece para a dona e a próxima conferência continua agendada', async () => {
+  it('erro ao PROCURAR versão (sem rede, por exemplo) não aparece para a dona e a próxima conferência continua agendada', async () => {
     const { atualizador, emitir } = atualizadorDeMentira();
     atualizador.checkForUpdates.mockRejectedValue(new Error('net::ERR_CONNECTION_REFUSED'));
     const { relogio, tarefas } = relogioDeMentira();
@@ -172,5 +181,263 @@ describe('atualização automática', () => {
     servico.iniciar();
     emitir('update-downloaded', { version: '<script>' });
     expect(servico.estado()).toEqual({ estado: 'pronta', versao: '' });
+  });
+});
+
+function montar(extra: Partial<ConstructorParameters<typeof ServicoDeAtualizacao>[0]> = {}) {
+  const { atualizador, emitir } = atualizadorDeMentira();
+  const { relogio, tarefas } = relogioDeMentira();
+  const avisos: AvisoDeAtualizacao[] = [];
+  const registro = vi.fn<(m: string) => void>();
+  const servico = new ServicoDeAtualizacao({
+    atualizador,
+    endereco: 'https://203.0.113.10',
+    relogio,
+    aoMudar: (a) => avisos.push(a),
+    registrar: registro,
+    ...extra,
+  });
+  servico.iniciar();
+  return { atualizador, emitir, tarefas, avisos, registro, servico };
+}
+
+describe('andamento da atualização (issue 367)', () => {
+  it('baixando: mostra o percentual crescente, arredondado e sempre entre 0 e 100', () => {
+    const { emitir, avisos, servico } = montar();
+    emitir('download-progress', { percent: 0 });
+    emitir('download-progress', { percent: 45.6 });
+    emitir('download-progress', { percent: 130 });
+    emitir('download-progress', { percent: -3 });
+    emitir('download-progress', { percent: Number.NaN });
+    expect(avisos).toEqual([
+      { estado: 'baixando', percentual: 0 },
+      { estado: 'baixando', percentual: 46 },
+      { estado: 'baixando', percentual: 100 },
+      // -3 e "não é número" caem em 0; o segundo 0 seguido não é repetido.
+      { estado: 'baixando', percentual: 0 },
+    ]);
+    expect(servico.estado()).toEqual({ estado: 'baixando', percentual: 0 });
+  });
+
+  it('só avisa a tela quando o percentual inteiro muda (sem inundar a janela)', () => {
+    const { emitir, avisos } = montar();
+    emitir('download-progress', { percent: 10.1 });
+    emitir('download-progress', { percent: 10.2 });
+    emitir('download-progress', { percent: 10.4 });
+    emitir('download-progress', { percent: 11 });
+    expect(avisos).toEqual([
+      { estado: 'baixando', percentual: 10 },
+      { estado: 'baixando', percentual: 11 },
+    ]);
+  });
+
+  it('ao achar versão nova, já mostra 0 % (o download começa sozinho)', () => {
+    const { emitir, servico } = montar();
+    emitir('update-available', { version: '1.2.16' });
+    expect(servico.estado()).toEqual({ estado: 'baixando', percentual: 0 });
+  });
+
+  it('baixando e depois pronta', () => {
+    const { emitir, servico } = montar();
+    emitir('download-progress', { percent: 99.9 });
+    emitir('update-downloaded', { version: '1.2.16' });
+    expect(servico.estado()).toEqual({ estado: 'pronta', versao: '1.2.16' });
+  });
+
+  it('não reconfere enquanto está baixando, mas continua agendando a conferência seguinte', async () => {
+    const { atualizador, emitir, tarefas } = montar();
+    emitir('download-progress', { percent: 20 });
+    tarefas[0]!.fn();
+    await Promise.resolve();
+    expect(atualizador.checkForUpdates).not.toHaveBeenCalled();
+    expect(tarefas).toHaveLength(2);
+  });
+
+  it('erro NO MEIO do download: estado de erro para a tela e o motivo técnico só no registro', () => {
+    const { emitir, avisos, registro, servico } = montar();
+    emitir('download-progress', { percent: 50 });
+    emitir('error', new Error('net::ERR_CONNECTION_RESET em https://203.0.113.10/x.exe'));
+    expect(servico.estado()).toEqual({ estado: 'erro' });
+    expect(avisos.at(-1)).toEqual({ estado: 'erro' });
+    expect(JSON.stringify(avisos)).not.toContain('ERR_CONNECTION_RESET');
+    expect(registro).toHaveBeenCalledWith(expect.stringContaining('ERR_CONNECTION_RESET'));
+  });
+
+  it('depois do erro, a próxima conferência tenta de novo', async () => {
+    const { atualizador, emitir, tarefas, servico } = montar();
+    emitir('download-progress', { percent: 50 });
+    emitir('error', new Error('queda'));
+    tarefas[0]!.fn();
+    await vi.waitFor(() => expect(atualizador.checkForUpdates).toHaveBeenCalledTimes(1));
+    emitir('download-progress', { percent: 1 });
+    expect(servico.estado()).toEqual({ estado: 'baixando', percentual: 1 });
+  });
+
+  it('erro quando já está pronta não derruba o aviso de pronta (só vai para o registro)', () => {
+    const { emitir, servico, registro } = montar();
+    emitir('update-downloaded', { version: '1.2.16' });
+    emitir('error', new Error('Cannot run installer'));
+    expect(servico.estado()).toEqual({ estado: 'pronta', versao: '1.2.16' });
+    expect(registro).toHaveBeenCalled();
+  });
+
+  it('o registro técnico recebe também o que o atualizador conta (para o suporte)', () => {
+    const { atualizador, registro } = montar();
+    const logger = atualizador.logger as { info(m: unknown): void; warn(m: unknown): void };
+    logger.info('Update has already been downloaded');
+    logger.warn('sha512 mismatch');
+    expect(registro).toHaveBeenCalledWith(expect.stringContaining('already been downloaded'));
+    expect(registro).toHaveBeenCalledWith(expect.stringContaining('sha512 mismatch'));
+  });
+
+  describe('instalar agora', () => {
+    it('só vale quando está pronta: nesse caso fecha, instala e abre sozinho de novo', async () => {
+      const { atualizador, emitir, servico } = montar();
+      await expect(servico.instalarAgora()).resolves.toBe(false);
+      emitir('download-progress', { percent: 40 });
+      await expect(servico.instalarAgora()).resolves.toBe(false);
+      expect(atualizador.quitAndInstall).not.toHaveBeenCalled();
+      emitir('update-downloaded', { version: '1.2.16' });
+      await expect(servico.instalarAgora()).resolves.toBe(true);
+      // (mostra o instalador, que reabre o programa ao terminar; o segundo valor força a reabertura também no modo silencioso)
+      expect(atualizador.quitAndInstall).toHaveBeenCalledTimes(1);
+      expect(atualizador.quitAndInstall).toHaveBeenCalledWith(false, true);
+    });
+
+    it('prepara antes de instalar (o Corona Vendas fecha o banco e termina o envio) e só chama uma vez', async () => {
+      const ordem: string[] = [];
+      const { atualizador, emitir, servico } = montar({
+        antesDeInstalar: () => {
+          ordem.push('preparou');
+          return Promise.resolve();
+        },
+      });
+      atualizador.quitAndInstall.mockImplementation(() => {
+        ordem.push('instalou');
+      });
+      emitir('update-downloaded', { version: '1.2.16' });
+      await Promise.all([servico.instalarAgora(), servico.instalarAgora()]);
+      expect(ordem).toEqual(['preparou', 'instalou']);
+    });
+
+    it('se o preparo falhar, instala mesmo assim e registra', async () => {
+      const { atualizador, emitir, servico, registro } = montar({
+        antesDeInstalar: () => Promise.reject(new Error('banco ocupado')),
+      });
+      emitir('update-downloaded', { version: '1.2.16' });
+      await expect(servico.instalarAgora()).resolves.toBe(true);
+      expect(atualizador.quitAndInstall).toHaveBeenCalledTimes(1);
+      expect(registro).toHaveBeenCalledWith(expect.stringContaining('banco ocupado'));
+    });
+  });
+});
+
+describe('fechar no meio do download (issue 367)', () => {
+  function montarGuarda(baixando: boolean, resposta: 'esperar' | 'fechar') {
+    let emDownload = baixando;
+    const perguntar = vi.fn(() => Promise.resolve(resposta));
+    const guarda = new GuardaDoDownload(() => emDownload, perguntar);
+    const evento = { preventDefault: vi.fn() };
+    const liberar = vi.fn();
+    return {
+      guarda,
+      evento,
+      liberar,
+      perguntar,
+      terminouODownload: () => {
+        emDownload = false;
+      },
+    };
+  }
+
+  it('sem download, deixa fechar como sempre e não pergunta nada', () => {
+    const { guarda, evento, liberar, perguntar } = montarGuarda(false, 'esperar');
+    guarda.aoFechar(evento, liberar);
+    expect(evento.preventDefault).not.toHaveBeenCalled();
+    expect(perguntar).not.toHaveBeenCalled();
+    expect(liberar).not.toHaveBeenCalled();
+  });
+
+  it('durante o download, segura o fechamento e pergunta; "Esperar" mantém o programa aberto', async () => {
+    const { guarda, evento, liberar, perguntar } = montarGuarda(true, 'esperar');
+    guarda.aoFechar(evento, liberar);
+    expect(evento.preventDefault).toHaveBeenCalledTimes(1);
+    expect(perguntar).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(perguntar).toHaveBeenCalled());
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(liberar).not.toHaveBeenCalled();
+    // Pode perguntar de novo na próxima tentativa de fechar.
+    guarda.aoFechar(evento, liberar);
+    expect(perguntar).toHaveBeenCalledTimes(2);
+  });
+
+  it('"Fechar assim mesmo" fecha, e as próximas tentativas passam direto', async () => {
+    const { guarda, evento, liberar, perguntar } = montarGuarda(true, 'fechar');
+    guarda.aoFechar(evento, liberar);
+    await vi.waitFor(() => expect(liberar).toHaveBeenCalledTimes(1));
+    const outro = { preventDefault: vi.fn() };
+    guarda.aoFechar(outro, liberar);
+    expect(outro.preventDefault).not.toHaveBeenCalled();
+    expect(perguntar).toHaveBeenCalledTimes(1);
+  });
+
+  it('não empilha perguntas enquanto a primeira está aberta', () => {
+    const { guarda, evento, perguntar, liberar } = montarGuarda(true, 'esperar');
+    guarda.aoFechar(evento, liberar);
+    guarda.aoFechar(evento, liberar);
+    expect(perguntar).toHaveBeenCalledTimes(1);
+    expect(evento.preventDefault).toHaveBeenCalledTimes(2);
+  });
+
+  it('se o download terminar enquanto a pergunta está aberta, o pedido de fechar não fica perdido', () => {
+    const { guarda, evento, liberar, terminouODownload } = montarGuarda(true, 'esperar');
+    guarda.aoFechar(evento, liberar);
+    terminouODownload();
+    const outro = { preventDefault: vi.fn() };
+    guarda.aoFechar(outro, liberar);
+    expect(outro.preventDefault).not.toHaveBeenCalled();
+  });
+});
+
+describe('registro técnico em arquivo (issue 367)', () => {
+  it('grava linhas com data, cria a pasta e nunca derruba o programa se não puder gravar', async () => {
+    const { mkdtempSync, readFileSync, rmSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const pasta = mkdtempSync(join(tmpdir(), 'corona-registro-'));
+    try {
+      const arquivo = join(pasta, 'sub', 'atualizacao.txt');
+      const registrar = criarRegistroEmArquivo(arquivo, {
+        agora: () => new Date('2026-12-02T10:00:00Z'),
+      });
+      registrar('baixando 45 %');
+      registrar('erro: queda de rede');
+      const texto = readFileSync(arquivo, 'utf8');
+      expect(texto).toBe(
+        '2026-12-02T10:00:00.000Z baixando 45 %\n2026-12-02T10:00:00.000Z erro: queda de rede\n',
+      );
+      // Caminho impossível: não lança.
+      const ruim = criarRegistroEmArquivo(join(pasta, 'sub', 'atualizacao.txt', 'x', 'y'));
+      expect(() => ruim('oi')).not.toThrow();
+    } finally {
+      rmSync(pasta, { recursive: true, force: true });
+    }
+  });
+
+  it('guarda o arquivo antigo quando passa do limite (o registro não cresce sem fim)', async () => {
+    const { mkdtempSync, readFileSync, rmSync, existsSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const pasta = mkdtempSync(join(tmpdir(), 'corona-registro-'));
+    try {
+      const arquivo = join(pasta, 'atualizacao.txt');
+      const registrar = criarRegistroEmArquivo(arquivo, { limiteEmBytes: 100 });
+      for (let i = 0; i < 10; i++) registrar(`linha numero ${i} com bastante texto para encher`);
+      expect(existsSync(`${arquivo}.antigo`)).toBe(true);
+      expect(readFileSync(arquivo, 'utf8').length).toBeLessThan(400);
+    } finally {
+      rmSync(pasta, { recursive: true, force: true });
+    }
   });
 });

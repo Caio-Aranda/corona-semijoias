@@ -604,6 +604,11 @@
   background: var(--cor-fundo-suave);
 }
 
+/* Frases da faixa de atualização, lado a lado com um respiro entre elas e o botão. */
+.gestao-faixa-de-atualizacao__linha {
+  margin-right: 0.5rem;
+}
+
 /* Estoque da loja em zero com a peça em maleta: um aviso calmo, sem a cor de "acabou". */
 .gestao-em-maleta {
   display: block;
