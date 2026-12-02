@@ -71,3 +71,5 @@ npm run format:check
 ## Cache
 
 `setup-node` guarda o cache do npm (pelo `package-lock.json`) e `setup-java` o do Maven (pelo `backend/pom.xml`). O download do Maven pelo wrapper e a imagem do PostgreSQL dos testes não são guardados em cache (pequenos perto do resto).
+
+O passo do `npm audit` roda `scripts/auditar-dependencias.mjs`, que tem uma exceção provisória para o `tar` (ver [excecao-audit-tar.md](excecao-audit-tar.md)).

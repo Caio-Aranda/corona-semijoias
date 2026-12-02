@@ -789,3 +789,7 @@ Branch `feat/andamento-da-atualizacao` (Closes #367). A dona ficou presa na 1.2.
 **Item 5 (versão de cada computador):** já existe. O servidor recebe `X-App-Versao` em toda chamada e grava em `dispositivos.versao_app` (V031); o relatório de controle de computadores/acessos já mostra "Versão do programa". Sem migração e sem tela nova.
 
 **Não feito:** capturas em espanhol (há testes de renderização dos três avisos nos dois apps); teste manual com o instalador real (precisa de uma publicação de teste). Apps mudados: Gestão e Vendas.
+
+## CI: exceção documentada para o `tar` no `npm audit` (issue #366, 02/12/2026)
+
+Branch `chore/audit-tar` (Closes #366). O `npm audit --audit-level=high` falhava por `tar <=8.0.1` (13 avisos altos). Os caminhos de atualizar não servem: o `node-gyp` mais novo (13.1.0) ainda pede `tar ^7.5.7`, o `@electron/rebuild` depende dele, e forçar `tar` 8.0.5 quebra o `node-gyp install` (`extract needs input or file`, a API mudou). Decisão provisória da conta 2 (a confirmar pelo Caio): `scripts/auditar-dependencias.mjs` roda `npm audit --json` e reprova qualquer aviso alto ou crítico, menos os do `tar`, e só enquanto o `tar` não estiver nas dependências de produção e até 31/01/2027. O `tar` só é usado para empacotar (`npm ls tar --omit=dev` vazio). Regra e como remover: `docs/excecao-audit-tar.md`. Testes: `scripts/lib/auditoria.test.mjs` (dentro do `npm run scripts:test`). Dependências não mudaram. Nenhum app muda.

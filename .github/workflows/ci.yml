@@ -183,7 +183,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Reprova com vulnerabilidade alta ou crítica (CVSS 7.0 ou mais). As menores só aparecem no log.
-      - run: npm audit --audit-level=high
+      - run: node scripts/auditar-dependencias.mjs
       # OSV-Scanner cobre o package-lock.json e o pom.xml. Ele grava o resultado e quem
       # decide é o filtro de gravidade logo abaixo; se o scanner quebrar, não haverá arquivo e o job falha.
       - name: OSV-Scanner
@@ -199,7 +199,9 @@ jobs:
         run: |
           test -s osv.json || { echo "::error::O OSV-Scanner não gerou resultado. Veja o passo anterior."; exit 1; }
           jq -r '.results[]?.packages[]? | .package.name as $p | .groups[]? | "\($p) \(.ids | join(",")) gravidade=\(.max_severity // "desconhecida")"' osv.json
-          altas="$(jq '[.results[]?.packages[]?.groups[]? | select((.max_severity // "0") | tonumber? // 0 | . >= 7)] | length' osv.json)"
+          # Exceção provisória do `tar` (issue #366, docs/excecao-audit-tar.md): ferramenta só de empacotar; vale até 31/01/2027
+          # (1801439999). O passo "node scripts/auditar-dependencias.mjs" acima já confere que o `tar` não está em produção.
+          altas="$(jq '[.results[]?.packages[]? | select((.package.name == "tar" and (now <= 1801439999)) | not) | .groups[]? | select((.max_severity // "0") | tonumber? // 0 | . >= 7)] | length' osv.json)"
           if [ "$altas" -gt 0 ]; then
             echo "::error::Há $altas vulnerabilidade(s) alta(s) ou crítica(s) nas dependências. Atualize os pacotes listados acima."
             exit 1
