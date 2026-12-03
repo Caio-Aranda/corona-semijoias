@@ -799,3 +799,133 @@ describe('Código que ainda não é de nenhuma peça', () => {
     expect(chamadasDe(m, 'maletas.colocarPeca')).toHaveLength(0);
   });
 });
+
+describe('Ajustar o estoque na montagem', () => {
+  /** Servidor em que o ajuste muda o estoque da peça, como o de verdade. */
+  function montarComAjuste() {
+    const base: Record<string, Record<string, unknown>> = {
+      [ID_DESATIVADO]: SEM_ESTOQUE,
+      [ID_BRINCO]: BRINCO,
+    };
+    const estoque: Record<string, number> = { [ID_DESATIVADO]: 0, [ID_BRINCO]: 1 };
+    const comEstoque = (id: string) => ({ ...base[id], estoqueAtual: estoque[id] });
+    return montar({
+      'produtos.porCodigo': (p) => {
+        const codigo = (p.parametros as { codigo: string }).codigo.toLowerCase();
+        if (codigo === 'p-0') return { ok: true, dados: comEstoque(ID_DESATIVADO) };
+        if (codigo === 'b-7') return { ok: true, dados: comEstoque(ID_BRINCO) };
+        const achado = PRODUTOS[codigo];
+        return achado
+          ? { ok: true, dados: achado }
+          : { ok: false, motivo: 'erro', status: 404, mensagem: 'Não achou.' };
+      },
+      'produtos.ver': (p) => ({
+        ok: true,
+        dados: comEstoque((p.parametros as { id: string }).id),
+      }),
+      'estoque.ajustar': (p) => {
+        const { produtoId, novaQuantidade } = p.parametros as {
+          produtoId: string;
+          novaQuantidade: number;
+        };
+        estoque[produtoId] = novaQuantidade;
+        return { ok: true, dados: { id: 'lancamento-1' } };
+      },
+    });
+  }
+
+  async function ajustar(u: ReturnType<typeof userEvent.setup>, contei: string, motivo: string) {
+    await u.click(screen.getByRole('button', { name: 'Ajustar o estoque' }));
+    const janela = await screen.findByRole('dialog');
+    await u.type(within(janela).getByLabelText('Quantas peças você contou?'), contei);
+    await u.type(within(janela).getByLabelText('Motivo do ajuste'), motivo);
+    await u.click(within(janela).getByRole('button', { name: 'Ajustar o estoque' }));
+  }
+
+  it('sem estoque: o botão abre o mesmo ajuste da ficha; ao concluir, a peça é lida de novo e entra', async () => {
+    const m = montarComAjuste();
+    const u = await comecarMaleta(m);
+    await ler(u, 'P-0');
+    expect(await screen.findByText(/Pulseira Fina está sem estoque/)).toBeTruthy();
+    await u.click(screen.getByRole('button', { name: 'Ajustar o estoque' }));
+    const janela = await screen.findByRole('dialog');
+    expect(within(janela).getByText('Ajustar o estoque: Pulseira Fina')).toBeTruthy();
+    expect(within(janela).getByLabelText('Eu contei')).toBeChecked();
+    await u.click(within(janela).getByRole('button', { name: 'Cancelar' }));
+    await ajustar(u, '2', 'Achei na vitrine');
+    // A mesma rota da ficha da peça (POST /api/dona/estoque/ajustes), com o motivo.
+    await waitFor(() =>
+      expect(ultima(m, 'estoque.ajustar')).toMatchObject({
+        produtoId: ID_DESATIVADO,
+        novaQuantidade: 2,
+        motivo: 'Achei na vitrine',
+      }),
+    );
+    expect(await screen.findByText('Pulseira Fina entrou na maleta.')).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(ultima(m, 'maletas.colocarPeca')).toMatchObject({
+      produtoId: ID_DESATIVADO,
+      quantidade: 1,
+    });
+    expect(screen.queryByRole('button', { name: 'Ajustar o estoque' })).toBeNull();
+  });
+
+  it('acima do estoque ("Só há..."): o botão aparece; depois do ajuste, a peça lida soma mais 1', async () => {
+    const m = montarComAjuste();
+    const u = await comecarMaleta(m);
+    await ler(u, 'B-7');
+    await screen.findByText('Brinco de Argola entrou na maleta.');
+    expect(screen.queryByRole('button', { name: 'Ajustar o estoque' })).toBeNull();
+    await ler(u, 'B-7');
+    expect(await screen.findByText(/Só há 1 peça de Brinco de Argola no estoque/)).toBeTruthy();
+    await ajustar(u, '3', 'Contagem antiga errada');
+    expect(await screen.findByText('Brinco de Argola: agora são 2 na maleta.')).toBeTruthy();
+    expect(ultima(m, 'estoque.ajustar')).toMatchObject({ produtoId: ID_BRINCO, novaQuantidade: 3 });
+    expect(ultima(m, 'maletas.colocarPeca')).toMatchObject({ produtoId: ID_BRINCO, quantidade: 2 });
+  });
+
+  it('cancelar o ajuste volta para a montagem sem mudar nada', async () => {
+    const m = montarComAjuste();
+    const u = await comecarMaleta(m);
+    await ler(u, 'P-0');
+    await screen.findByText(/Pulseira Fina está sem estoque/);
+    await u.click(screen.getByRole('button', { name: 'Ajustar o estoque' }));
+    const janela = await screen.findByRole('dialog');
+    await u.type(within(janela).getByLabelText('Quantas peças você contou?'), '4');
+    await u.click(within(janela).getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByText(/Pulseira Fina está sem estoque/)).toBeTruthy();
+    expect(chamadasDe(m, 'estoque.ajustar')).toHaveLength(0);
+    expect(chamadasDe(m, 'produtos.ver')).toHaveLength(0);
+    expect(chamadasDe(m, 'maletas.colocarPeca')).toHaveLength(0);
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByLabelText('Código da peça ou nome')),
+    );
+  });
+
+  it('sem estoque na loja mas na maleta de alguém também oferece o ajuste; peça inativa não', async () => {
+    const m = montar({
+      'produtos.porCodigo': (p) => {
+        const codigo = String((p.parametros as { codigo?: string }).codigo ?? '').toLowerCase();
+        if (codigo === 'p-0') {
+          return {
+            ok: true,
+            dados: {
+              ...SEM_ESTOQUE,
+              emMaletas: 1,
+              vendedoresEmMaletas: [{ nome: 'Maria', quantidade: 1 }],
+            },
+          };
+        }
+        return { ok: true, dados: PRODUTOS[codigo] };
+      },
+    });
+    const u = await comecarMaleta(m);
+    await ler(u, 'C-1');
+    await screen.findByText(/Colar Antigo está inativa/);
+    expect(screen.queryByRole('button', { name: 'Ajustar o estoque' })).toBeNull();
+    await ler(u, 'P-0');
+    await screen.findByText('Sem estoque na loja. Está na maleta de Maria.');
+    expect(screen.getByRole('button', { name: 'Ajustar o estoque' })).toBeTruthy();
+  });
+});

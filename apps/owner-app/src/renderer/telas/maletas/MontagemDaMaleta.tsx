@@ -9,9 +9,11 @@ import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { ImagemDoProduto } from '../../componentes/ImagemDoProduto';
 import { chamar, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
 import { centavosDeTexto, formatarReais } from '../../nucleo/moedas';
+import { TEXTOS_DE_ESTOQUE } from '../../textos-estoque';
 import { TEXTOS_DE_MALETAS } from '../../textos-maletas';
 import { avisoDaMaleta, ehAvisoDeEstoque } from '../../idioma/erros-es';
-import { codigoPrincipal, type Produto } from '../produtos/dados';
+import { LancarNoEstoque } from '../estoque/LancarNoEstoque';
+import { codigoPrincipal, lerProduto, type Produto } from '../produtos/dados';
 import { Dinheiro } from './Dinheiro';
 import { LeitorDaMaleta } from './LeitorDaMaleta';
 import { lerMaleta, lerSituacaoDoLimite, sobraDoLimite, type Maleta } from './dados';
@@ -30,6 +32,8 @@ export interface MontagemDaMaletaProps {
 interface PecaLida {
   produto: Produto;
   resultado: { tipo: 'sucesso' | 'erro'; texto: string };
+  /** Recusada por falta de estoque: a dona pode ajustar o estoque dali mesmo. */
+  faltaEstoque?: boolean;
 }
 
 /** Quantidade digitada: inteiro de 1 em diante, até o máximo que o servidor aceita. */
@@ -57,6 +61,8 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
   const [confirmando, setConfirmando] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [semPecas, setSemPecas] = useState(false);
+  /** A peça cujo estoque a dona está ajustando (o mesmo ajuste da ficha da peça). */
+  const [ajustando, setAjustando] = useState<Produto | null>(null);
   const trava = useRef(false);
 
   const limite = useBusca(
@@ -130,7 +136,8 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
     setNaoAchou(null);
     setSemPecas(false);
     const jaNaMaleta = atual.current.itens.find((i) => i.produtoId === produto.id)?.quantidade ?? 0;
-    const recusa = (texto: string) => setLida({ produto, resultado: { tipo: 'erro', texto } });
+    const recusa = (texto: string, faltaEstoque = false) =>
+      setLida({ produto, resultado: { tipo: 'erro', texto }, faltaEstoque });
     if (!produto.ativo) return recusa(T.leitor.desativada(produto.nome));
     if (produto.estoqueAtual <= 0) {
       // Sem estoque na loja: se a peça está na maleta de alguém, diz de quem (item 13).
@@ -138,10 +145,11 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
         produto.emMaletas > 0
           ? TEXTOS.saldoDaLoja.semEstoqueNaMontagem(produto.vendedoresEmMaletas.map((v) => v.nome))
           : T.leitor.semEstoque(produto.nome),
+        true,
       );
     }
     if (jaNaMaleta + 1 > produto.estoqueAtual) {
-      return recusa(T.leitor.passaDoEstoque(produto.nome, produto.estoqueAtual));
+      return recusa(T.leitor.passaDoEstoque(produto.nome, produto.estoqueAtual), true);
     }
     const novaQuantidade = jaNaMaleta + 1;
     const ok = await colocar(produto.id, novaQuantidade);
@@ -159,6 +167,22 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
     } else {
       setLida(null);
     }
+  }
+
+  /** O ajuste foi gravado: lê a peça de novo, com o estoque novo, como se o leitor a lesse. */
+  async function aposAjustar(produtoId: string) {
+    setAjustando(null);
+    const r = await chamar(ponte, 'produtos.ver', { id: produtoId });
+    if (!r.ok) {
+      setErro(r.erro);
+      return;
+    }
+    const produto = lerProduto(r.dados);
+    if (!produto) {
+      setErro({ tipo: 'outro', mensagem: TEXTOS.algoDeuErrado, campos: {} });
+      return;
+    }
+    await aoAchar(produto);
   }
 
   async function confirmarQuantidade(produtoId: string) {
@@ -242,7 +266,7 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
           setLida(null);
           setNaoAchou(codigo);
         }}
-        desativado={enviando}
+        desativado={enviando || ajustando !== null}
       />
       {naoAchou ? (
         <Aviso tipo="erro" titulo={T.leitor.naoAchou}>
@@ -298,6 +322,13 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
               <Aviso tipo={lida.resultado.tipo === 'erro' ? 'erro' : 'sucesso'}>
                 {lida.resultado.texto}
               </Aviso>
+              {lida.faltaEstoque ? (
+                <div className="gestao-acoes-da-linha">
+                  <Botao onClick={() => setAjustando(lida.produto)}>
+                    {TEXTOS_DE_ESTOQUE.ficha.ajustar}
+                  </Botao>
+                </div>
+              ) : null}
             </div>
           </div>
         </section>
@@ -442,6 +473,19 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
           </Botao>
         </div>
       </section>
+
+      {ajustando ? (
+        <LancarNoEstoque
+          key={ajustando.id}
+          ponte={ponte}
+          modo="AJUSTE"
+          pecaId={ajustando.id}
+          pecaNome={ajustando.nome}
+          saldo={ajustando.estoqueAtual}
+          aoFeito={() => void aposAjustar(ajustando.id)}
+          aoCancelar={() => setAjustando(null)}
+        />
+      ) : null}
 
       {confirmando ? (
         <JanelaDeConfirmacao
