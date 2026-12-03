@@ -8,7 +8,11 @@ import type {
   PonteDoCorona,
   ResultadoDeChamada,
 } from '../../../shared/ponte';
-import { abrirAreaDoMenu, abrirRelatorioPeloMenu } from '../../apoio-de-testes';
+import {
+  abrirAreaDoMenu,
+  abrirRelatorioPeloMenu,
+  mostrarTodosOsFiltros,
+} from '../../apoio-de-testes';
 import { App } from '../../App';
 
 const entregues: { nome: string; tipo: string; bytes: Uint8Array }[] = [];
@@ -181,6 +185,7 @@ describe('Relatórios de devolução e troca', () => {
     const m = montar();
     const u = await abrir(m, 'Devoluções por representante e motivo');
     await screen.findByText('Cancelada');
+    await mostrarTodosOsFiltros(u);
     await u.selectOptions(screen.getByLabelText('Motivo da devolução'), 'DEFEITO');
     await waitFor(() => expect(dosRelatorios(m).some((p) => p.motivo === 'DEFEITO')).toBe(true));
   });

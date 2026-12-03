@@ -11,6 +11,7 @@ import {
   ErroDeCampo,
 } from '@corona/ui';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { AvisoDosObrigatorios } from '../../componentes/AvisoDosObrigatorios';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { CampoDeDinheiro } from '../../componentes/CampoDeDinheiro';
 import type { ErroDaTela, Retorno } from '../../nucleo/chamadas';
@@ -144,6 +145,9 @@ export function FormularioDeCampos({
     else grupos.push({ bloco: c.bloco, campos: [c] });
   }
 
+  const ehObrigatorio = (c: CampoDaFicha): boolean =>
+    c.obrigatorio === true && !(c.obrigatorioExcetoSe && valores[c.obrigatorioExcetoSe] === 'sim');
+
   function desenhar(c: CampoDaFicha, primeiro: boolean) {
     const id = `${idBase}-${c.nome}`;
     const rotulo = c.rotulo ?? T.rotulos[c.nome] ?? c.nome;
@@ -152,6 +156,7 @@ export function FormularioDeCampos({
     const foco = primeiro && autoFocus;
     const comErro = msg ? { erro: msg } : {};
     const comAjuda = c.ajuda ? { ajuda: c.ajuda } : {};
+    const marca = ehObrigatorio(c) ? { 'aria-required': true } : {};
     switch (c.tipo) {
       case 'dinheiro':
         return (
@@ -162,6 +167,7 @@ export function FormularioDeCampos({
             valor={valor}
             aoMudar={(digitado) => mudar(c.nome, digitado)}
             autoFocus={foco}
+            obrigatorio={ehObrigatorio(c)}
             {...(c.largura ? { largura: c.largura } : {})}
             desabilitado={c.desabilitaSe !== undefined && valores[c.desabilitaSe] === 'sim'}
             {...(msg ? { erro: msg } : {})}
@@ -187,6 +193,7 @@ export function FormularioDeCampos({
             <select
               id={id}
               value={valor}
+              {...marca}
               autoFocus={foco}
               disabled={c.lista !== undefined && !lista}
               onChange={(e) => mudar(c.nome, e.target.value)}
@@ -225,6 +232,7 @@ export function FormularioDeCampos({
             <textarea
               id={id}
               value={valor}
+              {...marca}
               rows={6}
               maxLength={c.max}
               autoFocus={foco}
@@ -245,6 +253,8 @@ export function FormularioDeCampos({
             type={c.tipo === 'data' ? 'date' : 'text'}
             {...(c.largura ? { largura: c.largura } : {})}
             maxLength={c.max}
+            {...marca}
+            {...(c.sugestoes ? { sugestoes: c.sugestoes } : {})}
             onChange={(e) => mudar(c.nome, e.target.value)}
             {...comAjuda}
             {...comErro}
@@ -265,6 +275,7 @@ export function FormularioDeCampos({
       {erro?.tipo === 'campos' && soltas.length > 0 ? (
         <Aviso tipo="erro">{soltas.map(([, m]) => m).join(' ')}</Aviso>
       ) : null}
+      {campos.some((c) => c.obrigatorio) ? <AvisoDosObrigatorios /> : null}
       {grupos.map((g) =>
         g.bloco ? (
           <BlocoDoFormulario key={g.bloco} titulo={T.blocos[g.bloco]}>

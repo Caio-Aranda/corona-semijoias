@@ -1,3 +1,4 @@
+import { ESTADOS_DO_BRASIL } from '@corona/ui';
 /** Formatos que a API de vendedores devolve, lidos com cuidado, e as conversões entre tela e API. */
 import type { LarguraDoCampo } from '@corona/ui';
 import type { CampoDaApi } from '../../../shared/cadastros';
@@ -101,38 +102,9 @@ export interface CampoDaFicha {
    * gravado que não está nela (texto antigo) aparece como está, até a dona escolher outro.
    */
   listaFixa?: 'estadosDoRg' | 'escolaridade';
+  /** Campo de texto livre com sugestões ao digitar. */
+  sugestoes?: readonly string[];
 }
-
-/** As siglas dos estados do Brasil (o estado que emitiu o RG). */
-const ESTADOS_DO_BRASIL = [
-  'AC',
-  'AL',
-  'AP',
-  'AM',
-  'BA',
-  'CE',
-  'DF',
-  'ES',
-  'GO',
-  'MA',
-  'MT',
-  'MS',
-  'MG',
-  'PA',
-  'PB',
-  'PR',
-  'PE',
-  'PI',
-  'RJ',
-  'RN',
-  'RS',
-  'RO',
-  'RR',
-  'SC',
-  'SP',
-  'SE',
-  'TO',
-] as const;
 
 /** As escolhas de uma lista fixa, no idioma de agora (lido a cada desenho, não ao carregar o programa). */
 export function opcoesDaListaFixa(qual: NonNullable<CampoDaFicha['listaFixa']>): {

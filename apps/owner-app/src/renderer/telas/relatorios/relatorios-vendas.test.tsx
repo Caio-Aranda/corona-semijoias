@@ -9,7 +9,11 @@ import type {
   ResultadoDeChamada,
 } from '../../../shared/ponte';
 import { conferirRelatorio } from '../../../shared/validacao-relatorios';
-import { abrirAreaDoMenu, abrirRelatorioPeloMenu } from '../../apoio-de-testes';
+import {
+  abrirAreaDoMenu,
+  abrirRelatorioPeloMenu,
+  mostrarTodosOsFiltros,
+} from '../../apoio-de-testes';
 import { App } from '../../App';
 
 const entregues: { nome: string; tipo: string; bytes: Uint8Array }[] = [];
@@ -195,6 +199,7 @@ describe('Relatórios de vendas e curva ABC (tarefa 8.5)', () => {
     const u = await abrir(m, 'Vendas feitas');
     expect(await screen.findByText('Cancelada')).toBeInTheDocument();
     expect(screen.getByText('Sem praça')).toBeInTheDocument();
+    await mostrarTodosOsFiltros(u);
     await u.selectOptions(screen.getByLabelText('Situação'), 'TODAS');
     await waitFor(() => expect(dosRelatorios(m).some((p) => p.situacao === 'TODAS')).toBe(true));
     expect(screen.queryByText(/estorn/i)).toBeNull();

@@ -1,4 +1,5 @@
 import { Campo, ErroDeCampo } from '@corona/ui';
+import { AvisoDosObrigatorios } from '../../componentes/AvisoDosObrigatorios';
 import { hojeEmBrasilia } from '../../nucleo/datas';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { FaltaDeCadastro } from '../../componentes/FaltaDeCadastro';
@@ -66,10 +67,12 @@ export function CabecalhoDaCompra({
         />
       ) : null}
       <div className="gestao-formulario gestao-formulario--larga">
+        {desativado ? null : <AvisoDosObrigatorios />}
         <div className={`cs-campo${erroDoFornecedor ? ' cs-campo--erro' : ''}`}>
           <label htmlFor={`${idBase}-fornecedor`}>{T.fornecedor}</label>
           <select
             id={`${idBase}-fornecedor`}
+            aria-required
             value={valores.fornecedorId}
             disabled={desativado}
             onChange={(e) => aoMudar({ fornecedorId: e.target.value })}
@@ -85,6 +88,7 @@ export function CabecalhoDaCompra({
         </div>
         <Campo
           id={`${idBase}-data`}
+          aria-required
           rotulo={T.data}
           type="date"
           value={valores.data}

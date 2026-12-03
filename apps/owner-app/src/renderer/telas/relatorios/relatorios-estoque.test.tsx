@@ -8,7 +8,11 @@ import type {
   PonteDoCorona,
   ResultadoDeChamada,
 } from '../../../shared/ponte';
-import { abrirAreaDoMenu, abrirRelatorioPeloMenu } from '../../apoio-de-testes';
+import {
+  abrirAreaDoMenu,
+  abrirRelatorioPeloMenu,
+  mostrarTodosOsFiltros,
+} from '../../apoio-de-testes';
 import { App } from '../../App';
 
 const entregues: { nome: string; tipo: string; bytes: Uint8Array }[] = [];
@@ -444,6 +448,7 @@ describe('Relatórios de estoque e de compras: filtros que a API aceita', () => 
     const m = montar();
     const u = await abrir(m, 'Entradas e saídas por período');
     await screen.findAllByText(/Perda/);
+    await mostrarTodosOsFiltros(u);
     await u.type(screen.getByLabelText('De'), '2026-11-01');
     await u.type(screen.getByLabelText('Até'), '2026-11-09');
     await u.selectOptions(screen.getByLabelText('Tipo de lançamento'), 'Perda');
@@ -465,19 +470,49 @@ describe('Relatórios de estoque e de compras: filtros que a API aceita', () => 
     );
   });
 
-  it('os filtros ficam numa grade compacta, cada um com a largura pelo conteúdo (revisão 3, H)', async () => {
+  it('uma linha só: busca, período em botões e o resto atrás de "Mais filtros" (revisão 3, H)', async () => {
     const m = montar();
-    await abrir(m, 'Entradas e saídas por período');
+    const u = await abrir(m, 'Entradas e saídas por período');
     await screen.findAllByText(/Perda/);
     const filtros = screen.getByRole('search');
     expect(filtros).toHaveClass('gestao-filtros--grade');
-    const celula = (el: HTMLElement) => el.closest('.cs-celula');
-    expect(celula(screen.getByLabelText(/Buscar/))).toHaveClass('cs-celula--terco');
-    expect(celula(screen.getByLabelText('De'))).toHaveClass('cs-celula--estreita');
-    expect(celula(screen.getByLabelText('Até'))).toHaveClass('cs-celula--estreita');
-    expect(celula(screen.getByLabelText('Tipo de lançamento'))).toHaveClass('cs-celula--estreita');
-    expect(celula(await screen.findByLabelText('Categoria'))).toHaveClass('cs-celula--estreita');
-    expect(celula(await screen.findByLabelText('Quem lançou'))).toHaveClass('cs-celula--estreita');
+    const periodo = screen.getByRole('radiogroup', { name: 'Período' });
+    expect(within(periodo).getByRole('radio', { name: 'Tudo' })).toBeChecked();
+    expect(screen.queryByLabelText('De')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Categoria')).not.toBeInTheDocument();
+
+    const mais = screen.getByRole('button', { name: 'Mais filtros' });
+    expect(mais).toHaveAttribute('aria-expanded', 'false');
+    await u.click(mais);
+    await u.selectOptions(await screen.findByLabelText('Categoria'), ID_CAT);
+    await u.click(screen.getByRole('button', { name: 'Esconder filtros' }));
+    // Escondido continua valendo, e o botão diz quantos estão em uso.
+    expect(screen.queryByLabelText('Categoria')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mais filtros (1)' })).toBeInTheDocument();
+    await waitFor(() => expect(dosRelatorios(m).at(-1)).toMatchObject({ categoriaId: ID_CAT }));
+  });
+
+  it('os botões de período preenchem De e Até; "Escolher datas" mostra os dois campos', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-02T15:00:00Z'));
+    try {
+      const m = montar();
+      const u = await abrir(m, 'Entradas e saídas por período');
+      await screen.findAllByText(/Perda/);
+
+      await u.click(screen.getByRole('radio', { name: 'Esta semana' }));
+      await waitFor(() =>
+        expect(dosRelatorios(m).at(-1)).toMatchObject({ de: '2026-11-30', ate: '2026-12-02' }),
+      );
+      await u.click(screen.getByRole('radio', { name: 'Escolher datas' }));
+      expect(screen.getByLabelText('De')).toHaveValue('2026-11-30');
+      expect(screen.getByLabelText('Até')).toHaveValue('2026-12-02');
+      await u.click(screen.getByRole('radio', { name: 'Tudo' }));
+      await waitFor(() => expect(dosRelatorios(m).at(-1)).not.toHaveProperty('de'));
+      expect(screen.queryByLabelText('De')).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('data final antes da inicial avisa e não consulta', async () => {
@@ -485,6 +520,7 @@ describe('Relatórios de estoque e de compras: filtros que a API aceita', () => 
     const u = await abrir(m, 'Entradas e saídas por período');
     await screen.findAllByText(/Perda/);
     const antes = dosRelatorios(m).length;
+    await mostrarTodosOsFiltros(u);
     await u.type(screen.getByLabelText('De'), '2026-11-09');
     await u.type(screen.getByLabelText('Até'), '2026-11-01');
     expect(
@@ -515,6 +551,7 @@ describe('Relatórios de estoque e de compras: filtros que a API aceita', () => 
     const m = montar();
     const u = await abrir(m, 'Compras por período');
     await screen.findAllByText(/NF-1/);
+    await mostrarTodosOsFiltros(u);
     await u.selectOptions(screen.getByLabelText('Situação'), 'Só desfeitas');
     await waitFor(() => expect(dosRelatorios(m).at(-1)).toMatchObject({ situacao: 'ESTORNADAS' }));
     await u.selectOptions(screen.getByLabelText('Situação'), 'Todas (desfeitas marcadas)');
@@ -529,6 +566,7 @@ describe('Relatórios de estoque e de compras: filtros que a API aceita', () => 
     const m = montar();
     const u = await abrir(m, 'Contagens do estoque e diferenças');
     await screen.findAllByText(/Categoria Anéis/);
+    await mostrarTodosOsFiltros(u);
     await u.selectOptions(screen.getByLabelText('Situação'), 'Fechadas');
     await u.selectOptions(screen.getByLabelText('Diferença'), 'Só com diferença');
     await waitFor(() =>

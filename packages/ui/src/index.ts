@@ -5,6 +5,7 @@ export { Tabela } from './componentes/Tabela';
 export type { ColunaDaTabela, TabelaProps } from './componentes/Tabela';
 export { Campo } from './componentes/Campo';
 export type { CampoProps } from './componentes/Campo';
+export { DEPARTAMENTOS_E_ESTADOS, ESTADOS_DO_BRASIL } from './componentes/departamentos';
 export { GradeDeCampos } from './componentes/GradeDeCampos';
 export type { GradeDeCamposProps } from './componentes/GradeDeCampos';
 export { BlocoDoFormulario } from './componentes/BlocoDoFormulario';

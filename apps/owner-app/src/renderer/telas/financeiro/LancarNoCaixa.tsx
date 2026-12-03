@@ -2,6 +2,7 @@ import { Aviso, BarraDoFormulario, Botao, Campo, GradeDeCampos, EscolhaEmBotoes 
 import { useRef, useState } from 'react';
 import { FORMAS_DO_FINANCEIRO, TIPOS_DO_CAIXA } from '../../../shared/financeiro';
 import type { PonteDoCorona } from '../../../shared/ponte';
+import { AvisoDosObrigatorios } from '../../componentes/AvisoDosObrigatorios';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { CampoDeDinheiro } from '../../componentes/CampoDeDinheiro';
 import { chamar, type ErroDaTela } from '../../nucleo/chamadas';
@@ -93,9 +94,11 @@ export function LancarNoCaixa({
           setCategoriaId('');
         }}
       />
+      <AvisoDosObrigatorios />
       <GradeDeCampos>
         <Campo
           type="date"
+          aria-required
           largura="data"
           rotulo={T.data}
           value={data}
@@ -104,6 +107,7 @@ export function LancarNoCaixa({
         />
         <CampoDeDinheiro
           id="lancamento-valor"
+          obrigatorio
           largura="valor"
           rotulo={T.valor}
           valor={digitado}
@@ -115,6 +119,7 @@ export function LancarNoCaixa({
         />
         <CampoDeEscolha
           id="lancamento-forma"
+          obrigatorio
           largura="metade"
           rotulo={T.forma}
           valor={forma}
@@ -123,6 +128,7 @@ export function LancarNoCaixa({
         />
         <CampoDeEscolha
           id="lancamento-categoria"
+          obrigatorio
           largura="metade"
           rotulo={T.categoria}
           valor={categoriaId}
@@ -133,6 +139,7 @@ export function LancarNoCaixa({
         <Campo
           largura="metade"
           rotulo={T.descricao}
+          aria-required
           value={descricao}
           maxLength={200}
           autoComplete="off"

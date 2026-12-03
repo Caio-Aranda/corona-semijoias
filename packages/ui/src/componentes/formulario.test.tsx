@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 import { BarraDoFormulario } from './BarraDoFormulario';
 import { BlocoDoFormulario } from './BlocoDoFormulario';
 import { Campo } from './Campo';
+import { DEPARTAMENTOS_E_ESTADOS } from './departamentos';
 import { GradeDeCampos } from './GradeDeCampos';
 
 const css = readFileSync(join(process.cwd(), 'src', 'componentes.css'), 'utf8');
@@ -79,5 +80,19 @@ describe('BarraDoFormulario', () => {
       'cs-barra-do-formulario',
     );
     expect(css).toMatch(/\.cs-barra-do-formulario\s*{[^}]*position:\s*sticky;[^}]*bottom:\s*0/);
+  });
+});
+
+describe('sugestões no campo de texto (issue #380)', () => {
+  it('liga o campo à lista de departamentos e estados, sem deixar de ser texto livre', () => {
+    const { container } = render(
+      <Campo rotulo="Departamento" sugestoes={DEPARTAMENTOS_E_ESTADOS} onChange={() => {}} />,
+    );
+    const campo = screen.getByLabelText('Departamento');
+    expect(campo.tagName).toBe('INPUT');
+    const lista = container.querySelector(`datalist[id="${campo.getAttribute('list')}"]`);
+    const valores = [...(lista?.querySelectorAll('option') ?? [])].map((o) => o.value);
+    expect(valores).toHaveLength(45);
+    expect(valores).toEqual(expect.arrayContaining(['Amambay', 'Alto Paraná', 'MS', 'SP']));
   });
 });

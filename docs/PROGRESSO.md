@@ -862,3 +862,19 @@ Branch `feat/estorno-da-nota-no-dia-do-estorno` (Closes #378). Decisão do Caio 
 Branch `fix/procurar-versao-mesmo-pronta` (Closes #381). Decisão do Caio na #367 (02/12): o programa continua procurando versão nova mesmo com uma já pronta, e baixa a mais nova.
 
 **Feito:** `ServicoDeAtualizacao` (`packages/conexao-segura/src/atualizacao.ts`) não para mais de procurar quando está `pronta`: segue conferindo a cada 2 a 6 horas. Se aparece uma versão diferente da pronta (o atualizador nunca volta versão), a faixa volta a "baixando" e fica `pronta` com a nova; "Atualizar agora" e a instalação ao fechar usam a mais nova. Se a conferência acha a mesma versão já pronta, o aviso não pisca. Enquanto baixa a nova, "Atualizar agora" espera; depois de pedir para instalar, não procura mais. Textos e o resto do aviso não mudam. Teste "depois de pronta, para de procurar" trocado pelo comportamento novo, mais os testes de pronta 1.2.17 → 1.2.18, da mesma versão e do botão durante o download. Apps mudados: Gestão e Vendas.
+
+## Sobras da arrumação dos formulários (issue #380, 02/12/2026)
+
+Branch `fix/sobras-dos-formularios` (Closes #380). Só arrumação: nenhuma regra, campo nem valor gravado mudou.
+
+**Feito**
+
+- **Informes (Gestão):** nos que têm período, uma linha com a busca, o **Período** em botões (`EscolhaEmBotoes`: Todo · Hoy · Esta semana · Este mes · Elegir fechas) e **Más filtros (n)**, que abre o resto e diz quantos filtros escondidos estão em uso. Os botões só preenchem o De e o Até; "Esta semana" vai de segunda-feira até hoje (Brasília). Informe com período obrigatório abre em "Este mes" e não tem "Todo". Aberto pelo painel da semana com filtro escolhido, já vem com os filtros à vista. Informe sem período mostra tudo direto.
+- **Largura das listas:** nos filtros, cada lista tem a largura do texto mais longo ("Cualquier lugar" inteiro).
+- **" *" obrigatório:** também no representante (cadastro e referência), usuário (e na troca de usuário), produto, cadastro rápido de peça na compra, lançamento no caixa, maleta nova e cabeçalho da compra, com "Los campos con * son obligatorios.".
+- **Departamento/Estado:** o campo de endereço (representante, cadastros com endereço, cliente no Gestão e no Vendas) sugere os departamentos do Paraguai e as siglas dos estados do Brasil. Continua texto livre.
+- Capturas antes e depois (espanhol, 1366 x 768, ambiente isolado) em `docs/revisoes/capturas-4/`.
+
+**Não feito:** Tipo de vivienda, Parentesco e Cómo conoció continuam texto livre (as opções são da dona; "Como conheceu" é texto livre na especificação). " *" nos formulários de operação (pagar conta, registrar recebimento, devoluções, trocas, acertos antigos).
+
+**Verificação local:** testes de todos os pacotes, lint, typecheck, format, `barreira:varrer` (depois de `seller:empacotar`) e `npm run e2e` (17 passaram, 2 de fotos pulados).

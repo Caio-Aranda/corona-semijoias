@@ -10,6 +10,7 @@ import {
 } from '@corona/ui';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
+import { AvisoDosObrigatorios } from '../../componentes/AvisoDosObrigatorios';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { CampoDeDinheiro } from '../../componentes/CampoDeDinheiro';
 import { chamar, chamarTodasAsPaginas, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
@@ -367,6 +368,8 @@ export function FichaDoProduto({ ponte, produtoId, aoVoltar, aoAbrirOutro }: Fic
               </p>
             ) : null}
 
+            <AvisoDosObrigatorios />
+
             <CamposDeCodigos
               ponte={ponte}
               linhas={form.codigos}
@@ -384,6 +387,7 @@ export function FichaDoProduto({ ponte, produtoId, aoVoltar, aoAbrirOutro }: Fic
               <Campo
                 largura="inteira"
                 rotulo={T.nome}
+                aria-required
                 value={form.nome}
                 autoComplete="off"
                 maxLength={200}
@@ -420,6 +424,7 @@ export function FichaDoProduto({ ponte, produtoId, aoVoltar, aoAbrirOutro }: Fic
                 <label htmlFor="produto-categoria">{T.categoria}</label>
                 <select
                   id="produto-categoria"
+                  aria-required
                   value={form.categoriaId}
                   onChange={(e) => mudar({ categoriaId: e.target.value })}
                 >
@@ -456,6 +461,7 @@ export function FichaDoProduto({ ponte, produtoId, aoVoltar, aoAbrirOutro }: Fic
               <CampoDeDinheiro
                 largura="terco"
                 rotulo={T.precoVenda}
+                obrigatorio
                 valor={form.precoVendaDigitado}
                 ajuda=""
                 aoMudar={(digitado, valor) =>
@@ -475,6 +481,7 @@ export function FichaDoProduto({ ponte, produtoId, aoVoltar, aoAbrirOutro }: Fic
               <CampoDeDinheiro
                 largura="terco"
                 rotulo={T.precoCusto}
+                obrigatorio
                 valor={form.precoCustoDigitado}
                 ajuda={T.custoAjuda}
                 aoMudar={(digitado, valor) =>

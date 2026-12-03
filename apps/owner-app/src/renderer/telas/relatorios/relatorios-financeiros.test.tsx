@@ -9,7 +9,11 @@ import type {
   ResultadoDeChamada,
 } from '../../../shared/ponte';
 import { conferirRelatorio } from '../../../shared/validacao-relatorios';
-import { abrirAreaDoMenu, abrirRelatorioPeloMenu } from '../../apoio-de-testes';
+import {
+  abrirAreaDoMenu,
+  abrirRelatorioPeloMenu,
+  mostrarTodosOsFiltros,
+} from '../../apoio-de-testes';
 import { App } from '../../App';
 
 const entregues: { nome: string; tipo: string; bytes: Uint8Array }[] = [];
@@ -242,6 +246,7 @@ describe('Relatórios financeiros (tarefa 7.12)', () => {
     const u = await abrir(m, 'Parcelas a receber');
     expect(await screen.findByText('Vencida')).toBeInTheDocument();
     expect(screen.getByText('2/3')).toBeInTheDocument();
+    await mostrarTodosOsFiltros(u);
     await u.selectOptions(screen.getByLabelText('Quem deve'), 'CLIENTE');
     await waitFor(() => expect(dosRelatorios(m).some((p) => p.devedor === 'CLIENTE')).toBe(true));
     expect(screen.queryByText(/cheque|cartão/i)).toBeNull();

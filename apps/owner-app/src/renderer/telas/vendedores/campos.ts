@@ -5,7 +5,7 @@ import {
   CAMPOS_DO_VENDEDOR,
   type AbaDoVendedor,
 } from '../../../shared/vendedores';
-import type { LarguraDoCampo } from '@corona/ui';
+import { DEPARTAMENTOS_E_ESTADOS, type LarguraDoCampo } from '@corona/ui';
 import { TEXTOS } from '../../textos';
 import { daApi, type CampoDaFicha } from './dados';
 import { TEXTOS_SOLTOS as SOLTOS } from '../../textos-soltos';
@@ -17,6 +17,7 @@ const AJUSTES: Record<string, Partial<CampoDaFicha>> = {
   nome: { obrigatorio: true },
   sexo: { opcoes: T.sexo, semOpcao: T.semSexo },
   rgUf: { tipo: 'selecao', listaFixa: 'estadosDoRg' },
+  uf: { sugestoes: DEPARTAMENTOS_E_ESTADOS },
   escolaridade: { tipo: 'selecao', listaFixa: 'escolaridade' },
   pracaId: { lista: 'pracas', semOpcao: T.semPraca },
   restricaoId: { lista: 'restricoes', semOpcao: T.semRestricao },

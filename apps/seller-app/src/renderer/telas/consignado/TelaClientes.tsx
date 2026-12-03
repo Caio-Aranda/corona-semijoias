@@ -1,4 +1,11 @@
-import { Aviso, BlocoDoFormulario, Botao, classeDaCelula, RodapeDeAcoes } from '@corona/ui';
+import {
+  DEPARTAMENTOS_E_ESTADOS,
+  Aviso,
+  BlocoDoFormulario,
+  Botao,
+  classeDaCelula,
+  RodapeDeAcoes,
+} from '@corona/ui';
 import { useEffect, useState } from 'react';
 import type { ClienteCompleto, ClienteDaLista } from '../../../shared/dados-do-consignado';
 import {
@@ -874,6 +881,7 @@ function FormularioDoCliente({
           rotulo={`${T.enderecoUf} *`}
           largura="terco"
           value={v.enderecoUf}
+          sugestoes={DEPARTAMENTOS_E_ESTADOS}
           onChange={set('enderecoUf')}
         />
         <Campo

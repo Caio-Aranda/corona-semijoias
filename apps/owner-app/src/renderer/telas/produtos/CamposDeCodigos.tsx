@@ -155,6 +155,8 @@ export function CamposDeCodigos({
             <Campo
               id={idCampo}
               rotulo={T.campo}
+              // Pelo menos um código: o " *" vai no primeiro.
+              {...(i === 0 ? { 'aria-required': true } : {})}
               value={l.codigo}
               autoComplete="off"
               spellCheck={false}
