@@ -856,3 +856,9 @@ Branch `feat/estorno-da-nota-no-dia-do-estorno` (Closes #378). Decisão do Caio 
 **Testes (antes da regra):** `EstornoDaNotaNoDiaDoEstornoTest` (casos A, B e C, nas três moedas, conferindo com a caixa, vendas, por produto, curva, painel e C13); `ConsignadoNosInformesTest` com o teste renomeado para `acertoRefeitoNoMesmoMesSomaSoOConferido`; vitest das telas de relatórios e das traduções. `api:test` completo, typecheck, eslint, format:check e vitest do owner-app passaram. Apps mudados: Gestão e servidor.
 
 **Para o Caio decidir:** (1) peça com líquido negativo na curva fica "Fora da curva" (sem classe); (2) a conferência de comissão da C13 não tem teste com defeito plantado (as duas linhas saem do mesmo valor gravado no acerto).
+
+## Atualização continua procurando versão nova mesmo com uma já pronta (issue #381, 02/12/2026)
+
+Branch `fix/procurar-versao-mesmo-pronta` (Closes #381). Decisão do Caio na #367 (02/12): o programa continua procurando versão nova mesmo com uma já pronta, e baixa a mais nova.
+
+**Feito:** `ServicoDeAtualizacao` (`packages/conexao-segura/src/atualizacao.ts`) não para mais de procurar quando está `pronta`: segue conferindo a cada 2 a 6 horas. Se aparece uma versão diferente da pronta (o atualizador nunca volta versão), a faixa volta a "baixando" e fica `pronta` com a nova; "Atualizar agora" e a instalação ao fechar usam a mais nova. Se a conferência acha a mesma versão já pronta, o aviso não pisca. Enquanto baixa a nova, "Atualizar agora" espera; depois de pedir para instalar, não procura mais. Textos e o resto do aviso não mudam. Teste "depois de pronta, para de procurar" trocado pelo comportamento novo, mais os testes de pronta 1.2.17 → 1.2.18, da mesma versão e do botão durante o download. Apps mudados: Gestão e Vendas.
