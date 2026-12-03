@@ -878,3 +878,13 @@ Branch `fix/sobras-dos-formularios` (Closes #380). Só arrumação: nenhuma regr
 **Não feito:** Tipo de vivienda, Parentesco e Cómo conoció continuam texto livre (as opções são da dona; "Como conheceu" é texto livre na especificação). " *" nos formulários de operação (pagar conta, registrar recebimento, devoluções, trocas, acertos antigos).
 
 **Verificação local:** testes de todos os pacotes, lint, typecheck, format, `barreira:varrer` (depois de `seller:empacotar`) e `npm run e2e` (17 passaram, 2 de fotos pulados).
+
+## "Ajustar el stock" na falta de estoque da montagem da maleta (issue #388, 03/12/2026)
+
+Branch `feat/ajustar-estoque-na-montagem` (Closes #388). Só no Corona Gestão; sem mudança de regra, de API nem de migração.
+
+**Feito:** na montagem da maleta, quando a peça lida está sem estoque (inclusive "Sin stock en la tienda. Está en la maleta de…") ou passa do estoque ("Solo hay N…"), aparece o botão **Ajustar el stock** logo abaixo da mensagem. Ele abre o mesmo `LancarNoEstoque` da ficha da peça, no modo `AJUSTE` ("Yo conté" / diferença, motivo obrigatório), que grava pela rota de sempre (`estoque.ajustar` → `POST /api/dona/estoque/ajustes`, ServicoDeEstoque, ADR-0008), com histórico e auditoria como hoje. Concluído o ajuste, a tela lê a peça de novo (`produtos.ver`) e segue como uma leitura: entra na maleta se agora há estoque, ou mostra a recusa de novo. Cancelar fecha sem chamar nada e o foco volta ao leitor. Peça inativa não mostra o botão. O texto de "sin stock" agora cita o botão ("Si tiene la pieza en la mano, use "Ajustar el stock". Si llegó una compra, recíbala antes."), em pt e es.
+
+**Testes (antes do código):** `maletas.test.tsx`, bloco "Ajustar o estoque na montagem": botão nas duas mensagens (e na de "está na maleta de"), não na peça inativa; ajuste concluído manda `estoque.ajustar` com a nova quantidade e o motivo e a peça entra (sem estoque) ou soma (acima do estoque); cancelar não chama ajuste, leitura nem maleta. Capturas antes e depois (espanhol, 1366 x 768, ambiente isolado) em `docs/capturas/388/`.
+
+**Verificação local:** lint, typecheck, format:check e vitest do owner-app (1257 testes). Numa das rodadas completas falhou o "colar (Ctrl+V)" das fotos, que é a #389 (instável, sem relação). App mudado: Gestão.
