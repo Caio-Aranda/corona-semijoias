@@ -153,7 +153,7 @@ describe('atualização automática', () => {
     expect(registro).toHaveBeenCalled();
   });
 
-  it('depois de pronta, para de procurar (a próxima versão vem depois do reinício)', async () => {
+  it('depois de pronta, continua procurando versão nova a cada poucas horas (issue 381)', async () => {
     const { atualizador, emitir } = atualizadorDeMentira();
     const { relogio, tarefas } = relogioDeMentira();
     const servico = new ServicoDeAtualizacao({
@@ -166,7 +166,10 @@ describe('atualização automática', () => {
     emitir('update-downloaded', { version: '1.0.1' });
     tarefas[0]!.fn();
     await Promise.resolve();
-    expect(atualizador.checkForUpdates).not.toHaveBeenCalled();
+    expect(atualizador.checkForUpdates).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(tarefas).toHaveLength(2));
+    expect(tarefas[1]!.ms).toBeGreaterThanOrEqual(2 * 3_600_000);
+    expect(tarefas[1]!.ms).toBeLessThanOrEqual(6 * 3_600_000);
   });
 
   it('só mostra aviso para versão com três números', () => {
@@ -271,6 +274,65 @@ describe('andamento da atualização (issue 367)', () => {
     await vi.waitFor(() => expect(atualizador.checkForUpdates).toHaveBeenCalledTimes(1));
     emitir('download-progress', { percent: 1 });
     expect(servico.estado()).toEqual({ estado: 'baixando', percentual: 1 });
+  });
+
+  describe('versão mais nova depois de uma já pronta (issue 381)', () => {
+    it('pronta 1.2.17, aparece a 1.2.18: baixa a nova, o aviso mostra o andamento e fica pronta com a 1.2.18', async () => {
+      const { atualizador, emitir, tarefas, avisos, servico } = montar();
+      emitir('update-downloaded', { version: '1.2.17' });
+      expect(servico.estado()).toEqual({ estado: 'pronta', versao: '1.2.17' });
+
+      tarefas[0]!.fn();
+      await vi.waitFor(() => expect(atualizador.checkForUpdates).toHaveBeenCalledTimes(1));
+      emitir('update-available', { version: '1.2.18' });
+      expect(servico.estado()).toEqual({ estado: 'baixando', percentual: 0 });
+      emitir('download-progress', { percent: 40 });
+      expect(servico.estado()).toEqual({ estado: 'baixando', percentual: 40 });
+      emitir('update-downloaded', { version: '1.2.18' });
+
+      expect(servico.estado()).toEqual({ estado: 'pronta', versao: '1.2.18' });
+      expect(avisos).toEqual([
+        { estado: 'pronta', versao: '1.2.17' },
+        { estado: 'baixando', percentual: 0 },
+        { estado: 'baixando', percentual: 40 },
+        { estado: 'pronta', versao: '1.2.18' },
+      ]);
+      // "Atualizar agora" instala a mais nova.
+      await expect(servico.instalarAgora()).resolves.toBe(true);
+      expect(atualizador.quitAndInstall).toHaveBeenCalledTimes(1);
+    });
+
+    it('a conferência que acha a MESMA versão já pronta não mexe no aviso', async () => {
+      const { atualizador, emitir, tarefas, avisos, servico } = montar();
+      emitir('update-downloaded', { version: '1.2.17' });
+      tarefas[0]!.fn();
+      await vi.waitFor(() => expect(atualizador.checkForUpdates).toHaveBeenCalledTimes(1));
+      // O electron-updater acha a mesma versão, reaproveita o instalador guardado e avisa de novo.
+      emitir('update-available', { version: '1.2.17' });
+      emitir('download-progress', { percent: 100 });
+      emitir('update-downloaded', { version: '1.2.17' });
+      expect(servico.estado()).toEqual({ estado: 'pronta', versao: '1.2.17' });
+      expect(avisos).toEqual([{ estado: 'pronta', versao: '1.2.17' }]);
+    });
+
+    it('enquanto baixa a mais nova, "Atualizar agora" espera (não instala a velha)', async () => {
+      const { atualizador, emitir, tarefas, servico } = montar();
+      emitir('update-downloaded', { version: '1.2.17' });
+      tarefas[0]!.fn();
+      await vi.waitFor(() => expect(atualizador.checkForUpdates).toHaveBeenCalledTimes(1));
+      emitir('update-available', { version: '1.2.18' });
+      await expect(servico.instalarAgora()).resolves.toBe(false);
+      expect(atualizador.quitAndInstall).not.toHaveBeenCalled();
+    });
+
+    it('depois de pedir para instalar, não procura mais versão', async () => {
+      const { atualizador, emitir, tarefas, servico } = montar();
+      emitir('update-downloaded', { version: '1.2.17' });
+      await servico.instalarAgora();
+      tarefas[0]!.fn();
+      await Promise.resolve();
+      expect(atualizador.checkForUpdates).not.toHaveBeenCalled();
+    });
   });
 
   it('erro quando já está pronta não derruba o aviso de pronta (só vai para o registro)', () => {
