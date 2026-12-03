@@ -74,6 +74,11 @@ const INTERVALO_MAXIMO = 6 * HORAS;
  */
 export const PARTICAO_DO_ATUALIZADOR = 'electron-updater';
 
+/** Só versão com três números vai para a tela; o resto vira vazio. */
+function versaoValida(bruta: string | undefined): string {
+  return /^\d+\.\d+\.\d+$/.test(bruta ?? '') ? (bruta ?? '') : '';
+}
+
 function percentualInteiro(bruto: unknown): number {
   const n = typeof bruto === 'number' && Number.isFinite(bruto) ? bruto : 0;
   return Math.min(100, Math.max(0, Math.round(n)));
@@ -119,16 +124,21 @@ export class ServicoDeAtualizacao {
       channel: 'latest',
     });
 
-    a.on('update-available', () => {
-      // O download começa sozinho; já mostra 0 % para a pessoa saber que não deve fechar.
-      if (!this.estaPronta()) this.baixandoAgora(0);
+    a.on('update-available', (info) => {
+      // O download começa sozinho; já mostra 0 % para a pessoa saber que não deve fechar. Com uma versão já pronta,
+      // só a versão diferente (mais nova: o atualizador nunca volta versão) vira download; a mesma fica como está
+      // (o atualizador reaproveita o instalador guardado). Issue 381.
+      if (this.estaPronta() && !this.outraVersao(info.version)) return;
+      this.baixandoAgora(0);
     });
     a.on('download-progress', (progresso) => {
       if (this.estaPronta()) return;
       this.baixandoAgora(percentualInteiro(progresso.percent));
     });
     a.on('update-downloaded', (info) => {
-      const versao = /^\d+\.\d+\.\d+$/.test(info.version ?? '') ? (info.version ?? '') : '';
+      const versao = versaoValida(info.version);
+      const atual = this.atual;
+      if (atual.estado === 'pronta' && atual.versao === versao) return;
       this.mudar({ estado: 'pronta', versao });
     });
     // Falha de rede, certificado diferente ou hash errado. No meio de um download, a tela avisa em português simples
@@ -182,6 +192,12 @@ export class ServicoDeAtualizacao {
     return this.atual.estado === 'pronta';
   }
 
+  /** Com uma versão já pronta, a versão achada agora é outra (e válida)? */
+  private outraVersao(bruta: string | undefined): boolean {
+    const versao = versaoValida(bruta);
+    return versao !== '' && this.atual.estado === 'pronta' && this.atual.versao !== versao;
+  }
+
   private agendar(ms: number): void {
     this.opcoes.relogio.agendar(ms, () => void this.conferir());
   }
@@ -191,8 +207,9 @@ export class ServicoDeAtualizacao {
   }
 
   private async conferir(): Promise<void> {
-    // Versão já baixada: nada a procurar até reiniciar.
-    if (this.estaPronta()) return;
+    // Instalando (a pessoa pediu): não procura mais. Com uma versão já pronta, continua procurando: se aparecer
+    // uma mais nova, baixa e passa a instalar a nova (issue 381; antes parava e podia instalar uma versão velha).
+    if (this.instalando) return;
     // Download em andamento (ou conferência em curso): não começa outro, mas a próxima tentativa continua marcada.
     if (this.baixando() || this.conferindo) {
       this.agendar(this.proximaConferencia());
@@ -211,7 +228,7 @@ export class ServicoDeAtualizacao {
       );
     } finally {
       this.conferindo = false;
-      if (!this.estaPronta()) this.agendar(this.proximaConferencia());
+      if (!this.instalando) this.agendar(this.proximaConferencia());
     }
   }
 }
