@@ -4,6 +4,7 @@ import {
   Botao,
   CaixaDeMarcar,
   Campo,
+  DEPARTAMENTOS_E_ESTADOS,
   GradeDeCampos,
   RodapeDeAcoes,
   classeDaCelula,
@@ -13,6 +14,7 @@ import {
 import { useState, type FormEvent } from 'react';
 import { ACEITA_ID_NO_APP } from '../../../shared/cadastros';
 import type { PonteDoCorona } from '../../../shared/ponte';
+import { AvisoDosObrigatorios } from '../../componentes/AvisoDosObrigatorios';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { chamar, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
 import { TEXTOS } from '../../textos';
@@ -270,6 +272,7 @@ export function FormularioDeCadastro({
             maxLength={c.max}
             {...(c.obrigatorio ? { 'aria-required': true } : {})}
             {...(c.largura ? { largura: c.largura } : {})}
+            {...(c.endereco && c.nome === 'uf' ? { sugestoes: DEPARTAMENTOS_E_ESTADOS } : {})}
             onChange={(e) => mudar(c, e.target.value)}
             {...comAjuda}
             {...comErro}
@@ -295,9 +298,7 @@ export function FormularioDeCadastro({
       {vendedores.erro ? (
         <AvisoDeErro erro={vendedores.erro} aoTentarDeNovo={vendedores.recarregar} />
       ) : null}
-      {definicao.campos.some((c) => c.obrigatorio) ? (
-        <p className="cs-campo__ajuda">{TEXTOS.formulario.comAsterisco}</p>
-      ) : null}
+      {definicao.campos.some((c) => c.obrigatorio) ? <AvisoDosObrigatorios /> : null}
       <GradeDeCampos>{campoComum.map((c, i) => desenhar(c, i === 0))}</GradeDeCampos>
       {campoDeEndereco.length > 0 ? (
         <BlocoDoFormulario titulo={TEXTOS.cadastros.enderecoTitulo}>

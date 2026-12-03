@@ -169,6 +169,9 @@ test('os cinco relatórios de maleta abrem sem aviso de erro, com as semanas no 
   for (const r of relatorios) {
     await irPara(janela, `relatorios/${r.rota}`);
     await expect(janela.getByRole('heading', { name: r.titulo, level: 1 })).toBeVisible();
+    // Os filtros que não são a busca nem o período ficam atrás de "Mais filtros".
+    const mais = janela.getByRole('button', { name: 'Mais filtros' });
+    if (await mais.isVisible()) await mais.click();
     // A lista de semanas do filtro chegou e a tabela (ou o aviso de lista vazia) também.
     await expect(
       janela.getByLabel('Semana').locator('option', { hasText: `Semana ${SEMANA}` }),

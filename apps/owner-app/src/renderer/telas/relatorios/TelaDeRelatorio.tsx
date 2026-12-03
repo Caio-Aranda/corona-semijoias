@@ -2,13 +2,14 @@ import {
   Aviso,
   Botao,
   Campo,
-  classeDaCelula,
+  EscolhaEmBotoes,
   Paginacao,
   Tabela,
   ValorTresMoedas,
 } from '@corona/ui';
 import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { hojeEmBrasilia } from '../../nucleo/datas';
+import { atalhoDasDatas, datasDoAtalho, type AtalhoDePeriodo } from '../../nucleo/periodo';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ConsultaDeRelatorio, NomeDoRelatorio } from '../../../shared/relatorios';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -94,12 +95,6 @@ const SEM_FILTROS: Filtros = {
   extras: {},
 };
 
-/** Do dia 1 do mês até hoje, em Brasília (os campos De e Até já preenchidos). */
-function mesAtual(): { de: string; ate: string } {
-  const hoje = hojeEmBrasilia();
-  return { de: `${hoje.slice(0, 8)}01`, ate: hoje };
-}
-
 function mesDeHoje(): string {
   const partes = new Intl.DateTimeFormat(localeAtual(), {
     timeZone: 'America/Sao_Paulo',
@@ -161,6 +156,34 @@ function consultaDe(
 }
 
 const VALOR_EM_REAIS = /^\d{1,12}(\.\d{1,2})?$/;
+
+/** Os filtros que ficam atrás de "Mais filtros" (a busca, o mês e o período ficam sempre à vista). */
+const FILTROS_ESCONDIDOS = {
+  situacao: 'situacao',
+  categoria: 'categoriaId',
+  fornecedor: 'fornecedorId',
+  semana: 'semanaId',
+  praca: 'pracaId',
+  vendedor: 'vendedorId',
+  restricao: 'restricaoId',
+  usuario: 'usuarioId',
+} as const;
+
+/** Quantos dos filtros escondidos estão diferentes do que o informe abre. */
+function escondidosEmUso(def: DefinicaoDeRelatorio, f: Filtros, semFiltros: Filtros): number {
+  const comuns = Object.entries(FILTROS_ESCONDIDOS).filter(
+    ([nome, campo]) =>
+      def.filtros.includes(nome as keyof typeof FILTROS_ESCONDIDOS) &&
+      f[campo] !== semFiltros[campo],
+  );
+  const extras = extrasEscondidos(def).filter((e) => (f.extras[e.chave] ?? '') !== '');
+  return comuns.length + extras.length;
+}
+
+/** O filtro que o informe exige (a linha do resultado) nunca se esconde. */
+function extrasEscondidos(def: DefinicaoDeRelatorio) {
+  return (def.extras ?? []).filter((e) => !(def.linhaObrigatoria && e.chave === 'linha'));
+}
 
 const SITUACOES_DE_PRODUTO = [
   { valor: '', rotulo: T.filtros.ativos },
@@ -408,7 +431,8 @@ export function TelaDeRelatorio({
   // Informe que o servidor só responde com período: abre com o mês atual (dia 1 até hoje), para não abrir com erro.
   const [semFiltros] = useState<Filtros>(() => ({
     ...SEM_FILTROS,
-    ...(def.periodoObrigatorio ? mesAtual() : {}),
+    // Do dia 1 do mês até hoje, em Brasília (o botão "Este mês" já marcado).
+    ...(def.periodoObrigatorio ? datasDoAtalho('mes') : {}),
   }));
   const [inicio] = useState<Filtros>(() => {
     const { origem, ...comuns } = filtrosIniciais ?? {};
@@ -416,6 +440,15 @@ export function TelaDeRelatorio({
     return { ...semFiltros, ...comuns, extras };
   });
   const [rascunho, setRascunho] = useState<Filtros>(inicio);
+  const temPeriodo = def.filtros.includes('periodo');
+  const aceitaSemPeriodo = !def.periodoObrigatorio;
+  const [periodo, setPeriodo] = useState<AtalhoDePeriodo>(() =>
+    atalhoDasDatas(inicio.de, inicio.ate, hojeEmBrasilia(), aceitaSemPeriodo),
+  );
+  // Aberto de saída quando a tela que chamou já escolheu um dos filtros escondidos.
+  const [maisFiltros, setMaisFiltros] = useState(
+    () => escondidosEmUso(def, inicio, semFiltros) > 0,
+  );
   const [filtros, setFiltros] = useState<Filtros>(inicio);
   const [pagina, setPagina] = useState(0);
   const [recorte, setRecorte] = useState<string | null>(null);
@@ -624,6 +657,12 @@ export function TelaDeRelatorio({
     setRascunho((r) => ({ ...r, [campo]: valor }));
   }
 
+  function escolherPeriodo(atalho: AtalhoDePeriodo) {
+    setPeriodo(atalho);
+    // "Escolher datas" parte das datas que já estavam valendo.
+    if (atalho !== 'datas') setRascunho((r) => ({ ...r, ...datasDoAtalho(atalho) }));
+  }
+
   function seletor(
     id: string,
     rotulo: string,
@@ -632,7 +671,7 @@ export function TelaDeRelatorio({
     qualquer: string,
   ) {
     return (
-      <div className={`cs-campo ${classeDaCelula('estreita')}`}>
+      <div className="cs-campo">
         <label htmlFor={id}>{rotulo}</label>
         <select id={id} value={rascunho[campo]} onChange={(e) => mudar(campo, e.target.value)}>
           <option value="">{qualquer}</option>
@@ -647,6 +686,174 @@ export function TelaDeRelatorio({
   }
 
   const filtrando = JSON.stringify(rascunho) !== JSON.stringify(semFiltros);
+  const campoDoMes = (
+    <>
+      {def.filtros.includes('mes') ? (
+        <div className="cs-campo">
+          <label htmlFor="filtro-mes">{T.filtros.mes}</label>
+          <select
+            id="filtro-mes"
+            value={rascunho.mes || mesDeHoje()}
+            onChange={(e) => mudar('mes', e.target.value)}
+          >
+            {T.filtros.meses.map((nome, i) => (
+              <option key={nome} value={String(i + 1)}>
+                {nome}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+    </>
+  );
+  const campoDeBusca = (
+    <>
+      {def.filtros.includes('busca') ? (
+        <div className="gestao-filtros__busca">
+          <Campo
+            rotulo={def.buscaRotulo}
+            type="search"
+            value={rascunho.busca}
+            autoComplete="off"
+            onChange={(e) => mudar('busca', e.target.value)}
+          />
+        </div>
+      ) : null}
+    </>
+  );
+  const camposDeEscolha = (
+    <>
+      {def.filtros.includes('situacao') ? (
+        <div className="cs-campo">
+          <label htmlFor="filtro-situacao">{T.filtros.situacao}</label>
+          <select
+            id="filtro-situacao"
+            value={rascunho.situacao}
+            onChange={(e) => mudar('situacao', e.target.value)}
+          >
+            {(def.situacoes ?? SITUACOES_DE_PRODUTO)
+              .filter((o) => !(def.semOpcaoTodos && o.valor === 'TODOS'))
+              .map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  {o.rotulo}
+                </option>
+              ))}
+          </select>
+        </div>
+      ) : null}
+      {def.filtros.includes('categoria')
+        ? seletor(
+            'filtro-categoria',
+            T.filtros.categoria,
+            'categoriaId',
+            listas.categorias,
+            T.filtros.qualquer,
+          )
+        : null}
+      {def.filtros.includes('fornecedor')
+        ? seletor(
+            'filtro-fornecedor',
+            T.filtros.fornecedor,
+            'fornecedorId',
+            listas.fornecedores,
+            T.filtros.qualquerUm,
+          )
+        : null}
+      {def.filtros.includes('semana')
+        ? seletor(
+            'filtro-semana',
+            MALETAS.semana,
+            'semanaId',
+            listas.semanas,
+            MALETAS.qualquerSemana,
+          )
+        : null}
+      {def.filtros.includes('praca')
+        ? seletor('filtro-praca', T.filtros.praca, 'pracaId', listas.pracas, T.filtros.qualquer)
+        : null}
+      {def.filtros.includes('vendedor')
+        ? seletor(
+            'filtro-vendedor',
+            T.filtros.vendedor,
+            'vendedorId',
+            listas.vendedores,
+            T.filtros.qualquerUm,
+          )
+        : null}
+      {def.filtros.includes('restricao')
+        ? seletor(
+            'filtro-restricao',
+            T.filtros.restricao,
+            'restricaoId',
+            listas.restricoes,
+            T.filtros.qualquer,
+          )
+        : null}
+      {def.filtros.includes('usuario')
+        ? seletor(
+            'filtro-usuario',
+            T.filtros.usuario,
+            'usuarioId',
+            listas.usuarios,
+            T.filtros.qualquerUm,
+          )
+        : null}
+    </>
+  );
+  const campoExtra = (e: NonNullable<DefinicaoDeRelatorio['extras']>[number]) =>
+    e.tipo === 'escolha' ? (
+      <div className="cs-campo" key={e.chave}>
+        <label htmlFor={`filtro-${e.chave}`}>{e.rotulo}</label>
+        <select
+          id={`filtro-${e.chave}`}
+          value={rascunho.extras[e.chave] ?? ''}
+          onChange={(ev) => mudarExtra(e.chave, ev.target.value)}
+        >
+          <option value="">{e.qualquer}</option>
+          {e.opcoes.map((o) => (
+            <option key={o.valor} value={o.valor}>
+              {o.rotulo}
+            </option>
+          ))}
+        </select>
+      </div>
+    ) : (
+      <Campo
+        key={e.chave}
+        id={`filtro-${e.chave}`}
+        rotulo={e.rotulo}
+        {...(e.tipo === 'inteiro' && e.padrao !== undefined
+          ? { placeholder: String(e.padrao) }
+          : {})}
+        inputMode={e.tipo === 'inteiro' ? 'numeric' : 'decimal'}
+        autoComplete="off"
+        value={rascunho.extras[e.chave] ?? ''}
+        onChange={(ev) => mudarExtra(e.chave, ev.target.value)}
+      />
+    );
+  const botaoDeLimpar = filtrando ? (
+    <Botao
+      className="gestao-filtros__limpar"
+      onClick={() => {
+        setRascunho(semFiltros);
+        setFiltros(semFiltros);
+        setPeriodo(
+          atalhoDasDatas(semFiltros.de, semFiltros.ate, hojeEmBrasilia(), aceitaSemPeriodo),
+        );
+        setPagina(0);
+        setRecorte(null);
+      }}
+    >
+      {T.filtros.limpar}
+    </Botao>
+  ) : null;
+  const emUso = escondidosEmUso(def, rascunho, semFiltros);
+  const haEscondidos =
+    Object.keys(FILTROS_ESCONDIDOS).some((n) =>
+      def.filtros.includes(n as keyof typeof FILTROS_ESCONDIDOS),
+    ) || extrasEscondidos(def).length > 0;
+  const sempreAVista = (def.extras ?? []).filter((e) => !extrasEscondidos(def).includes(e));
+
   const colunasDaTabela = def.colunas.map((c) => ({
     chave: c.chave,
     titulo: c.titulo,
@@ -794,7 +1001,7 @@ export function TelaDeRelatorio({
       ) : null}
 
       <form
-        className="gestao-filtros gestao-filtros--grade cs-grade"
+        className="gestao-filtros--grade"
         role="search"
         aria-label={T.rotuloDosFiltros}
         onSubmit={(e) => {
@@ -806,172 +1013,73 @@ export function TelaDeRelatorio({
           }
         }}
       >
-        {def.filtros.includes('mes') ? (
-          <div className={`cs-campo ${classeDaCelula('estreita')}`}>
-            <label htmlFor="filtro-mes">{T.filtros.mes}</label>
-            <select
-              id="filtro-mes"
-              value={rascunho.mes || mesDeHoje()}
-              onChange={(e) => mudar('mes', e.target.value)}
-            >
-              {T.filtros.meses.map((nome, i) => (
-                <option key={nome} value={String(i + 1)}>
-                  {nome}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : null}
-        {def.filtros.includes('busca') ? (
-          <Campo
-            rotulo={def.buscaRotulo}
-            largura="terco"
-            type="search"
-            value={rascunho.busca}
-            autoComplete="off"
-            onChange={(e) => mudar('busca', e.target.value)}
-          />
-        ) : null}
-        {def.filtros.includes('situacao') ? (
-          <div className={`cs-campo ${classeDaCelula('estreita')}`}>
-            <label htmlFor="filtro-situacao">{T.filtros.situacao}</label>
-            <select
-              id="filtro-situacao"
-              value={rascunho.situacao}
-              onChange={(e) => mudar('situacao', e.target.value)}
-            >
-              {(def.situacoes ?? SITUACOES_DE_PRODUTO)
-                .filter((o) => !(def.semOpcaoTodos && o.valor === 'TODOS'))
-                .map((o) => (
-                  <option key={o.valor} value={o.valor}>
-                    {o.rotulo}
-                  </option>
-                ))}
-            </select>
-          </div>
-        ) : null}
-        {def.filtros.includes('categoria')
-          ? seletor(
-              'filtro-categoria',
-              T.filtros.categoria,
-              'categoriaId',
-              listas.categorias,
-              T.filtros.qualquer,
-            )
-          : null}
-        {def.filtros.includes('fornecedor')
-          ? seletor(
-              'filtro-fornecedor',
-              T.filtros.fornecedor,
-              'fornecedorId',
-              listas.fornecedores,
-              T.filtros.qualquerUm,
-            )
-          : null}
-        {def.filtros.includes('semana')
-          ? seletor(
-              'filtro-semana',
-              MALETAS.semana,
-              'semanaId',
-              listas.semanas,
-              MALETAS.qualquerSemana,
-            )
-          : null}
-        {def.filtros.includes('praca')
-          ? seletor('filtro-praca', T.filtros.praca, 'pracaId', listas.pracas, T.filtros.qualquer)
-          : null}
-        {def.filtros.includes('vendedor')
-          ? seletor(
-              'filtro-vendedor',
-              T.filtros.vendedor,
-              'vendedorId',
-              listas.vendedores,
-              T.filtros.qualquerUm,
-            )
-          : null}
-        {def.filtros.includes('restricao')
-          ? seletor(
-              'filtro-restricao',
-              T.filtros.restricao,
-              'restricaoId',
-              listas.restricoes,
-              T.filtros.qualquer,
-            )
-          : null}
-        {def.filtros.includes('usuario')
-          ? seletor(
-              'filtro-usuario',
-              T.filtros.usuario,
-              'usuarioId',
-              listas.usuarios,
-              T.filtros.qualquerUm,
-            )
-          : null}
-        {def.filtros.includes('periodo') ? (
+        {temPeriodo ? (
           <>
-            <Campo
-              rotulo={T.filtros.de}
-              largura="estreita"
-              type="date"
-              value={rascunho.de}
-              onChange={(e) => mudar('de', e.target.value)}
-            />
-            <Campo
-              rotulo={T.filtros.ate}
-              largura="estreita"
-              type="date"
-              value={rascunho.ate}
-              {...(periodoInvertido ? { erro: T.filtros.periodoInvertido } : {})}
-              onChange={(e) => mudar('ate', e.target.value)}
-            />
-          </>
-        ) : null}
-        {(def.extras ?? []).map((e) =>
-          e.tipo === 'escolha' ? (
-            <div className={`cs-campo ${classeDaCelula('estreita')}`} key={e.chave}>
-              <label htmlFor={`filtro-${e.chave}`}>{e.rotulo}</label>
-              <select
-                id={`filtro-${e.chave}`}
-                value={rascunho.extras[e.chave] ?? ''}
-                onChange={(ev) => mudarExtra(e.chave, ev.target.value)}
-              >
-                <option value="">{e.qualquer}</option>
-                {e.opcoes.map((o) => (
-                  <option key={o.valor} value={o.valor}>
-                    {o.rotulo}
-                  </option>
-                ))}
-              </select>
+            <div className="gestao-filtros__linha">
+              {campoDeBusca}
+              <EscolhaEmBotoes
+                tamanho="pequeno"
+                rotulo={T.filtros.periodo}
+                valor={periodo}
+                opcoes={(['todo', 'hoje', 'semana', 'mes', 'datas'] as const)
+                  .filter((a) => a !== 'todo' || aceitaSemPeriodo)
+                  .map((a) => ({ valor: a, texto: T.filtros.atalhos[a] }))}
+                aoMudar={escolherPeriodo}
+              />
+              {haEscondidos ? (
+                <Botao
+                  aria-expanded={maisFiltros}
+                  aria-controls="filtros-escondidos"
+                  onClick={() => setMaisFiltros((v) => !v)}
+                >
+                  {maisFiltros ? T.filtros.esconderFiltros : T.filtros.maisFiltros(emUso)}
+                </Botao>
+              ) : null}
+              {botaoDeLimpar}
             </div>
-          ) : (
-            <Campo
-              key={e.chave}
-              id={`filtro-${e.chave}`}
-              rotulo={e.rotulo}
-              largura="estreita"
-              {...(e.tipo === 'inteiro' && e.padrao !== undefined
-                ? { placeholder: String(e.padrao) }
-                : {})}
-              inputMode={e.tipo === 'inteiro' ? 'numeric' : 'decimal'}
-              autoComplete="off"
-              value={rascunho.extras[e.chave] ?? ''}
-              onChange={(ev) => mudarExtra(e.chave, ev.target.value)}
-            />
-          ),
+            {periodo === 'datas' || sempreAVista.length > 0 ? (
+              <div className="gestao-filtros__linha">
+                {periodo === 'datas' ? (
+                  <>
+                    <div className="gestao-filtros__data">
+                      <Campo
+                        rotulo={T.filtros.de}
+                        type="date"
+                        value={rascunho.de}
+                        onChange={(e) => mudar('de', e.target.value)}
+                      />
+                    </div>
+                    <div className="gestao-filtros__data">
+                      <Campo
+                        rotulo={T.filtros.ate}
+                        type="date"
+                        value={rascunho.ate}
+                        {...(periodoInvertido ? { erro: T.filtros.periodoInvertido } : {})}
+                        onChange={(e) => mudar('ate', e.target.value)}
+                      />
+                    </div>
+                  </>
+                ) : null}
+                {sempreAVista.map(campoExtra)}
+              </div>
+            ) : null}
+            {haEscondidos && maisFiltros ? (
+              <div className="gestao-filtros__linha" id="filtros-escondidos">
+                {campoDoMes}
+                {camposDeEscolha}
+                {extrasEscondidos(def).map(campoExtra)}
+              </div>
+            ) : null}
+          </>
+        ) : (
+          <div className="gestao-filtros__linha">
+            {campoDoMes}
+            {campoDeBusca}
+            {camposDeEscolha}
+            {(def.extras ?? []).map(campoExtra)}
+            {botaoDeLimpar}
+          </div>
         )}
-        {filtrando ? (
-          <Botao
-            className={`gestao-filtros__limpar ${classeDaCelula('estreita')}`}
-            onClick={() => {
-              setRascunho(semFiltros);
-              setFiltros(semFiltros);
-              setPagina(0);
-              setRecorte(null);
-            }}
-          >
-            {T.filtros.limpar}
-          </Botao>
-        ) : null}
       </form>
 
       {opcoes.erro && opcoes.dados === null ? (

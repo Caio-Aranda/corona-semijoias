@@ -2,6 +2,7 @@ import { Botao, ErroDeCampo } from '@corona/ui';
 import { useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { TIPOS_DE_MALETA, type TipoDeMaleta } from '../../../shared/maletas';
+import { AvisoDosObrigatorios } from '../../componentes/AvisoDosObrigatorios';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { FaltaDeCadastro } from '../../componentes/FaltaDeCadastro';
 import { chamar, chamarTodasAsPaginas, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
@@ -94,10 +95,12 @@ export function NovaMaleta({ ponte, aoCriar }: NovaMaletaProps) {
         />
       ) : null}
       <div className="gestao-formulario gestao-formulario--larga">
+        <AvisoDosObrigatorios />
         <div className={`cs-campo${tentou && !vendedorId ? ' cs-campo--erro' : ''}`}>
           <label htmlFor="maleta-vendedor">{T.vendedor}</label>
           <select
             id="maleta-vendedor"
+            aria-required
             value={vendedorId}
             onChange={(e) => {
               setVendedorId(e.target.value);
@@ -117,6 +120,7 @@ export function NovaMaleta({ ponte, aoCriar }: NovaMaletaProps) {
           <label htmlFor="maleta-semana">{T.semana}</label>
           <select
             id="maleta-semana"
+            aria-required
             value={semanaId}
             onChange={(e) => {
               setSemanaId(e.target.value);

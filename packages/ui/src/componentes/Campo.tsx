@@ -14,6 +14,8 @@ export interface CampoProps extends InputHTMLAttributes<HTMLInputElement> {
   largura?: LarguraDoCampo;
   /** Texto fixo dentro do campo, antes do que se digita (ex.: R$). */
   prefixo?: string;
+  /** Sugestões que aparecem ao digitar; o campo continua de texto livre. */
+  sugestoes?: readonly string[];
 }
 
 /** Campo de formulário com rótulo sempre visível e erro ligado ao campo. */
@@ -26,6 +28,7 @@ export function Campo({
   rotuloOcultar = 'Ocultar',
   largura,
   prefixo,
+  sugestoes,
   ...resto
 }: CampoProps) {
   const gerado = useId();
@@ -90,11 +93,19 @@ export function Campo({
       ) : (
         <input
           {...resto}
+          {...(sugestoes ? { list: `${idCampo}-sugestoes` } : {})}
           id={idCampo}
           aria-invalid={erro ? true : resto['aria-invalid']}
           aria-describedby={descricao || undefined}
         />
       )}
+      {sugestoes ? (
+        <datalist id={`${idCampo}-sugestoes`}>
+          {sugestoes.map((s) => (
+            <option key={s} value={s} />
+          ))}
+        </datalist>
+      ) : null}
       {ajuda ? (
         <span id={idAjuda} className="cs-campo__ajuda">
           {ajuda}

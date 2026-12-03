@@ -1,4 +1,4 @@
-import { Aviso, Botao, Campo } from '@corona/ui';
+import { DEPARTAMENTOS_E_ESTADOS, Aviso, Botao, Campo } from '@corona/ui';
 import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type {
@@ -257,6 +257,7 @@ export function FormularioDaCliente({
       value={v[nome]}
       autoComplete="off"
       onChange={mudar(nome)}
+      {...(nome === 'enderecoUf' ? { sugestoes: DEPARTAMENTOS_E_ESTADOS } : {})}
       {...(extra.ajuda ? { ajuda: extra.ajuda } : {})}
       {...(extra.inputMode ? { inputMode: extra.inputMode } : {})}
       {...(nome === 'indicadoPorNome' ? { disabled: Boolean(v.indicadoPorClienteId) } : {})}

@@ -10,6 +10,7 @@ import {
 } from '@corona/ui';
 import { useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
+import { AvisoDosObrigatorios } from '../../componentes/AvisoDosObrigatorios';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { chamar, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
 import { TEXTOS } from '../../textos';
@@ -165,11 +166,13 @@ export function FormularioDeUsuario({
       {erro?.tipo === 'campos' && soltas.length > 0 ? (
         <Aviso tipo="erro">{soltas.map(([, m]) => m).join(' ')}</Aviso>
       ) : null}
+      <AvisoDosObrigatorios />
       <GradeDeCampos>
         <Campo
           largura="metade"
           rotulo={T.nome}
           value={nome}
+          aria-required
           autoFocus
           autoComplete="off"
           maxLength={120}
@@ -184,6 +187,7 @@ export function FormularioDeUsuario({
           rotulo={T.usuario}
           value={novo ? login : loginAtual}
           readOnly={!novo}
+          {...(novo ? { 'aria-required': true } : {})}
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
@@ -230,6 +234,7 @@ export function FormularioDeUsuario({
             <label htmlFor="campo-vendedor">{T.vendedor}</label>
             <select
               id="campo-vendedor"
+              aria-required
               value={vendedorId}
               disabled={vendedores.dados === null}
               onChange={(e) => {
@@ -268,6 +273,7 @@ export function FormularioDeUsuario({
           <Campo
             rotulo={TL.campo}
             value={loginNovo}
+            aria-required
             autoFocus
             autoComplete="off"
             autoCapitalize="none"

@@ -2,6 +2,7 @@ import { Aviso, Botao, Campo, ErroDeCampo } from '@corona/ui';
 import { useRef, useState, type FormEvent } from 'react';
 import { TIPOS_DE_CODIGO, type TipoDeCodigo } from '../../../shared/produtos';
 import type { PonteDoCorona } from '../../../shared/ponte';
+import { AvisoDosObrigatorios } from '../../componentes/AvisoDosObrigatorios';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { CampoDeDinheiro } from '../../componentes/CampoDeDinheiro';
 import { FaltaDeCadastro } from '../../componentes/FaltaDeCadastro';
@@ -125,6 +126,7 @@ export function CadastroRapido({
       </h3>
       <p className="gestao-texto">{T.ajuda(codigo)}</p>
       <form className="gestao-formulario" onSubmit={(e) => void salvar(e)} noValidate>
+        <AvisoDosObrigatorios />
         <div className="cs-campo">
           <label htmlFor="rapido-tipo">{T.tipo}</label>
           <select
@@ -141,6 +143,7 @@ export function CadastroRapido({
         </div>
         <Campo
           id="rapido-codigo"
+          aria-required
           rotulo={T.codigo}
           value={codigoDigitado}
           autoComplete="off"
@@ -153,6 +156,7 @@ export function CadastroRapido({
         ) : null}
         <Campo
           id="rapido-nome"
+          aria-required
           rotulo={T.nome}
           value={nome}
           autoComplete="off"
@@ -172,6 +176,7 @@ export function CadastroRapido({
           <label htmlFor="rapido-categoria">{T.categoria}</label>
           <select
             id="rapido-categoria"
+            aria-required
             value={categoriaId}
             onChange={(e) => setCategoriaId(e.target.value)}
           >
@@ -187,6 +192,7 @@ export function CadastroRapido({
         </div>
         <CampoDeDinheiro
           id="rapido-venda"
+          obrigatorio
           rotulo={T.precoVenda}
           valor={venda}
           ajuda=""
@@ -199,6 +205,7 @@ export function CadastroRapido({
         />
         <CampoDeDinheiro
           id="rapido-custo"
+          obrigatorio
           rotulo={T.custo}
           valor={custo}
           ajuda=""

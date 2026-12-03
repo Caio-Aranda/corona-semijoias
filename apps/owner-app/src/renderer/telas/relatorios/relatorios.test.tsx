@@ -8,7 +8,11 @@ import type {
   PonteDoCorona,
   ResultadoDeChamada,
 } from '../../../shared/ponte';
-import { abrirAreaDoMenu, abrirRelatorioPeloMenu } from '../../apoio-de-testes';
+import {
+  abrirAreaDoMenu,
+  abrirRelatorioPeloMenu,
+  mostrarTodosOsFiltros,
+} from '../../apoio-de-testes';
 import { App } from '../../App';
 
 const entregues: { nome: string; tipo: string; bytes: Uint8Array }[] = [];
@@ -185,6 +189,7 @@ describe('Relatórios de cadastro: menu e tabela', () => {
     const m = montar();
     const u = await abrir(m, 'Produtos e custos');
     await screen.findByText('Anel Solitário');
+    await mostrarTodosOsFiltros(u);
     await u.selectOptions(screen.getByLabelText('Situação'), 'TODOS');
     await waitFor(() => expect(dosRelatorios(m).at(-1)).toMatchObject({ situacao: 'TODOS' }));
     await u.selectOptions(await screen.findByLabelText('Categoria'), 'Anéis');
@@ -195,6 +200,7 @@ describe('Relatórios de cadastro: menu e tabela', () => {
     const m = montar();
     const u = await abrir(m, 'Produtos e custos');
     await screen.findByText('Anel Solitário');
+    await mostrarTodosOsFiltros(u);
     await u.selectOptions(screen.getByLabelText('Estoque'), 'Abaixo do mínimo');
     await waitFor(() =>
       expect(dosRelatorios(m).at(-1)).toMatchObject({ estoque: 'ABAIXO_DO_MINIMO' }),
@@ -216,18 +222,21 @@ describe('Relatórios de cadastro: menu e tabela', () => {
       }),
     });
     const u = await abrir(m, 'Representantes: limite e situação');
+    await mostrarTodosOsFiltros(u);
     await u.type(await screen.findByLabelText('Limite a partir de (R$)'), '200');
     await u.selectOptions(screen.getByLabelText('Com restrição'), 'Só com restrição');
     await waitFor(() =>
       expect(dosRelatorios(m).at(-1)).toMatchObject({ limiteDe: '200', comRestricao: 'SIM' }),
     );
     await abrirRelatorioPeloMenu(u, 'Fornecedores cadastrados');
+    await mostrarTodosOsFiltros(u);
     await u.selectOptions(
       await screen.findByLabelText('Produtos ativos'),
       'Só quem não tem produtos',
     );
     await waitFor(() => expect(dosRelatorios(m).at(-1)).toMatchObject({ comProdutos: 'NAO' }));
     await abrirRelatorioPeloMenu(u, 'Clientes cadastrados');
+    await mostrarTodosOsFiltros(u);
     await u.selectOptions(
       await screen.findByLabelText('Representante responsável'),
       'Só sem representante',
@@ -268,6 +277,7 @@ describe('Relatórios de cadastro: menu e tabela', () => {
     });
     const u = await abrir(m, 'Resultado das importações');
     expect(await screen.findByText('Preço de venda inválido')).toBeInTheDocument();
+    await mostrarTodosOsFiltros(u);
     await u.selectOptions(screen.getByLabelText('Resultado'), 'Recusado');
     await waitFor(() => expect(dosRelatorios(m).at(-1)).toMatchObject({ resultado: 'RECUSADO' }));
     await u.selectOptions(screen.getByLabelText('O que foi importado'), 'Fotos em massa');
@@ -279,6 +289,7 @@ describe('Relatórios de cadastro: menu e tabela', () => {
     const u = await abrir(m, 'Produtos e custos');
     await screen.findByText('Anel Solitário');
     const visiveis = () => dosRelatorios(m).filter((p) => p.tamanho === 20).length;
+    await mostrarTodosOsFiltros(u);
     await u.type(screen.getByLabelText('De'), '2026-11-10');
     await waitFor(() => expect(dosRelatorios(m).at(-1)).toMatchObject({ de: '2026-11-10' }));
     const antes = visiveis();

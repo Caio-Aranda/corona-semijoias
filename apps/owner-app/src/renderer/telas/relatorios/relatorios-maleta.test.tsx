@@ -9,7 +9,11 @@ import type {
   ResultadoDeChamada,
 } from '../../../shared/ponte';
 import { conferirParametros } from '../../../shared/validacao-parametros';
-import { abrirAreaDoMenu, abrirRelatorioPeloMenu } from '../../apoio-de-testes';
+import {
+  abrirAreaDoMenu,
+  abrirRelatorioPeloMenu,
+  mostrarTodosOsFiltros,
+} from '../../apoio-de-testes';
 import { App } from '../../App';
 
 const entregues: { nome: string; tipo: string; bytes: Uint8Array }[] = [];
@@ -166,7 +170,8 @@ describe('Relatórios da maleta', () => {
     'Maletas em aberto e atrasadas',
     'Reposições',
   ])('"%s" abre sem aviso de erro e com a lista de semanas no filtro', async (titulo) => {
-    await abrir(montar(), titulo);
+    const u = await abrir(montar(), titulo);
+    await mostrarTodosOsFiltros(u);
     expect(await screen.findByRole('option', { name: 'Semana 12' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
@@ -192,6 +197,7 @@ describe('Relatórios da maleta', () => {
     });
     const u = await abrir(m, 'Maletas em aberto e atrasadas');
     await screen.findByText('Atrasada');
+    await mostrarTodosOsFiltros(u);
     const prazo = screen.getByLabelText('Prazo para atrasar (dias)');
     expect(prazo).toHaveAttribute('placeholder', '7');
     await u.type(prazo, '15');

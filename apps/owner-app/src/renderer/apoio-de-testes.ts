@@ -7,6 +7,7 @@ import {
   type ChaveDeArea,
 } from './nucleo/areas-de-relatorios';
 import { TEXTOS } from './textos';
+import { TEXTOS_RELATORIOS } from './textos-relatorios';
 import { TEXTOS_DE_AREAS_DE_RELATORIOS } from './textos-areas-de-relatorios';
 
 /** Só para os testes: abre um relatório (ou conferência) como a pessoa faz, pela área do menu "Relatórios" e pelo cartão. */
@@ -44,4 +45,14 @@ export function grupoDoMenuRelatorios(menu: HTMLElement): HTMLElement {
   return within(menu)
     .getByText(TEXTOS_DE_AREAS_DE_RELATORIOS.grupoDoMenu)
     .closest('.cs-menu__grupo') as HTMLElement;
+}
+
+/** Só para os testes: abre "Mais filtros" e "Escolher datas" de um informe, como a pessoa faz. */
+export async function mostrarTodosOsFiltros(u: UserEvent): Promise<void> {
+  const filtros = within(await screen.findByRole('search'));
+  const T = TEXTOS_RELATORIOS.filtros;
+  const mais = filtros.queryByRole('button', { name: /^Mais filtros/ });
+  if (mais?.getAttribute('aria-expanded') === 'false') await u.click(mais);
+  const datas = filtros.queryByRole('radio', { name: T.atalhos.datas });
+  if (datas) await u.click(datas);
 }

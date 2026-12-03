@@ -263,22 +263,40 @@
   gap: var(--espaco-4);
 }
 /*
- * Filtros dos informes em grade compacta (revisão 3, seção 3.1 H): a busca larga e cada lista ou data
- * na largura do que mostra, em até duas linhas, para a tabela aparecer na primeira tela.
+ * Filtros dos informes (revisão 3, seção 3.1 H): uma linha com a busca, o período em botões e "Mais
+ * filtros", para a tabela aparecer na primeira tela. Cada lista tem a largura do texto mais longo dela.
  */
 .gestao-filtros--grade {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: end;
+  display: flex;
+  flex-direction: column;
   gap: var(--espaco-3);
   max-width: 1100px;
+}
+.gestao-filtros__linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-3);
+}
+.gestao-filtros--grade .cs-campo {
+  margin-bottom: 0;
+  min-width: 10rem;
+  max-width: 100%;
+}
+.gestao-filtros__busca {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+/* A mensagem de período invertido quebra a linha embaixo do campo, sem alargar a coluna. */
+.gestao-filtros__data {
+  width: 11rem;
 }
 .gestao-filtros--grade .cs-campo input,
 .gestao-filtros--grade .cs-campo select {
   min-height: 2.75rem;
   padding: var(--espaco-1) var(--espaco-3);
 }
-.gestao-filtros--grade .gestao-filtros__limpar {
+.gestao-filtros--grade .cs-botao {
   min-height: 2.75rem;
   padding-left: var(--espaco-3);
   padding-right: var(--espaco-3);

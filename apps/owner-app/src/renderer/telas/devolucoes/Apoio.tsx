@@ -49,6 +49,7 @@ export function CampoDeEscolha({
   opcoes,
   vazio,
   largura,
+  obrigatorio,
 }: {
   id: string;
   rotulo: string;
@@ -59,11 +60,18 @@ export function CampoDeEscolha({
   vazio?: string;
   /** Largura na grade de campos (GradeDeCampos); sem ela, linha inteira. */
   largura?: LarguraDoCampo;
+  /** Marca o rótulo com " *". */
+  obrigatorio?: boolean;
 }) {
   return (
     <div className={['cs-campo', classeDaCelula(largura)].filter(Boolean).join(' ')}>
       <label htmlFor={id}>{rotulo}</label>
-      <select id={id} value={valor} onChange={(e) => aoMudar(e.target.value)}>
+      <select
+        id={id}
+        value={valor}
+        {...(obrigatorio ? { 'aria-required': true } : {})}
+        onChange={(e) => aoMudar(e.target.value)}
+      >
         {vazio !== undefined ? <option value="">{vazio}</option> : null}
         {opcoes.map((o) => (
           <option key={o.valor} value={o.valor}>

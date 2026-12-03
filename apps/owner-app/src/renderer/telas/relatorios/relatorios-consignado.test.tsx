@@ -10,7 +10,7 @@ import type {
   ResultadoDeChamada,
 } from '../../../shared/ponte';
 import { conferirRelatorio } from '../../../shared/validacao-relatorios';
-import { abrirRelatorioPeloMenu } from '../../apoio-de-testes';
+import { abrirRelatorioPeloMenu, mostrarTodosOsFiltros } from '../../apoio-de-testes';
 import { App } from '../../App';
 
 type Linha = Record<string, unknown>;
@@ -98,10 +98,11 @@ describe('Informes de dinheiro abrem com o mês atual (achado 1.2 da revisão 3)
     '%s abre com o dia 1 até hoje, uma só chamada com as datas e sem aviso de erro',
     async (titulo) => {
       const m = montar(SERVIDOR_EXIGENTE);
-      await abrir(m, titulo);
+      const u = await abrir(m, titulo);
       await screen.findByRole('heading', { name: titulo, level: 1 });
       await waitFor(() => expect(dosRelatorios(m)).toHaveLength(1));
       expect(dosRelatorios(m)[0]).toMatchObject({ de: '2026-12-01', ate: '2026-12-15' });
+      await mostrarTodosOsFiltros(u);
       expect(screen.getByLabelText('De')).toHaveValue('2026-12-01');
       expect(screen.getByLabelText('Até')).toHaveValue('2026-12-15');
       expect(screen.queryByRole('button', { name: /tentar de novo/i })).toBeNull();
@@ -112,6 +113,7 @@ describe('Informes de dinheiro abrem com o mês atual (achado 1.2 da revisão 3)
     const m = montar(SERVIDOR_EXIGENTE);
     const u = await abrir(m, 'Resultado do período');
     await waitFor(() => expect(dosRelatorios(m)).toHaveLength(1));
+    await mostrarTodosOsFiltros(u);
     await u.clear(screen.getByLabelText('De'));
     expect(await screen.findByText('Escolha de que dia até que dia.')).toBeInTheDocument();
     expect(dosRelatorios(m)).toHaveLength(1);

@@ -17,6 +17,8 @@ export interface CampoDeDinheiroProps {
   id?: string;
   /** Largura na grade de campos (valor em reais: estreita, com o "R$" dentro do campo). */
   largura?: LarguraDoCampo;
+  /** Marca o rótulo com " *". */
+  obrigatorio?: boolean;
 }
 
 /**
@@ -33,6 +35,7 @@ export function CampoDeDinheiro({
   desabilitado = false,
   id,
   largura,
+  obrigatorio,
 }: CampoDeDinheiroProps) {
   const { taxas } = useCotacao();
   const decimal = valor.trim() === '' ? null : lerReaisDigitados(valor);
@@ -50,6 +53,7 @@ export function CampoDeDinheiro({
         autoComplete="off"
         disabled={desabilitado}
         {...(autoFocus ? { autoFocus } : {})}
+        {...(obrigatorio ? { 'aria-required': true } : {})}
         {...(mensagem ? { erro: mensagem } : {})}
         {...(ajuda ? { ajuda } : {})}
         onChange={(e) => {
