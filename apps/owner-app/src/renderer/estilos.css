@@ -1080,6 +1080,28 @@ dl.gestao-totais {
   overflow-y: scroll;
 }
 
+/* Barras de rolagem finas e douradas (a da janela e as de listas, tabelas e janelas que rolam), no lugar da cinza do
+   Windows. O espaço da barra da janela continua reservado (acima). O menu lateral segue sem barra (regra própria). */
+:root[data-app='gestao'] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+:root[data-app='gestao'] ::-webkit-scrollbar-track {
+  background: var(--cor-fundo-suave);
+}
+:root[data-app='gestao'] ::-webkit-scrollbar-thumb {
+  background: var(--cor-ouro-claro);
+  border: 2px solid var(--cor-fundo-suave);
+  border-radius: 999px;
+}
+:root[data-app='gestao'] ::-webkit-scrollbar-thumb:hover,
+:root[data-app='gestao'] ::-webkit-scrollbar-thumb:active {
+  background: var(--cor-ouro);
+}
+:root[data-app='gestao'] ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 /* Menu lateral: fundo champanhe claro, ícone em cada item, o item aberto em vinho e o grupo dele em destaque. */
 :root[data-app='gestao'] .cs-menu {
   gap: var(--espaco-5);
