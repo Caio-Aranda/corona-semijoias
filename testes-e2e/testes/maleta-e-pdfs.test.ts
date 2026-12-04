@@ -2,7 +2,16 @@ import { expect, test, type Page } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DONA } from '../ambiente';
-import { abrirOApp, chamarApi, entrar, irPara, novoId, type AppAberto } from '../apoio';
+import {
+  abrirOApp,
+  botaoDaConta,
+  chamarApi,
+  entrar,
+  idiomaPeloMenuDaConta,
+  irPara,
+  novoId,
+  type AppAberto,
+} from '../apoio';
 import { gravarCotacaoDeHoje, tokenDaDonaPronta } from '../massa-do-acerto';
 
 // Revisão de 23/11/2026: a dona monta a maleta lendo o código, envia, baixa a nota em PDF e baixa um relatório
@@ -101,7 +110,7 @@ test('a dona monta a maleta lendo o código, envia e baixa a nota em PDF', async
   sessao = await abrirOApp();
   const { janela, pastaDeDownloads } = sessao;
   await entrar(janela, DONA.senhaNova);
-  await expect(janela.getByRole('button', { name: 'Sair' })).toBeVisible();
+  await expect(botaoDaConta(janela)).toBeVisible();
 
   await irPara(janela, 'maletas/montar');
   await janela.getByLabel('Representante').selectOption({ label: REPRESENTANTE });
@@ -145,7 +154,7 @@ test('os cinco relatórios de maleta abrem sem aviso de erro, com as semanas no 
   sessao = await abrirOApp('pt');
   const { janela } = sessao;
   await entrar(janela, DONA.senhaNova);
-  await expect(janela.getByRole('button', { name: 'Sair' })).toBeVisible();
+  await expect(botaoDaConta(janela)).toBeVisible();
 
   const relatorios = [
     {
@@ -189,7 +198,7 @@ test('relatório de produtos em PDF sai em português e, trocando o idioma, em e
   sessao = await abrirOApp('pt');
   const { janela, pastaDeDownloads } = sessao;
   await entrar(janela, DONA.senhaNova);
-  await expect(janela.getByRole('button', { name: 'Sair' })).toBeVisible();
+  await expect(botaoDaConta(janela)).toBeVisible();
 
   const baixar = async (botao: string): Promise<string> => {
     await irPara(janela, 'relatorios/produtos');
@@ -215,9 +224,9 @@ test('relatório de produtos em PDF sai em português e, trocando o idioma, em e
   }
   expect(emPortugues).not.toMatch(/undefined|NaN/);
 
-  await janela.getByRole('radio', { name: 'Español' }).check();
-  await janela.waitForLoadState('domcontentloaded');
-  await expect(janela.getByRole('button', { name: 'Salir' })).toBeVisible();
+  await idiomaPeloMenuDaConta(janela, 'Español');
+  await expect(botaoDaConta(janela)).toBeVisible();
+  await expect(janela.getByRole('heading', { level: 1 }).first()).toBeVisible();
   const emEspanhol = await baixar('Descargar en PDF');
   for (const trecho of ['Productos y costos', 'Generado el', PECA.nome, 'Página 1 de']) {
     expect(emEspanhol, `el PDF en español debía tener "${trecho}"`).toContain(trecho);

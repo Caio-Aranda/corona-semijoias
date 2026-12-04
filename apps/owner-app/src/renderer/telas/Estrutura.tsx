@@ -1,9 +1,10 @@
-import { Botao, CabecalhoDeMarca, JanelaDeConfirmacao, MenuLateral } from '@corona/ui';
-import { useEffect, useState } from 'react';
+import { Botao, CabecalhoDeMarca, Icone, JanelaDeConfirmacao, MenuLateral } from '@corona/ui';
+import { useEffect, useMemo, useState } from 'react';
 import type { PonteDoCorona } from '../../shared/ponte';
 import { RodapeDaCotacao } from '../nucleo/cotacao';
 import { temAlteracoesNaoSalvas } from '../nucleo/guarda-de-saida';
 import {
+  ICONE_DO_MENU,
   ehRotaDoAcertoAntigo,
   menuDoGestao,
   rotuloDaRota,
@@ -11,7 +12,7 @@ import {
   type Rota,
 } from '../nucleo/rotas';
 import { useTelasDoGestao } from '../nucleo/telas-do-gestao';
-import { SeletorDeIdioma } from '../idioma/SeletorDeIdioma';
+import { MenuDaConta } from '../componentes/MenuDaConta';
 import { TEXTOS } from '../textos';
 import { areaDaPagina, areaDaRota, rotuloDaArea, rotaDaArea } from '../nucleo/areas-de-relatorios';
 import { TEXTOS_DE_AREAS_DE_RELATORIOS as AREAS } from '../textos-areas-de-relatorios';
@@ -69,6 +70,8 @@ import { TEXTOS_SOLTOS as SOLTOS } from '../textos-soltos';
 export interface EstruturaProps {
   ponte: PonteDoCorona;
   nome: string | null;
+  /** Tipo de conta (ADMIN...), para o menu da conta. */
+  perfil?: string | null;
   aoSair: () => void | Promise<void>;
 }
 
@@ -259,13 +262,23 @@ function Conteudo({
 }
 
 /** Cabeçalho, menu lateral, a tela escolhida e a linha da cotação do dia no rodapé. */
-export function Estrutura({ ponte, nome, aoSair }: EstruturaProps) {
+export function Estrutura({ ponte, nome, perfil, aoSair }: EstruturaProps) {
   const [rotaPedida, irPara] = useRota();
   const { acertoDoVendedorVisivel } = useTelasDoGestao();
   // O acerto antigo da §7.4 está escondido: quem chega nele pelo endereço cai no início.
   const rota: Rota =
     !acertoDoVendedorVisivel && ehRotaDoAcertoAntigo(rotaPedida) ? 'inicio' : rotaPedida;
-  const menu = menuDoGestao(acertoDoVendedorVisivel);
+  const menu = useMemo(
+    () =>
+      menuDoGestao(acertoDoVendedorVisivel).map((grupo) => ({
+        ...grupo,
+        itens: grupo.itens.map((item) => {
+          const icone = ICONE_DO_MENU[item.chave];
+          return icone ? { ...item, icone: <Icone nome={icone} tamanho={20} /> } : item;
+        }),
+      })),
+    [acertoDoVendedorVisivel],
+  );
   // Notas do consignado pedidas pelas semanas ou pela ficha do cliente: valem só para a tela aberta.
   const [notasParaAbrir, setNotasParaAbrir] = useState<{
     filtro: FiltroInicialDasNotas | null;
@@ -290,13 +303,7 @@ export function Estrutura({ ponte, nome, aoSair }: EstruturaProps) {
     <div className="gestao-pagina">
       <CabecalhoDeMarca
         nomeDoApp={SOLTOS.entrada.nomeDoApp}
-        acoes={
-          <>
-            <SeletorDeIdioma />
-            {nome ? <span>{nome} </span> : null}
-            <Botao onClick={() => void aoSair()}>{TEXTOS.botoes.sair}</Botao>
-          </>
-        }
+        acoes={<MenuDaConta nome={nome} perfil={perfil ?? null} aoSair={aoSair} />}
       />
       <div className="gestao-corpo">
         <MenuLateral

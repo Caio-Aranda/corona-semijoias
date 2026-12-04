@@ -110,6 +110,8 @@ export interface CampoRecusado {
 
 export interface UsuarioLogado {
   nome: string;
+  /** Tipo de conta como o servidor manda (ADMIN, VENDEDOR); a tela mostra o nome dele na língua da loja. */
+  perfil?: string;
 }
 
 /**

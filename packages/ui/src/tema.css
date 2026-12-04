@@ -57,6 +57,28 @@
   --sombra: 0 1px 2px rgb(43 33 24 / 6%), 0 8px 24px rgb(43 33 24 / 8%);
   --alvo-minimo: 2.75rem;
   --alvo-grande: 3.5rem;
+
+  /*
+   * Escala única (issue #394). Nomes novos: o Corona Vendas não usa nenhum deles, então nada muda nele.
+   * Letras: 14 só para notas de rodapé; cabeçalho de tabela e título de grupo usam 15, cinza escuro.
+   */
+  --letra-14: 0.875rem;
+  --letra-15: 0.9375rem;
+  --letra-17: 1.0625rem;
+  --letra-20: 1.25rem;
+  --letra-26: 1.625rem;
+  --letra-34: 2.125rem;
+  --espaco-5: 1.25rem;
+  --espaco-10: 2.5rem;
+  --canto-p: 0.5rem;
+  --canto-m: 0.75rem;
+  --canto-g: 1rem;
+  --sombra-suave: 0 1px 2px rgb(43 33 24 / 5%), 0 2px 8px rgb(43 33 24 / 5%);
+  --cor-vinho-claro: #f4e8ec;
+  --cor-linha-alternada: #fcfaf6;
+  --cor-fundo-menu: #f8f1e4;
+  /* Contorno dos botões secundários do Gestão: mais leve que o dos campos, ainda visível sobre o branco. */
+  --cor-borda-botao: #a89880;
 }
 
 /* Cor do app: vinho no app da dona, dourado no app do vendedor (o app marca o <html> com data-app). */

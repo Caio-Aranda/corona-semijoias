@@ -9,6 +9,7 @@ import type {
   ResultadoDeChamada,
 } from '../../../shared/ponte';
 import { App } from '../../App';
+import { itemDoMenuForaDosRelatorios } from '../../apoio-de-testes';
 import { esquecerImagens } from '../../componentes/ImagemDoProduto';
 
 const ID_P = '8f14e45f-ceea-4672-a1b9-3a1a0f7c4d11';
@@ -208,7 +209,7 @@ const ultima = (m: Montagem, op: string) => chamadasDe(m, op).at(-1)?.parametros
 
 async function menu(nome: string) {
   const nav = await screen.findByRole('navigation', { name: 'Menu do Corona Gestão' });
-  return within(nav).getAllByRole('button', { name: nome })[0]!;
+  return itemDoMenuForaDosRelatorios(nav, nome);
 }
 
 async function ir(m: Montagem, item: string, titulo: string) {

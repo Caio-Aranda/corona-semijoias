@@ -2,7 +2,15 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DONA } from '../ambiente';
-import { abrirOApp, chamarApi, entrar, irPara, novoId, type AppAberto } from '../apoio';
+import {
+  abrirOApp,
+  botaoDaConta,
+  chamarApi,
+  entrar,
+  irPara,
+  novoId,
+  type AppAberto,
+} from '../apoio';
 import { gravarCotacaoDeHoje, tokenDaDonaPronta } from '../massa-do-acerto';
 
 // Fotos das telas do dia a dia da dona (montar maleta e fechamento), para revisar a organização das telas (item 7 da revisão
@@ -77,7 +85,7 @@ test('fotos da montagem da maleta e do fechamento', async () => {
   const { janela } = sessao;
   await janela.setViewportSize({ width: 1366, height: 768 });
   await entrar(janela, DONA.senhaNova);
-  await expect(janela.getByRole('button', { name: 'Sair' })).toBeVisible();
+  await expect(botaoDaConta(janela)).toBeVisible();
 
   // Montar maleta: a tela vazia, depois com duas peças lidas.
   await irPara(janela, 'maletas/montar');

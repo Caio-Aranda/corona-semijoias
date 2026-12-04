@@ -234,7 +234,7 @@ describe('sem conexão ao abrir', () => {
 describe('tela inicial da dona', () => {
   const dentro: EstadoDaSessao = { estado: 'dentro', usuario: { nome: 'Maria' } };
 
-  it('tem os cinco botões grandes, o bloco de atenção vazio e o botão Sair', async () => {
+  it('tem os cinco botões grandes, o bloco de atenção vazio e o menu da conta', async () => {
     const { ponte } = ponteFalsa({ estouLogado: vi.fn(() => Promise.resolve(dentro)) });
     render(<App ponte={ponte} />);
     for (const nome of [
@@ -254,7 +254,8 @@ describe('tela inicial da dona', () => {
       screen.getByRole('heading', { name: 'O que precisa da sua atenção' }),
     ).toBeInTheDocument();
     expect(await screen.findByText('Tudo em dia.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument();
+    // Sair fica no menu da conta, no alto da tela (issue #394).
+    expect(screen.getByRole('button', { name: /Maria/ })).toHaveAttribute('aria-haspopup', 'menu');
   });
 
   it('o atalho Cadastrar produto abre a tela de produtos, não "Em breve" (revisão de 23/11/2026)', async () => {
@@ -273,7 +274,8 @@ describe('tela inicial da dona', () => {
     });
     const u = userEvent.setup();
     render(<App ponte={ponte} />);
-    await u.click(await screen.findByRole('button', { name: 'Sair' }));
+    await u.click(await screen.findByRole('button', { name: /Maria/ }));
+    await u.click(screen.getByRole('menuitem', { name: 'Sair' }));
     expect(ponte.sair).toHaveBeenCalledTimes(1);
     expect(await screen.findByLabelText('Usuário')).toBeInTheDocument();
   });

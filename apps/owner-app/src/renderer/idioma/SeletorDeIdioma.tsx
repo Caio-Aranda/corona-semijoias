@@ -5,7 +5,20 @@ import { definirIdioma, IDIOMAS, type Idioma } from './idioma';
 import { useIdioma } from './useIdioma';
 
 /** O nome de cada idioma, sempre na língua dele (assim a pessoa acha o seu mesmo estando no outro). */
-const NOME_COMPLETO: Record<Idioma, string> = { es: 'Español', pt: 'Português' };
+export const NOME_COMPLETO: Record<Idioma, string> = { es: 'Español', pt: 'Português' };
+
+/**
+ * Troca o idioma do aplicativo: se houver algo por salvar, pergunta antes; depois recarrega os textos da tela (a tela
+ * reabre no mesmo lugar). Usada pelo seletor da entrada e pelo menu da conta. Devolve se trocou.
+ */
+export function trocarIdioma(novo: Idioma, atual: Idioma, aoTrocar?: () => void): boolean {
+  if (novo === atual) return false;
+  if (temAlteracoesNaoSalvas() && !window.confirm(TEXTOS_DE_IDIOMA.alteracoesNaoSalvas))
+    return false;
+  definirIdioma(novo);
+  (aoTrocar ?? recarregarATela)();
+  return true;
+}
 
 /**
  * Troca o idioma: dois botões pequenos, "ES" e "PT", o atual marcado. Quem lê a tela por voz ouve o nome completo.
@@ -16,10 +29,7 @@ export function SeletorDeIdioma({ aoTrocar }: { aoTrocar?: () => void }) {
   const atual = useIdioma();
 
   function escolher(novo: Idioma) {
-    if (novo === atual) return;
-    if (temAlteracoesNaoSalvas() && !window.confirm(TEXTOS_DE_IDIOMA.alteracoesNaoSalvas)) return;
-    definirIdioma(novo);
-    (aoTrocar ?? recarregarATela)();
+    trocarIdioma(novo, atual, aoTrocar);
   }
 
   return (

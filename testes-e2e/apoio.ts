@@ -97,3 +97,27 @@ export async function tokenDaDona(): Promise<string> {
 export function novoId(): string {
   return randomUUID();
 }
+
+/**
+ * O botão da conta, no alto do Corona Gestão (a inicial e o nome; abre o menu com idioma e Sair). Aparece só depois de
+ * entrar: serve também para conferir que a pessoa está dentro.
+ */
+export function botaoDaConta(janela: Page) {
+  return janela.locator('.cs-cabecalho [aria-haspopup="menu"]');
+}
+
+/** Sai do Corona Gestão pelo menu da conta ("Sair" em português, "Salir" em espanhol). */
+export async function sairDoGestao(janela: Page, rotulo: 'Sair' | 'Salir' = 'Sair'): Promise<void> {
+  await botaoDaConta(janela).click();
+  await janela.getByRole('menuitem', { name: rotulo }).click();
+}
+
+/** Troca o idioma depois de entrar, pelo menu da conta (a tela recarrega no mesmo lugar). */
+export async function idiomaPeloMenuDaConta(
+  janela: Page,
+  idioma: 'Español' | 'Português',
+): Promise<void> {
+  await botaoDaConta(janela).click();
+  await janela.getByRole('menuitemradio', { name: idioma }).click();
+  await janela.waitForLoadState('domcontentloaded');
+}

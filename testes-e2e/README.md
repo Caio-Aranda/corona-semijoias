@@ -14,7 +14,7 @@ Precisa do **Docker aberto**, do Java 21 e do `npm ci` feito. O comando sobe tud
 
 - um PostgreSQL **descartável** (`testes-e2e/docker-compose.yml`, projeto `corona-e2e`, porta **5499**, sem volume), que
   **nunca** é o banco de desenvolvimento nem a produção;
-- a API (porta **8099**, perfil `dev`, sem buscar cotação na internet);
+- a API (porta **8099**, ou a de `CORONA_E2E_PORTA_API` se a 8099 estiver ocupada; perfil `dev`, sem buscar cotação na internet);
 - o Corona Gestão compilado apontando para essa API;
 - o Corona Vendas compilado apontando para a "rede" do teste (porta **8098**, `rede-do-vendas.ts`), que repassa tudo à API e
   pode ser cortada para simular a falta de internet.

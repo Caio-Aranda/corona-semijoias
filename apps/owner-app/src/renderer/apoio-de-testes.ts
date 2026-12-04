@@ -40,6 +40,19 @@ export async function abrirAreaDoMenu(u: UserEvent, chave: ChaveDeArea): Promise
   return screen.findByRole('group', { name: TEXTOS_DE_AREAS_DE_RELATORIOS.rotuloDosCartoes });
 }
 
+/**
+ * O item do menu com esse nome que não é uma área de Relatórios. "Estoque" e "Compras" aparecem também no grupo
+ * Relatórios, que fica antes deles no menu (issue #394).
+ */
+export function itemDoMenuForaDosRelatorios(menu: HTMLElement, nome: string): HTMLElement {
+  const relatorios = grupoDoMenuRelatorios(menu);
+  const item = within(menu)
+    .getAllByRole('button', { name: nome })
+    .find((botao) => !relatorios.contains(botao));
+  if (!item) throw new Error(`O menu não tem "${nome}" fora de Relatórios.`);
+  return item;
+}
+
 /** O bloco "Relatórios" do menu lateral (o texto também aparece num atalho da tela inicial). */
 export function grupoDoMenuRelatorios(menu: HTMLElement): HTMLElement {
   return within(menu)

@@ -4,10 +4,12 @@ import { join } from 'node:path';
 import { DONA } from '../ambiente';
 import {
   abrirOApp,
+  botaoDaConta,
   chamarApi,
   entrar,
   irPara,
   novoId,
+  sairDoGestao,
   tokenDaDona,
   type AppAberto,
 } from '../apoio';
@@ -37,19 +39,19 @@ test('a dona entra com a senha temporária e é obrigada a criar a senha nova', 
   await janela.getByLabel('Senha nova', { exact: true }).fill(DONA.senhaNova);
   await janela.getByLabel('Repita a senha nova').fill(DONA.senhaNova);
   await janela.getByRole('button', { name: 'Salvar senha nova' }).click();
-  await expect(janela.getByRole('button', { name: 'Sair' })).toBeVisible();
+  await expect(botaoDaConta(janela)).toBeVisible();
 
   // A senha nova vale: sair e entrar de novo.
-  await janela.getByRole('button', { name: 'Sair' }).click();
+  await sairDoGestao(janela);
   await entrar(janela, DONA.senhaNova);
-  await expect(janela.getByRole('button', { name: 'Sair' })).toBeVisible();
+  await expect(botaoDaConta(janela)).toBeVisible();
 });
 
 test('a dona cadastra um fornecedor e ele aparece na lista', async () => {
   sessao = await abrirOApp();
   const { janela } = sessao;
   await entrar(janela, DONA.senhaNova);
-  await expect(janela.getByRole('button', { name: 'Sair' })).toBeVisible();
+  await expect(botaoDaConta(janela)).toBeVisible();
 
   await irPara(janela, 'cadastros/fornecedores');
   await janela.getByRole('button', { name: 'Novo fornecedor' }).click();

@@ -9,6 +9,7 @@ import type {
   ResultadoDeChamada,
 } from '../../../shared/ponte';
 import { App } from '../../App';
+import { itemDoMenuForaDosRelatorios } from '../../apoio-de-testes';
 import { esquecerImagens } from '../../componentes/ImagemDoProduto';
 
 const ID_P = '8f14e45f-ceea-4672-a1b9-3a1a0f7c4d11';
@@ -155,7 +156,7 @@ const ultima = (m: Montagem, op: string) => chamadasDe(m, op).at(-1)?.parametros
 /** Item do menu lateral (a tela inicial também tem atalhos com o mesmo nome). */
 async function menu(nome: string) {
   const nav = await screen.findByRole('navigation', { name: 'Menu do Corona Gestão' });
-  return within(nav).getAllByRole('button', { name: nome })[0]!;
+  return itemDoMenuForaDosRelatorios(nav, nome);
 }
 
 /** A linha da prévia da planilha, pelo número que aparece na primeira coluna. */
@@ -950,10 +951,10 @@ describe('Textos das telas de compra', () => {
     await u.click(screen.getByRole('tab', { name: 'Importar planilha' }));
     ver();
     await u.click(
-      within(screen.getByRole('navigation', { name: 'Menu do Corona Gestão' })).getAllByRole(
-        'button',
-        { name: 'Compras' },
-      )[0]!,
+      itemDoMenuForaDosRelatorios(
+        screen.getByRole('navigation', { name: 'Menu do Corona Gestão' }),
+        'Compras',
+      ),
     );
     await screen.findByRole('row', { name: /Ouro Ltda/ });
     ver();

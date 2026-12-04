@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { DONA } from '../ambiente';
-import { abrirOApp, chamarApi, entrar, irPara, type AppAberto } from '../apoio';
+import { abrirOApp, botaoDaConta, chamarApi, entrar, irPara, type AppAberto } from '../apoio';
 import {
   MASSA,
   criarMassaDoAcerto,
@@ -47,7 +47,7 @@ test('a dona começa, conta, confere e fecha o acerto da vendedora', async () =>
   sessao = await abrirOApp();
   const { janela } = sessao;
   await entrar(janela, DONA.senhaNova);
-  await expect(janela.getByRole('button', { name: 'Sair' })).toBeVisible();
+  await expect(botaoDaConta(janela)).toBeVisible();
 
   // Começa o acerto.
   await irPara(janela, 'acertos/lista');
