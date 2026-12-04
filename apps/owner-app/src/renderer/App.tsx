@@ -80,6 +80,7 @@ export function App({ ponte }: AppProps) {
               <Estrutura
                 ponte={ponte}
                 nome={tela.usuario?.nome ?? null}
+                perfil={tela.usuario?.perfil ?? null}
                 aoSair={async () => {
                   await ponte.sair();
                   esquecerImagens();
