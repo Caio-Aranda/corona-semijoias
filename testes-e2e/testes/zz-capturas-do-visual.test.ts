@@ -36,6 +36,22 @@ async function maisDadosDeExemplo(): Promise<void> {
     await chamarApi('POST', '/api/dona/vendedores', token, { nome, semLimite: true });
   }
   try {
+    // Uma semana com o dia de hoje, para o Painel da semana e o Início terem semana aberta nas capturas.
+    const hoje = new Date(`${hojeEmSaoPaulo()}T12:00:00Z`);
+    const segunda = new Date(hoje);
+    segunda.setUTCDate(hoje.getUTCDate() - ((hoje.getUTCDay() + 6) % 7));
+    const domingo = new Date(segunda);
+    domingo.setUTCDate(segunda.getUTCDate() + 6);
+    await chamarApi('POST', '/api/dona/semanas', token, {
+      id: novoId(),
+      numero: 90,
+      inicio: segunda.toISOString().slice(0, 10),
+      fim: domingo.toISOString().slice(0, 10),
+    });
+  } catch (e) {
+    console.warn('[capturas] a semana de hoje não entrou:', e);
+  }
+  try {
     const entrada = await chamarApi<{ id: string }>('POST', '/api/dona/caixa/categorias', token, {
       id: novoId(),
       nome: 'Ventas en la tienda (ejemplo)',
@@ -108,6 +124,8 @@ test('capturas do visual do Corona Gestão (y el Corona Vendas), en español a 1
   await expect(janela.getByRole('menu')).toBeVisible();
   await foto(janela, 'menu-da-conta');
   await janela.keyboard.press('Escape');
+  // O Esc devolve o foco ao botão da conta; sem o foco, as outras fotos mostram a tela como a dona a vê com o mouse.
+  await janela.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await abrir(janela, 'painel/semana', 'painel-da-semana');
   await abrir(janela, 'maletas/lista', 'maletas');
   await abrir(janela, 'maletas/montar', 'montar-maleta');

@@ -897,3 +897,31 @@ Branch `feat/visual-gestao-base` (Parte de #394). Só aparência e a ordem do me
 **Não feito:** "Cambiar contraseña" no menu da conta: hoje o servidor só aceita a troca com a senha temporária ("a troca voluntária não existe ainda") e a dona não redefine a própria senha; decisão do Caio (04/12): fica de fora e vira issue separada (servidor + app, pedindo a senha atual).
 
 **Verificação local:** vitest de `packages/ui` (109) e do owner-app (1266), lint, typecheck, format:check, `seller:build`, `seller:empacotar` + `barreira:varrer` e as capturas no ambiente isolado do e2e. Apps mudados: Gestão (e `packages/ui`, sem mudança visível no Vendas).
+
+## Visual do Corona Gestão, parte 2: o meio das telas (issue #394, 04/12/2026)
+
+Branch `feat/visual-gestao-telas`, a partir da parte 1 (Closes #394). Só CSS em `apps/owner-app/src/renderer/estilos.css`, tudo sob `:root[data-app='gestao']`: nenhum JSX, texto, regra ou cálculo mudou, e os botões e campos ficam na mesma ordem. O `packages/ui` não muda nesta parte, e o Corona Vendas fica igual (capturas iguais pixel a pixel).
+
+**Feito**
+
+- **Filtros:** o botão ao lado dos campos ("Actualizar", "Limpiar") fica alinhado pelo pé dos campos.
+- **Abas:** inativas em cinza escuro, aba aberta em vinho e negrito.
+- **Escolhas em botão** (Todas las maletas / Por representante...): a escolhida em vinho, com fundo vinho claro.
+- **Blocos e cartões:**
+  - Os blocos com borda (lista de maletas, nova maleta...) ficam brancos, com canto e sombra leve.
+  - Um formulário dentro do bloco perde a segunda moldura, mas mantém o respiro.
+  - A coluna presa dos botões da tabela acompanha o branco, a linha alternada e a linha sob o mouse.
+- **Resumos (caixa, compras):** cartão branco com filete dourado em cima, rótulo de 15 px e valor de 20 px em negrito, com algarismos da mesma largura.
+- **Painel da semana:** cartões com filete dourado, canto e sombra leve, e as outras moedas mais discretas. São as mesmas informações, na mesma ordem.
+- **Lista vazia:** a frase que já existia aparece centrada e com mais respiro.
+- **Capturas:** a massa das capturas ganhou uma semana com o dia de hoje, para o Painel aparecer com semana. Capturas `depois-*` em `docs/capturas/394/`.
+
+**Não feito:** o mesmo da parte 1 ("Cambiar contraseña" vira issue separada).
+
+**Verificação local:**
+- vitest de `packages/ui` (109) e do owner-app (1266)
+- lint, typecheck e format:check (avisos só em `.playwright-mcp/`, que não é versionada)
+- `seller:build`
+- capturas no ambiente isolado do e2e, com o Vendas comparado pixel a pixel
+
+Apps mudados: Gestão.
