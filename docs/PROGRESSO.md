@@ -888,3 +888,13 @@ Branch `feat/ajustar-estoque-na-montagem` (Closes #388). Só no Corona Gestão; 
 **Testes (antes do código):** `maletas.test.tsx`, bloco "Ajustar o estoque na montagem": botão nas duas mensagens (e na de "está na maleta de"), não na peça inativa; ajuste concluído manda `estoque.ajustar` com a nova quantidade e o motivo e a peça entra (sem estoque) ou soma (acima do estoque); cancelar não chama ajuste, leitura nem maleta. Capturas antes e depois (espanhol, 1366 x 768, ambiente isolado) em `docs/capturas/388/`.
 
 **Verificação local:** lint, typecheck, format:check e vitest do owner-app (1257 testes). Numa das rodadas completas falhou o "colar (Ctrl+V)" das fotos, que é a #389 (instável, sem relação). App mudado: Gestão.
+
+## Teste instável: colar (Ctrl+V) na foto do produto (issue #389, 03/12/2026)
+
+Branch `fix/teste-instavel-colar-foto` (Closes #389). Só o teste mudou; a tela de foto não tinha defeito.
+
+**Causa:** o teste "colar (Ctrl+V) e arrastar também enviam" colava a foto assim que a ficha mostrava o nome da peça. Nessa hora o painel de fotos (`PainelDeFotos`) ainda podia estar esperando `produtos.fotos.listar`; sem a lista, o painel acha que a peça não tem foto e diz "Foto enviada." em vez de "Foto trocada.", e o `findByText('Foto trocada.')` estourava. É uma corrida entre a resposta da lista de fotos e o teste: na rodada completa (muitos arquivos ao mesmo tempo) a lista às vezes chegava depois. Reproduzido sempre com a lista atrasada em 300 ms (mesmo erro, mesma linha; a tela mostrava "Foto enviada."). Para a dona as duas frases são verdadeiras, então não é defeito da tela.
+
+**Feito:** o teste espera o botão "Trocar foto" (o painel já sabe que a peça tem foto) antes de colar. Saíram os tempos limite aumentados antes (`timeout: 5000` nas esperas e 30 s no teste), que não tratavam a causa.
+
+**Verificação local:** o arquivo `produtos.test.tsx` 20 vezes seguidas sem falha e a rodada completa do owner-app 3 vezes seguidas sem falha; lint, typecheck e format:check. App mudado: nenhum (só teste do Gestão).

@@ -447,22 +447,23 @@ describe('Produtos: fotos', () => {
   it('colar (Ctrl+V) e arrastar também enviam', async () => {
     const m = montar({ 'produtos.fotos.enviar': () => ({ ok: true, dados: {} }) });
     await abrirFicha(m);
+    // A ficha abre antes de a lista de fotos chegar. Colar antes disso faz o painel achar que a peça não tem
+    // foto e dizer "Foto enviada." em vez de "Foto trocada." (issue #389): espera o que a dona vê, "Trocar foto".
+    await screen.findByRole('button', { name: 'Trocar foto' });
     const colada = arquivo('image', 'image/png');
     const evento = new Event('paste', { bubbles: true, cancelable: true });
     Object.defineProperty(evento, 'clipboardData', { value: { files: [colada] } });
     window.dispatchEvent(evento);
-    // Espera mais que o padrão: com a máquina cheia (todos os arquivos em paralelo) a ficha demora a abrir.
-    await waitFor(() => expect(quantas(m, 'produtos.fotos.enviar')).toBe(1), { timeout: 5000 });
+    await waitFor(() => expect(quantas(m, 'produtos.fotos.enviar')).toBe(1));
     expect((ultima(m, 'produtos.fotos.enviar') as { arquivo: { nome: string } }).arquivo.nome).toBe(
       'image.png',
     );
-    await screen.findByText('Foto trocada.', {}, { timeout: 5000 });
+    await screen.findByText('Foto trocada.');
     fireEvent.drop(screen.getByRole('group', { name: 'Área para soltar ou colar a foto' }), {
       dataTransfer: { files: [arquivo('b.jpg', 'image/jpeg')] },
     });
-    await waitFor(() => expect(quantas(m, 'produtos.fotos.enviar')).toBe(2), { timeout: 5000 });
-    // Três esperas de até 5 s dentro do mesmo teste: o limite do teste (5 s) estourava na CI e na máquina cheia.
-  }, 30_000);
+    await waitFor(() => expect(quantas(m, 'produtos.fotos.enviar')).toBe(2));
+  });
 
   it('remover foto pede confirmação', async () => {
     const m = montar({ 'produtos.fotos.excluir': () => ({ ok: true, dados: null }) });
