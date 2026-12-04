@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { abrirOApp, type AppAberto } from '../apoio';
+import { abrirOApp, botaoDaConta, type AppAberto } from '../apoio';
 import { criarMassaDoManual, PECAS_DO_MANUAL, PESSOAS_DO_MANUAL } from '../massa-do-manual';
 
 // Grava o MANUAL e o VÍDEO da dona (Corona Gestão em espanhol), uma tela por capítulo, contra o banco e a API de teste
@@ -346,18 +346,20 @@ test('manual y video de la dueña: todas las pantallas, en español', async () =
         await janela.getByRole('button', { name: 'Guardar contraseña nueva' }).click();
       },
     });
-    await expect(janela.getByRole('button', { name: 'Salir' })).toBeVisible();
+    await expect(botaoDaConta(janela)).toBeVisible();
     await paso(janela, '01-5', { foto: 'despues' });
     await paso(janela, '01-6', {
-      resaltar: janela.getByRole('button', { name: 'Salir' }),
+      resaltar: botaoDaConta(janela),
       accion: async () => {
-        await janela.getByRole('button', { name: 'Salir' }).click();
+        await botaoDaConta(janela).click();
+        await pausa(janela, 900);
+        await janela.getByRole('menuitem', { name: 'Salir' }).click();
       },
     });
     await janela.getByLabel('Usuario').fill(dona.login);
     await janela.getByLabel('Contraseña', { exact: true }).fill(senhaNova);
     await janela.getByRole('button', { name: 'Entrar' }).click();
-    await expect(janela.getByRole('button', { name: 'Salir' })).toBeVisible();
+    await expect(botaoDaConta(janela)).toBeVisible();
     await pausa(janela, 800);
 
     // 2. El lector de código de barras (se lee en Recibir compra, sin confirmar la compra)

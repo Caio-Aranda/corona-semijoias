@@ -898,3 +898,50 @@ Branch `fix/teste-instavel-colar-foto` (Closes #389). Só o teste mudou; a tela 
 **Feito:** o teste espera o botão "Trocar foto" (o painel já sabe que a peça tem foto) antes de colar. Saíram os tempos limite aumentados antes (`timeout: 5000` nas esperas e 30 s no teste), que não tratavam a causa.
 
 **Verificação local:** o arquivo `produtos.test.tsx` 20 vezes seguidas sem falha e a rodada completa do owner-app 3 vezes seguidas sem falha; lint, typecheck e format:check. App mudado: nenhum (só teste do Gestão).
+
+## Visual do Corona Gestão, parte 1: base, menu e barra de cima (issue #394, 04/12/2026)
+
+Branch `feat/visual-gestao-base` (Parte de #394). Só aparência e a ordem do menu, mais o menu da conta pedido pela orquestradora; nenhuma regra, cálculo nem valor gravado mudou. O Corona Vendas não muda (capturas iguais pixel a pixel).
+
+**Feito**
+
+- **Base de estilo:** variáveis novas em `packages/ui/src/tema.css` (letras 14/15/17/20/26/34, espaços 5 e 10, cantos, `--sombra-suave` e cores do Gestão: fundo do menu, vinho claro, linha alternada, contorno de botão), com os pares novos no `contraste.test.ts` (mínimo 4,5:1). Os estilos só do Gestão ficam em `apps/owner-app/src/renderer/estilos.css`.
+- **Ícones:** `Icone.tsx` em `packages/ui` (SVG de linha, sem biblioteca); o `IconeDoAtalho` do início usa o mesmo conjunto.
+- **Menu lateral:** ordem nova dos grupos (Início e Painel da semana · Maletas · Cadastros · Relatórios · Consignado · Pessoas · Estoque · Financeiro · Computadores; Acerto e Devoluções por último, escondidos como antes pelo `menuDoGestao()`), ícone em cada item, item aberto em vinho com barra dourada, título do grupo aberto em vinho, títulos de grupo em 15 px cinza escuro. Sem barra de rolagem à vista: rola com a rodinha e o teclado, e um esmaecido no pé avisa que há mais itens. O menu vai só até o pé da janela.
+- **Barra de cima (versão "a", escolhida):** vinho escuro, "Corona Semijoias" grande em dourado com o selo "Corona Gestión", filete dourado embaixo, mesma altura de antes.
+- **Menu da conta** (`MenuDaConta.tsx`, no lugar de ES/PT, nome e "Salir"): a inicial num círculo dourado e o nome; abre com nome e tipo de conta, **Idioma** (Español / Português, o atual marcado) e **Salir** por último. Fecha com Esc, clique fora e ao escolher; setas, Home, End e Enter; `role="menu"`. Com algo por salvar, "Salir" pergunta antes (a mesma janela de trocar de tela pelo menu). O tipo de conta vem do servidor pelo processo principal (`UsuarioLogado.perfil`), sem mudança na API.
+- **Componentes no Gestão:** botões secundários discretos (contorno leve, vinho ao passar o mouse), principal vinho com sombra leve; campos com borda que escurece ao passar o mouse, halo vinho no foco e erro com halo vermelho e mensagem em negrito de 15 px; tabelas com cabeçalho de 15 px cinza escuro, linhas alternadas, linha sob o mouse em champanhe, números com algarismos da mesma largura e cartão próprio (cantos arredondados) quando não estão dentro de outro cartão. Nenhuma medida mudou: os botões e campos ficam no mesmo lugar.
+- **Testes:** `MenuDaConta.test.tsx` (abre, fecha com Esc e clique fora, teclado, troca idioma, Salir e a pergunta com algo por salvar), `rotas.test.ts` (ordem dos grupos, menu sem o acerto antigo, ícone em todo item); testes de tela que procuravam "Estoque" e "Compras" pelo primeiro botão do menu usam `itemDoMenuForaDosRelatorios`. E2e: apoios `botaoDaConta`, `sairDoGestao` e `idiomaPeloMenuDaConta`; passo de "Salir" do manual ajustado; `zz-capturas-do-visual.test.ts` tira as capturas do antes e depois (só com `CORONA_CAPTURAS`); `CORONA_E2E_PORTA_API` troca a porta da API do e2e quando a 8099 está ocupada.
+- Glossário (partes da tarefa 1.8 e 21) atualizado. Capturas (espanhol, 1366 x 768, só dados de teste) em `docs/capturas/394/` (`antes-*` e `pr1-*`).
+
+**Não feito:** "Cambiar contraseña" no menu da conta: hoje o servidor só aceita a troca com a senha temporária ("a troca voluntária não existe ainda") e a dona não redefine a própria senha; decisão do Caio (04/12): fica de fora e vira issue separada (servidor + app, pedindo a senha atual).
+
+**Verificação local:** vitest de `packages/ui` (109) e do owner-app (1266), lint, typecheck, format:check, `seller:build`, `seller:empacotar` + `barreira:varrer` e as capturas no ambiente isolado do e2e. Apps mudados: Gestão (e `packages/ui`, sem mudança visível no Vendas).
+
+## Visual do Corona Gestão, parte 2: o meio das telas (issue #394, 04/12/2026)
+
+Branch `feat/visual-gestao-telas`, a partir da parte 1 (Closes #394). Só CSS em `apps/owner-app/src/renderer/estilos.css`, tudo sob `:root[data-app='gestao']`: nenhum JSX, texto, regra ou cálculo mudou, e os botões e campos ficam na mesma ordem. O `packages/ui` não muda nesta parte, e o Corona Vendas fica igual (capturas iguais pixel a pixel).
+
+**Feito**
+
+- **Filtros:** o botão ao lado dos campos ("Actualizar", "Limpiar") fica alinhado pelo pé dos campos.
+- **Abas:** inativas em cinza escuro, aba aberta em vinho e negrito.
+- **Escolhas em botão** (Todas las maletas / Por representante...): a escolhida em vinho, com fundo vinho claro.
+- **Blocos e cartões:**
+  - Os blocos com borda (lista de maletas, nova maleta...) ficam brancos, com canto e sombra leve.
+  - Um formulário dentro do bloco perde a segunda moldura, mas mantém o respiro.
+  - A coluna presa dos botões da tabela acompanha o branco, a linha alternada e a linha sob o mouse.
+- **Resumos (caixa, compras):** cartão branco com filete dourado em cima, rótulo de 15 px e valor de 20 px em negrito, com algarismos da mesma largura.
+- **Painel da semana:** cartões com filete dourado, canto e sombra leve, e as outras moedas mais discretas. São as mesmas informações, na mesma ordem.
+- **Lista vazia:** a frase que já existia aparece centrada e com mais respiro.
+- **Capturas:** a massa das capturas ganhou uma semana com o dia de hoje, para o Painel aparecer com semana. Capturas `depois-*` em `docs/capturas/394/`.
+
+**Não feito:** o mesmo da parte 1 ("Cambiar contraseña" vira issue separada).
+
+**Verificação local:**
+- vitest de `packages/ui` (109) e do owner-app (1266)
+- lint, typecheck e format:check (avisos só em `.playwright-mcp/`, que não é versionada)
+- `seller:build`
+- capturas no ambiente isolado do e2e, com o Vendas comparado pixel a pixel
+
+Apps mudados: Gestão.

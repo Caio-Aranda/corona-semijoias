@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DONA } from '../ambiente';
-import { abrirOApp, irPara, type AppAberto } from '../apoio';
+import { abrirOApp, botaoDaConta, idiomaPeloMenuDaConta, irPara, type AppAberto } from '../apoio';
 
 // O seletor ES / PT do Corona Gestão: o programa abre em espanhol, troca na hora e lembra a escolha.
 // Se CORONA_FOTOS apontar para uma pasta, tira as fotos das telas principais nos dois idiomas.
@@ -25,6 +25,16 @@ async function foto(janela: Page, idioma: string, nome: string): Promise<void> {
 }
 
 async function escolher(janela: Page, idioma: 'ES' | 'PT'): Promise<void> {
+  // Depois de entrar, o idioma fica no menu da conta (alto da tela); na entrada, nos botões ES / PT.
+  if (await botaoDaConta(janela).count()) {
+    await idiomaPeloMenuDaConta(janela, idioma === 'ES' ? 'Español' : 'Português');
+    await botaoDaConta(janela).click();
+    await expect(
+      janela.getByRole('menuitemradio', { name: idioma === 'ES' ? 'Español' : 'Português' }),
+    ).toHaveAttribute('aria-checked', 'true');
+    await janela.keyboard.press('Escape');
+    return;
+  }
   await janela.getByRole('radio', { name: idioma === 'ES' ? 'Español' : 'Português' }).check();
   await janela.waitForLoadState('domcontentloaded');
   await expect(
@@ -50,7 +60,7 @@ test('telas principais nos dois idiomas', async () => {
   await janela.getByLabel('Usuario').fill(DONA.login);
   await janela.getByLabel('Contraseña', { exact: true }).fill(DONA.senhaNova);
   await janela.getByRole('button', { name: 'Entrar' }).click();
-  await expect(janela.getByRole('button', { name: 'Salir' })).toBeVisible();
+  await expect(botaoDaConta(janela)).toBeVisible();
 
   const telas = async (idioma: 'es' | 'pt') => {
     await irPara(janela, 'inicio');
@@ -75,6 +85,6 @@ test('telas principais nos dois idiomas', async () => {
   };
   await telas('es');
   await escolher(janela, 'PT');
-  await expect(janela.getByRole('button', { name: 'Sair' })).toBeVisible();
+  await expect(botaoDaConta(janela)).toBeVisible();
   await telas('pt');
 });

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { NomeDoIcone } from '@corona/ui';
 import { TEXTOS } from '../textos';
 import { ehRelatorioDoAcertoAntigo } from './areas-de-relatorios';
 import { TEXTOS_DE_ACERTOS } from '../textos-acertos';
@@ -133,11 +134,23 @@ export const ROTAS = [
 ] as const;
 export type Rota = (typeof ROTAS)[number];
 
+/**
+ * O menu, na ordem de uso da dona (issue #394): Início e Painel da semana, Maletas, Cadastros e Relatórios, depois o resto
+ * pela frequência provável. Os itens de cada grupo ficam na ordem de sempre; os grupos ficam sempre abertos.
+ */
 export const MENU = [
   {
     itens: [
       { chave: 'inicio', rotulo: TEXTOS.menu.inicio },
       { chave: 'painel/semana', rotulo: TEXTOS_DO_PAINEL.menu },
+    ],
+  },
+  {
+    titulo: TEXTOS_DE_MALETAS.menu.grupo,
+    itens: [
+      { chave: 'maletas/lista', rotulo: TEXTOS_DE_MALETAS.menu.lista },
+      { chave: 'maletas/montar', rotulo: TEXTOS_DE_MALETAS.menu.montar },
+      { chave: 'maletas/fechamento', rotulo: TEXTOS_DE_CONSIGNADO.menu.fechamento },
     ],
   },
   {
@@ -152,42 +165,11 @@ export const MENU = [
     ],
   },
   {
-    titulo: TEXTOS_DE_COMPRAS.menu.grupo,
-    itens: [
-      { chave: 'estoque/posicao', rotulo: TEXTOS_DE_ESTOQUE.menu.estoque },
-      { chave: 'estoque/entradas-e-saidas', rotulo: TEXTOS_DE_ESTOQUE.menu.entradasESaidas },
-      { chave: 'estoque/acabando', rotulo: TEXTOS_DE_ESTOQUE.menu.acabando },
-      { chave: 'estoque/contagem', rotulo: TEXTOS_DE_ESTOQUE.menu.contagem },
-      { chave: 'estoque/receber-compra', rotulo: TEXTOS_DE_COMPRAS.menu.receber },
-      { chave: 'estoque/compras', rotulo: TEXTOS_DE_COMPRAS.menu.compras },
-    ],
-  },
-  {
-    titulo: TEXTOS_DE_ACERTOS.menu.grupo,
-    itens: [
-      { chave: 'acertos/lista', rotulo: TEXTOS_DE_ACERTOS.menu.acertos },
-      { chave: 'acertos/pendencias', rotulo: TEXTOS_DE_ACERTOS.menu.pendencias },
-      { chave: 'acertos/comissao', rotulo: TEXTOS_DE_ACERTOS.menu.comissao },
-    ],
-  },
-  {
-    titulo: TEXTOS_DE_FINANCEIRO.menu.grupo,
-    itens: [
-      { chave: 'financeiro/caixa', rotulo: TEXTOS_DE_FINANCEIRO.menu.caixa },
-      { chave: 'financeiro/categorias', rotulo: TEXTOS_DE_FINANCEIRO.menu.categorias },
-      { chave: 'financeiro/contas-a-pagar', rotulo: TEXTOS_DE_FINANCEIRO.menu.contasAPagar },
-      { chave: 'financeiro/contas-a-receber', rotulo: TEXTOS_DE_FINANCEIRO.menu.contasAReceber },
-      { chave: 'financeiro/recebimentos', rotulo: TEXTOS_DE_FINANCEIRO.menu.recebimentos },
-      { chave: 'financeiro/cotacao', rotulo: TEXTOS_DE_FINANCEIRO.menu.cotacao },
-    ],
-  },
-  {
-    titulo: TEXTOS_DE_MALETAS.menu.grupo,
-    itens: [
-      { chave: 'maletas/lista', rotulo: TEXTOS_DE_MALETAS.menu.lista },
-      { chave: 'maletas/montar', rotulo: TEXTOS_DE_MALETAS.menu.montar },
-      { chave: 'maletas/fechamento', rotulo: TEXTOS_DE_CONSIGNADO.menu.fechamento },
-    ],
+    titulo: TEXTOS_DE_AREAS_DE_RELATORIOS.grupoDoMenu,
+    itens: CHAVES_DAS_AREAS.map((chave) => ({
+      chave: rotaDaArea(chave),
+      rotulo: rotuloDaArea(chave),
+    })),
   },
   {
     titulo: TEXTOS_DE_CONSIGNADO.menu.grupo,
@@ -208,12 +190,42 @@ export const MENU = [
     ],
   },
   {
+    titulo: TEXTOS_DE_COMPRAS.menu.grupo,
+    itens: [
+      { chave: 'estoque/posicao', rotulo: TEXTOS_DE_ESTOQUE.menu.estoque },
+      { chave: 'estoque/entradas-e-saidas', rotulo: TEXTOS_DE_ESTOQUE.menu.entradasESaidas },
+      { chave: 'estoque/acabando', rotulo: TEXTOS_DE_ESTOQUE.menu.acabando },
+      { chave: 'estoque/contagem', rotulo: TEXTOS_DE_ESTOQUE.menu.contagem },
+      { chave: 'estoque/receber-compra', rotulo: TEXTOS_DE_COMPRAS.menu.receber },
+      { chave: 'estoque/compras', rotulo: TEXTOS_DE_COMPRAS.menu.compras },
+    ],
+  },
+  {
+    titulo: TEXTOS_DE_FINANCEIRO.menu.grupo,
+    itens: [
+      { chave: 'financeiro/caixa', rotulo: TEXTOS_DE_FINANCEIRO.menu.caixa },
+      { chave: 'financeiro/categorias', rotulo: TEXTOS_DE_FINANCEIRO.menu.categorias },
+      { chave: 'financeiro/contas-a-pagar', rotulo: TEXTOS_DE_FINANCEIRO.menu.contasAPagar },
+      { chave: 'financeiro/contas-a-receber', rotulo: TEXTOS_DE_FINANCEIRO.menu.contasAReceber },
+      { chave: 'financeiro/recebimentos', rotulo: TEXTOS_DE_FINANCEIRO.menu.recebimentos },
+      { chave: 'financeiro/cotacao', rotulo: TEXTOS_DE_FINANCEIRO.menu.cotacao },
+    ],
+  },
+  {
     titulo: TEXTOS_DE_SINCRONIZACAO.menu.grupo,
     itens: [
       { chave: 'computadores/lista', rotulo: TEXTOS_DE_SINCRONIZACAO.menu.computadores },
       { chave: 'computadores/envios', rotulo: TEXTOS_DE_SINCRONIZACAO.menu.envios },
       { chave: 'computadores/vendas', rotulo: TEXTOS_DE_SINCRONIZACAO.menu.vendas },
       { chave: 'computadores/clientes', rotulo: TEXTOS_DE_SINCRONIZACAO.menu.clientes },
+    ],
+  },
+  {
+    titulo: TEXTOS_DE_ACERTOS.menu.grupo,
+    itens: [
+      { chave: 'acertos/lista', rotulo: TEXTOS_DE_ACERTOS.menu.acertos },
+      { chave: 'acertos/pendencias', rotulo: TEXTOS_DE_ACERTOS.menu.pendencias },
+      { chave: 'acertos/comissao', rotulo: TEXTOS_DE_ACERTOS.menu.comissao },
     ],
   },
   {
@@ -227,14 +239,64 @@ export const MENU = [
       { chave: 'devolucoes/garantia', rotulo: TEXTOS_DE_DEVOLUCOES.menu.garantia },
     ],
   },
-  {
-    titulo: TEXTOS_DE_AREAS_DE_RELATORIOS.grupoDoMenu,
-    itens: CHAVES_DAS_AREAS.map((chave) => ({
-      chave: rotaDaArea(chave),
-      rotulo: rotuloDaArea(chave),
-    })),
-  },
 ];
+
+/** O desenho pequeno de cada item do menu (só enfeite: o nome do item já diz tudo). */
+export const ICONE_DO_MENU: Readonly<Record<string, NomeDoIcone>> = {
+  inicio: 'casa',
+  'painel/semana': 'grafico',
+  'maletas/lista': 'maleta',
+  'maletas/montar': 'montar',
+  'maletas/fechamento': 'cadeado',
+  'cadastros/produtos': 'etiqueta',
+  'cadastros/fornecedores': 'caminhao',
+  'cadastros/categorias': 'pasta',
+  'cadastros/pracas': 'local',
+  'cadastros/semanas': 'calendario',
+  'cadastros/restricoes': 'proibido',
+  'areas/cadastros': 'adicionar',
+  'areas/estoque': 'estoque',
+  'areas/compras': 'carrinho',
+  'areas/maletas': 'maleta',
+  'areas/devolucoes': 'devolver',
+  'areas/vendas': 'grafico',
+  'areas/financeiro': 'dinheiro',
+  'areas/controle': 'lista',
+  'areas/conferencias': 'conferido',
+  'consignado/notas': 'documento',
+  'consignado/semanas': 'calendario',
+  'consignado/clientes': 'pessoas',
+  'consignado/avisos': 'sino',
+  'consignado/comissao': 'porcento',
+  'pessoas/vendedores': 'pessoas',
+  'pessoas/clientes': 'pessoas',
+  'pessoas/usuarios': 'pessoa',
+  'estoque/posicao': 'estoque',
+  'estoque/entradas-e-saidas': 'entradasESaidas',
+  'estoque/acabando': 'alerta',
+  'estoque/contagem': 'contagem',
+  'estoque/receber-compra': 'receber',
+  'estoque/compras': 'carrinho',
+  'financeiro/caixa': 'dinheiro',
+  'financeiro/categorias': 'pasta',
+  'financeiro/contas-a-pagar': 'pagar',
+  'financeiro/contas-a-receber': 'aReceber',
+  'financeiro/recebimentos': 'conferido',
+  'financeiro/cotacao': 'cambio',
+  'computadores/lista': 'computador',
+  'computadores/envios': 'enviar',
+  'computadores/vendas': 'proibido',
+  'computadores/clientes': 'pessoas',
+  'acertos/lista': 'conferido',
+  'acertos/pendencias': 'alerta',
+  'acertos/comissao': 'porcento',
+  'devolucoes/autorizar': 'conferido',
+  'devolucoes/revisar': 'lupa',
+  'devolucoes/lista': 'devolver',
+  'devolucoes/trocas': 'cambio',
+  'devolucoes/creditos': 'cartao',
+  'devolucoes/garantia': 'escudo',
+};
 
 /** As rotas do acerto antigo da §7.4 (ADR-0016, item 15): ficam escondidas enquanto o servidor não mandar mostrar. */
 export function ehRotaDoAcertoAntigo(rota: Rota): boolean {

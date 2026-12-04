@@ -921,3 +921,635 @@ dl.gestao-totais {
     position: static;
   }
 }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Visual do Corona Gestão (issue #394). Só aparência: nenhum botão ou campo muda de lugar. Fica aqui, no app da dona, e
+ * não em @corona/ui: o Corona Vendas continua exatamente como está. Medidas e cores vêm de @corona/ui/tema.css.
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+/* Barra de cima (escolhida pela dona, issue #394): vinho escuro de ponta a ponta, a marca grande em dourado com o selo
+   "Corona Gestión" junto dela, o filete dourado embaixo e, à direita, o botão da conta (MenuDaConta). A altura é a de
+   antes. */
+:root[data-app='gestao'] .cs-cabecalho {
+  background: var(--cor-vinho);
+  border-bottom-color: var(--cor-ouro);
+  color: var(--cor-champanhe);
+}
+:root[data-app='gestao'] .cs-cabecalho__marca {
+  color: var(--cor-ouro-claro);
+}
+:root[data-app='gestao'] .cs-cabecalho__app {
+  border: 1px solid var(--cor-ouro-claro);
+  background: transparent;
+  color: var(--cor-champanhe);
+}
+:root[data-app='gestao'] .cs-cabecalho :focus-visible {
+  outline-color: var(--cor-champanhe);
+}
+
+/* O botão da conta: a inicial num círculo dourado e o nome em letra clara. */
+.gestao-conta {
+  position: relative;
+}
+.gestao-conta__botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: var(--alvo-minimo);
+  padding: var(--espaco-1) var(--espaco-3) var(--espaco-1) var(--espaco-1);
+  border: 1px solid rgb(246 236 216 / 35%);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cor-champanhe);
+  font: 600 var(--texto-base) var(--fonte-dados);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.gestao-conta__botao:hover,
+.gestao-conta__botao[aria-expanded='true'] {
+  border-color: rgb(246 236 216 / 70%);
+  background: rgb(255 255 255 / 10%);
+}
+.gestao-conta__inicial {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--cor-ouro-claro);
+  color: var(--cor-vinho);
+  font: 700 var(--letra-20) / 1 var(--fonte-marca);
+}
+.gestao-conta__inicial--grande {
+  width: 3rem;
+  height: 3rem;
+  font-size: var(--letra-26);
+}
+.gestao-conta__seta {
+  display: grid;
+  color: var(--cor-ouro-claro);
+}
+.gestao-conta__botao[aria-expanded='true'] .gestao-conta__seta {
+  transform: rotate(180deg);
+}
+
+/* O menu aberto: cartão branco, texto escuro, logo abaixo do botão e alinhado à direita. */
+.gestao-conta__caixa {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + var(--espaco-2));
+  right: 0;
+  min-width: 18rem;
+  padding: var(--espaco-2);
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-top: 3px solid var(--cor-ouro);
+  border-radius: var(--canto-g);
+  box-shadow: var(--sombra);
+  color: var(--cor-texto);
+}
+.gestao-conta__quem {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  margin-bottom: var(--espaco-1);
+  border-bottom: 1px solid var(--cor-borda);
+}
+.gestao-conta__quem p {
+  margin: 0;
+}
+.gestao-conta__quem-nome {
+  font-weight: 700;
+}
+.gestao-conta__quem-tipo {
+  color: var(--cor-texto-suave);
+  font-size: var(--letra-15);
+}
+.gestao-conta__menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gestao-conta__grupo {
+  display: block;
+  padding: var(--espaco-2) var(--espaco-3) var(--espaco-1);
+  color: var(--cor-texto-suave);
+  font: 700 var(--letra-15) var(--fonte-dados);
+}
+.gestao-conta__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  width: 100%;
+  min-height: var(--alvo-minimo);
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 0;
+  border-radius: var(--canto-m);
+  background: transparent;
+  color: var(--cor-texto);
+  font: 500 var(--texto-base) var(--fonte-dados);
+  text-align: left;
+  cursor: pointer;
+}
+.gestao-conta__item:hover,
+.gestao-conta__item:focus-visible {
+  background: var(--cor-champanhe);
+}
+.gestao-conta__item[aria-checked='true'] {
+  color: var(--cor-vinho);
+  font-weight: 700;
+}
+.gestao-conta__marca {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  color: var(--cor-vinho);
+}
+.gestao-conta__separador {
+  height: 1px;
+  margin: var(--espaco-2) 0;
+  background: var(--cor-borda);
+}
+
+/* A barra de rolagem da janela fica sempre no lugar (como antes, quando o menu deixava toda tela comprida): assim idioma,
+   nome e "Sair" não andam para o lado quando a tela é curta. */
+:root[data-app='gestao'] {
+  overflow-y: scroll;
+}
+
+/* Menu lateral: fundo champanhe claro, ícone em cada item, o item aberto em vinho e o grupo dele em destaque. */
+:root[data-app='gestao'] .cs-menu {
+  gap: var(--espaco-5);
+  /* Mesma largura de antes (16rem + 1rem de cada lado): as telas começam no mesmo lugar. */
+  padding: var(--espaco-5) var(--espaco-4) var(--espaco-8);
+  background: var(--cor-fundo-menu);
+  border-right: 1px solid var(--cor-borda);
+  /* Rola com a rodinha e o teclado, sem a barra à vista; o esmaecido no pé avisa que há mais embaixo. */
+  scrollbar-width: none;
+}
+:root[data-app='gestao'] .cs-menu::-webkit-scrollbar {
+  display: none;
+}
+:root[data-app='gestao'] .cs-menu--tem-mais {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 4.5rem), transparent);
+}
+:root[data-app='gestao'] .cs-menu__titulo {
+  margin: 0 var(--espaco-3) var(--espaco-2);
+  padding-bottom: var(--espaco-1);
+  border-bottom: 1px solid var(--cor-ouro-claro);
+  color: var(--cor-texto-suave);
+  font: 700 var(--letra-15) / 1.4 var(--fonte-dados);
+  letter-spacing: 0.01em;
+}
+:root[data-app='gestao'] .cs-menu__grupo--atual .cs-menu__titulo {
+  color: var(--cor-vinho);
+  border-bottom-color: var(--cor-ouro);
+}
+:root[data-app='gestao'] .cs-menu ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+:root[data-app='gestao'] .cs-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-left-width: 3px;
+  border-radius: var(--canto-m);
+  color: var(--cor-texto);
+  line-height: 1.25;
+  transition: background-color 0.12s ease;
+}
+:root[data-app='gestao'] .cs-menu__icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--cor-ouro-escuro);
+}
+:root[data-app='gestao'] .cs-menu__item:hover {
+  background: var(--cor-fundo);
+}
+:root[data-app='gestao'] .cs-menu__item[aria-current='page'] {
+  border-left-color: var(--cor-ouro);
+  background: var(--cor-vinho-claro);
+  color: var(--cor-vinho);
+  font-weight: 700;
+}
+:root[data-app='gestao'] .cs-menu__item[aria-current='page'] .cs-menu__icone {
+  color: var(--cor-vinho);
+}
+
+/* Botões: o principal em vinho cheio com filete dourado; os outros discretos (contorno leve, vinho ao passar o mouse).
+   Só cor, canto e sombra: medidas e espaços continuam os de @corona/ui, então nada muda de tamanho nem de lugar. */
+:root[data-app='gestao'] .cs-botao {
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+:root[data-app='gestao'] .cs-botao:not(.cs-botao--primario, .cs-botao--perigoso) {
+  border-color: var(--cor-borda-botao);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+:root[data-app='gestao']
+  .cs-botao:not(.cs-botao--primario, .cs-botao--perigoso):hover:not(:disabled) {
+  border-color: var(--cor-vinho);
+  background: var(--cor-vinho-claro);
+  color: var(--cor-vinho);
+}
+:root[data-app='gestao'] .cs-botao--primario {
+  box-shadow: 0 4px 12px rgb(59 31 43 / 22%);
+}
+:root[data-app='gestao'] .cs-botao--primario:hover:not(:disabled) {
+  box-shadow: 0 6px 16px rgb(59 31 43 / 28%);
+}
+:root[data-app='gestao'] .cs-botao--perigoso:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+/* Campos: mesma altura e borda de antes; ao passar o mouse a borda escurece, com o foco ganha um halo vinho (o contorno
+   azul do teclado continua), e o erro fica bem marcado (borda e halo vermelhos, mensagem em negrito, 15 px). */
+:root[data-app='gestao'] .cs-campo input:not([type='checkbox'], [type='radio']),
+:root[data-app='gestao'] .cs-campo select,
+:root[data-app='gestao'] .cs-campo textarea {
+  transition:
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+:root[data-app='gestao']
+  .cs-campo
+  input:not([type='checkbox'], [type='radio']):hover:not(:disabled),
+:root[data-app='gestao'] .cs-campo select:hover:not(:disabled),
+:root[data-app='gestao'] .cs-campo textarea:hover:not(:disabled) {
+  border-color: var(--cor-texto-suave);
+}
+:root[data-app='gestao'] .cs-campo input:not([type='checkbox'], [type='radio']):focus,
+:root[data-app='gestao'] .cs-campo select:focus,
+:root[data-app='gestao'] .cs-campo textarea:focus {
+  border-color: var(--cor-vinho);
+  box-shadow: 0 0 0 4px rgb(59 31 43 / 12%);
+}
+:root[data-app='gestao'] .cs-campo input::placeholder,
+:root[data-app='gestao'] .cs-campo textarea::placeholder {
+  color: var(--cor-texto-suave);
+  opacity: 0.85;
+}
+:root[data-app='gestao'] .cs-campo--erro input,
+:root[data-app='gestao'] .cs-campo--erro select,
+:root[data-app='gestao'] .cs-campo--erro textarea {
+  border-color: var(--cor-erro-borda);
+  box-shadow: 0 0 0 3px rgb(180 35 24 / 14%);
+}
+:root[data-app='gestao'] .cs-campo__erro {
+  font-size: var(--letra-15);
+  font-weight: 700;
+}
+:root[data-app='gestao'] .cs-campo label {
+  color: var(--cor-texto);
+}
+
+/* Títulos das telas: o subtítulo um pouco mais suave que o texto; o título grande continua em letra de marca. */
+:root[data-app='gestao'] .gestao-subtitulo {
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+:root[data-app='gestao'] .gestao-secao {
+  font-size: var(--letra-20);
+}
+
+/* Cartões do início e do painel: branco, canto médio, sombra leve; ao passar o mouse, a borda dourada. */
+:root[data-app='gestao'] .gestao-atalho {
+  border-width: 1px;
+  box-shadow: var(--sombra-suave);
+}
+:root[data-app='gestao'] .gestao-atalho:hover {
+  box-shadow: var(--sombra);
+}
+:root[data-app='gestao'] .gestao-atalho__icone {
+  background: var(--cor-champanhe);
+}
+:root[data-app='gestao'] .gestao-numero {
+  gap: var(--espaco-1);
+  padding: var(--espaco-4) var(--espaco-5);
+  border-top-width: 3px;
+  box-shadow: var(--sombra-suave);
+}
+:root[data-app='gestao'] .gestao-numero__titulo {
+  font-size: var(--letra-15);
+}
+:root[data-app='gestao'] .gestao-numero__valor {
+  font-size: var(--letra-34);
+}
+:root[data-app='gestao'] .gestao-atencao {
+  box-shadow: var(--sombra-suave);
+}
+
+/* Tabelas: cabeçalho discreto (15 px, cinza escuro), linhas alternadas bem leves, a linha sob o mouse em champanhe e os
+   valores com algarismos da mesma largura, alinhados à direita. Fora de um cartão, a tabela ganha o seu próprio cartão. */
+:root[data-app='gestao'] .cs-tabela {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+:root[data-app='gestao'] .gestao-tela .cs-tabela th {
+  background: transparent;
+  border-bottom: 2px solid var(--cor-ouro);
+  color: var(--cor-texto-suave);
+  font-size: var(--letra-15);
+  font-weight: 700;
+  vertical-align: bottom;
+}
+:root[data-app='gestao'] .gestao-tela .cs-tabela tbody tr:nth-child(even) td {
+  background: var(--cor-linha-alternada);
+}
+:root[data-app='gestao'] .gestao-tela .cs-tabela tbody tr:hover td {
+  background: var(--cor-champanhe);
+}
+:root[data-app='gestao'] .cs-tabela .cs-numero {
+  font-variant-numeric: tabular-nums;
+}
+:root[data-app='gestao']
+  .gestao-tela
+  .cs-tabela:not(
+    :is(
+        .gestao-cartao,
+        .gestao-formulario,
+        .gestao-painel__cartao,
+        .gestao-grupo,
+        .gestao-atencao,
+        .cs-bloco,
+        .cs-janela
+      )
+      .cs-tabela
+  ) {
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--canto-g);
+  box-shadow: var(--sombra-suave);
+}
+:root[data-app='gestao']
+  .gestao-tela
+  .cs-tabela:not(
+    :is(
+        .gestao-cartao,
+        .gestao-formulario,
+        .gestao-painel__cartao,
+        .gestao-grupo,
+        .gestao-atencao,
+        .cs-bloco,
+        .cs-janela
+      )
+      .cs-tabela
+  )
+  tbody
+  tr:last-child
+  td {
+  border-bottom: 0;
+}
+:root[data-app='gestao'] .gestao-tela .cs-tabela caption {
+  font-size: var(--letra-17);
+  font-weight: 700;
+}
+/* Os cantos do cartão da tabela: as células dos quatro cantos acompanham a curva (senão o fundo delas cobre o canto). */
+:root[data-app='gestao']
+  .gestao-tela
+  .cs-tabela:not(
+    :is(
+        .gestao-cartao,
+        .gestao-formulario,
+        .gestao-painel__cartao,
+        .gestao-grupo,
+        .gestao-atencao,
+        .cs-bloco,
+        .cs-janela
+      )
+      .cs-tabela
+  )
+  tr:first-child
+  > th:first-child {
+  border-top-left-radius: calc(var(--canto-g) - 1px);
+}
+:root[data-app='gestao']
+  .gestao-tela
+  .cs-tabela:not(
+    :is(
+        .gestao-cartao,
+        .gestao-formulario,
+        .gestao-painel__cartao,
+        .gestao-grupo,
+        .gestao-atencao,
+        .cs-bloco,
+        .cs-janela
+      )
+      .cs-tabela
+  )
+  tr:first-child
+  > th:last-child {
+  border-top-right-radius: calc(var(--canto-g) - 1px);
+}
+:root[data-app='gestao']
+  .gestao-tela
+  .cs-tabela:not(
+    :is(
+        .gestao-cartao,
+        .gestao-formulario,
+        .gestao-painel__cartao,
+        .gestao-grupo,
+        .gestao-atencao,
+        .cs-bloco,
+        .cs-janela
+      )
+      .cs-tabela
+  )
+  tbody
+  tr:last-child
+  > td:first-child {
+  border-bottom-left-radius: calc(var(--canto-g) - 1px);
+}
+:root[data-app='gestao']
+  .gestao-tela
+  .cs-tabela:not(
+    :is(
+        .gestao-cartao,
+        .gestao-formulario,
+        .gestao-painel__cartao,
+        .gestao-grupo,
+        .gestao-atencao,
+        .cs-bloco,
+        .cs-janela
+      )
+      .cs-tabela
+  )
+  tbody
+  tr:last-child
+  > td:last-child {
+  border-bottom-right-radius: calc(var(--canto-g) - 1px);
+}
+/* No cartão próprio da tabela, a coluna presa dos botões acompanha o branco do cartão. Com :where, sem peso extra: a
+   linha alternada e a linha sob o mouse continuam valendo também nessa coluna. */
+:root[data-app='gestao']
+  .gestao-tela
+  :where(
+    .cs-tabela:not(
+      :is(
+          .gestao-cartao,
+          .gestao-formulario,
+          .gestao-painel__cartao,
+          .gestao-grupo,
+          .gestao-atencao,
+          .cs-bloco,
+          .cs-janela
+        )
+        .cs-tabela
+    )
+  )
+  .cs-acoes {
+  background: var(--cor-fundo);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Visual do Corona Gestão, parte 2 (issue #394): o meio das telas (filtros, abas, escolhas, resumos, cartões do painel e
+ * lista vazia). Só aparência; os botões e campos continuam no mesmo lugar e na mesma ordem.
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+/* Filtros em linha: o botão ao lado dos campos ("Atualizar", "Limpar") fica na mesma linha de base deles, que têm o
+   respiro de baixo do campo. */
+:root[data-app='gestao'] .gestao-filtros:not(.gestao-filtros--grade) > .cs-botao {
+  margin-bottom: var(--espaco-4);
+}
+
+/* Abas: a aberta em vinho com o filete dourado; as outras em cinza escuro, com fundo leve ao passar o mouse. */
+:root[data-app='gestao'] .gestao-aba-botao {
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+:root[data-app='gestao'] .gestao-aba-botao:hover:not(:disabled, .gestao-aba-botao--atual) {
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+:root[data-app='gestao'] .gestao-aba-botao--atual {
+  color: var(--cor-vinho);
+  font-weight: 700;
+}
+
+/* Escolha em botões (Todas as maletas / Por representante...): a marcada em vinho, como o item aberto do menu. Entrada e
+   saída do caixa continuam em verde e vermelho. */
+:root[data-app='gestao']
+  .cs-escolha__opcao:not(.cs-escolha__opcao--entrada, .cs-escolha__opcao--saida) {
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+}
+:root[data-app='gestao']
+  .cs-escolha__opcao:not(.cs-escolha__opcao--entrada, .cs-escolha__opcao--saida):hover {
+  border-color: var(--cor-vinho);
+}
+:root[data-app='gestao']
+  .cs-escolha__opcao:not(.cs-escolha__opcao--entrada, .cs-escolha__opcao--saida):has(
+    input:checked
+  ) {
+  border-color: var(--cor-vinho);
+  background: var(--cor-vinho-claro);
+  color: var(--cor-vinho);
+}
+:root[data-app='gestao'] .cs-escolha__opcao input {
+  accent-color: var(--cor-vinho);
+}
+
+/* Blocos com borda (lista de maletas, nova maleta...): fundo branco e sombra leve, como os outros cartões. */
+:root[data-app='gestao'] .gestao-grupo {
+  background: var(--cor-fundo);
+  border-radius: var(--canto-g);
+  box-shadow: var(--sombra-suave);
+}
+:root[data-app='gestao'] .gestao-formulario {
+  border-radius: var(--canto-g);
+}
+/* Formulário dentro do bloco branco: sem a segunda moldura (branco sobre branco). O respiro fica, e os campos também. */
+:root[data-app='gestao'] .gestao-grupo .gestao-formulario {
+  border-color: transparent;
+  box-shadow: none;
+}
+/* Dentro do bloco, agora branco, a coluna presa dos botões da tabela acompanha o branco. */
+:root[data-app='gestao'] .gestao-tela :where(.gestao-grupo) .cs-tabela .cs-acoes {
+  background: var(--cor-fundo);
+}
+
+/* Resumo do caixa (e das compras): um cartão com o rótulo pequeno e o valor grande, alinhado pelos algarismos. */
+:root[data-app='gestao'] .gestao-resumo {
+  margin: 0;
+  padding: var(--espaco-4) var(--espaco-5);
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-top: 3px solid var(--cor-ouro);
+  border-radius: var(--canto-g);
+  box-shadow: var(--sombra-suave);
+}
+:root[data-app='gestao'] .gestao-resumo dt {
+  font-size: var(--letra-15);
+  color: var(--cor-texto-suave);
+  align-self: center;
+}
+:root[data-app='gestao'] .gestao-resumo dd {
+  font-size: var(--letra-20);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  align-self: center;
+}
+
+/* Totais em lista (acerto, compras): valores com algarismos da mesma largura. */
+:root[data-app='gestao'] .gestao-totais__valor,
+:root[data-app='gestao'] .gestao-totais__linha dd {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Painel da semana: cartões com filete dourado em cima e sombra leve; valores alinhados pelos algarismos. */
+:root[data-app='gestao'] .gestao-painel__cartao {
+  border-top: 3px solid var(--cor-ouro);
+  border-radius: var(--canto-g);
+  box-shadow: var(--sombra-suave);
+}
+:root[data-app='gestao'] .gestao-painel__item {
+  padding-bottom: var(--espaco-2);
+  border-bottom: 1px dashed var(--cor-borda);
+}
+:root[data-app='gestao'] .gestao-painel__item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+:root[data-app='gestao'] .gestao-painel__valor {
+  font-variant-numeric: tabular-nums;
+}
+:root[data-app='gestao'] .gestao-painel__outras-moedas,
+:root[data-app='gestao'] .gestao-painel__pecas {
+  color: var(--cor-texto-suave);
+}
+
+/* Lista vazia: a frase de sempre, no meio da tabela, com respiro e em cinza escuro. */
+:root[data-app='gestao'] .cs-tabela tbody > tr:only-child > td[colspan]:only-child {
+  height: 5.5rem;
+  color: var(--cor-texto-suave);
+  text-align: center;
+  background: var(--cor-fundo);
+}
+
+/* Lista carregando ou com erro: o recado num bloco leve, com o botão de tentar de novo logo abaixo. */
+:root[data-app='gestao'] .cs-estado-lista {
+  padding: var(--espaco-4) var(--espaco-5);
+  background: var(--cor-fundo);
+  border: 1px dashed var(--cor-borda-botao);
+  border-radius: var(--canto-g);
+}
+
+/* Cotação do dia no rodapé e notas pequenas: cinza escuro, legível. */
+:root[data-app='gestao'] .gestao-cotacao {
+  font-size: var(--letra-15);
+}

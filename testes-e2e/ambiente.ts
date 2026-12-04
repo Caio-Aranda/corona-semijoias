@@ -1,5 +1,6 @@
 /** Valores do ambiente de teste (falsos; nada disto vale fora do banco descartável do e2e). */
-export const PORTA_DA_API = 8099;
+/** 8099; CORONA_E2E_PORTA_API troca a porta quando ela já está ocupada por outro programa do computador. */
+export const PORTA_DA_API = Number(process.env['CORONA_E2E_PORTA_API'] ?? 8099);
 export const URL_DA_API = `http://localhost:${PORTA_DA_API}`;
 export const DONA = {
   nome: 'Dona dos Testes',

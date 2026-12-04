@@ -3,6 +3,7 @@ import type {
   OperacaoDaApi,
   ResultadoDeChamada,
   ResultadoDeEntrada,
+  UsuarioLogado,
 } from '../shared/ponte';
 import type { ParametrosConferidos } from '../shared/validacao-parametros';
 import { conferirParametros } from '../shared/validacao-parametros';
@@ -22,6 +23,7 @@ export interface ChamadasDaApi {
  */
 export class ServicoDeSessao {
   private nome: string | null = null;
+  private perfil: string | null = null;
   private desatualizado: string | null = null;
 
   constructor(
@@ -51,6 +53,7 @@ export class ServicoDeSessao {
 
   async sair(): Promise<void> {
     this.nome = null;
+    this.perfil = null;
     this.desatualizado = null;
     await this.guarda.sair();
     await this.aoSair().catch(() => undefined);
@@ -94,12 +97,18 @@ export class ServicoDeSessao {
       : { ok: true, dados: r.dados, criado: r.criado };
   }
 
-  private async usuario(): Promise<{ nome: string } | null> {
-    if (this.nome) return { nome: this.nome };
+  private async usuario(): Promise<UsuarioLogado | null> {
+    if (this.nome) return this.comoUsuario(this.nome);
     const r = await this.guarda.comToken((token) => this.api.eu(token));
     if (!r.ok || !r.dados.nome) return null;
     this.nome = r.dados.nome;
-    return { nome: this.nome };
+    this.perfil = r.dados.perfil ?? null;
+    return this.comoUsuario(this.nome);
+  }
+
+  /** O tipo de conta (ADMIN...) vai junto só quando o servidor disse qual é. */
+  private comoUsuario(nome: string): UsuarioLogado {
+    return this.perfil ? { nome, perfil: this.perfil } : { nome };
   }
 
   private paraResultado(r: Resultado<'entrou' | 'trocar-senha'>): ResultadoDeEntrada {

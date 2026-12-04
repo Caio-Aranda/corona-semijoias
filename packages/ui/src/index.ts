@@ -34,6 +34,8 @@ export { EstadoDaLista } from './componentes/EstadoDaLista';
 export type { EstadoDaListaProps } from './componentes/EstadoDaLista';
 export { JanelaDeConfirmacao } from './componentes/JanelaDeConfirmacao';
 export type { JanelaDeConfirmacaoProps } from './componentes/JanelaDeConfirmacao';
+export { Icone } from './componentes/Icone';
+export type { IconeProps, NomeDoIcone } from './componentes/Icone';
 export { MenuLateral } from './componentes/MenuLateral';
 export type { GrupoDoMenu, ItemDoMenu, MenuLateralProps } from './componentes/MenuLateral';
 export { useLevarAteOPrimeiroCampoComErro } from './componentes/levar-ate';
