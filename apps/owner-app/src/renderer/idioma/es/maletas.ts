@@ -80,6 +80,8 @@ export const ES_TEXTOS_DE_MALETAS: NoMesmoFormato<typeof PT_TEXTOS_DE_MALETAS> =
       `${nome} está inactiva y no puede entrar en la maleta. Reactive la pieza en Registros → Productos.`,
     semEstoque: (nome: string) =>
       `${nome} está sin stock. Si tiene la pieza en la mano, use "Ajustar el stock". Si llegó una compra, recíbala antes.`,
+    contarAMaleta:
+      'Cuente todas las piezas de la tienda, también las que ya puso en esta maleta (todavía no salieron del stock).',
     passaDoEstoque: (nome: string, saldo: number) =>
       `Solo hay ${pecas(saldo)} de ${nome} en el stock. La maleta ya las tiene todas.`,
     entrou: (nome: string) => `${nome} entró en la maleta.`,

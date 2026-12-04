@@ -850,6 +850,8 @@ describe('Ajustar o estoque na montagem', () => {
     await u.click(screen.getByRole('button', { name: 'Ajustar o estoque' }));
     const janela = await screen.findByRole('dialog');
     expect(within(janela).getByText('Ajustar o estoque: Pulseira Fina')).toBeTruthy();
+    // Na montagem, lembra que as peças desta maleta ainda estão no estoque e entram na contagem.
+    expect(within(janela).getByText(/também as que já colocou nesta maleta/)).toBeTruthy();
     expect(within(janela).getByLabelText('Eu contei')).toBeChecked();
     await u.click(within(janela).getByRole('button', { name: 'Cancelar' }));
     await ajustar(u, '2', 'Achei na vitrine');
