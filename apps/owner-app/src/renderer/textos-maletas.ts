@@ -84,6 +84,8 @@ export const PT_TEXTOS_DE_MALETAS = {
       `${nome} está inativa e não pode entrar na maleta. Reative a peça em Cadastros → Produtos.`,
     semEstoque: (nome: string) =>
       `${nome} está sem estoque. Se você tem a peça na mão, use "Ajustar o estoque". Se chegou uma compra, receba a compra antes.`,
+    contarAMaleta:
+      'Conte todas as peças da loja, também as que já colocou nesta maleta (ainda não saíram do estoque).',
     passaDoEstoque: (nome: string, saldo: number) =>
       `Só há ${pecas(saldo)} de ${nome} no estoque. A maleta já tem todas.`,
     entrou: (nome: string) => `${nome} entrou na maleta.`,

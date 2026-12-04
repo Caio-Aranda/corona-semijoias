@@ -482,6 +482,7 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
           pecaId={ajustando.id}
           pecaNome={ajustando.nome}
           saldo={ajustando.estoqueAtual}
+          ajuda={T.leitor.contarAMaleta}
           aoFeito={() => void aposAjustar(ajustando.id)}
           aoCancelar={() => setAjustando(null)}
         />

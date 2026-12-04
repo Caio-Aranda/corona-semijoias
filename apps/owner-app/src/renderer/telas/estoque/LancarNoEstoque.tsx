@@ -27,6 +27,8 @@ export interface LancarNoEstoqueProps {
   pecaNome: string;
   /** Quantas peças há agora (para o ajuste conferir antes de enviar). */
   saldo: number;
+  /** Frase de ajuda a mais, para quem abre o lançamento fora da ficha (ex.: na montagem da maleta). */
+  ajuda?: string;
   aoFeito: () => void;
   aoCancelar: () => void;
 }
@@ -42,6 +44,7 @@ export function LancarNoEstoque({
   pecaId,
   pecaNome,
   saldo,
+  ajuda,
   aoFeito,
   aoCancelar,
 }: LancarNoEstoqueProps) {
@@ -121,6 +124,7 @@ export function LancarNoEstoque({
       <>
         {textos.texto}
         <p className="gestao-texto">{TEXTOS_DE_ESTOQUE.lancar.noEstoqueAgora(saldo)}</p>
+        {ajuda ? <p className="gestao-texto">{ajuda}</p> : null}
         {ajuste ? (
           <fieldset className="gestao-grupo">
             <legend>{TEXTOS_DE_ESTOQUE.ajuste.forma}</legend>
