@@ -738,3 +738,515 @@ tr.consignado-linha[tabindex]:focus-visible {
   padding-right: var(--espaco-3);
   white-space: normal;
 }
+
+/* =====================================================================================================================
+ * Visual do Corona Vendas (issue #398): a mesma identidade do programa da loja (#394), no jeito do Vendas (uma tela por vez,
+ * botões grandes, sem menu lateral). Só aparência: nenhum texto, botão ou campo muda de lugar. Fica aqui, no app das
+ * revendedoras, e sob :root[data-app='vendas']: o programa da loja continua exatamente como está. Medidas e cores vêm de
+ * @corona/ui/tema.css.
+ * =================================================================================================================== */
+
+/* Barra de cima: champanhe de ponta a ponta (o da loja é vinho: de longe se vê qual programa está aberto), a marca grande
+   em ouro escuro, o selo "Corona Vendas" dourado e o filete dourado embaixo. À direita, como sempre: o nome, ES | PT e
+   Salir (ou Volver), agora com um respiro entre eles. */
+:root[data-app='vendas'] .cs-cabecalho {
+  position: relative;
+  z-index: 2;
+  background: var(--cor-champanhe);
+  border-bottom-color: var(--cor-ouro);
+  box-shadow: var(--sombra-suave);
+}
+:root[data-app='vendas'] .cs-cabecalho__app {
+  border: 1px solid var(--cor-ouro-escuro);
+}
+:root[data-app='vendas'] .cs-cabecalho > div:last-child {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+/* Barras de rolagem finas e douradas, como no programa da loja (#399), no lugar da cinza do Windows. */
+:root[data-app='vendas'] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+:root[data-app='vendas'] ::-webkit-scrollbar-track {
+  background: var(--cor-fundo-suave);
+}
+:root[data-app='vendas'] ::-webkit-scrollbar-thumb {
+  background: var(--cor-ouro-claro);
+  border: 2px solid var(--cor-fundo-suave);
+  border-radius: 999px;
+}
+:root[data-app='vendas'] ::-webkit-scrollbar-thumb:hover,
+:root[data-app='vendas'] ::-webkit-scrollbar-thumb:active {
+  background: var(--cor-ouro);
+}
+:root[data-app='vendas'] ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Botões: o mesmo contorno leve e o mesmo movimento do programa da loja; ao passar o mouse, champanhe com borda dourada (no da loja
+   é vinho). O botão principal continua dourado com letra escura, com uma sombra mais macia. */
+:root[data-app='vendas'] .cs-botao {
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+:root[data-app='vendas'] .cs-botao:not(.cs-botao--primario, .cs-botao--perigoso) {
+  border-color: var(--cor-borda-botao);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+:root[data-app='vendas']
+  .cs-botao:not(.cs-botao--primario, .cs-botao--perigoso):hover:not(:disabled) {
+  border-color: var(--cor-ouro-escuro);
+  background: var(--cor-champanhe);
+}
+:root[data-app='vendas'] .cs-botao--primario {
+  box-shadow: 0 4px 12px rgb(157 109 33 / 24%);
+}
+:root[data-app='vendas'] .cs-botao--primario:hover:not(:disabled) {
+  box-shadow: 0 6px 16px rgb(157 109 33 / 30%);
+}
+:root[data-app='vendas'] .cs-botao--perigoso:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+/* Os botões das ações da tela principal (Nuevo Pedido, Cobranza...) ganham a sombra leve dos cartões. */
+:root[data-app='vendas'] .consignado-botoes > .cs-botao:not(.cs-botao--primario) {
+  box-shadow: var(--sombra-suave);
+}
+
+/* Campos: ao passar o mouse a borda escurece, com o foco ganha um halo dourado (o contorno azul do teclado continua) e o
+   erro fica bem marcado (borda e halo vermelhos, mensagem em negrito, 15 px). A lista "Ver la semana" vira um campo do
+   mesmo tamanho dos outros. */
+:root[data-app='vendas'] .cs-campo input:not([type='checkbox'], [type='radio']),
+:root[data-app='vendas'] .cs-campo select,
+:root[data-app='vendas'] .cs-campo textarea,
+:root[data-app='vendas'] .consignado-seletor select,
+:root[data-app='vendas'] .vendas-desconto {
+  transition:
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+:root[data-app='vendas']
+  .cs-campo
+  input:not([type='checkbox'], [type='radio']):hover:not(:disabled),
+:root[data-app='vendas'] .cs-campo select:hover:not(:disabled),
+:root[data-app='vendas'] .cs-campo textarea:hover:not(:disabled),
+:root[data-app='vendas'] .consignado-seletor select:hover:not(:disabled) {
+  border-color: var(--cor-texto-suave);
+}
+:root[data-app='vendas'] .cs-campo input:not([type='checkbox'], [type='radio']):focus,
+:root[data-app='vendas'] .cs-campo select:focus,
+:root[data-app='vendas'] .cs-campo textarea:focus,
+:root[data-app='vendas'] .consignado-seletor select:focus,
+:root[data-app='vendas'] .vendas-desconto:focus {
+  border-color: var(--cor-ouro-escuro);
+  box-shadow: 0 0 0 4px rgb(192 142 59 / 20%);
+}
+:root[data-app='vendas'] .cs-campo input::placeholder,
+:root[data-app='vendas'] .cs-campo textarea::placeholder {
+  color: var(--cor-texto-suave);
+  opacity: 0.85;
+}
+:root[data-app='vendas'] .cs-campo--erro input,
+:root[data-app='vendas'] .cs-campo--erro select,
+:root[data-app='vendas'] .cs-campo--erro textarea {
+  border-color: var(--cor-erro-borda);
+  box-shadow: 0 0 0 3px rgb(180 35 24 / 14%);
+}
+:root[data-app='vendas'] .cs-campo__erro {
+  font-size: var(--letra-15);
+  font-weight: 700;
+}
+:root[data-app='vendas'] .consignado-seletor select {
+  box-sizing: border-box;
+  min-height: var(--alvo-minimo);
+  padding: 0 var(--espaco-3);
+  border: 2px solid var(--cor-borda-campo);
+  border-radius: var(--canto-m);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font: var(--letra-17) var(--fonte-dados);
+}
+
+/* Cartões: fundo branco, borda fina, cantos de 16 px e a sombra leve do programa da loja. */
+:root[data-app='vendas'] .vendas-cartao,
+:root[data-app='vendas'] .consignado-cabecalho {
+  border-radius: var(--canto-g);
+  box-shadow: var(--sombra-suave);
+}
+:root[data-app='vendas'] .consignado-cabecalho {
+  padding: var(--espaco-4) var(--espaco-5);
+}
+:root[data-app='vendas'] .vendas-subtitulo {
+  font-size: var(--letra-20);
+  font-weight: 700;
+}
+
+/* Cada maleta num cartão: o nome, o resumo, o botão do relatório e as peças, com respiro entre eles. */
+:root[data-app='vendas'] .consignado-maleta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espaco-3);
+  padding: var(--espaco-5) var(--espaco-6);
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--canto-g);
+  box-shadow: var(--sombra-suave);
+}
+
+/* Abas (Pedidos | Totales, Ítems | Forma de Pago): letra de 17 px, a aberta em negrito sobre o filete dourado. */
+:root[data-app='vendas'] .consignado-abas {
+  gap: var(--espaco-1);
+  border-bottom-color: var(--cor-borda);
+}
+:root[data-app='vendas'] .consignado-aba {
+  border-radius: var(--canto-p) var(--canto-p) 0 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--letra-17);
+  transition: background-color 0.12s ease;
+}
+:root[data-app='vendas'] .consignado-aba:hover {
+  background: var(--cor-champanhe);
+  color: var(--cor-texto);
+}
+:root[data-app='vendas'] .consignado-aba--ativa {
+  border-bottom-color: var(--cor-ouro);
+  color: var(--cor-texto);
+}
+
+/* Tabelas: a tabela tem o seu próprio cartão; cabeçalho discreto (15 px, cinza escuro, em negrito) sobre o filete
+   dourado, linhas alternadas bem leves e a linha sob o mouse um pouco mais dourada (a cor da situação continua por
+   baixo). Valores com algarismos da mesma largura, à direita. Dentro de um cartão a tabela não ganha outra moldura. */
+:root[data-app='vendas'] .cs-tabela {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--canto-g);
+  box-shadow: var(--sombra-suave);
+}
+:root[data-app='vendas'] .vendas-cartao .cs-tabela,
+:root[data-app='vendas'] .consignado-maleta .cs-tabela,
+:root[data-app='vendas'] .relatorio-raiz .cs-tabela {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-app='vendas'] .cs-tabela caption {
+  padding: 0 0 var(--espaco-3);
+  color: var(--cor-texto);
+  font-size: var(--letra-17);
+  font-weight: 700;
+}
+:root[data-app='vendas'] .cs-tabela th {
+  background: transparent;
+  border-bottom: 2px solid var(--cor-ouro);
+  color: var(--cor-texto-suave);
+  font-size: var(--letra-15);
+  font-weight: 700;
+  vertical-align: bottom;
+}
+:root[data-app='vendas'] .cs-tabela tbody tr:last-child td {
+  border-bottom: 0;
+}
+:root[data-app='vendas'] .cs-tabela tbody tr:nth-child(even):not([class*='consignado-linha--']) td {
+  background: var(--cor-linha-alternada);
+}
+:root[data-app='vendas'] .cs-tabela tbody tr:hover td {
+  box-shadow: inset 0 0 0 100vmax rgb(192 142 59 / 9%);
+}
+:root[data-app='vendas'] .cs-tabela tbody tr:last-child td:first-child {
+  border-bottom-left-radius: var(--canto-g);
+}
+:root[data-app='vendas'] .cs-tabela tbody tr:last-child td:last-child {
+  border-bottom-right-radius: var(--canto-g);
+}
+:root[data-app='vendas'] .cs-tabela .cs-numero {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Resumos de valores (totais da semana e a conta do acerto): o nome à esquerda, o dinheiro alinhado à direita, uma linha
+   fina entre um e outro. Os totais da semana ficam num cartão. */
+:root[data-app='vendas'] .consignado-totais dl,
+:root[data-app='vendas'] .consignado-conta {
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 0;
+  max-width: 40rem;
+}
+:root[data-app='vendas'] .consignado-totais dl > dt,
+:root[data-app='vendas'] .consignado-totais dl > dd,
+:root[data-app='vendas'] .consignado-totais__forma > *,
+:root[data-app='vendas'] .consignado-conta > dt,
+:root[data-app='vendas'] .consignado-conta > dd {
+  padding-block: var(--espaco-2);
+  border-bottom: 1px solid var(--cor-borda);
+}
+:root[data-app='vendas'] .consignado-totais dl > dt:nth-last-child(2),
+:root[data-app='vendas'] .consignado-totais dl > dd:last-child,
+:root[data-app='vendas'] .consignado-conta > dt:nth-last-child(2),
+:root[data-app='vendas'] .consignado-conta > dd:last-child {
+  border-bottom: 0;
+}
+:root[data-app='vendas'] .consignado-totais dt,
+:root[data-app='vendas'] .consignado-conta dt {
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+}
+:root[data-app='vendas'] .consignado-totais dd,
+:root[data-app='vendas'] .consignado-conta dd {
+  padding-inline-start: var(--espaco-6);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* Linha sem valor (a contagem de peças): o texto usa a largura toda. */
+:root[data-app='vendas'] .consignado-totais dl > dt:has(+ dd:empty) {
+  grid-column: 1 / -1;
+}
+:root[data-app='vendas'] .consignado-totais dl > dd:empty {
+  display: none;
+}
+:root[data-app='vendas'] .consignado-totais dl {
+  box-sizing: border-box;
+  padding: var(--espaco-3) var(--espaco-6);
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--canto-g);
+  box-shadow: var(--sombra-suave);
+}
+
+/* Total a cobrar, formas de pagamento e listas curtas (clientes, maletas, recibo): cartões brancos de canto redondo. */
+:root[data-app='vendas'] .vendas-total {
+  background: var(--cor-fundo);
+  border-radius: var(--canto-g);
+  box-shadow: var(--sombra-suave);
+}
+:root[data-app='vendas'] .vendas-pagamento {
+  background: var(--cor-fundo);
+  border-radius: var(--canto-g);
+}
+:root[data-app='vendas'] .vendas-lista li {
+  min-height: var(--alvo-minimo);
+  padding: var(--espaco-2) var(--espaco-4);
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--canto-m);
+}
+
+/* Lista de clientes para escolher: a foto, o nome logo ao lado e o botão na ponta direita. */
+:root[data-app='vendas'] .consignado-clientes-lista li > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Aviso de versão nova: um filete separa a faixa da barra da marca. */
+:root[data-app='vendas'] .gestao-faixa-de-atualizacao {
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Tela estreita (celular, a partir de ~22/12): o que não cabe empilha, na mesma ordem; nada rola para o lado. No
+ * computador (1366 x 768) nada disto vale.
+ * ------------------------------------------------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  /* Barra de cima em duas linhas: a marca e o selo; embaixo o nome à esquerda e ES | PT e Salir à direita. */
+  :root[data-app='vendas'] .cs-cabecalho {
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+    padding: var(--espaco-3) var(--espaco-4);
+  }
+  :root[data-app='vendas'] .cs-cabecalho__simbolo {
+    width: 2rem;
+    height: 2rem;
+  }
+  :root[data-app='vendas'] .cs-cabecalho__marca {
+    font-size: 1.5rem;
+  }
+  :root[data-app='vendas'] .cs-cabecalho__app {
+    margin-left: 0;
+    padding: 0.1rem 0.6rem;
+    font-size: 0.8125rem;
+  }
+  :root[data-app='vendas'] .cs-cabecalho > div:last-child {
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  :root[data-app='vendas'] .cs-cabecalho .vendas-nome-do-vendedor {
+    margin-inline-end: auto;
+    font-weight: 600;
+  }
+
+  :root[data-app='vendas'] .vendas-conteudo {
+    padding: var(--espaco-5) var(--espaco-4) var(--espaco-8);
+    gap: var(--espaco-4);
+  }
+  :root[data-app='vendas'] .vendas-titulo {
+    font-size: var(--letra-34);
+  }
+
+  /* Ações da tela principal: duas por linha, na mesma ordem; a busca ocupa a linha inteira. */
+  :root[data-app='vendas'] .consignado-botoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[data-app='vendas'] .consignado-botoes > .cs-botao {
+    padding-inline: var(--espaco-2);
+  }
+  :root[data-app='vendas'] .consignado-pesquisa {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+
+  /* Leitor de código: o campo encolhe para o botão Leer caber ao lado. */
+  :root[data-app='vendas'] .vendas-leitor .cs-campo {
+    min-width: 0;
+  }
+  :root[data-app='vendas'] .vendas-leitor .cs-campo input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+  :root[data-app='vendas'] .vendas-leitor > .cs-botao {
+    flex: none;
+  }
+  :root[data-app='vendas'] .consignado-maleta {
+    padding: var(--espaco-4);
+  }
+
+  /* Cabeçalho da semana e linhas de campos: um item embaixo do outro. */
+  :root[data-app='vendas'] .consignado-cabecalho {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  :root[data-app='vendas'] .consignado-seletor select {
+    width: 100%;
+  }
+  :root[data-app='vendas'] .consignado-abas {
+    overflow-x: auto;
+  }
+  :root[data-app='vendas'] .consignado-aba {
+    flex: 1 0 auto;
+    padding-inline: var(--espaco-4);
+  }
+
+  /* Tabelas viram cartões: cada linha um cartão, com o nome da coluna à esquerda e o valor à direita. */
+  :root[data-app='vendas'] .cs-tabela,
+  :root[data-app='vendas'] .cs-tabela tbody,
+  :root[data-app='vendas'] .cs-tabela tr,
+  :root[data-app='vendas'] .cs-tabela td {
+    display: block;
+  }
+  :root[data-app='vendas'] .cs-tabela {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  :root[data-app='vendas'] .cs-tabela caption {
+    display: block;
+  }
+  :root[data-app='vendas'] .cs-tabela thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  :root[data-app='vendas'] .cs-tabela tbody tr {
+    margin-bottom: var(--espaco-3);
+    padding: var(--espaco-2) var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--canto-g);
+    background: var(--cor-fundo);
+    box-shadow: var(--sombra-suave);
+  }
+  :root[data-app='vendas'] .cs-tabela tbody tr:nth-child(n) td,
+  :root[data-app='vendas']
+    .cs-tabela
+    tbody
+    tr:nth-child(even):not([class*='consignado-linha--'])
+    td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-4);
+    height: auto;
+    padding: var(--espaco-2) 0;
+    border-bottom: 1px solid var(--cor-borda);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: right;
+  }
+  :root[data-app='vendas'] .cs-tabela tbody tr:nth-child(n) td:last-child {
+    border-bottom: 0;
+  }
+  :root[data-app='vendas'] .cs-tabela td[data-rotulo]::before {
+    content: attr(data-rotulo);
+    flex: none;
+    max-width: 45%;
+    color: var(--cor-texto-suave);
+    font-size: var(--letra-15);
+    font-weight: 700;
+    text-align: left;
+  }
+  :root[data-app='vendas'] .cs-tabela tbody tr:nth-child(n) td:empty {
+    display: none;
+  }
+  :root[data-app='vendas'] .cs-tabela td .consignado-peca {
+    justify-content: flex-end;
+    text-align: right;
+  }
+  :root[data-app='vendas'] .consignado-tabela--cobranca td.consignado-ref {
+    max-width: none;
+  }
+
+  /* Células com botões: se os botões não cabem ao lado do rótulo, descem para a linha de baixo. Linha de aviso
+     (lista vazia): texto à esquerda. */
+  :root[data-app='vendas'] .cs-tabela tbody tr:nth-child(n) td:has(.cs-botao) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  :root[data-app='vendas'] .cs-tabela tbody tr td[data-rotulo]:has(.cs-botao)::before {
+    margin-inline-end: auto;
+  }
+  :root[data-app='vendas'] .cs-tabela tbody tr:nth-child(n) td[colspan] {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  :root[data-app='vendas'] .vendas-lista.consignado-clientes-lista li {
+    flex-wrap: nowrap;
+  }
+
+  /* Entrada e troca de senha: o cartão cabe na tela (os campos encolhem em vez de empurrar a página para o lado). */
+  :root[data-app='vendas'] .cs-entrada-pagina {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-app='vendas'] .cs-entrada {
+    box-sizing: border-box;
+    padding: var(--espaco-6) var(--espaco-4) var(--espaco-5);
+  }
+  :root[data-app='vendas'] .cs-entrada input {
+    min-width: 0;
+  }
+
+  /* Resumos, listas e rodapés: o que não couber passa para a linha de baixo. */
+  :root[data-app='vendas'] .consignado-totais dl {
+    padding-inline: var(--espaco-4);
+  }
+  :root[data-app='vendas'] .vendas-lista li,
+  :root[data-app='vendas'] .vendas-rodape,
+  :root[data-app='vendas'] .cs-rodape-acoes {
+    flex-wrap: wrap;
+  }
+  :root[data-app='vendas'] .relatorio-raiz {
+    padding: var(--espaco-2);
+  }
+}

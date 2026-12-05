@@ -945,3 +945,48 @@ Branch `feat/visual-gestao-telas`, a partir da parte 1 (Closes #394). Só CSS em
 - capturas no ambiente isolado do e2e, com o Vendas comparado pixel a pixel
 
 Apps mudados: Gestão.
+
+## Visual do Corona Vendas no padrão do Gestão (issue #398, 05/12/2026)
+
+Branch `feat/visual-vendas` (Closes #398). Só aparência. Nenhuma regra, cálculo, texto, fluxo, sync ou banco local mudou, e os botões e campos ficam no mesmo lugar e na mesma ordem. Os estilos ficam em `apps/seller-app/src/renderer/estilos.css`, tudo sob `:root[data-app='vendas']`; o `packages/ui` não muda (só ganhou dois pares no teste de contraste). O Corona Gestão fica igual: a captura do Início antes e depois é idêntica pixel a pixel.
+
+**Feito**
+
+- **Barra de cima (clara, escolhida pela orquestradora):** champanhe, "Corona Semijoias" grande em ouro escuro, selo "Corona Vendas" e filete dourado embaixo. Nome, ES/PT e Salir continuam como antes (sem o menu da conta do Gestão, por causa dos vídeos das revendedoras).
+- **Barras de rolagem finas e douradas**, a mesma regra do Gestão (#399).
+- **Botões, campos e erros:**
+  - Os secundários têm contorno leve e fundo champanhe ao passar o mouse; o principal ganha sombra leve.
+  - Os campos escurecem a borda ao passar o mouse e mostram um halo dourado no foco. O erro aparece com borda e halo vermelhos e mensagem em negrito de 15 px.
+  - A lista "Ver la semana" passou a ter o tamanho dos outros campos.
+- **Cartões:**
+  - O cabeçalho da semana, as maletas, os totais da semana, o total a cobrar, as formas de pagamento e as listas curtas (clientes, maletas, recibo) ficam em cartões brancos, com canto e sombra leve.
+  - Abas com a aberta em negrito sobre o filete dourado.
+- **Tabelas:**
+  - Cabeçalho de 15 px em cinza escuro e negrito, sobre o filete dourado.
+  - Linhas alternadas bem leves (só nas linhas sem cor de situação, que continuam), linha sob o mouse um pouco dourada e dinheiro à direita com algarismos da mesma largura.
+  - Uma tabela solta ganha cartão próprio.
+- **Resumos de valores** (totais da semana, conta do acerto): o nome à esquerda, o dinheiro à direita, com uma linha fina entre um item e outro.
+- **Tela estreita (390 px, para o celular):**
+  - A barra de cima fica em duas linhas.
+  - As ações aparecem duas por linha, na mesma ordem, e a busca ocupa a linha inteira.
+  - O leitor encolhe o campo para o botão caber.
+  - Cada linha de tabela vira um cartão, com o nome da coluna à esquerda e o valor à direita. Para isso cada `<td>` ganhou o atributo `data-rotulo`, com o mesmo texto já traduzido do cabeçalho; nada mudou de lugar.
+  - A entrada e a troca de senha cabem na tela.
+  - Nada rola para o lado, exceto a folha do relatório (ver "Não feito").
+  - No computador (1366 x 768) nada disso vale, e a largura mínima da janela (900 px) não mudou.
+- **Capturas:**
+  - `testes-e2e/testes/zz-capturas-do-vendas.test.ts` tira as telas em espanhol a 1366 x 768 e a 390 x 844, mais o Início do Gestão. Só roda com `CORONA_CAPTURAS`, no banco e na API isolados do e2e, com dados de exemplo.
+  - As montagens antes × depois de 18 telas ficam em `docs/capturas/398/`.
+
+**Não feito**
+
+- A **folha do relatório** (a página que imprime, vira PDF e vai para o WhatsApp) continua mais larga que a tela do celular e rola por dentro da janela do relatório, como antes. Ela não foi mexida de propósito, para não mudar o papel, o PDF nem a imagem.
+- As telas de **sem conexão, programa desatualizado e computador desligado** e a **faixa de atualização** não têm captura (difíceis de montar no e2e). Elas usam os mesmos botões, avisos e cartões, e a faixa ganhou só um filete embaixo.
+
+**Verificação local:**
+- lint, typecheck e format:check
+- vitest do seller-app (925 e 1 pulado; numa primeira rodada, logo depois do e2e, um teste falhou e não repetiu em duas rodadas seguidas), do owner-app (1270) e de `packages/ui` (111)
+- `owner:build`, `seller:build`, `seller:empacotar` e `barreira:varrer` (limpa)
+- capturas antes e depois no ambiente isolado do e2e; o Gestão foi comparado pixel a pixel
+
+Apps mudados: Vendas.

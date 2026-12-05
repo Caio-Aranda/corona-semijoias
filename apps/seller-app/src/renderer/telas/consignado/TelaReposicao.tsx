@@ -203,15 +203,17 @@ export function TelaReposicao({
               ) : (
                 linhas.map((l) => (
                   <tr key={`${l.produtoId}|${l.remessaId}`}>
-                    <td>
+                    <td data-rotulo={T.colunas.produto}>
                       <span className="consignado-peca">
                         <FotoDoProduto ponte={ponte} hash={l.fotoHash} nome={l.nome} />
                         {l.nome}
                       </span>
                     </td>
-                    <td>{l.maleta}</td>
-                    <td className="cs-numero">{l.quantidade}</td>
-                    <td>
+                    <td data-rotulo={T.colunas.maleta}>{l.maleta}</td>
+                    <td data-rotulo={T.colunas.qtd} className="cs-numero">
+                      {l.quantidade}
+                    </td>
+                    <td data-rotulo={T.colunas.acoes}>
                       <Botao
                         aria-label={TEXTOS.consignado.pedido.tirarUmaDe(l.nome)}
                         onClick={() =>

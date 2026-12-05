@@ -65,18 +65,28 @@ export function TelaMaletas({ ponte, aoVoltar }: { ponte: PonteDoCorona; aoVolta
               <tbody>
                 {m.pecas.map((p) => (
                   <tr key={p.produtoId}>
-                    <td>
+                    <td data-rotulo={T.colunas.produto}>
                       <span className="consignado-peca">
                         <FotoDoProduto ponte={ponte} hash={p.fotoHash} nome={p.nome} />
                         {p.codigo ? `${p.codigo} · ` : ''}
                         {p.nome}
                       </span>
                     </td>
-                    <td className="cs-numero">{p.enviada}</td>
-                    <td className="cs-numero">{p.comClientes}</td>
-                    <td className="cs-numero">{p.vendida}</td>
-                    <td className="cs-numero">{p.devolvidaALoja}</td>
-                    <td className="cs-numero">{p.disponivel}</td>
+                    <td className="cs-numero" data-rotulo={T.colunas.enviada}>
+                      {p.enviada}
+                    </td>
+                    <td className="cs-numero" data-rotulo={T.colunas.com}>
+                      {p.comClientes}
+                    </td>
+                    <td className="cs-numero" data-rotulo={T.colunas.vendida}>
+                      {p.vendida}
+                    </td>
+                    <td className="cs-numero" data-rotulo={T.colunas.loja}>
+                      {p.devolvidaALoja}
+                    </td>
+                    <td className="cs-numero" data-rotulo={T.colunas.disp}>
+                      {p.disponivel}
+                    </td>
                   </tr>
                 ))}
               </tbody>
