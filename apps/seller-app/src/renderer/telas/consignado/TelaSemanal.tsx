@@ -260,16 +260,30 @@ export function TelaSemanal({
                             if (e.key === 'Enter') aoAbrirPedido(p.notaId);
                           }}
                         >
-                          <td className="consignado-nota">{p.numero}</td>
-                          <td>{p.cliente}</td>
-                          <td>{dia(p.dataCobranca)}</td>
-                          <td className="cs-numero">{reais(p.valorDx)}</td>
-                          <td className="cs-numero">{reais(p.valorDv)}</td>
-                          <td className="cs-numero">{reais(p.valorVd)}</td>
-                          <td className="cs-numero">{porCento(p.comissaoPercentual)}</td>
-                          <td className="cs-numero">{reais(p.comissao)}</td>
-                          <td className="cs-numero">{reais(p.valorLiquido)}</td>
-                          <td>{situacaoNaTela(p.situacao)}</td>
+                          <td className="consignado-nota" data-rotulo={T.colunas.nota}>
+                            {p.numero}
+                          </td>
+                          <td data-rotulo={T.colunas.cliente}>{p.cliente}</td>
+                          <td data-rotulo={T.colunas.cobranca}>{dia(p.dataCobranca)}</td>
+                          <td className="cs-numero" data-rotulo={T.colunas.dx}>
+                            {reais(p.valorDx)}
+                          </td>
+                          <td className="cs-numero" data-rotulo={T.colunas.dv}>
+                            {reais(p.valorDv)}
+                          </td>
+                          <td className="cs-numero" data-rotulo={T.colunas.vd}>
+                            {reais(p.valorVd)}
+                          </td>
+                          <td className="cs-numero" data-rotulo={T.colunas.percentual}>
+                            {porCento(p.comissaoPercentual)}
+                          </td>
+                          <td className="cs-numero" data-rotulo={T.colunas.comissao}>
+                            {reais(p.comissao)}
+                          </td>
+                          <td className="cs-numero" data-rotulo={T.colunas.liquido}>
+                            {reais(p.valorLiquido)}
+                          </td>
+                          <td data-rotulo={T.colunas.situacao}>{situacaoNaTela(p.situacao)}</td>
                         </tr>
                       ))
                     )}

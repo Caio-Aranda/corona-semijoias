@@ -441,19 +441,31 @@ function AcertoDoPedido({
                 const dv = acertada ? l.dv : (devolvidos[chaveDaLinha(l)] ?? 0);
                 return (
                   <tr key={chaveDaLinha(l)}>
-                    <td className="consignado-ref">{l.codigo ?? ''}</td>
-                    <td>
+                    <td className="consignado-ref" data-rotulo={T.colunasItens.ref}>
+                      {l.codigo ?? ''}
+                    </td>
+                    <td data-rotulo={T.colunasItens.produto}>
                       <span className="consignado-peca">
                         <FotoDoProduto ponte={ponte} hash={l.fotoHash} nome={l.nome} />
                         {l.nome}
                       </span>
                     </td>
-                    {comTamTon ? <td>{l.tamTon ?? ''}</td> : null}
-                    <td>{l.maleta}</td>
-                    <td className="cs-numero">{l.dx}</td>
-                    <td className="cs-numero">{dv}</td>
-                    <td className="cs-numero">{reais(l.precoUnitario)}</td>
-                    <td className="cs-numero">{reais(l.subTotal)}</td>
+                    {comTamTon ? (
+                      <td data-rotulo={T.colunasItens.tamTon}>{l.tamTon ?? ''}</td>
+                    ) : null}
+                    <td data-rotulo={T.colunasItens.maleta}>{l.maleta}</td>
+                    <td className="cs-numero" data-rotulo={T.colunasItens.dx}>
+                      {l.dx}
+                    </td>
+                    <td className="cs-numero" data-rotulo={T.colunasItens.dv}>
+                      {dv}
+                    </td>
+                    <td className="cs-numero" data-rotulo={T.colunasItens.preco}>
+                      {reais(l.precoUnitario)}
+                    </td>
+                    <td className="cs-numero" data-rotulo={T.colunasItens.subTotal}>
+                      {reais(l.subTotal)}
+                    </td>
                     {!acertada ? (
                       <td>
                         <Botao

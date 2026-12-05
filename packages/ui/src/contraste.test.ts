@@ -53,6 +53,15 @@ describe('contraste dos tokens (AA)', () => {
     expect(contraste('cor-foco', 'cor-fundo')).toBeGreaterThanOrEqual(3);
   });
 
+  // Letra grande (marca e títulos, a partir de 24 px) exige 3:1. Vendas (issue #398): a marca em ouro escuro sobre a barra
+  // champanhe e o título da tela sobre o fundo suave.
+  it.each([
+    ['cor-ouro-escuro', 'cor-champanhe'],
+    ['cor-ouro-escuro', 'cor-fundo-suave'],
+  ])('letra grande: %s sobre %s tem pelo menos 3:1', (texto, fundo) => {
+    expect(contraste(texto, fundo)).toBeGreaterThanOrEqual(3);
+  });
+
   it('o dourado só serve para detalhes: não tem contraste de texto pequeno sobre bege', () => {
     expect(contraste('cor-ouro', 'cor-champanhe')).toBeLessThan(4.5);
   });
