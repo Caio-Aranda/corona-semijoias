@@ -990,3 +990,20 @@ Branch `feat/visual-vendas` (Closes #398). Só aparência. Nenhuma regra, cálcu
 - capturas antes e depois no ambiente isolado do e2e; o Gestão foi comparado pixel a pixel
 
 Apps mudados: Vendas.
+
+## README com capa e telas dos dois aplicativos (05/12/2026)
+
+**Feito**
+
+- `README.md` reescrito no estilo do README do projeto CaseCell: capa, selos das tecnologias, atalhos, uma seção para o **Corona Gestão** e outra para o **Corona Vendas** (cada uma com o que faz e as telas), cuidados do sistema, arquitetura com diagrama, estrutura, como executar, testes e documentação. As instruções longas (banco, login e tokens, instaladores) ficam em blocos que abrem com um clique.
+- Capa nova `docs/readme/capa.png` (1280 × 640): fundo vinho quase preto, dourado só no logo, títulos e detalhes; a tela inicial do Gestão numa janela de computador e o Vendas num celular.
+- Imagens em `docs/readme/`: 6 telas do Gestão (de `docs/capturas/394/`), 5 do Vendas e uma com três telas estreitas (a metade "depois" de `docs/capturas/398/`). Todas só com dados de exemplo ("Dona dos Testes", "Ana Ejemplo", "Representante Ejemplo", peças "EJ-001").
+- Aprovado pelo Caio pelos prints da prévia (markdown convertido pelo GitHub e aberto no navegador).
+
+**Não feito**
+
+- Não há versão das imagens para o tema escuro do GitHub (o CaseCell tem); a capa escura funciona nos dois temas.
+
+**Verificação local:** `npm run format:check`.
+
+Apps mudados: nenhum (só documentação).
