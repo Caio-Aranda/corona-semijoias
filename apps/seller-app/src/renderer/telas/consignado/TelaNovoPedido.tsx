@@ -278,19 +278,25 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
               ) : (
                 atual.itens.map((i) => (
                   <tr key={i.id}>
-                    <td>{i.codigo ?? ''}</td>
-                    <td>
+                    <td data-rotulo={T.colunas.ref}>{i.codigo ?? ''}</td>
+                    <td data-rotulo={T.colunas.produto}>
                       <span className="consignado-peca">
                         <FotoDoProduto ponte={ponte} hash={i.fotoHash} nome={i.nome} />
                         {i.nome}
                       </span>
                     </td>
-                    <td>{i.tamTon ?? ''}</td>
-                    <td>{i.maleta}</td>
-                    <td className="cs-numero">{i.quantidade}</td>
-                    <td className="cs-numero">{reais(i.precoUnitario)}</td>
-                    <td className="cs-numero">{reais(i.subTotal)}</td>
-                    <td>
+                    <td data-rotulo={T.colunas.tamTon}>{i.tamTon ?? ''}</td>
+                    <td data-rotulo={T.colunas.maleta}>{i.maleta}</td>
+                    <td data-rotulo={T.colunas.qtd} className="cs-numero">
+                      {i.quantidade}
+                    </td>
+                    <td data-rotulo={T.colunas.preco} className="cs-numero">
+                      {reais(i.precoUnitario)}
+                    </td>
+                    <td data-rotulo={T.colunas.subTotal} className="cs-numero">
+                      {reais(i.subTotal)}
+                    </td>
+                    <td data-rotulo={T.colunas.acoes}>
                       <Botao
                         aria-label={T.tirarUmaDe(i.nome)}
                         onClick={() => void diminuir(i.id, i.quantidade - 1)}

@@ -157,15 +157,15 @@ export function TelaClientes({
             ) : (
               (clientes ?? []).map((c) => (
                 <tr key={c.id}>
-                  <td>
+                  <td data-rotulo={T.colunas.cliente}>
                     <span className="consignado-peca">
                       <FotoDoCliente ponte={ponte} hash={c.fotoHash} rotulo={c.nome} pequena />
                       {c.nome}
                     </span>
                   </td>
-                  <td>{c.telefone ?? ''}</td>
-                  <td>{c.cidade ?? ''}</td>
-                  <td className="cs-numero">
+                  <td data-rotulo={T.colunas.telefone}>{c.telefone ?? ''}</td>
+                  <td data-rotulo={T.colunas.cidade}>{c.cidade ?? ''}</td>
+                  <td data-rotulo={T.colunas.pendencia} className="cs-numero">
                     {/[1-9]/.test(c.pendencia) ? reais(c.pendencia) : T.naoDeve}
                   </td>
                   <td>
@@ -304,10 +304,14 @@ function FichaDoCliente({
                 <tbody>
                   {c.debitos.map((d) => (
                     <tr key={d.acertoId} className="consignado-linha consignado-linha--pendente">
-                      <td>{d.numeroDaNota}</td>
-                      <td>{dia(d.acertadoEm)}</td>
-                      <td className="cs-numero">{reais(d.valor)}</td>
-                      <td className="cs-numero">{reais(d.saldo)}</td>
+                      <td data-rotulo={T.debitosColunas.nota}>{d.numeroDaNota}</td>
+                      <td data-rotulo={T.debitosColunas.data}>{dia(d.acertadoEm)}</td>
+                      <td data-rotulo={T.debitosColunas.valor} className="cs-numero">
+                        {reais(d.valor)}
+                      </td>
+                      <td data-rotulo={T.debitosColunas.deve} className="cs-numero">
+                        {reais(d.saldo)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -362,12 +366,22 @@ function FichaDoCliente({
                 <tbody>
                   {c.pedidos.map((p) => (
                     <tr key={p.notaId} className={classeDaSituacao(p.situacao)}>
-                      <td className="consignado-nota">{p.numero}</td>
-                      <td>{dia(p.dataCobranca)}</td>
-                      <td className="cs-numero">{reais(p.valorDx)}</td>
-                      <td className="cs-numero">{reais(p.valorVd)}</td>
-                      <td className="cs-numero">{reais(p.valorLiquido)}</td>
-                      <td>{situacaoNaTela(p.situacao)}</td>
+                      <td data-rotulo={T.historicoColunas.nota} className="consignado-nota">
+                        {p.numero}
+                      </td>
+                      <td data-rotulo={T.historicoColunas.cobranca}>{dia(p.dataCobranca)}</td>
+                      <td data-rotulo={T.historicoColunas.dx} className="cs-numero">
+                        {reais(p.valorDx)}
+                      </td>
+                      <td data-rotulo={T.historicoColunas.vd} className="cs-numero">
+                        {reais(p.valorVd)}
+                      </td>
+                      <td data-rotulo={T.historicoColunas.liquido} className="cs-numero">
+                        {reais(p.valorLiquido)}
+                      </td>
+                      <td data-rotulo={T.historicoColunas.situacao}>
+                        {situacaoNaTela(p.situacao)}
+                      </td>
                       <td>
                         <Botao onClick={() => aoAbrirPedido(p.notaId)}>{T.abrirPedido}</Botao>
                       </td>
@@ -399,15 +413,19 @@ function FichaDoCliente({
                 <tbody>
                   {c.pagamentos.map((p) => (
                     <tr key={p.reciboId}>
-                      <td className="consignado-nota">{p.numero}</td>
-                      <td>{dia(p.pagoEm)}</td>
-                      <td>
+                      <td data-rotulo={T.pagamentosColunas.recibo} className="consignado-nota">
+                        {p.numero}
+                      </td>
+                      <td data-rotulo={T.pagamentosColunas.data}>{dia(p.pagoEm)}</td>
+                      <td data-rotulo={T.pagamentosColunas.forma}>
                         {p.formas
                           .map((f) => TEXTOS.consignado.formas[f.forma] ?? f.forma)
                           .join(', ')}
                       </td>
-                      <td className="cs-numero">{reais(p.total)}</td>
-                      <td>
+                      <td data-rotulo={T.pagamentosColunas.total} className="cs-numero">
+                        {reais(p.total)}
+                      </td>
+                      <td data-rotulo={T.pagamentosColunas.acao}>
                         {p.estornado ? (
                           T.estornadoTexto
                         ) : p.podeEstornar ? (

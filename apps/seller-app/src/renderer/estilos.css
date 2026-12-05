@@ -972,6 +972,85 @@ tr.consignado-linha[tabindex]:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+/* Resumos de valores (totais da semana e a conta do acerto): o nome à esquerda, o dinheiro alinhado à direita, uma linha
+   fina entre um e outro. Os totais da semana ficam num cartão. */
+:root[data-app='vendas'] .consignado-totais dl,
+:root[data-app='vendas'] .consignado-conta {
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 0;
+  max-width: 40rem;
+}
+:root[data-app='vendas'] .consignado-totais dl > dt,
+:root[data-app='vendas'] .consignado-totais dl > dd,
+:root[data-app='vendas'] .consignado-totais__forma > *,
+:root[data-app='vendas'] .consignado-conta > dt,
+:root[data-app='vendas'] .consignado-conta > dd {
+  padding-block: var(--espaco-2);
+  border-bottom: 1px solid var(--cor-borda);
+}
+:root[data-app='vendas'] .consignado-totais dl > dt:nth-last-child(2),
+:root[data-app='vendas'] .consignado-totais dl > dd:last-child,
+:root[data-app='vendas'] .consignado-conta > dt:nth-last-child(2),
+:root[data-app='vendas'] .consignado-conta > dd:last-child {
+  border-bottom: 0;
+}
+:root[data-app='vendas'] .consignado-totais dt,
+:root[data-app='vendas'] .consignado-conta dt {
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+}
+:root[data-app='vendas'] .consignado-totais dd,
+:root[data-app='vendas'] .consignado-conta dd {
+  padding-inline-start: var(--espaco-6);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* Linha sem valor (a contagem de peças): o texto usa a largura toda. */
+:root[data-app='vendas'] .consignado-totais dl > dt:has(+ dd:empty) {
+  grid-column: 1 / -1;
+}
+:root[data-app='vendas'] .consignado-totais dl > dd:empty {
+  display: none;
+}
+:root[data-app='vendas'] .consignado-totais dl {
+  box-sizing: border-box;
+  padding: var(--espaco-3) var(--espaco-6);
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--canto-g);
+  box-shadow: var(--sombra-suave);
+}
+
+/* Total a cobrar, formas de pagamento e listas curtas (clientes, maletas, recibo): cartões brancos de canto redondo. */
+:root[data-app='vendas'] .vendas-total {
+  background: var(--cor-fundo);
+  border-radius: var(--canto-g);
+  box-shadow: var(--sombra-suave);
+}
+:root[data-app='vendas'] .vendas-pagamento {
+  background: var(--cor-fundo);
+  border-radius: var(--canto-g);
+}
+:root[data-app='vendas'] .vendas-lista li {
+  min-height: var(--alvo-minimo);
+  padding: var(--espaco-2) var(--espaco-4);
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--canto-m);
+}
+
+/* Lista de clientes para escolher: a foto, o nome logo ao lado e o botão na ponta direita. */
+:root[data-app='vendas'] .consignado-clientes-lista li > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Aviso de versão nova: um filete separa a faixa da barra da marca. */
+:root[data-app='vendas'] .gestao-faixa-de-atualizacao {
+  border-bottom: 1px solid var(--cor-borda);
+}
+
 /* ---------------------------------------------------------------------------------------------------------------------
  * Tela estreita (celular, a partir de ~22/12): o que não cabe empilha, na mesma ordem; nada rola para o lado. No
  * computador (1366 x 768) nada disto vale.
@@ -1088,7 +1167,7 @@ tr.consignado-linha[tabindex]:focus-visible {
     background: var(--cor-fundo);
     box-shadow: var(--sombra-suave);
   }
-  :root[data-app='vendas'] .cs-tabela tbody tr td,
+  :root[data-app='vendas'] .cs-tabela tbody tr:nth-child(n) td,
   :root[data-app='vendas']
     .cs-tabela
     tbody
@@ -1118,7 +1197,7 @@ tr.consignado-linha[tabindex]:focus-visible {
     font-weight: 700;
     text-align: left;
   }
-  :root[data-app='vendas'] .cs-tabela td:empty {
+  :root[data-app='vendas'] .cs-tabela tbody tr:nth-child(n) td:empty {
     display: none;
   }
   :root[data-app='vendas'] .cs-tabela td .consignado-peca {
@@ -1127,5 +1206,47 @@ tr.consignado-linha[tabindex]:focus-visible {
   }
   :root[data-app='vendas'] .consignado-tabela--cobranca td.consignado-ref {
     max-width: none;
+  }
+
+  /* Células com botões: se os botões não cabem ao lado do rótulo, descem para a linha de baixo. Linha de aviso
+     (lista vazia): texto à esquerda. */
+  :root[data-app='vendas'] .cs-tabela tbody tr:nth-child(n) td:has(.cs-botao) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  :root[data-app='vendas'] .cs-tabela tbody tr td[data-rotulo]:has(.cs-botao)::before {
+    margin-inline-end: auto;
+  }
+  :root[data-app='vendas'] .cs-tabela tbody tr:nth-child(n) td[colspan] {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  :root[data-app='vendas'] .vendas-lista.consignado-clientes-lista li {
+    flex-wrap: nowrap;
+  }
+
+  /* Entrada e troca de senha: o cartão cabe na tela (os campos encolhem em vez de empurrar a página para o lado). */
+  :root[data-app='vendas'] .cs-entrada-pagina {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-app='vendas'] .cs-entrada {
+    box-sizing: border-box;
+    padding: var(--espaco-6) var(--espaco-4) var(--espaco-5);
+  }
+  :root[data-app='vendas'] .cs-entrada input {
+    min-width: 0;
+  }
+
+  /* Resumos, listas e rodapés: o que não couber passa para a linha de baixo. */
+  :root[data-app='vendas'] .consignado-totais dl {
+    padding-inline: var(--espaco-4);
+  }
+  :root[data-app='vendas'] .vendas-lista li,
+  :root[data-app='vendas'] .vendas-rodape,
+  :root[data-app='vendas'] .cs-rodape-acoes {
+    flex-wrap: wrap;
+  }
+  :root[data-app='vendas'] .relatorio-raiz {
+    padding: var(--espaco-2);
   }
 }

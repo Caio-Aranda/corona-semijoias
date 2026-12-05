@@ -6,8 +6,9 @@ import { abrirOApp, botaoDaConta, chamarApi, irPara } from '../apoio';
 import {
   abrirOVendas,
   comecarASemana,
-  entrarComoRepresentante,
+  entrarNoVendas,
   lerCodigo,
+  trocarSenhaNoVendas,
   type VendasAberto,
 } from '../apoio-do-vendas';
 import { criarMassaDoVendas } from '../massa-do-vendas';
@@ -45,17 +46,25 @@ test.afterAll(async () => {
 });
 
 async function tamanho(v: VendasAberto, largura: number, altura: number): Promise<void> {
-  await v.app.evaluate(
-    ({ BrowserWindow }, [l, a]) => {
-      const w = BrowserWindow.getAllWindows()[0];
-      // A janela de verdade não deixa ficar menor que 900 px; só para a foto de celular o mínimo afrouxa.
-      w?.setMinimumSize(320, 480);
-      w?.setContentSize(l as number, a as number);
-      w?.center();
-    },
-    [largura, altura],
-  );
-  await v.janela.waitForTimeout(700);
+  // Janela maximizada não muda de tamanho: tira do máximo e confere a largura da página até bater.
+  for (let tentativa = 0; tentativa < 5; tentativa++) {
+    await v.app.evaluate(
+      ({ BrowserWindow }, [l, a]) => {
+        const w = BrowserWindow.getAllWindows()[0];
+        if (w?.isMaximized()) w.unmaximize();
+        if (w?.isFullScreen()) w.setFullScreen(false);
+        // A janela de verdade não deixa ficar menor que 900 px; só para a foto de celular o mínimo afrouxa.
+        w?.setMinimumSize(320, 480);
+        w?.setContentSize(l as number, a as number);
+        w?.center();
+      },
+      [largura, altura],
+    );
+    await v.janela.waitForTimeout(700);
+    const larguraDaPagina = await v.janela.evaluate(() => window.innerWidth);
+    if (Math.abs(larguraDaPagina - largura) <= 20) return;
+  }
+  throw new Error(`A janela não ficou com ${largura} px de largura.`);
 }
 
 /** Troca para o espanhol, fotografa no computador e no celular e volta ao português (para o teste seguir). */
@@ -71,9 +80,10 @@ async function capturar(v: VendasAberto, nome: string, jaEmEspanhol = false): Pr
   await janela.screenshot({ path: join(PASTA as string, `${PREFIXO}-${nome}-1366.png`) });
   await tamanho(v, 390, 844);
   await janela.evaluate(() => window.scrollTo(0, 0));
+  // O relatório é uma janela por cima da tela (rola por dentro): a foto é só da janela.
   await janela.screenshot({
     path: join(PASTA as string, `${PREFIXO}-${nome}-390.png`),
-    fullPage: true,
+    fullPage: nome !== 'relatorio',
   });
   await tamanho(v, 1366, 768);
   if (jaEmEspanhol) return;
@@ -149,12 +159,18 @@ test('capturas do visual do Corona Vendas, en español, no computador e no celul
   }
   await capturar(v, 'entrada');
 
-  await entrarComoRepresentante(janela, m.login, m.senhaTemporaria, REPRESENTANTE.senhaNova);
+  await entrarNoVendas(janela, m.login, m.senhaTemporaria);
+  await expect(janela.getByLabel('Senha nova', { exact: true })).toBeVisible();
+  await capturar(v, 'troca-de-senha');
+  await trocarSenhaNoVendas(janela, REPRESENTANTE.senhaNova);
+  await expect(janela.getByRole('heading', { name: 'Gerenciamento Semanal' })).toBeVisible();
   await capturar(v, 'primeira-semana');
   await comecarASemana(janela, SEMANA);
 
   // Venda (Novo Pedido) com duas linhas lidas pelo leitor.
   await janela.getByRole('button', { name: 'Novo Pedido' }).click();
+  await expect(janela.getByRole('button', { name: 'Escolher' }).first()).toBeVisible();
+  await capturar(v, 'escolher-cliente');
   await janela
     .getByRole('listitem')
     .filter({ hasText: m.nomeDaCliente })
@@ -180,8 +196,21 @@ test('capturas do visual do Corona Vendas, en español, no computador e no celul
   await capturar(v, 'maleta');
   await voltarAoPrincipal(janela);
 
+  // Reposição e Troca (a troca começa pela escolha do pedido).
+  await janela.getByRole('button', { name: 'Reposição', exact: true }).click();
+  await expect(janela.getByRole('heading', { level: 1 })).toBeVisible();
+  await capturar(v, 'reposicao');
+  await voltarAoPrincipal(janela);
+  await janela.getByRole('button', { name: 'Troca', exact: true }).click();
+  await expect(janela.getByRole('heading', { level: 1 })).toBeVisible();
+  await janela.waitForTimeout(1000);
+  await capturar(v, 'troca');
+  await voltarAoPrincipal(janela);
+
   // Acerto (Cobrança): o pedido escolhido, a devolução lida e a forma de pagamento.
   await janela.getByRole('button', { name: 'Cobrança', exact: true }).click();
+  await expect(janela.getByRole('button', { name: 'Escolher' })).toBeVisible();
+  await capturar(v, 'cobranca-lista');
   await janela.getByRole('button', { name: 'Escolher' }).click();
   await expect(janela.getByText(`Pedido 0000065-01 · ${m.nomeDaCliente}`).first()).toBeVisible();
   await lerCodigo(janela, 'Ler o código da peça devolvida', m.codigoDoColar);
@@ -212,6 +241,14 @@ test('capturas do visual do Corona Vendas, en español, no computador e no celul
   await janela.getByRole('button', { name: 'Novo cliente' }).first().click();
   await expect(janela.getByText('Novo cliente').first()).toBeVisible();
   await capturar(v, 'formulario');
+  await voltarAoPrincipal(janela);
+
+  // Pesquisa pelo nome.
+  await janela.getByLabel('Pesquisar', { exact: true }).fill('Ejemplo');
+  await janela.getByLabel('Pesquisar', { exact: true }).press('Enter');
+  await expect(janela.getByRole('heading', { level: 1 })).not.toHaveText('Gerenciamento Semanal');
+  await janela.waitForTimeout(1000);
+  await capturar(v, 'pesquisa');
   await voltarAoPrincipal(janela);
 
   // Totais da semana e o relatório da semana.

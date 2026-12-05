@@ -138,12 +138,25 @@ export function EscolherPedido({
             <tbody>
               {lista.map((n) => (
                 <tr key={n.notaId} className={classeDaSituacao(n.situacao)}>
-                  <td className="consignado-nota">{n.numero}</td>
-                  <td>{n.cliente}</td>
-                  <td>{dia(n.dataCobranca)}</td>
-                  <td className="cs-numero">{reais(n.valorDx)}</td>
-                  <td>{n.maletas.join(', ')}</td>
-                  <td>{situacaoNaTela(n.situacao)}</td>
+                  <td
+                    data-rotulo={TEXTOS.consignado.cobranca.colunas.nota}
+                    className="consignado-nota"
+                  >
+                    {n.numero}
+                  </td>
+                  <td data-rotulo={TEXTOS.consignado.cobranca.colunas.cliente}>{n.cliente}</td>
+                  <td data-rotulo={TEXTOS.consignado.cobranca.colunas.cobranca}>
+                    {dia(n.dataCobranca)}
+                  </td>
+                  <td data-rotulo={TEXTOS.consignado.cobranca.colunas.dx} className="cs-numero">
+                    {reais(n.valorDx)}
+                  </td>
+                  <td data-rotulo={TEXTOS.consignado.cobranca.colunas.maletas}>
+                    {n.maletas.join(', ')}
+                  </td>
+                  <td data-rotulo={TEXTOS.consignado.cobranca.colunas.situacao}>
+                    {situacaoNaTela(n.situacao)}
+                  </td>
                   <td>
                     <Botao onClick={() => aoEscolher(n)}>{T.escolher}</Botao>
                   </td>

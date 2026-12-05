@@ -571,9 +571,13 @@ function AcertoDoPedido({
                   <tbody>
                     {nota.pendenciasAnteriores.map((d) => (
                       <tr key={d.acertoId}>
-                        <td className="consignado-nota">{d.numeroDaNota}</td>
-                        <td>{dia(d.acertadoEm)}</td>
-                        <td className="cs-numero">{reais(d.saldo)}</td>
+                        <td data-rotulo={T.pendenciasColunas.nota} className="consignado-nota">
+                          {d.numeroDaNota}
+                        </td>
+                        <td data-rotulo={T.pendenciasColunas.data}>{dia(d.acertadoEm)}</td>
+                        <td data-rotulo={T.pendenciasColunas.valor} className="cs-numero">
+                          {reais(d.saldo)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

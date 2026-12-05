@@ -61,11 +61,15 @@ export function TelaPesquisa({
               <tbody>
                 {dados.notas.map((n) => (
                   <tr key={n.notaId} className={classeDaSituacao(n.situacao)}>
-                    <td className="consignado-nota">{n.numero}</td>
-                    <td>{n.cliente}</td>
-                    <td>{dia(n.dataCobranca)}</td>
-                    <td className="cs-numero">{reais(n.valorDx)}</td>
-                    <td>{situacaoNaTela(n.situacao)}</td>
+                    <td data-rotulo={T.pedidoColunas.nota} className="consignado-nota">
+                      {n.numero}
+                    </td>
+                    <td data-rotulo={T.pedidoColunas.cliente}>{n.cliente}</td>
+                    <td data-rotulo={T.pedidoColunas.cobranca}>{dia(n.dataCobranca)}</td>
+                    <td data-rotulo={T.pedidoColunas.dx} className="cs-numero">
+                      {reais(n.valorDx)}
+                    </td>
+                    <td data-rotulo={T.pedidoColunas.situacao}>{situacaoNaTela(n.situacao)}</td>
                     <td>
                       <Botao onClick={() => aoAbrirPedido(n.notaId)}>{T.abrir}</Botao>
                     </td>
