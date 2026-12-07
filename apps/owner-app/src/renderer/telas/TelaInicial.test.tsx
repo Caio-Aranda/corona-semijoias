@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PedidoDeChamada, PonteDoCorona, ResultadoDeChamada } from '../../shared/ponte';
+import { definirIdioma } from '../idioma/idioma';
 import { ProvedorDaCotacao } from '../nucleo/cotacao';
 import { TelaInicial } from './TelaInicial';
 
@@ -107,6 +108,57 @@ describe('tela inicial da dona (visual novo)', () => {
     const resumo = screen.getByRole('region', { name: 'Resumo da semana' });
     expect(await within(resumo).findAllByText('—')).not.toHaveLength(0);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('sem a semana de hoje cadastrada, diz isso e leva a Cadastros › Semanas, sem traços (issue #405)', async () => {
+    const u = userEvent.setup();
+    mostrar(
+      ponteCom({
+        'painel.semanal': {
+          ok: false,
+          motivo: 'erro',
+          status: 409,
+          codigo: 'SEMANA_DE_HOJE_NAO_CADASTRADA',
+          mensagem: 'Não há semana cadastrada para hoje.',
+        },
+        'avisos.listar': { ok: true, dados: { avisos: [] } },
+      }),
+    );
+    const resumo = screen.getByRole('region', { name: 'Resumo da semana' });
+    expect(
+      await within(resumo).findByText(
+        'Esta semana ainda não está cadastrada. Cadastre a semana para ver os números dela.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(resumo).queryByText('—')).not.toBeInTheDocument();
+    expect(within(resumo).queryByRole('button', { name: /Vendido na semana/ })).not.toBeInTheDocument();
+    await u.click(within(resumo).getByRole('button', { name: 'Cadastrar semana' }));
+    expect(window.location.hash).toBe('#/cadastros/semanas');
+  });
+
+  it('em espanhol, a frase e o botão da semana que falta (issue #405)', async () => {
+    definirIdioma('es');
+    try {
+      mostrar(
+        ponteCom({
+          'painel.semanal': {
+            ok: false,
+            motivo: 'erro',
+            status: 409,
+            codigo: 'SEMANA_DE_HOJE_NAO_CADASTRADA',
+            mensagem: 'x',
+          },
+        }),
+      );
+      expect(
+        await screen.findByText(
+          'Esta semana todavía no está registrada. Registre la semana para ver sus números.',
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Registrar semana' })).toBeInTheDocument();
+    } finally {
+      definirIdioma('pt');
+    }
   });
 
   it('sem avisos, mostra uma mensagem tranquila', async () => {

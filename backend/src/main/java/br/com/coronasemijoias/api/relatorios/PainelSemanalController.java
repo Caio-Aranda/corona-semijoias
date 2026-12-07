@@ -1,5 +1,6 @@
 package br.com.coronasemijoias.api.relatorios;
 
+import br.com.coronasemijoias.api.cadastros.SemanaDeHoje;
 import br.com.coronasemijoias.api.relatorios.ConsultasDoPainelSemanal.Filtros;
 import br.com.coronasemijoias.api.relatorios.ConsultasDoPainelSemanal.PainelDaSemana;
 import br.com.coronasemijoias.api.seguranca.ExigePerfil;
@@ -16,9 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class PainelSemanalController {
 
     private final ConsultasDoPainelSemanal consultas;
+    private final SemanaDeHoje semanaDeHoje;
 
-    public PainelSemanalController(ConsultasDoPainelSemanal consultas) {
+    public PainelSemanalController(ConsultasDoPainelSemanal consultas, SemanaDeHoje semanaDeHoje) {
         this.consultas = consultas;
+        this.semanaDeHoje = semanaDeHoje;
     }
 
     @Operation(operationId = "painelSemanal", summary = "Painel da semana",
@@ -26,12 +29,17 @@ public class PainelSemanalController {
                     + "A linha sem acerto fechado é prévia (a mesma conta do fechamento, nada é gravado) e a prévia inclui o que o "
                     + "vendedor ainda não acertou de semanas anteriores (previaIncluiSemanasAnteriores). Totais: novas maletas, "
                     + "reposições, acerto, prévia, vendas, trocas e créditos, total e total recebido no acerto; cada bloco traz a "
-                    + "rota e os filtros do relatório de onde saiu. Filtros: semana (padrão: a de hoje, em Brasília), vendedor, "
+                    + "rota e os filtros do relatório de onde saiu. Filtros: semana (padrão: a de hoje, em Brasília, que o servidor "
+                    + "cria se faltar; se não conseguir, 409 SEMANA_DE_HOJE_NAO_CADASTRADA), vendedor, "
                     + "praca e situacao (EM_ABERTO, EM_ACERTO ou ACERTADO; só muda as linhas e o bloco da prévia). Cada valor vem "
                     + "em Real, Dólar e Guarani pela cotação do dia de cada lançamento.")
     @GetMapping
     public PainelDaSemana painel(@RequestParam(required = false) String semana, @RequestParam(required = false) String vendedor,
             @RequestParam(required = false) String praca, @RequestParam(required = false) String situacao) {
+        if (semana == null || semana.isBlank()) {
+            // Antes da consulta (que só lê), numa transação própria (issue #405).
+            semanaDeHoje.garantir();
+        }
         return consultas.painel(new Filtros(semana, vendedor, praca, situacao));
     }
 }

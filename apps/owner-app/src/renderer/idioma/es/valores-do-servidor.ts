@@ -380,6 +380,7 @@ const ACOES: Record<string, string> = {
   'Regra da comissão alterada': 'Regla de la comisión cambiada',
   'Garantia alterada': 'Garantía cambiada',
   'Semana fechada': 'Semana cerrada',
+  'Semana criada pelo sistema': 'Semana creada por el sistema',
   'Compra registrada': 'Compra registrada',
   'Compra cancelada': 'Compra cancelada',
   'Contas a pagar geradas': 'Cuentas por pagar generadas',

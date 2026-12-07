@@ -144,6 +144,9 @@ export interface OpcaoDeSemana {
   id: string;
   numero: string;
   aberta: boolean;
+  /** Primeiro e último dia ("2026-12-07"), quando o servidor manda. */
+  inicio?: string;
+  fim?: string;
 }
 
 export function lerSemanasParaEscolher(bruto: unknown): OpcaoDeSemana[] {
@@ -155,7 +158,20 @@ export function lerSemanasParaEscolher(bruto: unknown): OpcaoDeSemana[] {
       id: s.id as string,
       numero: typeof s.numero === 'number' || typeof s.numero === 'string' ? String(s.numero) : '',
       aberta: s.situacao !== 'FECHADA',
+      ...(typeof s.inicio === 'string' ? { inicio: s.inicio } : {}),
+      ...(typeof s.fim === 'string' ? { fim: s.fim } : {}),
     }));
+}
+
+/**
+ * A semana aberta que contém o dia (o de hoje em Brasília, "2026-12-07"), para já vir escolhida (§19.7; issue #405). Fechada,
+ * ou sem semana com o dia, não há escolha: a dona escolhe.
+ */
+export function semanaAbertaDoDia(semanas: OpcaoDeSemana[], dia: string): string | null {
+  const achada = semanas.find(
+    (s) => s.aberta && s.inicio !== undefined && s.fim !== undefined && s.inicio <= dia && dia <= s.fim,
+  );
+  return achada?.id ?? null;
 }
 
 export interface LinhaDoSaldo {

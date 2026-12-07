@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
@@ -10,6 +10,7 @@ import type {
 } from '../../../shared/ponte';
 import { App } from '../../App';
 import { esquecerImagens } from '../../componentes/ImagemDoProduto';
+import { hojeEmBrasilia } from '../../nucleo/datas';
 
 const ID_VEND = '8f14e45f-ceea-4672-a1b9-3a1a0f7c4d11';
 const ID_SEMANA = '9a14e45f-ceea-4672-a1b9-3a1a0f7c4d99';
@@ -231,6 +232,34 @@ describe('Nova maleta', () => {
     expect(p).not.toHaveProperty('pracaId');
     expect(screen.getByLabelText('Código da peça ou nome')).toBe(document.activeElement);
     expect(u).toBeTruthy();
+  });
+
+  it('a semana de hoje já vem escolhida; uma semana fechada de hoje não vem (issue #405)', async () => {
+    const hoje = hojeEmBrasilia();
+    const ID_HOJE = '7a14e45f-ceea-4672-a1b9-3a1a0f7c4d01';
+    const m = montar({
+      'semanas.listar': () =>
+        pagina([
+          { id: ID_HOJE, numero: 13, situacao: 'ABERTA', inicio: hoje, fim: hoje },
+          { id: ID_SEMANA, numero: 12, situacao: 'ABERTA', inicio: '2000-01-03', fim: '2000-01-09' },
+        ]),
+    });
+    await abrirMontagem(m);
+    await screen.findByRole('option', { name: 'Semana 13' });
+    expect((screen.getByLabelText('Semana') as HTMLSelectElement).value).toBe(ID_HOJE);
+
+    cleanup();
+    window.location.hash = '';
+    const fechada = montar({
+      'semanas.listar': () =>
+        pagina([
+          { id: ID_HOJE, numero: 13, situacao: 'FECHADA', inicio: hoje, fim: hoje },
+          { id: ID_SEMANA, numero: 12, situacao: 'ABERTA', inicio: '2000-01-03', fim: '2000-01-09' },
+        ]),
+    });
+    await abrirMontagem(fechada);
+    await screen.findByRole('option', { name: 'Semana 12' });
+    expect((screen.getByLabelText('Semana') as HTMLSelectElement).value).toBe('');
   });
 
   it('pede representante e semana antes de começar', async () => {

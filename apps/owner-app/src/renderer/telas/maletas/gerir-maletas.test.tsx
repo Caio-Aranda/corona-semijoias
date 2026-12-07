@@ -8,6 +8,7 @@ import type {
   PonteDoCorona,
   ResultadoDeChamada,
 } from '../../../shared/ponte';
+import { hojeEmBrasilia } from '../../nucleo/datas';
 import { App } from '../../App';
 import { esquecerImagens } from '../../componentes/ImagemDoProduto';
 
@@ -797,6 +798,34 @@ describe('Reposição', () => {
     await u.click(await screen.findByRole('button', { name: 'Começar a repor' }));
     expect(await screen.findByText('Escolha a semana.')).toBeTruthy();
     expect(chamadasDe(m, 'maletas.criar')).toHaveLength(0);
+  });
+});
+
+describe('Repor com a semana de hoje (issue #405)', () => {
+  const ID_HOJE = '7a14e45f-ceea-4672-a1b9-3a1a0f7c4d01';
+  const semanasComHoje = () =>
+    pagina([
+      { id: ID_HOJE, numero: 13, situacao: 'ABERTA', inicio: hojeEmBrasilia(), fim: hojeEmBrasilia() },
+      { id: ID_SEMANA, numero: 12, situacao: 'ABERTA', inicio: '2000-01-03', fim: '2000-01-09' },
+    ]);
+
+  it('pela visão por representante, a semana de hoje já vem escolhida', async () => {
+    const m = montar({ 'semanas.listar': semanasComHoje });
+    const u = await abrirLista(m);
+    await u.click(screen.getByRole('radio', { name: 'Por representante' }));
+    await u.click(
+      await screen.findByRole('button', { name: 'Nova reposição para Joana Representante' }),
+    );
+    await screen.findByRole('option', { name: 'Semana 13' });
+    expect((screen.getByLabelText('Semana') as HTMLSelectElement).value).toBe(ID_HOJE);
+  });
+
+  it('pela ficha da maleta, continua a semana da maleta (pode ser trocada)', async () => {
+    const m = montar({ 'semanas.listar': semanasComHoje });
+    const u = await abrirFicha(m);
+    await u.click(await screen.findByRole('button', { name: 'Repor esta maleta' }));
+    await screen.findByRole('option', { name: 'Semana 13' });
+    expect((screen.getByLabelText('Semana') as HTMLSelectElement).value).toBe(ID_SEMANA);
   });
 });
 

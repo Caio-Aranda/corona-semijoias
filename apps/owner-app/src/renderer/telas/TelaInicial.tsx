@@ -2,11 +2,12 @@ import { Aviso, Botao } from '@corona/ui';
 import { avisoEmEspanhol } from '../idioma/es/avisos-da-dona';
 import { useState } from 'react';
 import type { PonteDoCorona } from '../../shared/ponte';
+import { FaltaDeCadastro } from '../componentes/FaltaDeCadastro';
 import { chamar, useBusca } from '../nucleo/chamadas';
 import { idiomaAtual, localeAtual } from '../idioma/idioma';
 import { useCotacao } from '../nucleo/cotacao';
 import { guaranisPorReal, reaisPorDolar } from '../nucleo/cotacao-na-tela';
-import { dolarNaTela, lerPainel, reaisNaTela } from '../nucleo/painel-semanal';
+import { SEM_SEMANA_DE_HOJE, dolarNaTela, lerPainel, reaisNaTela } from '../nucleo/painel-semanal';
 import { TEXTOS } from '../textos';
 import { TEXTOS_DE_ESTOQUE } from '../textos-estoque';
 import { TEXTOS_DE_SINCRONIZACAO } from '../textos-sincronizacao';
@@ -111,6 +112,8 @@ export function TelaInicial({ ponte, nome }: TelaInicialProps) {
     : null;
   const painelBusca = useBusca(() => chamar(ponte, 'painel.semanal'), 'painel-da-inicial');
   const painel = painelBusca.dados ? lerPainel(painelBusca.dados) : null;
+  // Hoje não cai em nenhuma semana e o servidor não conseguiu criá-la (issue #405): diz isso, em vez de traços.
+  const semSemana = !painel && painelBusca.erro?.codigo === SEM_SEMANA_DE_HOJE;
   const { taxas } = useCotacao();
   // O acerto antigo da §7.4 fica escondido (ADR-0016, item 15): sem o botão e sem o cartão de acertos.
   const { acertoDoVendedorVisivel } = useTelasDoGestao();
@@ -189,19 +192,30 @@ export function TelaInicial({ ponte, nome }: TelaInicialProps) {
         <h2 id="titulo-resumo" className="gestao-secao">
           {I.resumo.titulo}
         </h2>
+        {semSemana ? (
+          <FaltaDeCadastro
+            mensagem={I.resumo.semSemana}
+            rotuloDoBotao={TEXTOS.faltaCadastro.cadastrarSemana}
+            rota="cadastros/semanas"
+          />
+        ) : null}
         <div className="gestao-numeros">
-          <CartaoDeNumero
-            titulo={I.resumo.vendido}
-            numero={vendido?.real ? reaisNaTela(vendido.real) : traco}
-            detalhe={vendido?.dolar ? dolarNaTela(vendido.dolar) : undefined}
-            rota="painel/semana"
-          />
-          <CartaoDeNumero
-            titulo={I.resumo.maletas}
-            numero={maletas === null ? traco : String(maletas)}
-            rota="maletas/lista"
-          />
-          {acertoDoVendedorVisivel ? (
+          {semSemana ? null : (
+            <CartaoDeNumero
+              titulo={I.resumo.vendido}
+              numero={vendido?.real ? reaisNaTela(vendido.real) : traco}
+              detalhe={vendido?.dolar ? dolarNaTela(vendido.dolar) : undefined}
+              rota="painel/semana"
+            />
+          )}
+          {semSemana ? null : (
+            <CartaoDeNumero
+              titulo={I.resumo.maletas}
+              numero={maletas === null ? traco : String(maletas)}
+              rota="maletas/lista"
+            />
+          )}
+          {acertoDoVendedorVisivel && !semSemana ? (
             <CartaoDeNumero
               titulo={I.resumo.acertos}
               numero={acertos === null ? traco : String(acertos)}

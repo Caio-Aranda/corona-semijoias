@@ -296,4 +296,28 @@ describe('Painel da semana (tarefa 8.8)', () => {
     await u.click(screen.getByRole('button', { name: 'CSV' }));
     expect(await screen.findByText(/Não há representantes para guardar/)).toBeInTheDocument();
   });
+
+  it('sem a semana de hoje cadastrada, diz isso com o botão Cadastrar semana e deixa escolher outra (issue #405)', async () => {
+    const m = montar({
+      'painel.semanal': () => ({
+        ok: false,
+        motivo: 'erro',
+        status: 409,
+        codigo: 'SEMANA_DE_HOJE_NAO_CADASTRADA',
+        mensagem: 'Não há semana cadastrada para hoje.',
+      }),
+    });
+    const u = await abrir(m);
+    const principal = screen.getByRole('main');
+    expect(
+      await within(principal).findByText(
+        'Esta semana ainda não está cadastrada. Cadastre a semana ou escolha outra na lista.',
+      ),
+    ).toBeInTheDocument();
+    expect(within(principal).queryByRole('button', { name: 'Tentar de novo' })).not.toBeInTheDocument();
+    // Os filtros continuam: dá para escolher outra semana.
+    expect(await screen.findByRole('option', { name: 'Semana 46' })).toBeInTheDocument();
+    await u.click(within(principal).getByRole('button', { name: 'Cadastrar semana' }));
+    expect(window.location.hash).toBe('#/cadastros/semanas');
+  });
 });
