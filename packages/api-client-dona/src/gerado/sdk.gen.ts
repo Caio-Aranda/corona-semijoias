@@ -1594,7 +1594,7 @@ export const ler = <ThrowOnError extends boolean = false>(options: Options<LerDa
 /**
  * Painel da semana
  *
- * Pedidos: uma linha por vendedor na semana (acerto fechado, acerto em andamento ou maletas em aberto). A linha sem acerto fechado é prévia (a mesma conta do fechamento, nada é gravado) e a prévia inclui o que o vendedor ainda não acertou de semanas anteriores (previaIncluiSemanasAnteriores). Totais: novas maletas, reposições, acerto, prévia, vendas, trocas e créditos, total e total recebido no acerto; cada bloco traz a rota e os filtros do relatório de onde saiu. Filtros: semana (padrão: a de hoje, em Brasília), vendedor, praca e situacao (EM_ABERTO, EM_ACERTO ou ACERTADO; só muda as linhas e o bloco da prévia). Cada valor vem em Real, Dólar e Guarani pela cotação do dia de cada lançamento.
+ * Pedidos: uma linha por vendedor na semana (acerto fechado, acerto em andamento ou maletas em aberto). A linha sem acerto fechado é prévia (a mesma conta do fechamento, nada é gravado) e a prévia inclui o que o vendedor ainda não acertou de semanas anteriores (previaIncluiSemanasAnteriores). Totais: novas maletas, reposições, acerto, prévia, vendas, trocas e créditos, total e total recebido no acerto; cada bloco traz a rota e os filtros do relatório de onde saiu. Filtros: semana (padrão: a de hoje, em Brasília, que o servidor cria se faltar; se não conseguir, 409 SEMANA_DE_HOJE_NAO_CADASTRADA), vendedor, praca e situacao (EM_ABERTO, EM_ACERTO ou ACERTADO; só muda as linhas e o bloco da prévia). Cada valor vem em Real, Dólar e Guarani pela cotação do dia de cada lançamento.
  */
 export const painelSemanal = <ThrowOnError extends boolean = false>(options?: Options<PainelSemanalData, ThrowOnError>): RequestResult<PainelSemanalResponses, unknown, ThrowOnError> => (options?.client ?? client).get<PainelSemanalResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2978,7 +2978,7 @@ export const reativar2 = <ThrowOnError extends boolean = false>(options: Options
 /**
  * Listar semanas
  *
- * Busca pelo número; a mais nova primeiro. A página começa em 0 (até 100 por página).
+ * Busca pelo número; a mais nova primeiro. A página começa em 0 (até 100 por página). Antes de listar, o servidor cria a semana de hoje se ela faltar (issue #405); se não conseguir, lista o que existe.
  */
 export const listar3 = <ThrowOnError extends boolean = false>(options?: Options<Listar3Data, ThrowOnError>): RequestResult<Listar3Responses, unknown, ThrowOnError> => (options?.client ?? client).get<Listar3Responses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

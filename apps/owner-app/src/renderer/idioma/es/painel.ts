@@ -9,6 +9,7 @@ export const ES_TEXTOS_DO_PAINEL: NoMesmoFormato<typeof PT_TEXTOS_DO_PAINEL> = {
     'Lo que se envió, se devolvió y se vendió en la semana, representante por representante. Haga clic en un representante o en un total para ver los registros.',
   semana: (numero: number, inicio: string, fim: string) =>
     `Semana ${numero}: del ${inicio} al ${fim}`,
+  semSemana: 'Esta semana todavía no está registrada. Registre la semana o elija otra en la lista.',
   atalhos: {
     rotulo: 'Atajos',
     novaMaleta: 'Nueva maleta',

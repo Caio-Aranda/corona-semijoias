@@ -7,7 +7,14 @@ import { TEXTOS_DE_MALETAS } from '../../textos-maletas';
 import { Dinheiro } from './Dinheiro';
 import { FaltaDeCadastro } from '../../componentes/FaltaDeCadastro';
 import { TEXTOS as TEXTOS_GERAIS } from '../../textos';
-import { lerEmAberto, lerMaleta, lerSemanasParaEscolher, type Maleta } from './dados';
+import { hojeEmBrasilia } from '../../nucleo/datas';
+import {
+  lerEmAberto,
+  lerMaleta,
+  lerSemanasParaEscolher,
+  semanaAbertaDoDia,
+  type Maleta,
+} from './dados';
 
 const T = TEXTOS_DE_MALETAS.reposicao;
 
@@ -40,16 +47,17 @@ export function ReporMaleta({
     `repor-aberto-${vendedorId}`,
   );
   const semanas = useBusca(() => chamarTodasAsPaginas(ponte, 'semanas.listar'), 'repor-semanas');
-  const [semanaId, setSemanaId] = useState(semanaInicial ?? '');
+  // Vindo da ficha, a semana da maleta reposta; sem ela, a de hoje (se aberta). Depois, o que a dona escolher.
+  const [semanaEscolhida, setSemanaId] = useState<string | null>(semanaInicial ?? null);
   const [tentou, setTentou] = useState(false);
   const [criando, setCriando] = useState(false);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const idDaMaleta = useRef(crypto.randomUUID());
   const trava = useRef(false);
 
-  const abertas = (semanas.dados ? lerSemanasParaEscolher(semanas.dados) : []).filter(
-    (s) => s.aberta || s.id === semanaId,
-  );
+  const todas = semanas.dados ? lerSemanasParaEscolher(semanas.dados) : [];
+  const semanaId = semanaEscolhida ?? semanaAbertaDoDia(todas, hojeEmBrasilia()) ?? '';
+  const abertas = todas.filter((s) => s.aberta || s.id === semanaId);
   const aberto = emAberto.dados ? lerEmAberto(emAberto.dados) : null;
 
   async function comecar() {

@@ -193,6 +193,8 @@ export const ERROS_EM_ESPANHOL: Record<string, string> = {
     'Este representante ya tiene acerto en esta semana. Elija otra semana.',
   SEMANA_FECHADA: 'Esta semana ya está cerrada. Elija una semana abierta.',
   SEMANA_NAO_ENCONTRADA: 'Registre la semana antes de iniciar el acerto.',
+  SEMANA_DE_HOJE_NAO_CADASTRADA:
+    'No hay una semana registrada para hoy. Registre la semana en Registros › Semanas o elija otra de la lista.',
   SEM_MALETA_PARA_ACERTO: 'Usted no tiene maleta para acertar ahora. Hable con la dueña.',
   ENVIOS_AGUARDANDO:
     'Todavía hay ventas en esta computadora esperando ser enviadas. Conéctese a internet, espere que termine el envío e intente de nuevo.',

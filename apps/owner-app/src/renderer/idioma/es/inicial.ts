@@ -25,6 +25,7 @@ export const ES_TEXTOS_DA_INICIAL: NoMesmoFormato<typeof PT_TEXTOS_DA_INICIAL> =
     maletas: 'Maletas de la semana',
     acertos: 'Acertos de la semana',
     avisos: 'Avisos para ver',
+    semSemana: 'Esta semana todavía no está registrada. Registre la semana para ver sus números.',
   },
   tranquilo: 'No hay nada esperándola ahora.',
 };
