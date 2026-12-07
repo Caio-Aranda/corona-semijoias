@@ -131,7 +131,9 @@ describe('tela inicial da dona (visual novo)', () => {
       ),
     ).toBeInTheDocument();
     expect(within(resumo).queryByText('—')).not.toBeInTheDocument();
-    expect(within(resumo).queryByRole('button', { name: /Vendido na semana/ })).not.toBeInTheDocument();
+    expect(
+      within(resumo).queryByRole('button', { name: /Vendido na semana/ }),
+    ).not.toBeInTheDocument();
     await u.click(within(resumo).getByRole('button', { name: 'Cadastrar semana' }));
     expect(window.location.hash).toBe('#/cadastros/semanas');
   });

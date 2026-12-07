@@ -241,12 +241,18 @@ describe('Nova maleta', () => {
       'semanas.listar': () =>
         pagina([
           { id: ID_HOJE, numero: 13, situacao: 'ABERTA', inicio: hoje, fim: hoje },
-          { id: ID_SEMANA, numero: 12, situacao: 'ABERTA', inicio: '2000-01-03', fim: '2000-01-09' },
+          {
+            id: ID_SEMANA,
+            numero: 12,
+            situacao: 'ABERTA',
+            inicio: '2000-01-03',
+            fim: '2000-01-09',
+          },
         ]),
     });
     await abrirMontagem(m);
     await screen.findByRole('option', { name: 'Semana 13' });
-    expect((screen.getByLabelText('Semana') as HTMLSelectElement).value).toBe(ID_HOJE);
+    expect(screen.getByLabelText<HTMLSelectElement>('Semana').value).toBe(ID_HOJE);
 
     cleanup();
     window.location.hash = '';
@@ -254,12 +260,18 @@ describe('Nova maleta', () => {
       'semanas.listar': () =>
         pagina([
           { id: ID_HOJE, numero: 13, situacao: 'FECHADA', inicio: hoje, fim: hoje },
-          { id: ID_SEMANA, numero: 12, situacao: 'ABERTA', inicio: '2000-01-03', fim: '2000-01-09' },
+          {
+            id: ID_SEMANA,
+            numero: 12,
+            situacao: 'ABERTA',
+            inicio: '2000-01-03',
+            fim: '2000-01-09',
+          },
         ]),
     });
     await abrirMontagem(fechada);
     await screen.findByRole('option', { name: 'Semana 12' });
-    expect((screen.getByLabelText('Semana') as HTMLSelectElement).value).toBe('');
+    expect(screen.getByLabelText<HTMLSelectElement>('Semana').value).toBe('');
   });
 
   it('pede representante e semana antes de começar', async () => {

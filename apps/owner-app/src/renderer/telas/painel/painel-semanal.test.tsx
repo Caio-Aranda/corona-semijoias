@@ -314,7 +314,9 @@ describe('Painel da semana (tarefa 8.8)', () => {
         'Esta semana ainda não está cadastrada. Cadastre a semana ou escolha outra na lista.',
       ),
     ).toBeInTheDocument();
-    expect(within(principal).queryByRole('button', { name: 'Tentar de novo' })).not.toBeInTheDocument();
+    expect(
+      within(principal).queryByRole('button', { name: 'Tentar de novo' }),
+    ).not.toBeInTheDocument();
     // Os filtros continuam: dá para escolher outra semana.
     expect(await screen.findByRole('option', { name: 'Semana 46' })).toBeInTheDocument();
     await u.click(within(principal).getByRole('button', { name: 'Cadastrar semana' }));

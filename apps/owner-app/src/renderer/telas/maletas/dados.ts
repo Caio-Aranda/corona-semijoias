@@ -169,7 +169,8 @@ export function lerSemanasParaEscolher(bruto: unknown): OpcaoDeSemana[] {
  */
 export function semanaAbertaDoDia(semanas: OpcaoDeSemana[], dia: string): string | null {
   const achada = semanas.find(
-    (s) => s.aberta && s.inicio !== undefined && s.fim !== undefined && s.inicio <= dia && dia <= s.fim,
+    (s) =>
+      s.aberta && s.inicio !== undefined && s.fim !== undefined && s.inicio <= dia && dia <= s.fim,
   );
   return achada?.id ?? null;
 }
