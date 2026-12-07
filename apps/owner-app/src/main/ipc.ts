@@ -1,5 +1,10 @@
 import { ipcMain, type IpcMainInvokeEvent } from 'electron';
-import { CANAIS, LIMITE_DO_TEXTO_COPIADO } from '../shared/ponte';
+import {
+  CANAIS,
+  LIMITE_DA_FOLHA,
+  LIMITE_DO_TEXTO_COPIADO,
+  type ResultadoDaImpressao,
+} from '../shared/ponte';
 import { validarChamada, validarEntrada, validarNovaSenha } from '../shared/validacao';
 import type { ServicoDeAtualizacao } from '@corona/conexao-segura';
 import type { ServicoDeSessao } from './servico-de-sessao';
@@ -93,4 +98,32 @@ export function registrarCopia(
       return false;
     }
   });
+}
+
+/**
+ * Canal da impressão (issue 406): a tela manda a folha pronta (HTML); o processo principal abre a
+ * janela de impressão do Windows. O que não for uma folha HTML de tamanho razoável é recusado.
+ */
+export function registrarImpressao(
+  imprimir: (html: string) => Promise<ResultadoDaImpressao>,
+  remetenteConfiavel: (e: IpcMainInvokeEvent) => boolean,
+): void {
+  ipcMain.handle(
+    CANAIS.imprimirFolha,
+    async (e: IpcMainInvokeEvent, html: unknown): Promise<ResultadoDaImpressao> => {
+      if (!remetenteConfiavel(e)) throw new Error('Chamada recusada.');
+      if (
+        typeof html !== 'string' ||
+        html.length > LIMITE_DA_FOLHA ||
+        !html.startsWith('<!DOCTYPE html>')
+      ) {
+        return 'erro';
+      }
+      try {
+        return await imprimir(html);
+      } catch {
+        return 'erro';
+      }
+    },
+  );
 }

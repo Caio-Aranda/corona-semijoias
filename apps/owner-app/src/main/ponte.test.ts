@@ -1,6 +1,6 @@
 import type { IpcMainInvokeEvent } from 'electron';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CANAIS, FUNCOES_DA_PONTE } from '../shared/ponte';
+import { CANAIS, FUNCOES_DA_PONTE, type ResultadoDaImpressao } from '../shared/ponte';
 
 const exposto: Record<string, unknown> = {};
 const invocar = vi.fn();
@@ -191,6 +191,70 @@ describe('copiar para a área de transferência', () => {
   });
 });
 
+describe('imprimir uma folha (issue 406)', () => {
+  const evento = {} as IpcMainInvokeEvent;
+  const FOLHA = '<!DOCTYPE html><html><body>Nota</body></html>';
+
+  async function registrar(
+    confiavel = true,
+    imprimir = vi.fn<(html: string) => Promise<ResultadoDaImpressao>>(() =>
+      Promise.resolve('impresso'),
+    ),
+  ) {
+    const { registrarImpressao } = await import('./ipc');
+    registrarImpressao(imprimir, () => confiavel);
+    return { imprimir, chamar: manipuladores.get(CANAIS.imprimirFolha)! };
+  }
+
+  it('a ponte só repassa a folha ao processo principal', async () => {
+    await import('../preload/index');
+    invocar.mockResolvedValue('impresso');
+    const ponte = exposto['corona'] as { imprimirFolha: (h: string) => Promise<string> };
+    await expect(ponte.imprimirFolha(FOLHA)).resolves.toBe('impresso');
+    expect(invocar).toHaveBeenCalledWith(CANAIS.imprimirFolha, FOLHA);
+  });
+
+  it('manda a folha para a impressão e devolve como terminou', async () => {
+    const { imprimir, chamar } = await registrar(
+      true,
+      vi.fn(() => Promise.resolve('sem-impressora' as const)),
+    );
+    await expect(chamar(evento, FOLHA)).resolves.toBe('sem-impressora');
+    expect(imprimir).toHaveBeenCalledWith(FOLHA);
+  });
+
+  it('só aceita uma folha HTML, com tamanho limitado', async () => {
+    const { imprimir, chamar } = await registrar();
+    for (const mau of [
+      undefined,
+      null,
+      1,
+      {},
+      [FOLHA],
+      '',
+      'só texto',
+      `${FOLHA}${'x'.repeat(5_000_000)}`,
+    ]) {
+      await expect(chamar(evento, mau)).resolves.toBe('erro');
+    }
+    expect(imprimir).not.toHaveBeenCalled();
+  });
+
+  it('recusa quem não é a janela do aplicativo', async () => {
+    const { imprimir, chamar } = await registrar(false);
+    await expect(chamar(evento, FOLHA)).rejects.toThrow('Chamada recusada.');
+    expect(imprimir).not.toHaveBeenCalled();
+  });
+
+  it('se a impressão quebrar, a tela recebe "erro" e não uma exceção', async () => {
+    const { chamar } = await registrar(
+      true,
+      vi.fn(() => Promise.reject(new Error('quebrou'))),
+    );
+    await expect(chamar(evento, FOLHA)).resolves.toBe('erro');
+  });
+});
+
 describe('ponte (processo principal)', () => {
   const evento = {} as IpcMainInvokeEvent;
 
@@ -218,6 +282,8 @@ describe('ponte (processo principal)', () => {
       CANAIS.atualizacaoInstalar,
       // Copiar é registrado à parte (registrarCopia) e tem teste próprio.
       CANAIS.copiarTexto,
+      // Imprimir também (registrarImpressao), com teste próprio.
+      CANAIS.imprimirFolha,
       // O idioma é registrado à parte (registrarIdioma), com ipcMain.on.
       CANAIS.idiomaLer,
       CANAIS.idiomaGuardar,

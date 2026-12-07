@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+﻿// @vitest-environment jsdom
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -695,7 +695,7 @@ describe('Passar para outro representante', () => {
     expect(await screen.findByText('Passada para Carla Nova (maleta 0008)')).toBeTruthy();
     expect(screen.queryByRole('button', { name: BOTAO })).toBeNull();
 
-    await u.click(screen.getByRole('button', { name: 'Imprimir nota: Carla Nova' }));
+    await u.click(screen.getByRole('button', { name: 'Guardar em PDF a nota de Carla Nova' }));
     await waitFor(() => expect(entregues).toHaveLength(1));
     expect(ultima(m, 'maletas.nota')).toEqual({ id: ID_NOVA });
   });
@@ -836,14 +836,37 @@ describe('Repor com a semana de hoje (issue #405)', () => {
 });
 
 describe('Imprimir nota', () => {
-  it('na lista e na ficha da maleta enviada gera o PDF da nota pela ponte de arquivos', async () => {
+  it('na lista, "Imprimir nota" abre a janela de impressão com a nota, e não o "Guardar como"', async () => {
     const m = montar({ 'maletas.nota': () => ({ ok: true, dados: NOTA }) });
+    const imprimirFolha = vi.fn<(html: string) => Promise<'impresso'>>(() =>
+      Promise.resolve('impresso'),
+    );
+    m.ponte.imprimirFolha = imprimirFolha;
     const u = await abrirLista(m);
+    // Na tabela fica só "Imprimir nota" (o PDF está na ficha da maleta), para caber na linha.
+    expect(screen.queryByRole('button', { name: /Guardar em PDF/ })).toBeNull();
     await u.click(
       await screen.findByRole('button', { name: 'Imprimir nota: Joana Representante' }),
     );
-    await waitFor(() => expect(entregues).toHaveLength(1));
+    await waitFor(() => expect(imprimirFolha).toHaveBeenCalledTimes(1));
     expect(ultima(m, 'maletas.nota')).toEqual({ id: ID_MALETA });
+    expect(entregues).toHaveLength(0);
+    const folha = imprimirFolha.mock.calls[0]![0];
+    expect(folha.startsWith('<!DOCTYPE html>')).toBe(true);
+    expect(folha).toContain('Anel Solitário');
+    expect(folha).toContain('Maleta: 0007 (S12-V7-1)');
+    expect(await screen.findByText('A nota foi para a impressora.')).toBeTruthy();
+  });
+
+  it('na ficha da maleta, "Guardar em PDF" gera o mesmo PDF de antes', async () => {
+    const m = montar({ 'maletas.nota': () => ({ ok: true, dados: NOTA }) });
+    m.ponte.imprimirFolha = vi.fn(() => Promise.resolve('impresso' as const));
+    const u = await abrirFicha(m);
+    await u.click(
+      screen.getByRole('button', { name: 'Guardar em PDF a nota de Joana Representante' }),
+    );
+    await waitFor(() => expect(entregues).toHaveLength(1));
+    expect(m.ponte.imprimirFolha).not.toHaveBeenCalled();
     expect(entregues[0]).toMatchObject({
       nome: 'nota-da-maleta-S12-V7-1.pdf',
       tipo: 'application/pdf',
@@ -855,15 +878,34 @@ describe('Imprimir nota', () => {
     expect(
       await screen.findByText(/A nota nota-da-maleta-S12-V7-1.pdf foi preparada/),
     ).toBeTruthy();
+    // A ficha também imprime direto.
+    expect(screen.getByRole('button', { name: 'Imprimir nota: Joana Representante' })).toBeTruthy();
+  });
 
+  it('sem impressora instalada, diz o que fazer', async () => {
+    const m = montar({ 'maletas.nota': () => ({ ok: true, dados: NOTA }) });
+    m.ponte.imprimirFolha = vi.fn(() => Promise.resolve('sem-impressora' as const));
+    const u = await abrirLista(m);
     await u.click(
-      await screen.findByRole('button', {
-        name: 'Abrir a maleta de Joana Representante, semana 12',
-      }),
+      await screen.findByRole('button', { name: 'Imprimir nota: Joana Representante' }),
     );
-    await screen.findByRole('heading', { name: 'Maleta enviada' });
-    await u.click(screen.getByRole('button', { name: 'Imprimir nota: Joana Representante' }));
-    await waitFor(() => expect(entregues).toHaveLength(2));
+    expect(
+      await screen.findByText(
+        'Este computador não tem impressora instalada. Instale a impressora no Windows ou use o botão "Guardar em PDF".',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('fechar a janela de impressão sem imprimir não mostra aviso', async () => {
+    const m = montar({ 'maletas.nota': () => ({ ok: true, dados: NOTA }) });
+    m.ponte.imprimirFolha = vi.fn(() => Promise.resolve('cancelado' as const));
+    const u = await abrirLista(m);
+    const botao = await screen.findByRole('button', { name: 'Imprimir nota: Joana Representante' });
+    await u.click(botao);
+    await waitFor(() => expect(m.ponte.imprimirFolha).toHaveBeenCalled());
+    await waitFor(() => expect((botao as HTMLButtonElement).disabled).toBe(false));
+    expect(screen.queryByText('A nota foi para a impressora.')).toBeNull();
+    expect(screen.queryByText(/impressora instalada/)).toBeNull();
   });
 
   it('se o servidor recusar (maleta ainda em montagem), mostra o texto dele e não gera arquivo', async () => {

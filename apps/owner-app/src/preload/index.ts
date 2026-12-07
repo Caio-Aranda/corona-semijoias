@@ -33,6 +33,7 @@ const ponte: PonteDoCorona = {
     ipcRenderer.send(CANAIS.idiomaGuardar, idioma);
   },
   copiarTexto: (texto) => ipcRenderer.invoke(CANAIS.copiarTexto, texto),
+  imprimirFolha: (html) => ipcRenderer.invoke(CANAIS.imprimirFolha, html),
   aoMudarAAtualizacao: (ouvinte) => {
     // Só entrega o aviso já limpo (estado e versão), nunca o objeto do evento do Electron.
     const entregar = (aviso: AvisoDeAtualizacao): void => {

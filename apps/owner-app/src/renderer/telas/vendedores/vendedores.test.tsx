@@ -58,6 +58,7 @@ function montar(manipuladores: Record<string, Manipulador> = {}) {
     'vendedores.ver': () => ({ ok: true, dados: JOANA }),
     'vendedores.acesso': () => ({ ok: true, dados: { existe: false } }),
     'vendedores.loginSugerido': () => ({ ok: true, dados: { login: 'joana.souza' } }),
+    'maletas.listar': () => pagina([]),
   };
   const todos = { ...padrao, ...manipuladores };
   const ponte: PonteDoCorona = {
@@ -987,6 +988,125 @@ describe('Representantes: documentos', () => {
     await u.click(screen.getByRole('button', { name: 'Enviar documento' }));
     expect(
       await screen.findByText('Este tipo de arquivo não pode ser enviado.'),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('Representantes: maletas em aberto na ficha (issue 406)', () => {
+  const maleta = (
+    id: string,
+    codigo: string,
+    status: string,
+    extra: Record<string, unknown> = {},
+  ) => ({
+    id,
+    codigo,
+    version: 1,
+    vendedorId: ID_V,
+    vendedorNome: 'Joana Souza',
+    semanaId: ID_PRACA,
+    pracaId: ID_PRACA,
+    semanaNumero: 12,
+    pracaNome: 'Centro',
+    tipo: 'NOVA',
+    status,
+    totalPecas: 3,
+    totalValor: '210.00',
+    criadaEm: '2026-11-09T12:00:00Z',
+    enviadaEm: '2026-11-10T12:00:00Z',
+    itens: [],
+    ...extra,
+  });
+  const ID_M1 = '5f6e28ba-2fa1-41d3-b9a5-2c3a9a8f6b01';
+  const ID_M2 = '5f6e28ba-2fa1-41d3-b9a5-2c3a9a8f6b02';
+  const MALETAS = [
+    maleta(ID_M1, '0007', 'ENVIADA'),
+    maleta(ID_M2, '0009', 'EM_ACERTO', { tipo: 'REPOSICAO', semanaNumero: 13 }),
+    maleta('5f6e28ba-2fa1-41d3-b9a5-2c3a9a8f6b03', '0003', 'ACERTADA'),
+    maleta('5f6e28ba-2fa1-41d3-b9a5-2c3a9a8f6b04', '0004', 'FECHADA'),
+    maleta('5f6e28ba-2fa1-41d3-b9a5-2c3a9a8f6b05', '0005', 'CANCELADA'),
+    maleta('5f6e28ba-2fa1-41d3-b9a5-2c3a9a8f6b06', '0006', 'RASCUNHO', { enviadaEm: null }),
+  ];
+  const NOTA = {
+    loja: 'Corona Semijoias',
+    codigo: '0007',
+    numero: 'S12-V12-1',
+    vendedor: { nome: 'Joana Souza' },
+    praca: 'Centro',
+    semana: { numero: 12 },
+    tipo: 'NOVA',
+    enviadaEm: '2026-11-10T12:00:00Z',
+    itens: [
+      {
+        codigo: '0012',
+        nome: 'Anel Solitário',
+        quantidade: 3,
+        precoRemessa: '70.00',
+        subtotal: '210.00',
+      },
+    ],
+    totalPecas: 3,
+    totalValor: '210.00',
+  };
+
+  it('lista só as maletas enviadas e ainda não acertadas, com código, semana, tipo, peças e valor', async () => {
+    const m = montar({ 'maletas.listar': () => pagina(MALETAS) });
+    await abrirFicha(m);
+    const bloco = await screen.findByRole('table', {
+      name: 'Maletas enviadas a este representante e ainda não acertadas',
+    });
+    expect(ultima(m, 'maletas.listar')).toMatchObject({ vendedorId: ID_V });
+    const linhas = within(bloco).getAllByRole('row').slice(1);
+    expect(linhas).toHaveLength(2);
+    expect(within(linhas[0]!).getByText('0007')).toBeInTheDocument();
+    expect(within(linhas[1]!).getByText('0009')).toBeInTheDocument();
+    expect(within(linhas[1]!).getByText('13')).toBeInTheDocument();
+    for (const fora of ['0003', '0004', '0005', '0006']) {
+      expect(within(bloco).queryByText(fora)).toBeNull();
+    }
+    expect(
+      within(bloco).getAllByRole('button', { name: 'Imprimir nota: Joana Souza' }),
+    ).toHaveLength(2);
+  });
+
+  it('"Imprimir nota" manda a nota para a janela de impressão, sem gerar arquivo', async () => {
+    const m = montar({
+      'maletas.listar': () => pagina(MALETAS),
+      'maletas.nota': () => ({ ok: true, dados: NOTA }),
+    });
+    const imprimirFolha = vi.fn<(html: string) => Promise<'impresso'>>(() =>
+      Promise.resolve('impresso'),
+    );
+    m.ponte.imprimirFolha = imprimirFolha;
+    const u = await abrirFicha(m);
+    const bloco = await screen.findByRole('table', {
+      name: 'Maletas enviadas a este representante e ainda não acertadas',
+    });
+    await u.click(within(bloco).getAllByRole('button', { name: 'Imprimir nota: Joana Souza' })[0]!);
+    await waitFor(() => expect(imprimirFolha).toHaveBeenCalledTimes(1));
+    expect(ultima(m, 'maletas.nota')).toEqual({ id: ID_M1 });
+    expect(imprimirFolha.mock.calls[0]![0]).toContain('Anel Solitário');
+    expect(entregar).not.toHaveBeenCalled();
+  });
+
+  it('"Abrir" leva à ficha da maleta', async () => {
+    const m = montar({
+      'maletas.listar': () => pagina(MALETAS),
+      'maletas.ver': () => ({ ok: true, dados: MALETAS[0] }),
+      'maletas.saldo': () => ({ ok: true, dados: { itens: [], movimentos: [] } }),
+    });
+    const u = await abrirFicha(m);
+    await u.click(await screen.findByRole('button', { name: 'Abrir a maleta 0007' }));
+    await waitFor(() => expect(ultima(m, 'maletas.ver')).toEqual({ id: ID_M1 }));
+  });
+
+  it('sem maleta em aberto, diz que elas aparecem ali até o acerto', async () => {
+    const m = montar({ 'maletas.listar': () => pagina([MALETAS[2]]) });
+    await abrirFicha(m);
+    expect(
+      await screen.findByText(
+        'Este representante não tem maleta em aberto. As maletas enviadas aparecem aqui até o acerto.',
+      ),
     ).toBeInTheDocument();
   });
 });

@@ -330,6 +330,28 @@
   flex-basis: 100%;
 }
 
+/* Botões de uma linha de tabela ("Abrir", "Imprimir nota"): sempre lado a lado e sem quebrar o texto, mesmo a 1366 px;
+   o aviso vai embaixo, na largura dos botões, sem alargar a coluna (issue 406). */
+.gestao-acoes-da-tabela {
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: start;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+.gestao-tela .cs-tabela td .gestao-acoes-da-tabela > .cs-botao,
+.gestao-acoes-da-tabela > .cs-botao {
+  grid-row: 1;
+  justify-self: start;
+  white-space: nowrap;
+}
+.gestao-acoes-da-tabela > :not(.cs-botao) {
+  grid-row: 2;
+  grid-column: 1 / span 2;
+  width: 0;
+  min-width: 100%;
+}
+
 .gestao-senha {
   display: flex;
   flex-direction: column;

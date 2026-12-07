@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
 import { gerarPdfDaNota, lerNota, type NotaParaPdf } from './pdf-nota';
 
 const texto = (b: Uint8Array) => new TextDecoder('latin1').decode(b);
@@ -168,5 +169,50 @@ describe('PDF da nota: tabela com linhas', () => {
     expect(paginas(pdf)).toBeGreaterThan(1);
     expect((pdf.match(/0\.92 g/g) ?? []).length).toBe(paginas(pdf));
     expect((pdf.match(/0\.45 G 0\.4 w/g) ?? []).length).toBeGreaterThanOrEqual(paginas(pdf) - 1);
+  });
+});
+
+/**
+ * Issue 406: a nota passou a ser desenhada uma vez só e entregue ao PDF e à impressão. O arquivo do
+ * "Guardar en PDF" não pode mudar nem num byte: as impressões digitais abaixo saíram do gerador de antes.
+ */
+describe('PDF da nota: o mesmo arquivo de antes', () => {
+  const digital = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
+  const comGuarani = (n: NotaParaPdf): NotaParaPdf => ({
+    ...n,
+    itens: n.itens.map((i) => ({ ...i, precoGs: 'Gs. 11.800', subtotalGs: 'Gs. 23.600' })),
+  });
+  it.each([
+    ['pequena', () => nota(3), '46adc4bd7312f2d1e6673245fafafa1dae363375247826c31a84af5660b3225b'],
+    [
+      'com Guaraní e código',
+      () => comGuarani(nota(4, { codigo: '0007' })),
+      '6f58beb66a7b4440b11226349374bb9955383c8d1d3120f2f12a558950faa99a',
+    ],
+    [
+      'várias páginas',
+      () => comGuarani(nota(120)),
+      'b92fbcb59540118215d81a368d69e28594459fc2805d16176a3c3d6b023affd9',
+    ],
+    [
+      'cancelada',
+      () => nota(2, { cancelada: true, motivoDoCancelamento: 'Erro de representante' }),
+      '0ed85d42579aba3adba499b46998ce78b9f651a95ec7cf3d9ddb91395e1996e7',
+    ],
+    [
+      'sem cotação',
+      () => nota(2, { cotacao: null }),
+      '69300f0544a23f656367a2fdd6840230e18364e439c5226ed2d5b5298bf317b3',
+    ],
+    [
+      'cotação da loja',
+      () =>
+        nota(2, {
+          cotacao: { data: '2026-11-23T10:15', totalEmDolar: '36.35', totalEmGuarani: '224000.00' },
+        }),
+      '13d2134b1638db7dfb518a25e30336e93b620d4863638383c193392aae36ab1a',
+    ],
+  ])('nota %s', (_nome, montar, esperada) => {
+    expect(digital(gerarPdfDaNota(montar()))).toBe(esperada);
   });
 });

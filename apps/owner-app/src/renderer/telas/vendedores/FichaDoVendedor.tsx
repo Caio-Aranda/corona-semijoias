@@ -23,6 +23,7 @@ import {
   type Vendedor,
 } from './dados';
 import { FormularioDeCampos, type OpcaoDaLista } from './FormularioDeCampos';
+import { MaletasEmAberto } from './MaletasEmAberto';
 import { PreviaDoAcesso } from './PreviaDoAcesso';
 
 const T = TEXTOS.vendedores;
@@ -39,6 +40,8 @@ export interface FichaDoVendedorProps {
   aoVoltar: (mudou: boolean) => void;
   /** O vendedor novo foi gravado (e a senha, se houve, já foi anotada): volta para a lista. */
   aoCadastrar: (nome: string) => void;
+  /** "Abrir" numa maleta em aberto: vai para a ficha da maleta (issue 406). Sem ele, o botão não aparece. */
+  aoAbrirMaleta?: (maletaId: string) => void;
 }
 
 /** Ficha do vendedor: o cadastro e as abas, cada uma gravada sozinha. */
@@ -47,6 +50,7 @@ export function FichaDoVendedor({
   vendedorId,
   aoVoltar,
   aoCadastrar,
+  aoAbrirMaleta,
 }: FichaDoVendedorProps) {
   const lido = useBusca(
     () =>
@@ -61,6 +65,8 @@ export function FichaDoVendedor({
   const [sujas, setSujas] = useState<ReadonlySet<string>>(new Set());
   const sujasRef = useRef<ReadonlySet<string>>(sujas);
   const [saindo, setSaindo] = useState(false);
+  // Maleta pedida com alterações por salvar: a mesma pergunta de "Voltar" decide se sai.
+  const [maletaPedida, setMaletaPedida] = useState<string | null>(null);
   const [mudouAlgo, setMudouAlgo] = useState(false);
   const [mudandoSituacao, setMudandoSituacao] = useState(false);
   const [executando, setExecutando] = useState(false);
@@ -170,6 +176,14 @@ export function FichaDoVendedor({
   function voltar() {
     if (sujas.size > 0) setSaindo(true);
     else aoVoltar(mudouAlgo);
+  }
+
+  function abrirMaleta(id: string) {
+    if (!aoAbrirMaleta) return;
+    if (sujas.size > 0) {
+      setMaletaPedida(id);
+      setSaindo(true);
+    } else aoAbrirMaleta(id);
   }
 
   async function mudarSituacao() {
@@ -344,6 +358,14 @@ export function FichaDoVendedor({
           aoIrParaOsCampos={irParaOsCampos}
         />
       ) : null}
+      {vendedor && vendedorId ? (
+        <MaletasEmAberto
+          ponte={ponte}
+          vendedorId={vendedorId}
+          vendedorNome={vendedor.nome}
+          {...(aoAbrirMaleta ? { aoAbrirMaleta: abrirMaleta } : {})}
+        />
+      ) : null}
 
       {feito ? <Aviso tipo="sucesso">{feito}</Aviso> : null}
       {erro ? <AvisoDeErro erro={erro} aoAtualizar={() => lido.recarregar()} /> : null}
@@ -415,8 +437,13 @@ export function FichaDoVendedor({
           rotuloConfirmar={T.sair.sair}
           rotuloCancelar={T.sair.continuar}
           perigosa
-          aoCancelar={() => setSaindo(false)}
-          aoConfirmar={() => aoVoltar(mudouAlgo)}
+          aoCancelar={() => {
+            setSaindo(false);
+            setMaletaPedida(null);
+          }}
+          aoConfirmar={() =>
+            maletaPedida && aoAbrirMaleta ? aoAbrirMaleta(maletaPedida) : aoVoltar(mudouAlgo)
+          }
         >
           {T.sair.texto}
         </JanelaDeConfirmacao>

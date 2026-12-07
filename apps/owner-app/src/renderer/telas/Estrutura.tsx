@@ -184,7 +184,7 @@ function Conteudo({
     case 'financeiro/cotacao':
       return <TelaCotacao ponte={ponte} />;
     case 'pessoas/vendedores':
-      return <TelaVendedores ponte={ponte} />;
+      return <TelaVendedores ponte={ponte} aoAbrirMaleta={aoAbrirMaleta} />;
     case 'computadores/lista':
       return <TelaComputadores ponte={ponte} />;
     case 'computadores/envios':
