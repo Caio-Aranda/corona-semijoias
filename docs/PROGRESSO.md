@@ -1060,3 +1060,14 @@ Branch `fix/semana-automatica` (Closes #405). Tarefa crítica: o plano passou pe
 **Verificação local:** `npm run typecheck`, `npm run lint`, `npm run format:check`, testes do Corona Gestão (101 arquivos, 1301 testes) no PowerShell em C:\.
 
 Apps mudados: Corona Gestão.
+
+## Assinatura da dona na nota da maleta em espanhol (issue #410, 07/12/2026)
+
+**Feito**
+
+- Na nota da maleta em espanhol (PDF e folha de impressão), a linha de assinatura da dona saía "Vendedor"; agora sai **Dueña**, como no glossário. Só mudou o texto em `idioma/es/maletas.ts`; em português continua **Dona**.
+- Teste novo em `folha-da-nota.test.ts`: com o idioma em espanhol, o desenho da nota (que vira o PDF e a folha) e a folha trazem "Dueña" e não trazem "Vendedor". O teste recarrega os módulos da nota depois de trocar o idioma, porque `pdf-nota.ts` lê os textos quando carrega (no app, trocar o idioma recarrega a tela, então a nota sai sempre no idioma certo). As impressões digitais do PDF (issue #406) não mudaram: as seis notas de exemplo são em português.
+
+**Verificação local:** `npm run typecheck`, `npm run lint`, `npm run format:check`, testes do Corona Gestão (101 arquivos, 1308 testes) no PowerShell em C:\.
+
+Apps mudados: Corona Gestão.
