@@ -61,7 +61,7 @@ export interface NotaParaPdf {
 }
 
 /** "0007 (S12-V7-2)": o código da maleta e, entre parênteses, o número longo de antes. */
-function rotuloDaMaleta(nota: NotaParaPdf): string {
+export function rotuloDaMaleta(nota: NotaParaPdf): string {
   return nota.codigo ? `${nota.codigo} (${nota.numero})` : nota.numero;
 }
 
@@ -104,7 +104,51 @@ const larguraDe = (s: string, tamanho: number) => s.length * tamanho * LARGURA_D
 
 type Linha = { celulas: string[]; guarani: [string, string]; altura: number };
 
+/**
+ * O que se desenha numa página da nota, em pontos de PDF (origem embaixo à esquerda). O mesmo desenho
+ * vira o PDF ("Guardar en PDF") e a folha da impressão direta (issue 406): por isso as duas saem iguais.
+ */
+export type Desenho =
+  | { tipo: 'texto'; x: number; y: number; s: string; negrito: boolean; tamanho: number }
+  | { tipo: 'traco'; y: number; x1: number; x2: number }
+  | { tipo: 'fundo'; x: number; yBaixo: number; largura: number; altura: number }
+  | {
+      tipo: 'tabela';
+      xs: number[];
+      ys: number[];
+      topo: number;
+      base: number;
+      xEsq: number;
+      xDir: number;
+    };
+
+/** Tamanho da folha da nota (A4 em pé), em pontos. */
+export const FOLHA_DA_NOTA = { largura: LARGURA, altura: ALTURA } as const;
+
 export function gerarPdfDaNota(nota: NotaParaPdf): Uint8Array {
+  return montarArquivoPdf(desenharNota(nota).map(paginaEmPdf), LARGURA, ALTURA);
+}
+
+/** Cada desenho escrito na linguagem do PDF, exatamente como o gerador escrevia antes. */
+function paginaEmPdf(pagina: Desenho[]): string {
+  return pagina
+    .map((d) => {
+      switch (d.tipo) {
+        case 'texto':
+          return `BT /${d.negrito ? 'F2' : 'F1'} ${d.tamanho} Tf ${d.x.toFixed(2)} ${d.y.toFixed(2)} Td (${paraPdf(d.s)}) Tj ET`;
+        case 'traco':
+          return `0.5 w ${d.x1} ${d.y.toFixed(2)} m ${d.x2} ${d.y.toFixed(2)} l S`;
+        case 'fundo':
+          return fundoCinza(d.x, d.yBaixo, d.largura, d.altura);
+        case 'tabela':
+          return linhasDaTabela(d.xs, d.ys, d.topo, d.base, d.xEsq, d.xDir);
+      }
+    })
+    .join('\n');
+}
+
+/** As páginas da nota: cabeçalho, tabela de peças, totais, cotação, assinaturas e "Página x de y". */
+export function desenharNota(nota: NotaParaPdf): Desenho[][] {
   // Linhas da tabela, já quebradas; a altura de cada uma depende do nome.
   const linhas: Linha[] = nota.itens.map((i) => {
     const nome = quebrar(i.nome, COLUNAS[1]!.largura - 6, CORPO);
@@ -135,16 +179,14 @@ export function gerarPdfDaNota(nota: NotaParaPdf): Uint8Array {
   const fimNaUltima = usado + ALTURA_DO_FIM <= limite;
   if (!fimNaUltima) paginas.push([]);
 
-  const conteudos = paginas.map((itens, numero) => {
-    const o: string[] = [];
+  return paginas.map((itens, numero) => {
+    const o: Desenho[] = [];
     const texto = (x: number, y: number, s: string, negrito = false, tamanho = CORPO) =>
-      o.push(
-        `BT /${negrito ? 'F2' : 'F1'} ${tamanho} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td (${paraPdf(s)}) Tj ET`,
-      );
+      o.push({ tipo: 'texto', x, y, s, negrito, tamanho });
     const aDireita = (xFim: number, y: number, s: string, negrito = false, tamanho = CORPO) =>
       texto(xFim - larguraDe(s, tamanho), y, s, negrito, tamanho);
     const traco = (y: number, x1 = MARGEM, x2 = LARGURA - MARGEM) =>
-      o.push(`0.5 w ${x1} ${y.toFixed(2)} m ${x2} ${y.toFixed(2)} l S`);
+      o.push({ tipo: 'traco', y, x1, x2 });
 
     let y = ALTURA - MARGEM;
     if (numero === 0) {
@@ -185,7 +227,13 @@ export function gerarPdfDaNota(nota: NotaParaPdf): Uint8Array {
       ...COLUNAS.map((c) => c.x),
       COLUNAS[COLUNAS.length - 1]!.x + COLUNAS[COLUNAS.length - 1]!.largura,
     ];
-    o.push(fundoCinza(MARGEM, y - LINHA - 4, LARGURA - 2 * MARGEM, LINHA + 4));
+    o.push({
+      tipo: 'fundo',
+      x: MARGEM,
+      yBaixo: y - LINHA - 4,
+      largura: LARGURA - 2 * MARGEM,
+      altura: LINHA + 4,
+    });
     y -= LINHA;
     T.colunas.forEach((titulo, i) => {
       const c = COLUNAS[i]!;
@@ -217,7 +265,15 @@ export function gerarPdfDaNota(nota: NotaParaPdf): Uint8Array {
       y -= l.altura;
       horizontais.push(y);
     }
-    o.push(linhasDaTabela(bordasX, horizontais, topoDaTabela, y, MARGEM, LARGURA - MARGEM));
+    o.push({
+      tipo: 'tabela',
+      xs: bordasX,
+      ys: horizontais,
+      topo: topoDaTabela,
+      base: y,
+      xEsq: MARGEM,
+      xDir: LARGURA - MARGEM,
+    });
 
     const ultima = numero === paginas.length - 1;
     if (ultima) {
@@ -254,10 +310,8 @@ export function gerarPdfDaNota(nota: NotaParaPdf): Uint8Array {
       false,
       8,
     );
-    return o.join('\n');
+    return o;
   });
-
-  return montarArquivoPdf(conteudos, LARGURA, ALTURA);
 }
 
 /** Lê a resposta da rota da nota (dados congelados no envio) para o gerador; `null` se vier faltando algo. */

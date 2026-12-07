@@ -330,6 +330,19 @@
   flex-basis: 100%;
 }
 
+/* Botões de uma linha de tabela ("Abrir", "Imprimir nota"): lado a lado, sem quebrar o texto; o aviso vai embaixo (issue 406). */
+.gestao-acoes-da-tabela {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+.gestao-acoes-da-tabela > .cs-botao {
+  white-space: nowrap;
+}
+.gestao-acoes-da-tabela > :not(.cs-botao) {
+  flex-basis: 100%;
+}
+
 .gestao-senha {
   display: flex;
   flex-direction: column;

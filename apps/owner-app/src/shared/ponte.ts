@@ -67,6 +67,7 @@ export const CANAIS = {
   idiomaLer: 'corona:idioma-ler',
   idiomaGuardar: 'corona:idioma-guardar',
   copiarTexto: 'corona:copiar-texto',
+  imprimirFolha: 'corona:imprimir-folha',
 } as const;
 
 /** A lista fixa de funções que a ponte oferece à tela. Acrescentar uma função exige mexer aqui. */
@@ -82,10 +83,20 @@ export const FUNCOES_DA_PONTE = [
   'lerIdioma',
   'guardarIdioma',
   'copiarTexto',
+  'imprimirFolha',
 ] as const;
 
 /** Maior texto que a tela pode mandar para a área de transferência. */
 export const LIMITE_DO_TEXTO_COPIADO = 2000;
+
+/** Maior folha (HTML) que a tela pode mandar imprimir: uma nota de centenas de peças fica bem abaixo. */
+export const LIMITE_DA_FOLHA = 5_000_000;
+
+/**
+ * Como terminou a impressão: foi para a impressora, a pessoa fechou a janela de impressão, o computador
+ * não tem impressora instalada ou deu errado.
+ */
+export type ResultadoDaImpressao = 'impresso' | 'cancelado' | 'sem-impressora' | 'erro';
 
 export interface DadosDeEntrada {
   usuario: string;
@@ -184,4 +195,9 @@ export interface PonteDoCorona {
    * usar a área de transferência do navegador: o app nega todas as permissões do Chromium.
    */
   copiarTexto?(texto: string): Promise<boolean>;
+  /**
+   * Abre a janela de impressão do Windows com a folha (um documento HTML pronto, sem script). A folha é
+   * aberta numa janela escondida e sem acesso a nada de fora (issue 406).
+   */
+  imprimirFolha?(html: string): Promise<ResultadoDaImpressao>;
 }

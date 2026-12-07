@@ -22,7 +22,8 @@ import {
   versaoDoApp,
 } from './configuracao';
 import { GuardaDeTokens } from './guarda-de-tokens';
-import { registrarAtualizacao, registrarCopia, registrarPonte } from './ipc';
+import { imprimirFolha } from './impressao';
+import { registrarAtualizacao, registrarCopia, registrarImpressao, registrarPonte } from './ipc';
 import { idiomaDoComputador, registrarIdioma } from './idioma';
 import { textosDoFechamento } from './textos-atualizacao';
 import {
@@ -197,6 +198,7 @@ function iniciar(): void {
 
   registrarPonte(servico, daJanelaDoApp);
   registrarCopia((texto) => clipboard.writeText(texto), daJanelaDoApp);
+  registrarImpressao((html) => imprimirFolha(html, janela), daJanelaDoApp);
 
   registrarIdioma(join(app.getPath('userData'), 'idioma.txt'), daJanelaDoApp);
 

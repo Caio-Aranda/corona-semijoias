@@ -166,7 +166,7 @@ function TodasAsMaletas({
                 {L.continuar}
               </Botao>
             ) : (
-              <>
+              <div className="gestao-acoes-da-tabela">
                 <Botao
                   aria-label={L.abrirDe(m.vendedorNome, m.semanaNumero)}
                   onClick={() => aoAbrir(m)}
@@ -174,9 +174,14 @@ function TodasAsMaletas({
                   {L.abrir}
                 </Botao>
                 {m.enviadaEm ? (
-                  <BotaoImprimirNota ponte={ponte} maletaId={m.id} vendedorNome={m.vendedorNome} />
+                  <BotaoImprimirNota
+                    ponte={ponte}
+                    maletaId={m.id}
+                    vendedorNome={m.vendedorNome}
+                    guardarEmPdf={false}
+                  />
                 ) : null}
-              </>
+              </div>
             ),
         }))}
       />

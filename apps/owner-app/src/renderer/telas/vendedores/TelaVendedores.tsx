@@ -17,10 +17,12 @@ type Modo = { tela: 'lista' } | { tela: 'ficha'; id: string | null };
 
 export interface TelaVendedoresProps {
   ponte: PonteDoCorona;
+  /** "Abrir" nas maletas em aberto da ficha: vai para a ficha da maleta (issue 406). */
+  aoAbrirMaleta?: (maletaId: string) => void;
 }
 
 /** Pessoas → Vendedores: lista com busca, praça e situação (mostra o limite de cada um), e a ficha com abas. */
-export function TelaVendedores({ ponte }: TelaVendedoresProps) {
+export function TelaVendedores({ ponte, aoAbrirMaleta }: TelaVendedoresProps) {
   const [modo, setModo] = useState<Modo>({ tela: 'lista' });
   const [busca, setBusca] = useState('');
   const [buscaAplicada, setBuscaAplicada] = useState('');
@@ -78,6 +80,7 @@ export function TelaVendedores({ ponte }: TelaVendedoresProps) {
         key={modo.id ?? 'novo'}
         ponte={ponte}
         vendedorId={modo.id}
+        {...(aoAbrirMaleta ? { aoAbrirMaleta } : {})}
         aoVoltar={(mudou) => {
           setModo({ tela: 'lista' });
           if (mudou) lista.recarregar();
