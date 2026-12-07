@@ -1007,3 +1007,23 @@ Apps mudados: Vendas.
 **Verificação local:** `npm run format:check`.
 
 Apps mudados: nenhum (só documentação).
+
+## Imprimir a nota da maleta direto e maletas em aberto na ficha do representante (issue #406, 07/12/2026)
+
+**Feito**
+
+- **Imprimir nota** abre a janela de impressão do Windows com a nota pronta. A nota é desenhada uma vez só (`desenharNota` em `pdf-nota.ts`: textos, traços, fundo e linhas da tabela em pontos de PDF); o mesmo desenho vira o PDF de sempre e uma folha A4 em SVG (`folha-da-nota.ts`). Um teste guarda a impressão digital (SHA-256) do PDF de antes em seis notas de exemplo: o arquivo do "Guardar em PDF" saiu idêntico, byte a byte.
+- Processo principal (`main/impressao.ts`): a folha abre numa janela escondida, sem script, sem ponte e numa sessão própria que só aceita a própria folha (`data:`); `webContents.print` com a janela de impressão. Sem impressora (`getPrintersAsync` vazio), a tela diz o que fazer. Canal novo `corona:imprimir-folha` (só a janela do app; só aceita uma folha HTML de até 5 MB).
+- **Guardar em PDF** / **Guardar en PDF**: botão secundário na ficha e na gestão da maleta, com o comportamento de antes.
+- Lista de Maletas: **Abrir** e **Imprimir nota** lado a lado numa linha só a 1366 px (antes o **Imprimir nota** descia para baixo do **Abrir**); o aviso fica embaixo, sem alargar a coluna.
+- Ficha do representante: bloco **Maletas em aberto** / **Maletas abiertas** (enviadas e ainda não acertadas: Enviada, Conferida, Em acerto) com **Abrir** e **Imprimir nota**. Com alterações por salvar, **Abrir** pergunta antes, como **Voltar**.
+- Textos novos em `textos-impressao.ts` (PT e ES) e no glossário; testes de tela, da ponte, da folha e dos textos em espanhol. Capturas em `docs/capturas/406/` (dados de exemplo), tiradas pelo e2e novo `zz-capturas-da-nota` (só roda com `CORONA_CAPTURAS`; troca o `print` da janela escondida por um que a mostra, para fotografar a folha).
+
+**Não feito**
+
+- A nota do acerto (`FichaDoAcertoFechado`) continua só em PDF, fora do escopo. Sugestão: o mesmo caminho serve, desenhando o PDF do acerto em `Desenho[]` e reaproveitando `gerarFolha`/`imprimirFolha`.
+- A janela de impressão do Windows não aparece nas capturas (é do próprio Windows): a captura mostra a folha que vai para a impressora.
+
+**Verificação local:** `npm run typecheck`, `npm run lint`, `npm run format:check`, testes do Corona Gestão (101 arquivos, 1301 testes) no PowerShell em C:\.
+
+Apps mudados: Corona Gestão.
