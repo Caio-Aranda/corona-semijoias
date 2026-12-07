@@ -25,6 +25,7 @@ export const PT_TEXTOS_DA_INICIAL = {
     maletas: 'Maletas da semana',
     acertos: 'Acertos da semana',
     avisos: 'Avisos para ver',
+    semSemana: 'Esta semana ainda não está cadastrada. Cadastre a semana para ver os números dela.',
   },
   tranquilo: 'Não há nada esperando por você agora.',
 };

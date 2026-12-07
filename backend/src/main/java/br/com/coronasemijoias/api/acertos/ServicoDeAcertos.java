@@ -2,6 +2,7 @@ package br.com.coronasemijoias.api.acertos;
 
 import br.com.coronasemijoias.api.auditoria.ServicoDeAuditoria;
 import br.com.coronasemijoias.api.auditoria.ServicoDeAuditoria.Ator;
+import br.com.coronasemijoias.api.cadastros.SemanaDeHoje;
 import br.com.coronasemijoias.api.cadastros.Validacoes;
 import br.com.coronasemijoias.api.comum.erros.CodigoErro;
 import br.com.coronasemijoias.api.comum.erros.ErroDaApi;
@@ -68,12 +69,14 @@ public class ServicoDeAcertos {
     private final ServicoDeAuditoria auditoria;
     private final OrigemDoDispositivo origem;
     private final Clock relogio;
+    private final SemanaDeHoje semanaDeHoje;
 
-    ServicoDeAcertos(JdbcTemplate jdbc, ServicoDeAuditoria auditoria, OrigemDoDispositivo origem, Clock relogio) {
+    ServicoDeAcertos(JdbcTemplate jdbc, ServicoDeAuditoria auditoria, OrigemDoDispositivo origem, Clock relogio, SemanaDeHoje semanaDeHoje) {
         this.jdbc = jdbc;
         this.auditoria = auditoria;
         this.origem = origem;
         this.relogio = relogio;
+        this.semanaDeHoje = semanaDeHoje;
     }
 
     /**
@@ -213,6 +216,8 @@ public class ServicoDeAcertos {
         if (maisRecente != null) {
             return maisRecente.semanaId();
         }
+        // A semana de hoje nasce numa transação própria, antes da leitura, se faltar (issue #405); nunca dentro desta.
+        semanaDeHoje.garantir();
         LocalDate hoje = LocalDate.ofInstant(relogio.instant(), BRASILIA);
         List<UUID> deHoje = jdbc.queryForList(
                 "SELECT id FROM corona.semanas WHERE deleted_at IS NULL AND ? BETWEEN inicio AND fim ORDER BY inicio DESC", UUID.class, hoje);

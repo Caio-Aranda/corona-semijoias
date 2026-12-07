@@ -9,7 +9,14 @@ import { chamar, chamarTodasAsPaginas, useBusca, type ErroDaTela } from '../../n
 import { TEXTOS } from '../../textos';
 import { TEXTOS_DE_MALETAS } from '../../textos-maletas';
 import { lerOpcoes } from '../produtos/dados';
-import { lerMaleta, lerSemanasParaEscolher, lerVendedoresParaEscolher, type Maleta } from './dados';
+import { hojeEmBrasilia } from '../../nucleo/datas';
+import {
+  lerMaleta,
+  lerSemanasParaEscolher,
+  lerVendedoresParaEscolher,
+  semanaAbertaDoDia,
+  type Maleta,
+} from './dados';
 
 const T = TEXTOS_DE_MALETAS.nova;
 
@@ -28,7 +35,8 @@ export function NovaMaleta({ ponte, aoCriar }: NovaMaletaProps) {
     'maleta-pracas',
   );
   const [vendedorId, setVendedorId] = useState('');
-  const [semanaId, setSemanaId] = useState('');
+  // null: a dona ainda não mexeu, e vale a semana de hoje (se aberta); depois, vale o que ela escolheu.
+  const [semanaEscolhida, setSemanaId] = useState<string | null>(null);
   const [pracaId, setPracaId] = useState('');
   const [tipo, setTipo] = useState<TipoDeMaleta>('NOVA');
   const [tentou, setTentou] = useState(false);
@@ -42,6 +50,7 @@ export function NovaMaleta({ ponte, aoCriar }: NovaMaletaProps) {
   const listaDeSemanas = semanas.dados ? lerSemanasParaEscolher(semanas.dados) : [];
   const listaDePracas = pracas.dados ? lerOpcoes(pracas.dados) : [];
   const semanasAbertas = listaDeSemanas.filter((s) => s.aberta);
+  const semanaId = semanaEscolhida ?? semanaAbertaDoDia(listaDeSemanas, hojeEmBrasilia()) ?? '';
   // Só depois de carregar: lista vazia de verdade (não a busca ainda a caminho).
   const semRepresentante = vendedores.dados !== null && listaDeVendedores.length === 0;
   const semSemana = semanas.dados !== null && semanasAbertas.length === 0;

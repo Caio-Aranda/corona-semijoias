@@ -581,6 +581,14 @@ public enum CodigoErro {
             "Não encontramos a semana do acerto.",
             "Cadastre a semana antes de iniciar o acerto."),
 
+    /**
+     * Hoje não cai em nenhuma semana cadastrada e o servidor não conseguiu criá-la (issue #405; HTTP 409): o painel sem semana
+     * escolhida. O Corona Gestão mostra o aviso com o botão Cadastrar semana.
+     */
+    SEMANA_DE_HOJE_NAO_CADASTRADA(
+            "Esta semana ainda não está cadastrada.",
+            "Não há semana cadastrada para hoje. Cadastre a semana em Cadastros › Semanas ou escolha outra na lista."),
+
     /** O representante não tem maleta com ele para acertar (HTTP 409). */
     SEM_MALETA_PARA_ACERTO(
             "Você não tem maleta para acertar.",

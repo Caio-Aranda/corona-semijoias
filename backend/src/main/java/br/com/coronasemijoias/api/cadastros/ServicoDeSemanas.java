@@ -54,6 +54,8 @@ public class ServicoDeSemanas extends ServicoDeCadastro<Semana> {
     public Semana criar(UUID id, int numero, LocalDate inicio, LocalDate fim, SituacaoDaSemana situacao) {
         conferirDatas(inicio, fim);
         conferirQueNaoFecha(situacao);
+        // A mesma trava da semana criada pelo servidor (issue #405): número e datas escolhidos um por vez.
+        CriacaoDaSemanaDeHoje.travar(jdbc);
         return gravarNovo(new Semana(Validacoes.idDoPedido(id), numero, inicio, fim, SituacaoDaSemana.ABERTA));
     }
 
@@ -61,6 +63,7 @@ public class ServicoDeSemanas extends ServicoDeCadastro<Semana> {
     public Semana editar(UUID id, Integer versao, int numero, LocalDate inicio, LocalDate fim, SituacaoDaSemana situacao) {
         conferirDatas(inicio, fim);
         conferirQueNaoFecha(situacao);
+        CriacaoDaSemanaDeHoje.travar(jdbc);
         return editarComVersao(id, Validacoes.versaoDoPedido(versao), semana -> {
             if (semana.getSituacao() == SituacaoDaSemana.FECHADA) {
                 throw new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.SEMANA_FECHADA_NAO_MUDA);

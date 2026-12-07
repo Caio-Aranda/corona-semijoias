@@ -54,15 +54,19 @@ public class SemanasDaDonaController {
     }
 
     private final ServicoDeSemanas servico;
+    private final SemanaDeHoje semanaDeHoje;
 
-    public SemanasDaDonaController(ServicoDeSemanas servico) {
+    public SemanasDaDonaController(ServicoDeSemanas servico, SemanaDeHoje semanaDeHoje) {
         this.servico = servico;
+        this.semanaDeHoje = semanaDeHoje;
     }
 
-    @Operation(summary = "Listar semanas", description = "Busca pelo número; a mais nova primeiro. A página começa em 0 (até 100 por página).")
+    @Operation(summary = "Listar semanas", description = "Busca pelo número; a mais nova primeiro. A página começa em 0 (até 100 por página). "
+            + "Antes de listar, o servidor cria a semana de hoje se ela faltar (issue #405); se não conseguir, lista o que existe.")
     @GetMapping
     public Pagina<Resposta> listar(@RequestParam(required = false) String busca,
             @RequestParam(required = false) Integer pagina, @RequestParam(required = false) Integer tamanho) {
+        semanaDeHoje.garantir();
         return Pagina.de(servico.listar(busca, pagina, tamanho), Resposta::de);
     }
 

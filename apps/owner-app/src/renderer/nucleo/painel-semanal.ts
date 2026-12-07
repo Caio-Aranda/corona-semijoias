@@ -82,6 +82,9 @@ function decimal(v: unknown): string | null {
   return `${negativo ? '-' : ''}${abs / 100n}.${(abs % 100n).toString().padStart(2, '0')}`;
 }
 
+/** O código do servidor quando hoje não cai em nenhuma semana e ela não pôde ser criada (issue #405). */
+export const SEM_SEMANA_DE_HOJE = 'SEMANA_DE_HOJE_NAO_CADASTRADA';
+
 export function lerMoedas(bruto: unknown): Moedas | null {
   const o = objeto(bruto);
   const real = decimal(o.emReais);

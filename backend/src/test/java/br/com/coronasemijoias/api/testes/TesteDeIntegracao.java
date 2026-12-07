@@ -106,6 +106,9 @@ public abstract class TesteDeIntegracao {
         registro.add("corona.fotos.limpeza-agendada", () -> "false");
         registro.add("corona.limpeza-tecnica.agendada", () -> "false");
         registro.add("corona.conferencia-diaria.agendada", () -> "false");
+        // A semana de hoje (issue #405): o banco é de todos os testes, então ela não nasce sozinha; SemanaDeHojeTest a liga.
+        registro.add("corona.semanas.agendada", () -> "false");
+        registro.add("corona.semanas.criar-sozinha", () -> "false");
         // As autorizações vencidas são marcadas pelo teste (ServicoDeAutorizacoes.marcarVencidas), nunca pela agenda.
         registro.add("corona.devolucoes.agenda-das-autorizacoes", () -> "false");
         // Os arquivos enviados nos testes vão para uma pasta temporária, nunca para o projeto.

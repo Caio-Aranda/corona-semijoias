@@ -40,6 +40,7 @@ final class TextoDaAuditoria {
                 "ACERTO_INICIADO", "Acerto iniciado", "ACERTO_DESISTIDO", "Acerto desfeito", "ACERTO_FECHADO", "Acerto fechado",
                 "PENDENCIA_DECIDIDA", "Pendência decidida", "COMISSAO_ALTERADA", "Regra da comissão alterada",
                 "GARANTIA_ALTERADA", "Garantia alterada", "SEMANA_FECHADA", "Semana fechada",
+                "SEMANA_CRIADA_SOZINHA", "Semana criada pelo sistema",
                 "COMPRA_REGISTRADA", "Compra registrada", "COMPRA_ESTORNADA", "Compra cancelada",
                 "CONTAS_A_PAGAR_GERADAS", "Contas a pagar geradas", "CONTAS_A_PAGAR_CANCELADAS", "Contas a pagar canceladas",
                 "PAGAMENTO_FORNECEDOR_REGISTRADO", "Pagamento ao fornecedor registrado",

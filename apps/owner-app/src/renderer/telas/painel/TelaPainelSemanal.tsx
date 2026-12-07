@@ -3,6 +3,7 @@ import { hojeEmBrasilia } from '../../nucleo/datas';
 import { useState, type ReactNode } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
+import { FaltaDeCadastro } from '../../componentes/FaltaDeCadastro';
 import { entregarArquivo } from '../../nucleo/arquivos';
 import { chamar, chamarTodasAsPaginas, useBusca } from '../../nucleo/chamadas';
 import { gerarCsv } from '../../nucleo/exportacao/csv';
@@ -24,6 +25,8 @@ import {
   type PainelLido,
   type RegistrosParaAbrir,
 } from '../../nucleo/painel-semanal';
+import { TEXTOS } from '../../textos';
+import { SEM_SEMANA_DE_HOJE } from '../../nucleo/painel-semanal';
 import { TEXTOS_DO_PAINEL as T } from '../../textos-painel';
 import { TEXTOS_SOLTOS as SOLTOS } from '../../textos-soltos';
 
@@ -419,7 +422,16 @@ export function TelaPainelSemanal({
       </form>
 
       {busca.erro && !painel ? (
-        <AvisoDeErro erro={busca.erro} aoTentarDeNovo={busca.recarregar} />
+        busca.erro.codigo === SEM_SEMANA_DE_HOJE ? (
+          // Hoje não cai em nenhuma semana e o servidor não conseguiu criá-la (issue #405): os filtros continuam.
+          <FaltaDeCadastro
+            mensagem={T.semSemana}
+            rotuloDoBotao={TEXTOS.faltaCadastro.cadastrarSemana}
+            rota="cadastros/semanas"
+          />
+        ) : (
+          <AvisoDeErro erro={busca.erro} aoTentarDeNovo={busca.recarregar} />
+        )
       ) : null}
       {busca.carregando && !painel ? <p className="gestao-texto">{T.carregando}</p> : null}
 

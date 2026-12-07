@@ -13,6 +13,10 @@ const ACOES: Record<string, { rota: Rota; rotulo: () => string }> = {
     rota: 'cadastros/semanas',
     rotulo: () => TEXTOS.resolverErro.cadastrarSemana,
   },
+  SEMANA_DE_HOJE_NAO_CADASTRADA: {
+    rota: 'cadastros/semanas',
+    rotulo: () => TEXTOS.resolverErro.cadastrarSemana,
+  },
   LIMITE_DE_CONSIGNACAO_NAO_DEFINIDO: {
     rota: 'pessoas/vendedores',
     rotulo: () => TEXTOS.resolverErro.abrirRepresentantes,

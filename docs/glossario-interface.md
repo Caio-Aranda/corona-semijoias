@@ -39,7 +39,7 @@ Em 09/11/2026 o responsável resolveu as dúvidas que estavam abertas neste glos
 | acerto | `acertos` | Encontro semanal em que o vendedor devolve o que sobrou, repassa o dinheiro e recebe a comissão. |
 | pedir acerto | `POST /api/vendedor/acertos` | Botão do vendedor no Corona Vendas (tarefa 8.10): as maletas dele passam a ficar em acerto. Só com internet; só a dona fecha ou desiste. |
 | contar as sobras | `leituras_acerto` | O vendedor lê o código das peças que sobraram, como **Boa** ou **Com defeito**, e pode desfazer uma leitura (tarefa 8.10). Na tela, "ler o código", nunca "bipar". |
-| semana | `semanas` | Período de controle: maleta, cobrança e acerto são semanais. Como numerar as semanas: a confirmar (parte 9). |
+| semana | `semanas` | Período de controle: maleta, cobrança e acerto são semanais. Numeradas em sequência: a semana que o sistema cria sozinho recebe o maior número já usado + 1 (issue #405). |
 | peça | produto / item de maleta, venda ou troca | Usar na maleta, na venda, na troca, na devolução e na leitura do código. |
 | produto | `produtos` | Usar no cadastro, na consulta e nos relatórios (por exemplo, o botão "Cadastrar produto"). |
 | código de barras | `produto_codigos` | Pode haver mais de um por peça. Mostrado sem máscara, como texto. Quando a tela precisa distinguir, usar "código da loja" ou "código do fornecedor". |
@@ -252,6 +252,8 @@ diz o que falta, para que serve e tem um **botão que leva direto à tela do cad
 | --- | --- | --- |
 | Nova maleta, sem semana aberta | Ainda não há semana aberta. Cadastre a semana para montar a maleta. | **Cadastrar semana** (Cadastros › Semanas) |
 | Repor maleta, sem semana aberta | Ainda não há semana aberta. Cadastre a semana para repor a maleta. | **Cadastrar semana** |
+| Início (Resumo da semana), sem semana de hoje (issue #405) | Esta semana ainda não está cadastrada. Cadastre a semana para ver os números dela. (ES: Esta semana todavía no está registrada. Registre la semana para ver sus números.) | **Cadastrar semana** / **Registrar semana** (Cadastros › Semanas) |
+| Painel da semana, sem semana de hoje (issue #405) | Esta semana ainda não está cadastrada. Cadastre a semana ou escolha outra na lista. (ES: Esta semana todavía no está registrada. Registre la semana o elija otra en la lista.) | **Cadastrar semana** / **Registrar semana** |
 | Nova maleta, sem representante ativo | Ainda não há representante ativo. Cadastre o representante (ou ative o que já existe) para montar a maleta. | **Cadastrar representante** (Pessoas › Representantes) |
 | Receber compra, sem fornecedor | Ainda não há fornecedor cadastrado. Cadastre o fornecedor para lançar a compra. | **Cadastrar fornecedor** |
 | Cadastro rápido da peça, sem categoria | Ainda não há categoria cadastrada. Cadastre a categoria para cadastrar a peça. | **Cadastrar categoria** |
@@ -1135,7 +1137,7 @@ Termos que dependem de resposta do cliente. **Não usar nas telas** até a respo
 | DX | Provavelmente "valor consignado (enviado)". A confirmar. | §2 e §17.1 |
 | DV | Provavelmente "valor devolvido". A confirmar. | §2 e §17.1 |
 | VD | Provavelmente "valor vendido". A confirmar. | §2 e §17.1 |
-| Numeração da semana | Como numerar as semanas e quais são o primeiro e o último dia. A confirmar. | §17.8 |
+| Numeração da semana | ~~A confirmar~~ Decidido em 07/12/2026 (issue #405): de segunda a domingo; a semana que o sistema cria sozinho recebe o maior número já usado + 1. | §17.8 |
 | Diferença da troca | Se o crédito do cliente pode ser devolvido em dinheiro. A confirmar. | §17.7 |
 | Cartão | Não é forma de pagamento hoje. Falta perguntar ao cliente se o cliente final paga com cartão na maquininha do vendedor; se pagar, o cartão entra só como forma registrada, sem integração. A confirmar. | §17.13 |
 | Entrada | **Resolvida em 13/11/2026:** no sistema novo não existe entrada (ADR-0012 aceito). A palavra não aparece em nenhuma tela. | §17.12 |

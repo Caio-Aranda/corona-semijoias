@@ -13,6 +13,7 @@ export const PT_TEXTOS_DO_PAINEL = {
     'O que foi enviado, devolvido e vendido na semana, representante por representante. Clique num representante ou num total para ver os registros.',
   semana: (numero: number, inicio: string, fim: string) =>
     `Semana ${numero}: de ${inicio} a ${fim}`,
+  semSemana: 'Esta semana ainda não está cadastrada. Cadastre a semana ou escolha outra na lista.',
   atalhos: {
     rotulo: 'Atalhos',
     novaMaleta: 'Nova maleta',

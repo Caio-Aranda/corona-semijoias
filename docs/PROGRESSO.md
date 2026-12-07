@@ -1008,6 +1008,39 @@ Apps mudados: Vendas.
 
 Apps mudados: nenhum (só documentação).
 
+## Semana de hoje criada sozinha e aviso quando faltar semana (issue #405, 07/12/2026)
+
+Branch `fix/semana-automatica` (Closes #405). Tarefa crítica: o plano passou pela orquestradora antes do código. A regra entrou primeiro na especificação (§7.4, §9, §12, §17 item 8; v1.46) e no glossário. Sem migração nova (a última continua a V065).
+
+**Feito**
+
+- **A semana de hoje existe sempre.** Quando nenhuma semana cadastrada contém o dia de hoje (Brasília), o servidor cria a semana: de segunda a domingo, aberta, com o maior número já usado + 1. As semanas que faltam desde a última cadastrada nascem junto (até 53; acima disso, só a de hoje). O buraco antes da última cadastrada não é preenchido.
+- **A semana da dona manda.** Se ela contém hoje, nada nasce; a automática começa no dia seguinte ao fim da anterior e termina na véspera da próxima, mesmo que fique mais curta. Semana já cadastrada não muda, e semana fechada nunca reabre (o servidor só insere).
+- **Quando nasce:**
+  - às 00:05 de Brasília e quando a API sobe (`AgendaDaSemanaDeHoje`);
+  - na hora do uso: painel sem semana escolhida, lista de semanas e começar acerto sem maleta.
+  - Sempre numa transação própria, antes da leitura; nunca dentro da transação do acerto ou da consulta do painel.
+- **Uma por vez:** trava de transação, a mesma do cadastro à mão de semana; o banco ainda recusa número repetido e dias em duas semanas. Se falhar, tenta uma vez de novo e depois só registra no log: a lista de semanas responde com o que existe, e o painel responde 409 `SEMANA_DE_HOJE_NAO_CADASTRADA`.
+- **Auditoria:** cada semana criada grava `SEMANA_CRIADA_SOZINHA` pelo servidor ("Semana criada pelo sistema" / "Semana creada por el sistema").
+- **Telas do Corona Gestão:**
+  - O Início e o Painel da semana mostram "Esta semana ainda não está cadastrada..." (ES: "Esta semana todavía no está registrada...") com o botão **Cadastrar semana** / **Registrar semana**, no lugar dos traços. No Painel, os filtros continuam para escolher outra semana.
+  - Nova maleta e Repor (pela lista de representantes) já vêm com a semana de hoje escolhida, quando ela está aberta. Repor pela ficha da maleta continua com a semana da maleta, como antes.
+- **Chaves:** `corona.semanas.criar-sozinha` e `corona.semanas.agendada` (ligadas na produção). A base dos testes de integração desliga as duas, porque o banco é de todos os testes; `SemanaDeHojeTest` liga a criação e usa o relógio parado a partir do ano 6000.
+- **Testes:**
+  - `PlanoDaSemanaDeHojeTest`: a conta das datas e da numeração, sem banco.
+  - `SemanaDeHojeSemBancoTest`: nunca lança e tenta duas vezes.
+  - `SemanaDeHojeTest`: cria quando falta, não repete, 8 pedidos ao mesmo tempo com a dona cadastrando junto, buracos, limite, semana fechada intacta, semana da dona com outras datas, painel 200 e painel com o código, lista, acerto sem maleta, e a semana do representante do consignado (`semanas_vendedor`) sem mudança.
+  - Gestão: Início, Painel, Nova maleta e Repor.
+
+**Não feito**
+
+- O `npm run e2e` e o `test:duas-pontas` não rodaram. As massas deles criam semanas em anos distantes (2700, 2800...) ou em novembro de 2026, que não se sobrepõem à semana criada sozinha.
+- No worktree, o teste `varredura-do-pacote` do Corona Vendas falha porque falta `@electron/asar` no `node_modules` do worktree. Na pasta principal, o mesmo teste passa, e este PR não mexe no Corona Vendas.
+
+**Na produção**
+
+- Ao subir a versão nova, nascem as semanas de 30/11 a 06/12 e de 07/12 a 13/12, com os números seguintes ao da semana de 23 a 29/11. A dona não precisa fazer nada; se quiser outras datas, edita a semana (excluir faz a semana de hoje nascer de novo).
+
 ## Imprimir a nota da maleta direto e maletas em aberto na ficha do representante (issue #406, 07/12/2026)
 
 **Feito**

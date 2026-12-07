@@ -9,6 +9,8 @@ import static br.com.coronasemijoias.api.remessas.SqlDaMaleta.guarani;
 import br.com.coronasemijoias.api.acertos.ServicoDeFechamento;
 import br.com.coronasemijoias.api.acertos.ServicoDeFechamento.ResumoDaPrevia;
 import br.com.coronasemijoias.api.cadastros.Validacoes;
+import br.com.coronasemijoias.api.comum.erros.CodigoErro;
+import br.com.coronasemijoias.api.comum.erros.ErroDaApi;
 import br.com.coronasemijoias.api.comum.dinheiro.ConversaoDeMoeda;
 import br.com.coronasemijoias.api.comum.dinheiro.Dinheiro;
 import br.com.coronasemijoias.api.cotacoes.Cotacao;
@@ -30,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -260,7 +263,10 @@ public class ConsultasDoPainelSemanal {
                     (rs, n) -> semana(rs));
         }
         if (achadas.isEmpty()) {
-            throw Validacoes.recusar("semana", SEM_SEMANA_PARA_HOJE);
+            // Semana escolhida que não existe: recusa o filtro. Sem semana escolhida, a de hoje faltou mesmo depois da garantia
+            // (issue #405): o código diz à tela para mostrar o aviso com o botão Cadastrar semana.
+            throw id != null ? Validacoes.recusar("semana", SEM_SEMANA_PARA_HOJE)
+                    : new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.SEMANA_DE_HOJE_NAO_CADASTRADA);
         }
         return achadas.get(0);
     }
