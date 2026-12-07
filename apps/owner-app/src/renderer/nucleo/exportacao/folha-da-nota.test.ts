@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { gerarFolhaDaNota } from './folha-da-nota';
 import { desenharNota, type NotaParaPdf } from './pdf-nota';
 
@@ -67,6 +67,26 @@ describe('folha da nota para a impressora (issue 406)', () => {
       'Maleta: 0007 (S12-V7-1)',
     ]) {
       expect(html).toContain(t);
+    }
+  });
+
+  it('em espanhol, a assinatura da dona sai "Dueña" no PDF e na folha (issue 410)', async () => {
+    // A nota guarda os textos quando o módulo carrega: carregar de novo já em espanhol.
+    vi.resetModules();
+    const idioma = await import('../../idioma/idioma');
+    idioma.definirIdioma('es');
+    try {
+      const pdf = await import('./pdf-nota');
+      const folha = await import('./folha-da-nota');
+      const textos = pdf
+        .desenharNota(nota(3))
+        .flat()
+        .flatMap((d) => (d.tipo === 'texto' ? [d.s] : []));
+      expect(textos).toContain('Dueña');
+      expect(textos).not.toContain('Vendedor');
+      expect(folha.gerarFolhaDaNota(nota(3))).toContain('>Dueña</text>');
+    } finally {
+      idioma.definirIdioma('pt');
     }
   });
 

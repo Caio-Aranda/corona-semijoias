@@ -414,7 +414,7 @@ export const ES_TEXTOS_DE_MALETAS: NoMesmoFormato<typeof PT_TEXTOS_DE_MALETAS> =
     cotacao: (data: string) => `Cotización del Banco Central del día del envío (${data}).`,
     cotacaoDaLoja: (data: string, hora: string) =>
       `Cotización de la tienda del envío (${data} a las ${hora}).`,
-    assinaturaDona: 'Vendedor',
+    assinaturaDona: 'Dueña',
     assinaturaVendedor: 'Representante',
   },
   carregando: 'Cargando...',
