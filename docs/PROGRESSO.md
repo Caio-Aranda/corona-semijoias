@@ -1071,3 +1071,22 @@ Apps mudados: Corona Gestão.
 **Verificação local:** `npm run typecheck`, `npm run lint`, `npm run format:check`, testes do Corona Gestão (101 arquivos, 1308 testes) no PowerShell em C:\.
 
 Apps mudados: Corona Gestão.
+
+## Plano do Corona Vendas no celular (issue #412, 08/12/2026)
+
+Tarefa crítica, **só o plano**: nenhum código de produção e a especificação não foi editada.
+
+**Feito**
+
+- `docs/decisoes/ADR-0018-vendas-no-celular.md` (Proposto, rascunho): compara três caminhos para o Android (casca nativa fina com o mesmo motor, aplicativo web instalável e casca nativa com banco nativo) e recomenda o primeiro, com uma prova no aparelho (C0) como condição e a reserva escrita.
+- `docs/planos/vendas-no-celular.md`: responde aos 10 pontos da issue, traz a mudança proposta na especificação (§16 e seções afetadas, como v1.47), as dúvidas separadas (orquestradora, responsável e dona) e as tarefas C0 a C14 e C8b, na ordem, com crítica, modelo e tamanho.
+- `docs/decisoes/README.md`: linha do ADR-0018 no índice.
+
+**Não feito**
+
+- A prova no aparelho (C0): precisa de Android Studio, um celular de teste e etiquetas de verdade.
+- Nenhuma mudança na especificação, no glossário nem nos ADRs aceitos (entra na C1, depois da aprovação).
+
+**Verificação local:** só documentos; `docs/` não passa pelo Prettier (`.prettierignore`). Os números do código citados no ADR foram medidos em `origin/main` (45ee099b).
+
+Apps mudados: nenhum.
