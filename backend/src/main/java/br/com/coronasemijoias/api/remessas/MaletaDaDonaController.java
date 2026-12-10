@@ -52,6 +52,9 @@ public class MaletaDaDonaController {
     public record PedidoDePassar(UUID novaRemessaId, UUID vendedorId, String motivo) {
     }
 
+    public record PedidoDeTrocarSemana(UUID novaRemessaId, UUID semanaId, String motivo) {
+    }
+
     public record RespostaDaLinha(RespostaDaPeca produto, int enviada, int devolvida, int saldo, BigDecimal precoUnitario,
             BigDecimal valorEmAberto) {
 
@@ -156,6 +159,19 @@ public class MaletaDaDonaController {
     public ResponseEntity<RespostaDaRemessa> passar(@PathVariable UUID id, @RequestBody PedidoDePassar pedido,
             @AuthenticationPrincipal UsuarioAutenticado quem) {
         var r = passagem.passar(id, pedido.novaRemessaId(), pedido.vendedorId(), pedido.motivo(), quem.id());
+        return ResponseEntity.status(r.jaExistia() ? HttpStatus.OK : HttpStatus.CREATED)
+                .body(RespostaDaRemessa.de(remessas.ver(r.remessaId())));
+    }
+
+    @Operation(operationId = "trocarSemanaDaMaleta", summary = "Trocar a semana da maleta enviada",
+            description = "Só maleta enviada e sem movimento. Mesma mecânica do passar, para o mesmo representante: numa transação só, "
+                    + "cancela a original (o estoque volta) e envia uma maleta nova, com o id do aplicativo (novaRemessaId), as mesmas "
+                    + "peças e quantidades, na semana escolhida (aberta e diferente da atual). Responde a maleta nova: 201 na primeira "
+                    + "vez, 200 no reenvio; 409 com movimento, mesma semana, semana fechada ou outro uso do id.")
+    @PostMapping("/{id}/trocar-semana")
+    public ResponseEntity<RespostaDaRemessa> trocarSemana(@PathVariable UUID id, @RequestBody PedidoDeTrocarSemana pedido,
+            @AuthenticationPrincipal UsuarioAutenticado quem) {
+        var r = passagem.trocarSemana(id, pedido.novaRemessaId(), pedido.semanaId(), pedido.motivo(), quem.id());
         return ResponseEntity.status(r.jaExistia() ? HttpStatus.OK : HttpStatus.CREATED)
                 .body(RespostaDaRemessa.de(remessas.ver(r.remessaId())));
     }

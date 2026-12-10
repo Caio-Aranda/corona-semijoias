@@ -2609,6 +2609,10 @@ export type PedidoDeEstornoDeRecebimento = {
     motivo?: string;
 };
 
+export type PedidoDeEnvio = {
+    semanaId?: string;
+};
+
 export type PedidoDeFechamento = {
     cobrancas?: Array<DecisaoDeCobranca>;
     cotacaoId?: string;
@@ -2740,6 +2744,12 @@ export type PedidoDeTrocaDeLogin = {
 
 export type PedidoDeTrocaDeSenha = {
     senhaNova: string;
+};
+
+export type PedidoDeTrocarSemana = {
+    motivo?: string;
+    novaRemessaId?: string;
+    semanaId?: string;
 };
 
 export type PedidoDeUsuario = {
@@ -3677,6 +3687,7 @@ export type RespostaDoAbaixoDoMinimo = {
 export type RespostaDoDestino = {
     codigo?: string;
     id?: string;
+    semanaTrocada?: boolean;
     vendedorNome?: string;
 };
 
@@ -8806,7 +8817,7 @@ export type DesfazerDevolucaoDaMaletaResponses = {
 export type DesfazerDevolucaoDaMaletaResponse = DesfazerDevolucaoDaMaletaResponses[keyof DesfazerDevolucaoDaMaletaResponses];
 
 export type EnviarRemessaData = {
-    body?: never;
+    body?: PedidoDeEnvio;
     path: {
         id: string;
     };
@@ -8916,6 +8927,24 @@ export type PassarMaletaResponses = {
 };
 
 export type PassarMaletaResponse = PassarMaletaResponses[keyof PassarMaletaResponses];
+
+export type TrocarSemanaDaMaletaData = {
+    body: PedidoDeTrocarSemana;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/dona/remessas/{id}/trocar-semana';
+};
+
+export type TrocarSemanaDaMaletaResponses = {
+    /**
+     * OK
+     */
+    200: RespostaDaRemessa;
+};
+
+export type TrocarSemanaDaMaletaResponse = TrocarSemanaDaMaletaResponses[keyof TrocarSemanaDaMaletaResponses];
 
 export type Listar4Data = {
     body?: never;

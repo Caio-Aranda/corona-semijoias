@@ -25,7 +25,8 @@ export type ParametrosDeMaleta =
         tipo: TipoDeMaleta;
       };
     }
-  | { operacao: 'maletas.ver' | 'maletas.enviar' | 'maletas.nota'; id: string }
+  | { operacao: 'maletas.ver' | 'maletas.nota'; id: string }
+  | { operacao: 'maletas.enviar'; id: string; semanaId?: string }
   | {
       operacao: 'maletas.listar';
       lista: {
@@ -67,6 +68,13 @@ export type ParametrosDeMaleta =
       novaRemessaId: string;
       vendedorId: string;
       motivo?: string;
+    }
+  | {
+      operacao: 'maletas.trocarSemana';
+      id: string;
+      novaRemessaId: string;
+      semanaId: string;
+      motivo?: string;
     };
 
 function motivoValido(v: unknown): v is string {
@@ -99,8 +107,25 @@ export function conferirMaleta(
     case 'maletas.saldo':
     case 'maletas.conferencia':
     case 'maletas.nota':
-    case 'maletas.enviar':
       return soCom('id') && idValido(p.id) ? { operacao, id: p.id } : null;
+    case 'maletas.enviar': {
+      if (!soCom('id', 'semanaId') || !idValido(p.id)) return null;
+      if (p.semanaId !== undefined && !idValido(p.semanaId)) return null;
+      return { operacao, id: p.id, ...(p.semanaId ? { semanaId: p.semanaId } : {}) };
+    }
+    case 'maletas.trocarSemana': {
+      if (!soCom('id', 'novaRemessaId', 'semanaId', 'motivo')) return null;
+      if (!idValido(p.id) || !idValido(p.novaRemessaId) || !idValido(p.semanaId)) return null;
+      const m = p.motivo ?? '';
+      if (typeof m !== 'string' || m.length > MAXIMO_DO_MOTIVO_DE_PASSAR) return null;
+      return {
+        operacao,
+        id: p.id,
+        novaRemessaId: p.novaRemessaId,
+        semanaId: p.semanaId,
+        ...(m.trim() ? { motivo: m.trim() } : {}),
+      };
+    }
     case 'maletas.emAberto':
       return soCom('vendedorId') && idValido(p.vendedorId)
         ? { operacao, vendedorId: p.vendedorId }

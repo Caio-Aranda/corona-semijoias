@@ -73,6 +73,9 @@ public class RemessasDaDonaController {
         }
     }
 
+    public record PedidoDeEnvio(UUID semanaId) {
+    }
+
     public record RespostaDaOrigem(UUID id, String codigo) {
 
         static RespostaDaOrigem de(Origem o) {
@@ -80,10 +83,10 @@ public class RemessasDaDonaController {
         }
     }
 
-    public record RespostaDoDestino(UUID id, String codigo, String vendedorNome) {
+    public record RespostaDoDestino(UUID id, String codigo, String vendedorNome, boolean semanaTrocada) {
 
         static RespostaDoDestino de(Destino d) {
-            return d == null ? null : new RespostaDoDestino(d.id(), d.codigo(), d.vendedorNome());
+            return d == null ? null : new RespostaDoDestino(d.id(), d.codigo(), d.vendedorNome(), d.semanaTrocada());
         }
     }
 
@@ -149,10 +152,13 @@ public class RemessasDaDonaController {
             description = "RASCUNHO para ENVIADA, numa transação só: confere vendedor (ativo, sem restrição que impede), peças e "
                     + "limite de consignação (valor em aberto a preço de venda mais esta remessa; vendedor sem limite não é "
                     + "bloqueado), congela o preço de venda de hoje e baixa o estoque central (tudo ou nada; falta de peça recusa "
-                    + "a remessa inteira dizendo qual). Enviar de novo uma remessa já enviada devolve 200 sem baixar o estoque.")
+                    + "a remessa inteira dizendo qual). O pedido pode levar a semana escolhida (semanaId): se for outra, o rascunho passa a ela "
+                    + "(só semana aberta, 409 se fechada). Enviar de novo uma remessa já enviada devolve 200 sem baixar o estoque "
+                    + "nem mudar a semana.")
     @PostMapping("/{id}/enviar")
-    public ResponseEntity<RespostaDaRemessa> enviar(@PathVariable UUID id, @AuthenticationPrincipal UsuarioAutenticado quem) {
-        return resposta(servico.enviar(id, quem.id()));
+    public ResponseEntity<RespostaDaRemessa> enviar(@PathVariable UUID id, @RequestBody(required = false) PedidoDeEnvio pedido,
+            @AuthenticationPrincipal UsuarioAutenticado quem) {
+        return resposta(servico.enviar(id, pedido == null ? null : pedido.semanaId(), quem.id()));
     }
 
     @Operation(operationId = "verRemessa", summary = "Ver uma remessa", description = "Com os itens, fotos, preços e totais calculados pelo servidor, e avisos.")

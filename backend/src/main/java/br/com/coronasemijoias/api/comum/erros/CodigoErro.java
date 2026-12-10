@@ -318,6 +318,11 @@ public enum CodigoErro {
             "Esta maleta já é deste representante.",
             "Esta maleta já é deste representante. Escolha outro representante."),
 
+    /** Trocar a semana da maleta para a semana em que ela já está (HTTP 409; issue #414). */
+    MALETA_MESMA_SEMANA(
+            "Esta maleta já está nesta semana.",
+            "Esta maleta já está nesta semana. Escolha outra semana aberta."),
+
     /** Excluir uma peça que ainda está com um representante numa maleta enviada (HTTP 409). */
     PECA_ESTA_EM_MALETA(
             "Esta peça está numa maleta.",

@@ -370,6 +370,7 @@ const ACOES: Record<string, string> = {
   'Maleta enviada': 'Maleta enviada',
   'Maleta cancelada': 'Maleta cancelada',
   'Maleta passada para outro representante': 'Maleta pasada a otro representante',
+  'Semana da maleta trocada': 'Semana de la maleta cambiada',
   'Devolução de maleta registrada': 'Devolución de maleta registrada',
   'Devolução de maleta desfeita': 'Devolución de maleta deshecha',
   'Maleta conferida': 'Maleta verificada',

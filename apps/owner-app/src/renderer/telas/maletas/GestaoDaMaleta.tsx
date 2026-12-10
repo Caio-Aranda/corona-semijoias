@@ -10,6 +10,7 @@ import { dataNaTela } from '../cadastros/definicoes';
 import { BotaoImprimirNota } from './BotaoImprimirNota';
 import { Dinheiro } from './Dinheiro';
 import { PassarMaleta } from './PassarMaleta';
+import { TrocarSemanaDaMaleta } from './TrocarSemanaDaMaleta';
 import { PedirMotivo } from './PedirMotivo';
 import {
   lerConferenciaDaMaleta,
@@ -61,6 +62,8 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
   const [aviso, setAviso] = useState<string | null>(null);
   const [passando, setPassando] = useState(false);
   const [passada, setPassada] = useState<Maleta | null>(null);
+  const [trocandoSemana, setTrocandoSemana] = useState(false);
+  const [semanaTrocada, setSemanaTrocada] = useState<Maleta | null>(null);
   // O mesmo id vale para o mesmo movimento e motivo (reenvio seguro); motivo novo = id novo.
   const estorno = useRef({ chave: '', id: '' });
   const recarregar = () => setVersao((v) => v + 1);
@@ -108,12 +111,31 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
           </div>
         </>
       ) : null}
+      {semanaTrocada ? (
+        <>
+          <Aviso tipo="sucesso">
+            {T.trocarSemana.feito(
+              T.nova.nomeDaSemana(String(semanaTrocada.semanaNumero)).toLowerCase(),
+              semanaTrocada.codigo,
+            )}
+          </Aviso>
+          <div className="gestao-acoes-da-linha">
+            <BotaoImprimirNota
+              ponte={ponte}
+              maletaId={semanaTrocada.id}
+              vendedorNome={semanaTrocada.vendedorNome}
+            />
+          </div>
+        </>
+      ) : null}
       {maleta.vemDaMaleta ? (
         <p className="gestao-texto">{T.passar.veioDa(maleta.vemDaMaleta)}</p>
       ) : null}
       {maleta.passadaPara ? (
         <p className="gestao-texto">
-          {T.passar.passadaPara(maleta.passadaPara.vendedorNome, maleta.passadaPara.codigo)}
+          {maleta.passadaPara.semanaTrocada
+            ? T.trocarSemana.trocadaPara(maleta.passadaPara.codigo)
+            : T.passar.passadaPara(maleta.passadaPara.vendedorNome, maleta.passadaPara.codigo)}
         </p>
       ) : null}
       {cancelada ? (
@@ -269,6 +291,9 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
               {podePassar ? (
                 <Botao onClick={() => setPassando(true)}>{T.passar.botao}</Botao>
               ) : null}
+              {podePassar ? (
+                <Botao onClick={() => setTrocandoSemana(true)}>{T.trocarSemana.botao}</Botao>
+              ) : null}
               {enviada ? <Botao onClick={() => setCancelando(true)}>{F.cancelar}</Botao> : null}
             </>
           ) : null}
@@ -282,6 +307,20 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
           <Botao onClick={aoVoltar}>{T.gerir.voltarAMaletas}</Botao>
         </div>
       </section>
+      {trocandoSemana ? (
+        <TrocarSemanaDaMaleta
+          ponte={ponte}
+          maleta={maleta}
+          aoFeito={(nova) => {
+            setTrocandoSemana(false);
+            setAviso(null);
+            setPassada(null);
+            setSemanaTrocada(nova);
+            recarregar();
+          }}
+          aoCancelar={() => setTrocandoSemana(false)}
+        />
+      ) : null}
       {passando ? (
         <PassarMaleta
           ponte={ponte}

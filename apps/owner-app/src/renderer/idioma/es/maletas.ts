@@ -149,6 +149,9 @@ export const ES_TEXTOS_DE_MALETAS: NoMesmoFormato<typeof PT_TEXTOS_DE_MALETAS> =
     enviar: 'Enviar maleta',
     enviando: 'Enviando...',
     voltar: 'Volver y revisar',
+    semana: 'Semana de la maleta',
+    semanaAjuda:
+      'Ya viene la semana elegida al armar. Si la entrega es en otra semana, cámbiela aquí.',
   },
   enviada: {
     titulo: 'Maleta enviada',
@@ -357,6 +360,23 @@ export const ES_TEXTOS_DE_MALETAS: NoMesmoFormato<typeof PT_TEXTOS_DE_MALETAS> =
     feito: (nome: string, codigo: string) => `Maleta pasada a ${nome}. Nueva maleta ${codigo}.`,
     veioDa: (codigo: string) => `Viene de la maleta ${codigo}`,
     passadaPara: (nome: string, codigo: string) => `Pasada a ${nome} (maleta ${codigo})`,
+  },
+  trocarSemana: {
+    botao: 'Cambiar la semana',
+    titulo: '¿Cambiar la semana de esta maleta?',
+    semana: 'Nueva semana',
+    escolhaSemana: 'Elija la semana',
+    semanaAviso: 'Elija la semana.',
+    motivo: 'Motivo (si quiere)',
+    texto: (codigo: string, semana: string, quantas: number) =>
+      `La maleta ${codigo} queda cancelada y se crea una maleta nueva para el mismo representante en la ${semana}, con ${quantas === 1 ? 'la misma pieza' : `las mismas ${quantas} piezas`}. No hace falta leer las piezas de nuevo.`,
+    confirmar: 'Cambiar la semana',
+    voltar: 'Volver',
+    nadaMudou: 'Nada cambió: la maleta sigue como estaba.',
+    feito: (semana: string, codigo: string) =>
+      `Semana cambiada: ${semana}. Nueva maleta ${codigo}.`,
+    semOutraSemana: 'No hay otra semana abierta. Abra una semana en Registros e intente de nuevo.',
+    trocadaPara: (codigo: string) => `Semana cambiada (maleta ${codigo})`,
   },
   desfazer: {
     titulo: '¿Deshacer esta devolución?',

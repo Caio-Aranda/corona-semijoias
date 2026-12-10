@@ -17,6 +17,7 @@ export const OPERACOES_DE_MALETAS = [
   'maletas.desfazerDevolucao',
   'maletas.cancelar',
   'maletas.passar',
+  'maletas.trocarSemana',
   'maletas.nota',
 ] as const;
 export type OperacaoDeMaletas = (typeof OPERACOES_DE_MALETAS)[number];

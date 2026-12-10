@@ -74,6 +74,7 @@ import {
   listarMaletasEmAbertoDoVendedor,
   cancelarRemessa,
   passarMaleta,
+  trocarSemanaDaMaleta,
   desfazerDevolucaoDaMaleta,
   devolverPecasDaMaleta,
   verConferenciaDaMaleta,
@@ -829,7 +830,15 @@ async function executarMaleta(
         }),
       );
     case 'maletas.enviar':
-      return executar(() => enviarRemessa({ ...base, path: { id: pedido.id } }), true);
+      return executar(
+        () =>
+          enviarRemessa({
+            ...base,
+            path: { id: pedido.id },
+            ...(pedido.semanaId ? { body: { semanaId: pedido.semanaId } } : {}),
+          }),
+        true,
+      );
     case 'maletas.emAberto':
       return executar(() =>
         listarMaletasEmAbertoDoVendedor({ ...base, query: { vendedorId: pedido.vendedorId } }),
@@ -863,6 +872,20 @@ async function executarMaleta(
     case 'maletas.cancelar':
       return executar(() =>
         cancelarRemessa({ ...base, path: { id: pedido.id }, body: { motivo: pedido.motivo } }),
+      );
+    case 'maletas.trocarSemana':
+      return executar(
+        () =>
+          trocarSemanaDaMaleta({
+            ...base,
+            path: { id: pedido.id },
+            body: {
+              novaRemessaId: pedido.novaRemessaId,
+              semanaId: pedido.semanaId,
+              ...(pedido.motivo ? { motivo: pedido.motivo } : {}),
+            },
+          }),
+        true,
       );
     case 'maletas.passar':
       return executar(

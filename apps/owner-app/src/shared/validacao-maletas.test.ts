@@ -73,6 +73,28 @@ describe('conferência dos dados das maletas', () => {
     expect(conferirParametros('maletas.excluir', { id: ID })).toBeNull();
     expect(conferirParametros('maletas.ver', { id: ID })).not.toBeNull();
     expect(conferirParametros('maletas.enviar', { id: 'x' })).toBeNull();
+    expect(conferirParametros('maletas.enviar', { id: ID })).toEqual({
+      operacao: 'maletas.enviar',
+      id: ID,
+    });
+    expect(conferirParametros('maletas.enviar', { id: ID, semanaId: ID })).toEqual({
+      operacao: 'maletas.enviar',
+      id: ID,
+      semanaId: ID,
+    });
+    expect(conferirParametros('maletas.enviar', { id: ID, semanaId: 'x' })).toBeNull();
+    const troca = { id: ID, novaRemessaId: ID, semanaId: ID, motivo: ' A entrega mudou ' };
+    expect(conferirParametros('maletas.trocarSemana', troca)).toEqual({
+      operacao: 'maletas.trocarSemana',
+      id: ID,
+      novaRemessaId: ID,
+      semanaId: ID,
+      motivo: 'A entrega mudou',
+    });
+    expect(conferirParametros('maletas.trocarSemana', { ...troca, semanaId: 'x' })).toBeNull();
+    expect(
+      conferirParametros('maletas.trocarSemana', { ...troca, motivo: 'x'.repeat(201) }),
+    ).toBeNull();
     expect(conferirParametros('maletas.emAberto', { vendedorId: ID })).not.toBeNull();
     expect(conferirParametros('maletas.emAberto', {})).toBeNull();
   });
