@@ -73,7 +73,7 @@ public class RemessasDaDonaController {
         }
     }
 
-    public record PedidoDeEnvio(UUID semanaId) {
+    public record PedidoDeEnvioDaMaleta(UUID semanaId) {
     }
 
     public record RespostaDaOrigem(UUID id, String codigo) {
@@ -156,7 +156,7 @@ public class RemessasDaDonaController {
                     + "(só semana aberta, 409 se fechada). Enviar de novo uma remessa já enviada devolve 200 sem baixar o estoque "
                     + "nem mudar a semana.")
     @PostMapping("/{id}/enviar")
-    public ResponseEntity<RespostaDaRemessa> enviar(@PathVariable UUID id, @RequestBody(required = false) PedidoDeEnvio pedido,
+    public ResponseEntity<RespostaDaRemessa> enviar(@PathVariable UUID id, @RequestBody(required = false) PedidoDeEnvioDaMaleta pedido,
             @AuthenticationPrincipal UsuarioAutenticado quem) {
         return resposta(servico.enviar(id, pedido == null ? null : pedido.semanaId(), quem.id()));
     }

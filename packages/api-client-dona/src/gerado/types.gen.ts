@@ -2604,13 +2604,13 @@ export type PedidoDeEdicao = {
     version: number;
 };
 
+export type PedidoDeEnvioDaMaleta = {
+    semanaId?: string;
+};
+
 export type PedidoDeEstornoDeRecebimento = {
     id?: string;
     motivo?: string;
-};
-
-export type PedidoDeEnvio = {
-    semanaId?: string;
 };
 
 export type PedidoDeFechamento = {
@@ -8817,7 +8817,7 @@ export type DesfazerDevolucaoDaMaletaResponses = {
 export type DesfazerDevolucaoDaMaletaResponse = DesfazerDevolucaoDaMaletaResponses[keyof DesfazerDevolucaoDaMaletaResponses];
 
 export type EnviarRemessaData = {
-    body?: PedidoDeEnvio;
+    body?: PedidoDeEnvioDaMaleta;
     path: {
         id: string;
     };

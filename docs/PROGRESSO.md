@@ -1081,6 +1081,6 @@ Apps mudados: Corona Gestão.
 - Corona Gestão: o envio ganha o campo "Semana da maleta"; a ficha da maleta enviada ganha o botão "Trocar a semana" e mostra "Semana trocada (maleta X)"; textos em português e espanhol.
 - Testes: `SemanaDaMaletaTest` (backend, escritos antes do código) e testes de tela e de validação no Corona Gestão.
 
-**Verificação local:** `npm run typecheck`, eslint e prettier nos arquivos mudados e testes do Corona Gestão (101 arquivos) passam, no PowerShell em C:\. Os testes do backend (`SemanaDaMaletaTest`, `PassarMaletaTest`, `RemessasDaDonaTest`, `ClientesDoOpenApiEmDiaTest`) **não rodaram**: o Docker não subiu neste computador (o serviço pede administrador). O `openapi.json` da dona foi editado à mão e o cliente gerado com `--so-gerar`; falta rodar `npm run api:clientes` com o Docker aberto para confirmar que não muda nada.
+**Verificação local:** `npm run typecheck`, eslint, `format:check` e testes do Corona Gestão passam (PowerShell em C:\). No backend passam `SemanaDaMaletaTest` (11), `PassarMaletaTest` (11), `RemessasDaDonaTest` (29) e `ClientesDoOpenApiEmDiaTest`, com o cliente regerado por `npm run api:clientes`.
 
 Apps mudados: Corona Gestão (API).

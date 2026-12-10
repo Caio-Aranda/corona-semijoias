@@ -8896,6 +8896,15 @@
         "required" : [ "nome", "perfil", "version" ],
         "type" : "object"
       },
+      "PedidoDeEnvioDaMaleta" : {
+        "properties" : {
+          "semanaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "PedidoDeEstornoDeRecebimento" : {
         "properties" : {
           "id" : {
@@ -8903,15 +8912,6 @@
             "type" : "string"
           },
           "motivo" : {
-            "type" : "string"
-          }
-        },
-        "type" : "object"
-      },
-      "PedidoDeEnvio" : {
-        "properties" : {
-          "semanaId" : {
-            "format" : "uuid",
             "type" : "string"
           }
         },
@@ -26325,7 +26325,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/PedidoDeEnvio"
+                "$ref" : "#/components/schemas/PedidoDeEnvioDaMaleta"
               }
             }
           }
