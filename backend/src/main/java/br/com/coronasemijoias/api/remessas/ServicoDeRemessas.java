@@ -194,6 +194,15 @@ public class ServicoDeRemessas {
      */
     @Transactional
     public Resultado enviar(UUID remessaId, UUID usuarioId) {
+        return enviar(remessaId, null, usuarioId);
+    }
+
+    /**
+     * Como {@link #enviar(UUID, UUID)}, mas a dona pode escolher a semana na hora de enviar (issue #414): se {@code semanaId} for
+     * outra, o rascunho passa a ela e o envio grava com ela (só semana aberta). Maleta já enviada não muda de semana.
+     */
+    @Transactional
+    public Resultado enviar(UUID remessaId, UUID semanaId, UUID usuarioId) {
         Objects.requireNonNull(usuarioId, "usuarioId");
         List<UUID> vendedores = jdbc.query("SELECT vendedor_id FROM corona.remessas WHERE id = ? AND deleted_at IS NULL",
                 (rs, n) -> rs.getObject(1, UUID.class), remessaId);
@@ -270,13 +279,26 @@ public class ServicoDeRemessas {
                     p.preco(), remessaId, p.id());
         }
         // Última trava: a semana, lida com FOR SHARE (o fechar semana trava com FOR UPDATE): maleta não sai em semana fechada.
-        exigirSemanaAberta((UUID) linhas.get(0).get("semana_id"));
+        UUID semanaDoRascunho = (UUID) linhas.get(0).get("semana_id");
+        UUID semanaDoEnvio = semanaId != null ? semanaId : semanaDoRascunho;
+        if (!semanaDoEnvio.equals(semanaDoRascunho)) {
+            Boolean existe = jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM corona.semanas WHERE id = ? AND deleted_at IS NULL)",
+                    Boolean.class, semanaDoEnvio);
+            if (!Boolean.TRUE.equals(existe)) {
+                throw Validacoes.recusar("semanaId", "Esta semana não existe mais. Atualize a tela e escolha de novo.");
+            }
+        }
+        exigirSemanaAberta(semanaDoEnvio);
+        if (!semanaDoEnvio.equals(semanaDoRascunho)) {
+            jdbc.update("UPDATE corona.remessas SET semana_id = ? WHERE id = ?", semanaDoEnvio, remessaId);
+        }
         jdbc.update("""
                 UPDATE corona.remessas SET status = 'ENVIADA', total_pecas = ?, total_valor = ?, enviada_em = ?, enviada_por = ?
                  WHERE id = ?""", totalPecas, total, Timestamp.from(relogio.instant()), usuarioId, remessaId);
         Map<String, Object> depois = new LinkedHashMap<>();
         depois.put("status", "ENVIADA");
         depois.put("vendedor_id", vendedorId.toString());
+        depois.put("semana_id", semanaDoEnvio.toString());
         depois.put("total_pecas", totalPecas);
         depois.put("total_valor", total.toPlainString());
         auditoria.registrar(Ator.usuario(usuarioId), "REMESSA_ENVIADA", "remessas", remessaId, Map.of("status", "RASCUNHO"), depois);

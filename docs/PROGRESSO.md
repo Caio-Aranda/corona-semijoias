@@ -1071,3 +1071,16 @@ Apps mudados: Corona Gestão.
 **Verificação local:** `npm run typecheck`, `npm run lint`, `npm run format:check`, testes do Corona Gestão (101 arquivos, 1308 testes) no PowerShell em C:\.
 
 Apps mudados: Corona Gestão.
+
+## Escolher a semana da maleta ao enviar e trocar a semana da maleta enviada (issue #414, 10/12/2026)
+
+**Feito**
+
+- Especificação §7.1 (v1.47): a confirmação de envio do rascunho mostra a semana e deixa trocar por outra **aberta**; "Cambiar la semana" na maleta enviada sem movimento (só ADMIN) cancela a original e envia uma nova, com as mesmas peças, para o mesmo representante.
+- API: `POST /api/dona/remessas/{id}/enviar` aceita `semanaId` opcional (o rascunho muda de semana e o envio grava com ela; semana fechada 409, inexistente 400; maleta já enviada não muda). Operação nova `POST /api/dona/remessas/{id}/trocar-semana` (`trocarSemanaDaMaleta`), que reaproveita `ServicoDePassarMaleta` (mesma regra de movimento, idempotência pelo UUID da maleta nova, auditoria `MALETA_SEMANA_TROCADA`, motivo "Cambio de semana a la semana N"). Erro novo `MALETA_MESMA_SEMANA`. A ficha da maleta cancelada traz `passadaPara.semanaTrocada`. Nenhuma migração.
+- Corona Gestão: o envio ganha o campo "Semana da maleta"; a ficha da maleta enviada ganha o botão "Trocar a semana" e mostra "Semana trocada (maleta X)"; textos em português e espanhol.
+- Testes: `SemanaDaMaletaTest` (backend, escritos antes do código) e testes de tela e de validação no Corona Gestão.
+
+**Verificação local:** `npm run typecheck`, eslint, `format:check` e testes do Corona Gestão passam (PowerShell em C:\). No backend passam `SemanaDaMaletaTest` (11), `PassarMaletaTest` (11), `RemessasDaDonaTest` (29) e `ClientesDoOpenApiEmDiaTest`, com o cliente regerado por `npm run api:clientes`.
+
+Apps mudados: Corona Gestão (API).

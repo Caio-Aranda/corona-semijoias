@@ -108,6 +108,7 @@ export const ERROS_EM_ESPANHOL: Record<string, string> = {
   MALETA_NAO_ENVIADA_NAO_PASSA:
     'Solo se puede pasar a otro representante una maleta enviada. Actualice la pantalla y revise la maleta.',
   MALETA_MESMO_REPRESENTANTE: 'Esta maleta ya es de este representante. Elija otro representante.',
+  MALETA_MESMA_SEMANA: 'Esta maleta ya está en esta semana. Elija otra semana abierta.',
   PECA_ESTA_EM_MALETA:
     'Esta pieza todavía está con un representante en una maleta y no se puede eliminar. Reciba la devolución de las piezas antes.',
   DEVOLUCAO_NAO_PODE_SER_DESFEITA:

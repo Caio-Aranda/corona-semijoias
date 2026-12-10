@@ -532,6 +532,30 @@ describe('Montagem pelo leitor', () => {
 });
 
 describe('Enviar a maleta', () => {
+  it('deixa trocar a semana na confirmação e manda a semana escolhida', async () => {
+    const ID_OUTRA = '7d8e28ba-2fa1-41d3-b9a5-2c3a9a8f6b77';
+    const m = montar({
+      'semanas.listar': () =>
+        pagina([
+          { id: ID_SEMANA, numero: 12, situacao: 'ABERTA' },
+          { id: ID_OUTRA, numero: 13, situacao: 'ABERTA' },
+        ]),
+    });
+    const u = await comecarMaleta(m);
+    await ler(u, '0012');
+    await screen.findByText('Anel Solitário entrou na maleta.');
+    await u.click(screen.getByRole('button', { name: 'Enviar maleta' }));
+    const janela = await screen.findByRole('dialog');
+    const lista = await within(janela).findByLabelText('Semana da maleta');
+    await waitFor(() => expect(within(lista).getByText('Semana 13')).toBeTruthy());
+    // Já vem a semana escolhida na montagem.
+    expect((lista as HTMLSelectElement).value).toBe(ID_SEMANA);
+    await u.selectOptions(lista, 'Semana 13');
+    await u.click(within(janela).getByRole('button', { name: 'Enviar maleta' }));
+    expect(await screen.findByText('Maleta enviada', { selector: 'p' })).toBeTruthy();
+    expect(ultima(m, 'maletas.enviar')).toEqual({ id: ID_RASCUNHO, semanaId: ID_OUTRA });
+  });
+
   it('pede confirmação com o resumo e depois mostra a ficha só para ler', async () => {
     const m = montar();
     const u = await comecarMaleta(m);

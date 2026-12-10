@@ -1,6 +1,6 @@
 # Especificação completa: Sistema de Semijoias Consignadas
 
-Documento-base para iniciar o desenvolvimento no Claude Code. Consolida todas as decisões do planejamento. Versão 1.38, 25/11/2026.
+Documento-base para iniciar o desenvolvimento no Claude Code. Consolida todas as decisões do planejamento. Versão 1.47, 10/12/2026.
 
 ## 1. Objetivo e contexto
 
@@ -141,6 +141,12 @@ O app **nunca acessa o banco direto**, apenas a API. Segurança (ninguém tem a 
 - **Vínculo:** a maleta nova guarda de qual veio (`remessas.passada_de_id`). A ficha mostra "Viene de la maleta 0002" na nova e "Pasada a <nome> (maleta 0003)" na cancelada.
 - **Repetir o pedido** com o mesmo identificador da maleta nova devolve o mesmo resultado, sem fazer nada de novo. O ato fica na auditoria.
 - **Corona Vendas:** o representante antigo recebe a maleta como cancelada; o novo recebe a maleta nova.
+
+**Escolher a semana da maleta (10/12/2026; issue #414).** A dona monta a maleta dias antes de entregar e quer que ela fique na semana da entrega.
+
+- **Ao enviar o rascunho:** a confirmação de envio mostra a semana do rascunho e deixa trocar por outra semana **aberta**. O pedido de envio pode levar a semana escolhida; se for outra, o rascunho passa a ela (rascunho ainda muda) e o envio grava com ela, tudo na mesma transação. Semana fechada ou inexistente é recusada (409/400) e nada muda. Depois do envio a semana não muda (o gatilho `remessas_conteudo_imutavel` continua valendo).
+- **"Cambiar la semana" na maleta enviada (só ADMIN):** mesma regra e mesma mecânica do "Passar" acima, para o **mesmo representante**: só maleta `ENVIADA` sem nenhum movimento (senão 409, o mesmo aviso do passar); a semana escolhida tem de ser **aberta e diferente da atual** (a mesma semana é recusada, 409). Numa operação só a original é cancelada, com o motivo automático "Cambio de semana a la semana N" mais o motivo opcional, e nasce uma maleta nova com as mesmas peças e quantidades, para o mesmo representante, na semana escolhida, enviada pelo caminho do envio (preços de agora, código novo). Mesmo identificador da maleta nova = mesmo resultado, sem fazer nada de novo; o estoque da loja termina como começou. A ficha mostra "Viene de la maleta X" na nova e "Semana cambiada (maleta Y)" na cancelada. O ato fica na auditoria (`MALETA_SEMANA_TROCADA`).
+- No "Passar" para outro representante a semana continua sendo a da maleta.
 
 ### 7.2 Venda (app do vendedor, offline)
 
@@ -830,6 +836,7 @@ Importação com nome de arquivo inválido, foto duplicada, arquivo corrompido, 
 
 ## 22. Histórico de mudanças
 
+- **v1.47, 10/12/2026 (issue #414):** §7.1: escolher a semana ao enviar o rascunho (só semana aberta) e trocar a semana da maleta enviada sem movimento (cancela e reenvia para o mesmo representante, como o passar).
 - **v1.46, 07/12/2026 (plano da issue #405):** §7.4: a semana de hoje é criada pelo servidor quando falta (segunda a domingo, aberta, maior número + 1), com as semanas do buraco desde a última cadastrada (até 53), sem sobrepor nem mudar semana já cadastrada (fechada nunca reabre); criação na agenda diária, ao subir a API e na hora do uso, uma por vez; Nova maleta e Repor maleta com a semana de hoje já escolhida. §9 (`semanas`), §12 (painel sem semana escolhida e aviso na tela, código `SEMANA_DE_HOJE_NAO_CADASTRADA`) e §17 item 8 (numeração). Sem migração.
 - **v1.45, 02/12/2026 (plano da issue #378):** §12: o acerto da nota estornado **entra como estorno no dia do estorno** (linhas negativas de vendido, peças, custo e comissão da cliente, pelo custo do dia do acerto e pela cotação gravada no acerto, para o par somar zero nas três moedas) e o período do acerto não muda; Vendas canceladas, curva ABC (peça negativa fica fora da curva, no fim) e contagem de vendas ajustadas; Parcelas a receber e Recebimentos não mudam; vale só para o acerto da nota (a venda estornada do Corona Vendas continua saindo do período dela). §13: a C13 confere também o acerto estornado e a soma zero do par. Adendo de 02/12/2026 no ADR-0017. Sem migração.
 - **v1.44, 02/12/2026 (issue #283):** §23.5 e §23.13: o cadastro do cliente (revendedora) **não tem mais Comissão %**; a dona respondeu à P2 que a regra é a mesma para todas (30% abaixo da meta, 40% na meta), sem exceção por cliente. A coluna `comissao_percentual` continua no banco (legado; nenhum cálculo a lê) e o servidor ainda aceita o campo do app antigo, ignorando-o.

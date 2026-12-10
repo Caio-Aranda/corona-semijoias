@@ -49,7 +49,7 @@ public class ConsultasDeRemessas {
     }
 
     /** A maleta nova que nasceu desta, quando esta foi passada para outro representante. */
-    public record Destino(UUID id, String codigo, String vendedorNome) {
+    public record Destino(UUID id, String codigo, String vendedorNome, boolean semanaTrocada) {
     }
 
     public record Detalhe(Resumo resumo, List<Item> itens, List<String> avisos, Origem vemDaMaleta, Destino passadaPara) {
@@ -106,8 +106,10 @@ public class ConsultasDeRemessas {
                 SELECT o.id, o.codigo FROM corona.remessas n JOIN corona.remessas o ON o.id = n.passada_de_id WHERE n.id = ?""",
                 (rs, n) -> new Origem(rs.getObject(1, UUID.class), rs.getString(2)), id).stream().findFirst().orElse(null);
         Destino passadaPara = jdbc.query("""
-                SELECT n.id, n.codigo, v.nome FROM corona.remessas n JOIN corona.vendedores v ON v.id = n.vendedor_id
-                 WHERE n.passada_de_id = ?""", (rs, n) -> new Destino(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3)), id)
+                SELECT n.id, n.codigo, v.nome, n.vendedor_id = o.vendedor_id FROM corona.remessas n
+                  JOIN corona.vendedores v ON v.id = n.vendedor_id JOIN corona.remessas o ON o.id = n.passada_de_id
+                 WHERE n.passada_de_id = ?""",
+                (rs, n) -> new Destino(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getBoolean(4)), id)
                 .stream().findFirst().orElse(null);
         return new Detalhe(r, itens, avisos, vemDaMaleta, passadaPara);
     }

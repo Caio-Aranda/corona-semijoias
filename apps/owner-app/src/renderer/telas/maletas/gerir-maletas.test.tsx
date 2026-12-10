@@ -946,3 +946,78 @@ describe('Imprimir nota', () => {
     expect(screen.queryByRole('button', { name: /Imprimir nota/ })).toBeNull();
   });
 });
+
+describe('Trocar a semana da maleta enviada', () => {
+  const ID_OUTRA_SEMANA = '7d8e28ba-2fa1-41d3-b9a5-2c3a9a8f6b77';
+  const ID_NOVA = '8c9e28ba-2fa1-41d3-b9a5-2c3a9a8f6b99';
+  const semanas = () =>
+    pagina([
+      { id: ID_SEMANA, numero: 12, situacao: 'ABERTA' },
+      { id: ID_OUTRA_SEMANA, numero: 13, situacao: 'ABERTA' },
+      { id: '6c7e28ba-2fa1-41d3-b9a5-2c3a9a8f6b55', numero: 11, situacao: 'FECHADA' },
+    ]);
+  const BOTAO = 'Trocar a semana';
+
+  it('mostra só as outras semanas abertas, troca e mostra a maleta nova com a nota', async () => {
+    let trocou = false;
+    const m = montar({
+      'semanas.listar': semanas,
+      'maletas.trocarSemana': () => {
+        trocou = true;
+        return {
+          ok: true,
+          dados: { ...maletaEnviada(), id: ID_NOVA, codigo: '0008', semanaNumero: 13 },
+        };
+      },
+      'maletas.ver': () => ({
+        ok: true,
+        dados: trocou
+          ? {
+              ...maletaEnviada('CANCELADA'),
+              passadaPara: {
+                id: ID_NOVA,
+                codigo: '0008',
+                vendedorNome: 'Joana Representante',
+                semanaTrocada: true,
+              },
+            }
+          : maletaEnviada(),
+      }),
+      'maletas.nota': () => ({ ok: true, dados: { ...NOTA, codigo: '0008' } }),
+    });
+    const u = await abrirFicha(m);
+    await u.click(await screen.findByRole('button', { name: BOTAO }));
+    const dialogo = await screen.findByRole('dialog');
+    const lista = await within(dialogo).findByLabelText('Nova semana');
+    await waitFor(() => expect(within(lista).getByText('Semana 13')).toBeTruthy());
+    // Nem a semana de hoje da maleta, nem a fechada.
+    expect(within(lista).queryByText('Semana 12')).toBeNull();
+    expect(within(lista).queryByText('Semana 11')).toBeNull();
+
+    await u.click(within(dialogo).getByRole('button', { name: BOTAO }));
+    expect(await within(dialogo).findByText('Escolha a semana.')).toBeTruthy();
+    expect(chamadasDe(m, 'maletas.trocarSemana')).toHaveLength(0);
+
+    await u.selectOptions(lista, 'Semana 13');
+    expect(within(dialogo).getByText(/para o mesmo representante na semana 13/)).toBeTruthy();
+    await u.click(within(dialogo).getByRole('button', { name: BOTAO }));
+
+    expect(await screen.findByText('Semana trocada: semana 13. Nova maleta 0008.')).toBeTruthy();
+    const mandado = ultima(m, 'maletas.trocarSemana') as Record<string, string>;
+    expect(mandado).toEqual({
+      id: ID_MALETA,
+      novaRemessaId: mandado.novaRemessaId,
+      semanaId: ID_OUTRA_SEMANA,
+    });
+    expect(await screen.findByText('Semana trocada (maleta 0008)')).toBeTruthy();
+  });
+
+  it('não aparece em maleta que já teve movimento', async () => {
+    const m = montar({
+      'maletas.saldo': () => ({ ok: true, dados: saldoDaMaleta(1, true) }),
+    });
+    await abrirFicha(m);
+    await screen.findByText('Devolvida à dona');
+    expect(screen.queryByRole('button', { name: BOTAO })).toBeNull();
+  });
+});

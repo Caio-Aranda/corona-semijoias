@@ -39,7 +39,7 @@ export interface Maleta {
   /** Código da maleta de onde esta veio, quando foi passada de outro representante. */
   vemDaMaleta: string;
   /** A maleta nova que nasceu desta, quando esta foi passada para outro representante. */
-  passadaPara: { codigo: string; vendedorNome: string } | null;
+  passadaPara: { codigo: string; vendedorNome: string; semanaTrocada: boolean } | null;
 }
 
 export function lerMaleta(bruto: unknown): Maleta | null {
@@ -87,6 +87,7 @@ export function lerMaleta(bruto: unknown): Maleta | null {
         ? {
             codigo: texto(objeto(o.passadaPara).codigo),
             vendedorNome: texto(objeto(o.passadaPara).vendedorNome),
+            semanaTrocada: objeto(o.passadaPara).semanaTrocada === true,
           }
         : null,
   };

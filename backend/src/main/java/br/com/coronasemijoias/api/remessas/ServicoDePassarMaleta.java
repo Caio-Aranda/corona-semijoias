@@ -46,13 +46,31 @@ public class ServicoDePassarMaleta {
     /** Devolve a maleta nova. {@code jaExistia}: este mesmo pedido já tinha sido feito (nada é feito de novo). */
     @Transactional
     public Resultado passar(UUID remessaId, UUID novaRemessaId, UUID vendedorId, String motivo, UUID usuarioId) {
+        if (vendedorId == null) {
+            throw Validacoes.recusar("vendedorId", "Escolha o representante que vai receber a maleta.");
+        }
+        return mover(remessaId, novaRemessaId, vendedorId, null, motivo, usuarioId);
+    }
+
+    /**
+     * Trocar a semana da maleta enviada e sem movimento (issue #414): a mesma mecânica do passar, para o mesmo representante,
+     * na semana escolhida (aberta e diferente da atual).
+     */
+    @Transactional
+    public Resultado trocarSemana(UUID remessaId, UUID novaRemessaId, UUID semanaId, String motivo, UUID usuarioId) {
+        if (semanaId == null) {
+            throw Validacoes.recusar("semanaId", "Escolha a semana para onde a maleta vai.");
+        }
+        return mover(remessaId, novaRemessaId, null, semanaId, motivo, usuarioId);
+    }
+
+    /** {@code vendedorId} vazio = o mesmo representante (troca de semana); {@code semanaId} vazio = a mesma semana (passar). */
+    private Resultado mover(UUID remessaId, UUID novaRemessaId, UUID vendedorId, UUID semanaId, String motivo, UUID usuarioId) {
         Objects.requireNonNull(usuarioId, "usuarioId");
+        boolean trocaDeSemana = semanaId != null;
         UUID novaId = Validacoes.idDoPedido(novaRemessaId);
         if (novaRemessaId == null) {
             throw Validacoes.recusar("novaRemessaId", "Atualize a tela e tente de novo.");
-        }
-        if (vendedorId == null) {
-            throw Validacoes.recusar("vendedorId", "Escolha o representante que vai receber a maleta.");
         }
         String limpo = Validacoes.limpar(motivo);
         if (limpo != null && limpo.length() > LIMITE_DO_MOTIVO) {
@@ -60,12 +78,24 @@ public class ServicoDePassarMaleta {
         }
 
         remessas.travar("remessa:" + novaId);
-        List<Map<String, Object>> ja = jdbc.queryForList("SELECT passada_de_id, vendedor_id FROM corona.remessas WHERE id = ?", novaId);
+        List<Map<String, Object>> ja = jdbc.queryForList("SELECT passada_de_id, vendedor_id, semana_id FROM corona.remessas WHERE id = ?",
+                novaId);
         if (!ja.isEmpty()) {
-            if (remessaId.equals(ja.get(0).get("passada_de_id")) && vendedorId.equals(ja.get(0).get("vendedor_id"))) {
+            boolean mesmoPedido = remessaId.equals(ja.get(0).get("passada_de_id"))
+                    && (trocaDeSemana ? semanaId.equals(ja.get(0).get("semana_id")) : vendedorId.equals(ja.get(0).get("vendedor_id")));
+            if (mesmoPedido) {
                 return new Resultado(novaId, true);
             }
             throw new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.REMESSA_JA_REGISTRADA_DIFERENTE);
+        }
+        if (trocaDeSemana) {
+            // Mesmo representante: ele é lido da própria maleta, e a semana nova precisa existir.
+            List<UUID> dono = jdbc.queryForList("SELECT vendedor_id FROM corona.remessas WHERE id = ? AND deleted_at IS NULL", UUID.class,
+                    remessaId);
+            if (dono.isEmpty()) {
+                throw new ErroDaApi(HttpStatus.NOT_FOUND, CodigoErro.REMESSA_NAO_ENCONTRADA);
+            }
+            vendedorId = dono.get(0);
         }
         // Mesma ordem do envio (ADR-0012, item 13): primeiro o representante que recebe, depois a maleta.
         remessas.travar("limite-do-vendedor:" + vendedorId);
@@ -86,7 +116,19 @@ public class ServicoDePassarMaleta {
             throw new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.MALETA_COM_MOVIMENTO_NAO_PASSA);
         }
         UUID antigo = (UUID) original.get("vendedor_id");
-        if (vendedorId.equals(antigo)) {
+        UUID semanaAtual = (UUID) original.get("semana_id");
+        String numeroDaSemana = null;
+        if (trocaDeSemana) {
+            if (semanaId.equals(semanaAtual)) {
+                throw new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.MALETA_MESMA_SEMANA);
+            }
+            List<Integer> numero = jdbc.queryForList("SELECT numero FROM corona.semanas WHERE id = ? AND deleted_at IS NULL", Integer.class,
+                    semanaId);
+            if (numero.isEmpty()) {
+                throw Validacoes.recusar("semanaId", "Esta semana não existe mais. Atualize a tela e escolha de novo.");
+            }
+            numeroDaSemana = numero.get(0).toString();
+        } else if (vendedorId.equals(antigo)) {
             throw new ErroDaApi(HttpStatus.CONFLICT, CodigoErro.MALETA_MESMO_REPRESENTANTE);
         }
         List<String> nome = jdbc.queryForList("SELECT nome FROM corona.vendedores WHERE id = ? AND deleted_at IS NULL", String.class,
@@ -96,11 +138,12 @@ public class ServicoDePassarMaleta {
         }
 
         // O texto fica gravado em espanhol, a língua da dona (aprovado em 30/11/2026).
-        String cancelamento = "Pasada a " + nome.get(0) + (limpo == null ? "" : ": " + limpo);
+        String cancelamento = (trocaDeSemana ? "Cambio de semana a la semana " + numeroDaSemana : "Pasada a " + nome.get(0))
+                + (limpo == null ? "" : ": " + limpo);
         maleta.cancelar(remessaId, cancelamento.substring(0, Math.min(cancelamento.length(), LIMITE_DO_CANCELAMENTO)), usuarioId);
 
         // Praça vazia: a do representante que recebe, como numa maleta montada para ele.
-        remessas.criarRascunho(new PedidoDeRascunho(novaId, vendedorId, (UUID) original.get("semana_id"), null,
+        remessas.criarRascunho(new PedidoDeRascunho(novaId, vendedorId, trocaDeSemana ? semanaId : semanaAtual, null,
                 (String) original.get("tipo")), usuarioId);
         jdbc.update("UPDATE corona.remessas SET passada_de_id = ? WHERE id = ?", remessaId, novaId);
         remessas.copiarItens(remessaId, novaId);
@@ -109,11 +152,14 @@ public class ServicoDePassarMaleta {
         Map<String, Object> depois = new LinkedHashMap<>();
         depois.put("nova_remessa_id", novaId.toString());
         depois.put("vendedor_id", vendedorId.toString());
+        if (trocaDeSemana) {
+            depois.put("semana_id", semanaId.toString());
+        }
         if (limpo != null) {
             depois.put("motivo", limpo);
         }
-        auditoria.registrar(Ator.usuario(usuarioId), "MALETA_PASSADA", "remessas", remessaId, Map.of("vendedor_id", antigo.toString()),
-                depois);
+        auditoria.registrar(Ator.usuario(usuarioId), trocaDeSemana ? "MALETA_SEMANA_TROCADA" : "MALETA_PASSADA", "remessas", remessaId,
+                trocaDeSemana ? Map.of("semana_id", semanaAtual.toString()) : Map.of("vendedor_id", antigo.toString()), depois);
         return new Resultado(novaId, false);
     }
 

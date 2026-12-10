@@ -589,6 +589,7 @@ export function conferirParametros(
     case 'maletas.enviar':
     case 'maletas.emAberto':
     case 'maletas.passar':
+    case 'maletas.trocarSemana':
     case 'maletas.saldo':
     case 'maletas.conferencia':
     case 'maletas.devolver':

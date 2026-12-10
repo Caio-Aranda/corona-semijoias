@@ -8896,6 +8896,15 @@
         "required" : [ "nome", "perfil", "version" ],
         "type" : "object"
       },
+      "PedidoDeEnvioDaMaleta" : {
+        "properties" : {
+          "semanaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "PedidoDeEstornoDeRecebimento" : {
         "properties" : {
           "id" : {
@@ -9321,6 +9330,22 @@
           }
         },
         "required" : [ "senhaNova" ],
+        "type" : "object"
+      },
+      "PedidoDeTrocarSemana" : {
+        "properties" : {
+          "motivo" : {
+            "type" : "string"
+          },
+          "novaRemessaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "semanaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "PedidoDeUsuario" : {
@@ -12562,6 +12587,9 @@
           "id" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "semanaTrocada" : {
+            "type" : "boolean"
           },
           "vendedorNome" : {
             "type" : "string"
@@ -26282,7 +26310,7 @@
     },
     "/api/dona/remessas/{id}/enviar" : {
       "post" : {
-        "description" : "RASCUNHO para ENVIADA, numa transação só: confere vendedor (ativo, sem restrição que impede), peças e limite de consignação (valor em aberto a preço de venda mais esta remessa; vendedor sem limite não é bloqueado), congela o preço de venda de hoje e baixa o estoque central (tudo ou nada; falta de peça recusa a remessa inteira dizendo qual). Enviar de novo uma remessa já enviada devolve 200 sem baixar o estoque.",
+        "description" : "RASCUNHO para ENVIADA, numa transação só: confere vendedor (ativo, sem restrição que impede), peças e limite de consignação (valor em aberto a preço de venda mais esta remessa; vendedor sem limite não é bloqueado), congela o preço de venda de hoje e baixa o estoque central (tudo ou nada; falta de peça recusa a remessa inteira dizendo qual). O pedido pode levar a semana escolhida (semanaId): se for outra, o rascunho passa a ela (só semana aberta, 409 se fechada). Enviar de novo uma remessa já enviada devolve 200 sem baixar o estoque nem mudar a semana.",
         "operationId" : "enviarRemessa",
         "parameters" : [ {
           "in" : "path",
@@ -26293,6 +26321,15 @@
             "type" : "string"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PedidoDeEnvioDaMaleta"
+              }
+            }
+          }
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -26511,6 +26548,48 @@
           "bearer" : [ ]
         } ],
         "summary" : "Passar a maleta para outro representante",
+        "tags" : [ "maleta-da-dona-controller" ]
+      }
+    },
+    "/api/dona/remessas/{id}/trocar-semana" : {
+      "post" : {
+        "description" : "Só maleta enviada e sem movimento. Mesma mecânica do passar, para o mesmo representante: numa transação só, cancela a original (o estoque volta) e envia uma maleta nova, com o id do aplicativo (novaRemessaId), as mesmas peças e quantidades, na semana escolhida (aberta e diferente da atual). Responde a maleta nova: 201 na primeira vez, 200 no reenvio; 409 com movimento, mesma semana, semana fechada ou outro uso do id.",
+        "operationId" : "trocarSemanaDaMaleta",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PedidoDeTrocarSemana"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RespostaDaRemessa"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Trocar a semana da maleta enviada",
         "tags" : [ "maleta-da-dona-controller" ]
       }
     },

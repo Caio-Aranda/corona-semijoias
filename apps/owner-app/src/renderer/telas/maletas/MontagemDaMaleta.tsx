@@ -7,7 +7,7 @@ import { MAXIMO_DA_QUANTIDADE_NA_MALETA } from '../../../shared/maletas';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { ImagemDoProduto } from '../../componentes/ImagemDoProduto';
-import { chamar, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
+import { chamar, chamarTodasAsPaginas, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
 import { centavosDeTexto, formatarReais } from '../../nucleo/moedas';
 import { TEXTOS_DE_ESTOQUE } from '../../textos-estoque';
 import { TEXTOS_DE_MALETAS } from '../../textos-maletas';
@@ -16,7 +16,13 @@ import { LancarNoEstoque } from '../estoque/LancarNoEstoque';
 import { codigoPrincipal, lerProduto, type Produto } from '../produtos/dados';
 import { Dinheiro } from './Dinheiro';
 import { LeitorDaMaleta } from './LeitorDaMaleta';
-import { lerMaleta, lerSituacaoDoLimite, sobraDoLimite, type Maleta } from './dados';
+import {
+  lerMaleta,
+  lerSemanasParaEscolher,
+  lerSituacaoDoLimite,
+  sobraDoLimite,
+  type Maleta,
+} from './dados';
 
 const T = TEXTOS_DE_MALETAS;
 
@@ -59,6 +65,13 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
   const [digitadas, setDigitadas] = useState<Record<string, string>>({});
   const [quantidadeRuim, setQuantidadeRuim] = useState<string | null>(null);
   const [confirmando, setConfirmando] = useState(false);
+  // A semana do envio: a do rascunho, até a dona escolher outra aberta (issue #414).
+  const semanas = useBusca(() => chamarTodasAsPaginas(ponte, 'semanas.listar'), 'envio-semanas');
+  const [semanaEscolhida, setSemanaEscolhida] = useState<string | null>(null);
+  const semanasAbertas = (semanas.dados ? lerSemanasParaEscolher(semanas.dados) : []).filter(
+    (s) => s.aberta,
+  );
+  const semanaDoEnvio = semanaEscolhida ?? maleta.semanaId;
   const [enviando, setEnviando] = useState(false);
   const [semPecas, setSemPecas] = useState(false);
   /** A peça cujo estoque a dona está ajustando (o mesmo ajuste da ficha da peça). */
@@ -204,7 +217,12 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
     trava.current = true;
     setEnviando(true);
     await fila.current;
-    const r = await chamar(ponte, 'maletas.enviar', { id: atual.current.id });
+    // Só vai a semana quando a dona trocou: sem troca o envio fica como sempre foi.
+    const trocou = semanaDoEnvio !== '' && semanaDoEnvio !== atual.current.semanaId;
+    const r = await chamar(ponte, 'maletas.enviar', {
+      id: atual.current.id,
+      ...(trocou ? { semanaId: semanaDoEnvio } : {}),
+    });
     trava.current = false;
     setEnviando(false);
     setConfirmando(false);
@@ -497,11 +515,29 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
           aoCancelar={() => setConfirmando(false)}
           aoConfirmar={() => void enviar()}
         >
-          {T.confirmacao.texto(
-            maleta.vendedorNome,
-            T.pecas(maleta.totalPecas),
-            formatarReais(estaMaleta),
-          )}
+          <>
+            {T.confirmacao.texto(
+              maleta.vendedorNome,
+              T.pecas(maleta.totalPecas),
+              formatarReais(estaMaleta),
+            )}
+            <div className="cs-campo">
+              <label htmlFor="envio-semana">{T.confirmacao.semana}</label>
+              <select
+                id="envio-semana"
+                value={semanaDoEnvio}
+                disabled={enviando}
+                onChange={(e) => setSemanaEscolhida(e.target.value)}
+              >
+                {semanasAbertas.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {T.nova.nomeDaSemana(s.numero)}
+                  </option>
+                ))}
+              </select>
+              <small>{T.confirmacao.semanaAjuda}</small>
+            </div>
+          </>
         </JanelaDeConfirmacao>
       ) : null}
     </div>
