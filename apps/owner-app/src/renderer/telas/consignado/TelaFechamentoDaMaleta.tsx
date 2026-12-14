@@ -310,6 +310,7 @@ function ControlesDoFechamento({
   const [escolhas, setEscolhas] = useState<Record<string, Escolha>>({});
   const [tentou, setTentou] = useState(false);
   const trava = useRef(false);
+  const [lendo, setLendo] = useState(false);
 
   const emAndamento = leitura.situacao === 'EM_ANDAMENTO';
   const comClientes = leitura.pecas.reduce((s, p) => s + p.comClientes, 0);
@@ -336,7 +337,7 @@ function ControlesDoFechamento({
     });
   }
 
-  async function aoAchar(produto: Produto) {
+  async function aoAchar(produto: Produto): Promise<boolean> {
     aoAvisar(null, null);
     const r = await chamar(ponte, emAndamento ? 'fechamento.leituras' : 'fechamento.voltas', {
       id: maletaId,
@@ -354,6 +355,7 @@ function ControlesDoFechamento({
     } else {
       aoAvisar(null, r.erro);
     }
+    return r.ok;
   }
 
   function pedirConclusao() {
@@ -396,6 +398,7 @@ function ControlesDoFechamento({
           <LeitorDaMaleta
             ponte={ponte}
             rotulos={T.leitor}
+            aoMudarLendo={setLendo}
             aoAchar={aoAchar}
             aoNaoAchar={(codigo) => {
               aoAvisar({ tipo: 'atencao', texto: T.naoAchou(codigo) }, null);
@@ -545,7 +548,7 @@ function ControlesDoFechamento({
       ) : null}
       {emAndamento ? (
         <div className="gestao-acoes-da-linha">
-          <Botao variante="primario" disabled={ocupado} onClick={pedirConclusao}>
+          <Botao variante="primario" disabled={ocupado || lendo} onClick={pedirConclusao}>
             {ocupado ? T.concluindo : T.concluir}
           </Botao>
         </div>

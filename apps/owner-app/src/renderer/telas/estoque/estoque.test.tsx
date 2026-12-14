@@ -686,8 +686,7 @@ describe('Contagem do estoque', () => {
     });
     const u = await comecarContagem(m);
     await u.type(screen.getByLabelText('Código da peça'), '0012{Enter}');
-    await screen.findByRole('button', { name: 'Tentar de novo' });
-    await u.type(screen.getByLabelText('Código da peça'), '{Enter}');
+    await u.click(await screen.findByRole('button', { name: 'Tentar de novo' }));
     await waitFor(() => expect(chamadasDe(m, 'contagens.ler')).toHaveLength(2));
     const [a, b] = chamadasDe(m, 'contagens.ler').map(
       (c) => (c.parametros as { leituraId: string }).leituraId,

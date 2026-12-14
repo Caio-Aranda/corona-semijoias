@@ -40,8 +40,8 @@ export function ContagemDoAcerto({ ponte, ficha, aoMudar, aoPerder }: ContagemDo
     quantidadeLida >= 1 &&
     quantidadeLida <= MAXIMO_DA_QUANTIDADE_NA_LEITURA;
 
-  async function registrar(produtoId: string, estadoPeca: Estado, qtd: number) {
-    if (trava.current) return;
+  async function registrar(produtoId: string, estadoPeca: Estado, qtd: number): Promise<boolean> {
+    if (trava.current) return false;
     trava.current = true;
     const chave = `${produtoId}|${estadoPeca}|${qtd}`;
     const id = pendente.current?.chave === chave ? pendente.current.id : crypto.randomUUID();
@@ -58,19 +58,20 @@ export function ContagemDoAcerto({ ponte, ficha, aoMudar, aoPerder }: ContagemDo
     if (!r.ok) {
       setErro(erroDoAcerto(r.erro));
       if (r.erro.codigo === 'ACERTO_NAO_ESTA_EM_ANDAMENTO') aoPerder();
-      return;
+      return false;
     }
     pendente.current = null;
     const nova = lerFicha(r.dados);
     if (nova) aoMudar(nova);
+    return true;
   }
 
-  async function aoAchar(produto: Produto) {
+  async function aoAchar(produto: Produto): Promise<boolean> {
     if (!quantidadeValida) {
       setErro({ tipo: 'outro', mensagem: T.quantidadeAviso, campos: {} });
-      return;
+      return false;
     }
-    await registrar(produto.id, estado, quantidadeLida);
+    return registrar(produto.id, estado, quantidadeLida);
   }
 
   const nomeDaPeca = (id: string) =>

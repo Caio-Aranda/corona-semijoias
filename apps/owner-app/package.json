@@ -1,6 +1,6 @@
 {
   "name": "@corona/owner-app",
-  "version": "1.2.24",
+  "version": "1.2.25",
   "private": true,
   "type": "module",
   "productName": "Corona Gestão",
