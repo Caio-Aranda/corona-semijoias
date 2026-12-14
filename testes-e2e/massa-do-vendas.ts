@@ -34,7 +34,10 @@ export interface MassaDoVendas {
 }
 
 /** Cada cenário cria a sua representante, para nunca depender do que outro deixou. */
-export async function criarMassaDoVendas(rotulo: string): Promise<MassaDoVendas> {
+export async function criarMassaDoVendas(
+  rotulo: string,
+  daCliente: { telefone?: string } = {},
+): Promise<MassaDoVendas> {
   const token = await tokenDaDonaPronta();
   gravarCotacaoDeHoje();
   const n = `${Date.now().toString(36)}${sequencia++}`;
@@ -81,6 +84,7 @@ export async function criarMassaDoVendas(rotulo: string): Promise<MassaDoVendas>
   const cliente = await chamarApi<{ id: string }>('POST', '/api/dona/clientes', token, {
     nome: nomeDaCliente,
     vendedorResponsavelId: vendedor.id,
+    ...daCliente,
   });
 
   // Semana da dona (a de calendário da maleta): uma por cenário, num ano distante para nunca sobrepor outra.
