@@ -1142,3 +1142,13 @@ Só testes (`testes-e2e/`), com o Electron e a API de teste: nada de código dos
 **Ainda sem conferir:** Troca, Reposição, "Perda da loja" no fechamento, peças que voltam depois de fechada, PDF do Corona Vendas e o espanhol nestes caminhos.
 
 **Verificação local (com o PR 421 já na branch):** `npm run typecheck`, `npm run lint`, `npm run format:check`; testes do Corona Gestão (1338) e do Corona Vendas (926, 1 pulado); `npm run e2e` (28 passam, 5 de capturas pulados); `npm run api:test` (2157); `npm run test:duas-pontas -w @corona/testes-sync` (32).
+
+## Fechamento da maleta: devolução antes de fechar e leituras seguidas (14/12/2026)
+
+**Feito** (os dois defeitos que a conferência no programa real tinha deixado abertos)
+
+- API: a leitura do fechamento desconta do esperado as peças que já tinham sido devolvidas à dona antes da conclusão. Antes a tela pedia decisão para peça que não faltava e o servidor recusava a conclusão. A conclusão e o estoque já faziam a conta certa e não mudaram. Sem migração. Especificação §23.10 (v1.48).
+- Corona Gestão: a tela do fechamento não é mais refeita a cada peça gravada; só os dados do relatório são buscados de novo (`versao` em `TelaDeRelatorio`). O campo do leitor era trocado no meio da leitura seguinte, e a peça se perdia sem aviso.
+- Testes: `FechamentoDaMaletaTest`, `consignado.test.tsx` e o e2e do fechamento com devolução, que agora lê cinco peças seguidas e conclui.
+
+Apps mudados: Corona Gestão e API.
