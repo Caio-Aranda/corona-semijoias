@@ -53,7 +53,7 @@ quem falhou ficam em `testes-e2e/resultados/` (ignorado pelo Git).
      `better-sqlite3-multiple-ciphers` já traz o binário que o Electron usa: não precisa recompilar, e o vitest segue igual.
    - `vendedor-data-do-retorno`: a Data do retorno digitada tecla a tecla no Novo Pedido e conferida na nota do servidor.
 
-8. Maleta já enviada (`maleta-passar-trocar-devolver-fechar.test.ts`): passar para outro representante, trocar a semana,
+8. Maleta já enviada (`maleta-passar-trocar-devolver-fechar.test.ts`): três leituras seguidas na montagem, passar para outro representante, trocar a semana,
    escolher a semana no envio, devolver peças e fechar a maleta, conferindo estoque, totais e semana na tela e na API.
    Um teste está marcado com `test.fail`: o fechamento de maleta com devolução à dona (defeito aberto, veja
    `docs/PROGRESSO.md`).

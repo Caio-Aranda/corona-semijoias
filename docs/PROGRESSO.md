@@ -1133,8 +1133,12 @@ Apps mudados: Corona Gestão.
 
 Só testes (`testes-e2e/`), com o Electron e a API de teste: nada de código dos programas mudou e nenhuma versão mudou.
 
-**Conferidos na tela e na API:** passar a maleta para outro representante; trocar a semana da maleta enviada; escolher outra semana no envio; devolver peças; fechamento da maleta até o fim (falta cobrada do representante); cadastrar representante, cliente (com as três fotos) e semana; ajustar o estoque pela ficha (contando e pela diferença); e a Data do retorno digitada tecla a tecla no Corona Vendas (sem a correção de 14/12 o teste falha: grava outra data).
+**Conferidos na tela e na API:** três peças lidas seguidas na montagem, sem esperar a tela (com o leitor de antes do PR 421 o teste falha); passar a maleta para outro representante; trocar a semana da maleta enviada; escolher outra semana no envio; devolver peças; fechamento da maleta até o fim (falta cobrada do representante); cadastrar representante, cliente (com as três fotos) e semana; ajustar o estoque pela ficha (contando e pela diferença); e a Data do retorno digitada tecla a tecla no Corona Vendas (sem a correção de 14/12 o teste falha: grava outra data).
 
 **Defeito aberto, relatado sem corrigir (estoque e dinheiro):** fechamento de maleta que teve "Devolver peças à dona" antes de fechar. A leitura do fechamento (`ServicoDoFechamentoDaMaleta.ler`) não desconta essas peças do esperado, mas a conclusão desconta. A tela mostra falta a mais e pede uma decisão para peça que não falta; o servidor recusa ("Esta peça não falta na maleta") e a maleta não fecha. No teste: saíram 5 + 5, voltaram 2 + 3, lidos 3 + 1; a tela pede decisão para 6 peças, falta 1. O teste fica marcado com `test.fail` e acusa quando for corrigido.
 
+**Defeito aberto, relatado sem corrigir (leitura no fechamento):** 5 leituras seguidas no fechamento da maleta guardaram 4, em duas rodadas seguidas, sem aviso na lista "Peças que não entraram". A tela inteira é refeita depois de cada leitura gravada (o `key` de `TelaDeRelatorio` em `TelaFechamentoDaMaleta` leva a versão da leitura), e o campo do leitor é trocado no meio da leitura seguinte; a fila de leituras não cobre isso. Digitando a 40 ms por tecla, as 5 entraram. Sem teste no e2e, porque depende do tempo de resposta.
+
 **Ainda sem conferir:** Troca, Reposição, "Perda da loja" no fechamento, peças que voltam depois de fechada, PDF do Corona Vendas e o espanhol nestes caminhos.
+
+**Verificação local (com o PR 421 já na branch):** `npm run typecheck`, `npm run lint`, `npm run format:check`; testes do Corona Gestão (1338) e do Corona Vendas (926, 1 pulado); `npm run e2e` (28 passam, 5 de capturas pulados); `npm run api:test` (2157); `npm run test:duas-pontas -w @corona/testes-sync` (32).

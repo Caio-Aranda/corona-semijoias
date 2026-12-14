@@ -149,13 +149,21 @@ test('trocar a semana da maleta enviada: maleta nova na semana escolhida, mesmas
   codigoDaMaleta = nova.codigo;
 });
 
-test('escolher outra semana na hora de enviar: a maleta vai na semana escolhida', async () => {
+test('três peças lidas seguidas entram na montagem; no envio dá para escolher outra semana', async () => {
   await irPara(janela, 'maletas/montar');
   await janela.getByLabel('Representante').selectOption(m.vendedorId);
   await janela.getByLabel('Semana').selectOption(semanaDaTroca);
   await janela.getByRole('button', { name: 'Começar a montar' }).click();
-  await ler(m.codigoDoColar);
-  await expect(janela.getByLabel(`Quantidade de ${m.nomeDoColar}`)).toHaveValue('1');
+  // Como o leitor faz com pressa: tecla a tecla, Enter, e a próxima peça sem esperar a tela.
+  const campo = janela.getByLabel('Código da peça ou nome');
+  await expect(campo).toBeFocused();
+  for (const codigo of [m.codigoDoColar, m.codigoDaPulseira, m.codigoDoColar]) {
+    await janela.keyboard.type(codigo);
+    await janela.keyboard.press('Enter');
+  }
+  await expect(janela.getByLabel(`Quantidade de ${m.nomeDoColar}`)).toHaveValue('2');
+  await expect(janela.getByLabel(`Quantidade de ${m.nomeDaPulseira}`)).toHaveValue('1');
+
   await janela.getByRole('button', { name: 'Enviar maleta' }).click();
   const dialogo = janela.getByRole('dialog');
   await dialogo.getByLabel('Semana da maleta').selectOption(semanaDoEnvio);
@@ -164,11 +172,12 @@ test('escolher outra semana na hora de enviar: a maleta vai na semana escolhida'
 
   const enviada = await maletaEnviada(m.vendedorId);
   expect([enviada.totalPecas, Number(enviada.totalValor), enviada.semanaNumero]).toEqual([
-    1,
-    100,
+    3,
+    260,
     SEMANA_DO_ENVIO,
   ]);
-  expect(await estoque(m.colarId)).toEqual({ loja: 4, emMaletas: 6 });
+  expect(await estoque(m.colarId)).toEqual({ loja: 3, emMaletas: 7 });
+  expect(await estoque(m.pulseiraId)).toEqual({ loja: 4, emMaletas: 6 });
 });
 
 test('devolver peças: a maleta e o estoque acompanham', async () => {
@@ -201,8 +210,8 @@ test('devolver peças: a maleta e o estoque acompanham', async () => {
     m.token,
   );
   expect([dentro.pecasEmAberto, Number(dentro.valorEmAberto)]).toEqual([5, 420]);
-  expect(await estoque(m.colarId)).toEqual({ loja: 6, emMaletas: 4 });
-  expect(await estoque(m.pulseiraId)).toEqual({ loja: 8, emMaletas: 2 });
+  expect(await estoque(m.colarId)).toEqual({ loja: 5, emMaletas: 5 });
+  expect(await estoque(m.pulseiraId)).toEqual({ loja: 7, emMaletas: 3 });
 });
 
 async function abrirOFechamento(maletaId: string): Promise<void> {
