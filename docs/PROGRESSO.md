@@ -1167,6 +1167,7 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 **Observado, sem corrigir**
 
 - Na janela de abertura do Corona Gestão (1200 de largura), a lista "Todas as maletas" rola um pouco para o lado, nos dois idiomas; os botões continuam à vista. A 1366 não rola.
+- No Corona Vendas, um aviso que já está na tela ("Peça lida: ...", "sem impressora") fica no idioma anterior se a pessoa troca o idioma sem sair dela.
 - Depois de concluir o fechamento aparecem dois avisos verdes parecidos ("Fechamento concluído em ..." e "Fechamento concluído. ...").
 
 **Só a loja pode testar:** a janela de impressão do Windows e a folha saindo na impressora de verdade (margens, tamanho do papel, quebra de página), o leitor de código de barras, e anexar o PDF no WhatsApp.
