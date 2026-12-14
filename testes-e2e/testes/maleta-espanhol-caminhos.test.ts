@@ -22,6 +22,7 @@ const conferir = (onde: string) =>
     m.nomeDaCliente,
     'Representante Espanhol Destino',
     'Entrada do teste',
+    'Representante da Revisão',
   ]);
 
 async function ler(codigo: string): Promise<void> {
@@ -53,6 +54,8 @@ test.beforeAll(async () => {
     })
   ).id;
   ({ app, janela } = await abrirOApp('es'));
+  // A janela da loja (1366 x 768); na de abertura (1200 px) a tabela de maletas rola um pouco, nos dois idiomas.
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(1366, 768));
   await janela.getByLabel('Usuario').fill(DONA.login);
   await janela.getByLabel('Contraseña', { exact: true }).fill(DONA.senhaNova);
   await conferir('entrada');
@@ -66,7 +69,11 @@ test.afterAll(async () => {
 
 test('lista e ficha da maleta, passar para outro e trocar a semana', async () => {
   await irPara(janela, 'maletas/lista');
-  await expect(janela.getByText(m.nomeDaRepresentante).first()).toBeVisible();
+  await expect(
+    janela.getByRole('button', {
+      name: new RegExp(`^Abrir la maleta de ${m.nomeDaRepresentante},`),
+    }),
+  ).toBeVisible();
   await conferir('maletas-lista');
   await abrirAFicha();
   await conferir('maleta-ficha');
@@ -117,6 +124,7 @@ test('cadastros de representante, cliente e semana, e o ajuste de estoque', asyn
 
   await irPara(janela, 'cadastros/semanas');
   await janela
+    .getByRole('main')
     .getByRole('button', { name: /semana/i })
     .first()
     .click();

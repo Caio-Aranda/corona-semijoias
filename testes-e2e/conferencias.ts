@@ -39,11 +39,9 @@ export async function trocarIdioma(
   if (programa === 'vendas') {
     // Pelo próprio elemento: o seletor pode estar atrás de uma janela de confirmação.
     await janela.evaluate((nome) => {
-      const rotulo = [...document.querySelectorAll('label')].find(
-        (l) => l.textContent?.trim() === nome,
-      );
-      if (!rotulo) throw new Error(`Não achei o idioma ${nome}`);
-      rotulo.click();
+      const botao = document.querySelector<HTMLInputElement>(`input[aria-label="${nome}"]`);
+      if (!botao) throw new Error(`Não achei o idioma ${nome}`);
+      botao.click();
     }, idioma);
   } else {
     await idiomaPeloMenuDaConta(janela, idioma);

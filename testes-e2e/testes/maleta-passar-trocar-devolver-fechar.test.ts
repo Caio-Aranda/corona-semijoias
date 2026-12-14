@@ -243,7 +243,7 @@ test('fechamento de maleta com devolução à dona espera só o que ficou com o 
   await expect(janela.getByText(/^Falta/)).toHaveCount(0);
   await janela.getByRole('button', { name: 'Concluir o fechamento' }).click();
   await janela.getByRole('dialog').getByRole('button', { name: 'Concluir', exact: true }).click();
-  await expect(janela.getByText(/Fechamento concluído/)).toBeVisible();
+  await expect(janela.getByText(/Fechamento concluído/).first()).toBeVisible();
   expect(await estoque(m.colarId)).toEqual({ loja: 8, emMaletas: 2 });
   expect(await estoque(m.pulseiraId)).toEqual({ loja: 9, emMaletas: 1 });
 });
@@ -274,7 +274,7 @@ test('fechar a maleta até o fim: o lido volta ao estoque e a falta fica cobrada
   await janela.getByRole('radio', { name: 'Cobrar do representante' }).check();
   await janela.getByRole('button', { name: 'Concluir o fechamento' }).click();
   await janela.getByRole('dialog').getByRole('button', { name: 'Concluir', exact: true }).click();
-  await expect(janela.getByText(/Fechamento concluído/)).toBeVisible();
+  await expect(janela.getByText(/Fechamento concluído/).first()).toBeVisible();
   await expect(
     janela.getByText(`A cobrar de ${f.nomeDaRepresentante} nesta maleta: R$ 60,00.`, {
       exact: false,

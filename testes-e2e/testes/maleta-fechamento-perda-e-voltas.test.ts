@@ -150,7 +150,7 @@ test('fechar com perda da loja: pede o motivo e não cobra a representante por e
   const escolhas = dona.getByRole('radio', { name: 'Perda da loja' });
   await expect(escolhas).toHaveCount(2);
   // As duas faltas, na ordem da tela: uma é do colar e outra da pulseira.
-  const grupo = (nome: string) => dona.getByRole('group').filter({ hasText: nome }).last();
+  const grupo = (nome: string) => dona.getByRole('radiogroup', { name: `${nome}: falta 1 peça` });
   await grupo(m.nomeDoColar).getByRole('radio', { name: 'Perda da loja' }).check();
   await grupo(m.nomeDaPulseira).getByRole('radio', { name: 'Cobrar do representante' }).check();
   await dona.getByRole('button', { name: 'Concluir o fechamento' }).click();
@@ -161,7 +161,7 @@ test('fechar com perda da loja: pede o motivo e não cobra a representante por e
   await grupo(m.nomeDoColar).getByLabel('Motivo da perda').fill(MOTIVO);
   await dona.getByRole('button', { name: 'Concluir o fechamento' }).click();
   await dona.getByRole('dialog').getByRole('button', { name: 'Concluir', exact: true }).click();
-  await expect(dona.getByText(/Fechamento concluído/)).toBeVisible();
+  await expect(dona.getByText(/Fechamento concluído/).first()).toBeVisible();
   await expect(
     dona.getByText(`A cobrar de ${m.nomeDaRepresentante} nesta maleta: R$ 60,00.`, {
       exact: false,
@@ -187,7 +187,7 @@ test('pagar parte da cobrança entra no caixa; desfazer tira e volta a faltar', 
   await abrirOFechamento();
   await dona.getByRole('button', { name: /^Registrar pagamento de / }).click();
   await dona.getByLabel('Valor pago').fill('40,00');
-  await dona.getByLabel('Como pagou').selectOption('TRANSFERENCIA');
+  await dona.getByLabel('Como pagou').selectOption('PIX');
   await dona.getByRole('button', { name: 'Registrar', exact: true }).click();
   await expect(dona.getByText('Pagamento registrado. Ele entrou no caixa.')).toBeVisible();
   await expect(dona.getByText(/pago: R\$ 40,00; falta pagar: R\$ 20,00/)).toBeVisible();

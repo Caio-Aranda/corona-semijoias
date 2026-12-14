@@ -177,10 +177,12 @@ test('situação do cliente e peças vendidas em PDF', async () => {
   await janela.getByRole('button', { name: 'Abrir', exact: true }).click();
   await relatorio('Situação do cliente', 'Situação do cliente', [
     m.nomeDaCliente,
+    // A nota acertada e ainda não paga por inteiro não é "nota fechada" (§23.11): aparece no que falta.
+    'Este cliente ainda não tem nota fechada.',
+    'Notas acertadas que ainda não foram pagas por inteiro',
     NOTA,
+    'R$ 260,00',
     'R$ 160,00',
-    'R$ 48,00',
-    'R$ 112,00',
     'Quanto o cliente deve',
     'R$ 12,00',
     'O cliente não está com nenhuma peça.',

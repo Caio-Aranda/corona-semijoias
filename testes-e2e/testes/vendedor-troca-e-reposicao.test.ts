@@ -34,14 +34,17 @@ let dona: Page;
 const notaNoServidor = async () =>
   (await notasNaDona(m)).map((n) => [n.numero, n.itensDx, n.valorDx]);
 
-/** Quantas de cada peça estão com clientes, como o servidor diz: [colares, pulseiras]. */
+/** Quantas de cada peça estão com a cliente, como o servidor diz: [colares, pulseiras]. */
 async function comClientes(): Promise<[number, number]> {
-  const leitura = await chamarApi<{ pecas: { produtoId: string; comClientes: number }[] }>(
+  const situacao = await chamarApi<{ pecasComEle: { produtoId: string; quantidade: number }[] }>(
     'GET',
-    `/api/maletas/${m.maletaId}/fechamento`,
+    `/api/consignado/clientes/${m.clienteId}/situacao`,
     m.token,
   );
-  const de = (id: string) => leitura.pecas.find((p) => p.produtoId === id)?.comClientes ?? 0;
+  const de = (id: string) =>
+    situacao.pecasComEle
+      .filter((p) => p.produtoId === id)
+      .reduce((soma, p) => soma + p.quantidade, 0);
   return [de(m.colarId), de(m.pulseiraId)];
 }
 
@@ -51,6 +54,8 @@ const nomes = () => [
   m.nomeDaRepresentante,
   m.nomeDaCliente,
   'Troca registrada. A nota ficou em',
+  // Aviso escrito antes de trocar o idioma: fica como foi escrito.
+  'Peça lida:',
 ];
 
 const conferirOVendas = (onde: string) =>
@@ -127,7 +132,7 @@ test('Reposição do consignado: mais uma peça no mesmo pedido, até o servidor
   await janela.getByRole('button', { name: 'Escolher' }).click();
   await janela.getByLabel('Maleta', { exact: true }).selectOption({ index: 1 });
   await lerCodigo(janela, 'Ler o código da peça', m.codigoDaPulseira);
-  await expect(janela.getByRole('cell', { name: m.nomeDaPulseira })).toBeVisible();
+  await expect(janela.getByRole('cell', { name: m.nomeDaPulseira }).first()).toBeVisible();
   await conferirOVendas('reposicao');
   await janela.getByRole('button', { name: 'Registrar a reposição' }).click();
   await expect(
@@ -144,11 +149,15 @@ test('Cliente não veio: a janela da nova data do retorno, em espanhol', async (
   await janela.getByRole('button', { name: 'Cobrança', exact: true }).click();
   await janela.getByRole('button', { name: 'Escolher' }).click();
   await conferirOVendas('cobranca-itens');
-  await janela.getByRole('tab', { name: 'Forma de Pagamento' }).click();
-  await conferirOVendas('cobranca-pagamento');
   await janela.getByRole('button', { name: 'Cliente não veio' }).click();
   await expect(janela.getByRole('dialog')).toBeVisible();
   await conferirOVendas('cliente-nao-veio');
+  await janela
+    .getByRole('dialog')
+    .getByRole('button', { name: /Voltar|Cancelar/ })
+    .click();
+  await janela.getByRole('tab', { name: 'Forma de Pagamento' }).click();
+  await conferirOVendas('cobranca-pagamento');
 });
 
 test('Reposição de maleta no Corona Gestão: sai do estoque e chega à representante', async () => {
@@ -193,8 +202,6 @@ test('Reposição de maleta no Corona Gestão: sai do estoque e chega à represe
 
   // No computador da representante a maleta nova chega sozinha (o programa busca de minuto em minuto).
   const { janela } = vendas;
-  const voltar = janela.getByRole('dialog').getByRole('button', { name: /Voltar|Cancelar/ });
-  await voltar.click();
   await paraAPrincipal();
   await janela.getByRole('button', { name: 'Maletas', exact: true }).click();
   await expect(async () => {

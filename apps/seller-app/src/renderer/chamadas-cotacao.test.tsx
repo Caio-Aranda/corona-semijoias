@@ -43,9 +43,7 @@ describe('o aviso da cotação', () => {
 
     act(() => definirIdioma('es'));
 
-    expect(
-      screen.getByText('Cotización del Dólar y del Guaraní de hoy, 14/12/2026.'),
-    ).toBeTruthy();
+    expect(screen.getByText('Cotización del Dólar y del Guaraní de hoy, 14/12/2026.')).toBeTruthy();
     expect(screen.getByText('Cotización del 14/12/2026.')).toBeTruthy();
     expect(screen.queryByText(/Cotação/)).toBeNull();
   });

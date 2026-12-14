@@ -1152,3 +1152,23 @@ Só testes (`testes-e2e/`), com o Electron e a API de teste: nada de código dos
 - Testes: `FechamentoDaMaletaTest`, `consignado.test.tsx` e o e2e do fechamento com devolução, que agora lê cinco peças seguidas e conclui.
 
 Apps mudados: Corona Gestão e API.
+
+## Últimos caminhos conferidos no programa real (14/12/2026)
+
+Electron e API de teste, só com dados de teste. Sem mudança de versão nem de API.
+
+**Conferidos na tela e na API** (estoque, valores e situação): Troca e Reposição do consignado no Corona Vendas, até o servidor; Reposição de maleta no Corona Gestão, que chega ao computador do representante; fechamento com "Perda da loja" (pede o motivo, não cobra o representante); pagamento de parte da cobrança e desfazer (o caixa entra e sai); peça ainda com a cliente recusada depois de fechada; devolução no acerto, leitura da peça que voltou e estoque; os seis PDFs do Corona Vendas, abertos e conferidos; o PDF do WhatsApp; impressão nos dois programas com impressora fingida e sem impressora; estes caminhos e os da maleta em espanhol.
+
+**Defeitos de tela corrigidos no Corona Vendas** (com teste que falhava antes)
+
+- Sem impressora instalada, o relatório dizia "Nada foi salvo nem impresso". Agora diz que o computador não tem impressora e manda salvar em PDF.
+- O aviso da cotação ficava no idioma anterior ao trocar o idioma, até sair da tela.
+
+**Observado, sem corrigir**
+
+- Na janela de abertura do Corona Gestão (1200 de largura), a lista "Todas as maletas" rola um pouco para o lado, nos dois idiomas; os botões continuam à vista. A 1366 não rola.
+- Depois de concluir o fechamento aparecem dois avisos verdes parecidos ("Fechamento concluído em ..." e "Fechamento concluído. ...").
+
+**Só a loja pode testar:** a janela de impressão do Windows e a folha saindo na impressora de verdade (margens, tamanho do papel, quebra de página), o leitor de código de barras, e anexar o PDF no WhatsApp.
+
+**Testes novos:** `testes-e2e/testes/maleta-fechamento-perda-e-voltas`, `vendedor-troca-e-reposicao`, `vendedor-relatorios-em-pdf` e `maleta-espanhol-caminhos`; conferências reutilizáveis em `testes-e2e/conferencias.ts`.
