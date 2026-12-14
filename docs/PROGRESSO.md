@@ -1115,3 +1115,16 @@ Apps mudados: Corona Gestão (1.2.24).
 **Verificação local:** `npm run typecheck`, `npm run lint`, `npm run format:check`, testes do Corona Gestão, do Corona Vendas e da interface; `npm run e2e` (17 passam, 5 de capturas pulados), com o passo novo de sair do rascunho e voltar e o da nota em PDF atualizado para o botão "Guardar em PDF".
 
 Apps mudados: Corona Gestão, Corona Vendas e `packages/ui`. Versões não mudaram; nada publicado.
+
+## Peças lidas mais rápido que a internet (14/12/2026)
+
+**Feito**
+
+- Defeito: nos leitores do Corona Gestão, a peça lida enquanto a anterior ainda era procurada se perdia sem aviso (o Enter era ignorado, os códigos grudavam no campo e o campo era limpo no fim). A maleta podia sair com uma peça a menos no registro.
+- Fila de leituras (`nucleo/fila-de-leituras.ts`): o campo fica livre na hora e cada leitura espera a sua vez. Vale para montar a maleta, devolver, acerto, fechamento da maleta, receber compra e contagem do estoque. Na consulta de produto vale a última peça lida.
+- Lista "Peças que não entraram": quando outra peça é lida, o código que não entrou continua na tela até entrar ou a dona apagar a lista. Sem internet, a fila para e as que faltavam vão para essa lista.
+- Enviar a maleta, confirmar a devolução, concluir o fechamento e fechar a contagem esperam a fila terminar.
+- Na montagem, a leitura espera a quantidade digitada ser gravada antes de somar.
+- Contagem: "Tentar de novo" depois de falha de internet repete a mesma leitura (mesmo identificador, não soma duas vezes); antes só tirava o aviso.
+
+Apps mudados: Corona Gestão.

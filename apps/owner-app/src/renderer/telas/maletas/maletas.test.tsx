@@ -222,6 +222,67 @@ beforeEach(() => {
   URL.revokeObjectURL = vi.fn();
 });
 
+describe('Ler peças mais rápido que a internet', () => {
+  /** A busca da peça só responde quando o teste manda. */
+  function comInternetLenta() {
+    const esperando: (() => void)[] = [];
+    const m = montar({
+      'produtos.porCodigo': (p) =>
+        new Promise((responder) => {
+          esperando.push(() => {
+            const achado = PRODUTOS[(p.parametros as { codigo: string }).codigo.toLowerCase()];
+            responder(
+              achado
+                ? { ok: true, dados: achado }
+                : { ok: false, motivo: 'erro', status: 404, mensagem: 'Não achou.' },
+            );
+          });
+        }),
+    });
+    const responder = async () => {
+      await waitFor(() => expect(esperando.length).toBeGreaterThan(0));
+      esperando.shift()!();
+    };
+    return { m, responder };
+  }
+
+  it('a peça lida enquanto a outra é procurada também entra', async () => {
+    const { m, responder } = comInternetLenta();
+    const u = await comecarMaleta(m);
+    await ler(u, '0012');
+    await ler(u, '0012');
+    expect(screen.getByLabelText('Código da peça ou nome')).toHaveProperty('value', '');
+    expect(screen.getByRole('button', { name: 'Enviar maleta' })).toHaveProperty('disabled', true);
+    await responder();
+    await responder();
+    await waitFor(() =>
+      expect(chamadasDe(m, 'maletas.colocarPeca').map((c) => c.parametros)).toEqual([
+        expect.objectContaining({ produtoId: ID_ANEL, quantidade: 1 }),
+        expect.objectContaining({ produtoId: ID_ANEL, quantidade: 2 }),
+      ]),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Enviar maleta' })).toHaveProperty(
+        'disabled',
+        false,
+      ),
+    );
+    expect(screen.queryByText('Peças que não entraram')).toBeNull();
+  });
+
+  it('a que não entrou continua avisada depois que outra peça é lida', async () => {
+    const { m, responder } = comInternetLenta();
+    const u = await comecarMaleta(m);
+    await ler(u, '9999');
+    await ler(u, '0012');
+    await responder();
+    await responder();
+    expect(await screen.findByText('Leia de novo, uma por uma: 9999.')).toBeTruthy();
+    await u.click(screen.getByRole('button', { name: 'Já conferi, apagar a lista' }));
+    expect(screen.queryByText(/Leia de novo, uma por uma/)).toBeNull();
+  });
+});
+
 describe('Nova maleta', () => {
   it('cria o rascunho com representante, semana e tipo; o id é gerado na tela', async () => {
     const m = montar();

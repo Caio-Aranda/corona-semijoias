@@ -1,10 +1,12 @@
 import { Aviso, Botao, Campo } from '@corona/ui';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
+import { LeiturasQueNaoEntraram } from '../../componentes/LeiturasQueNaoEntraram';
 import { ImagemDoProduto } from '../../componentes/ImagemDoProduto';
 import { chamar, type ErroDaTela } from '../../nucleo/chamadas';
 import { normalizarCodigo } from '../../nucleo/codigos';
+import { useFilaDeLeituras, type FimDaLeitura } from '../../nucleo/fila-de-leituras';
 import { TEXTOS } from '../../textos';
 import { TEXTOS_DE_COMPRAS } from '../../textos-compras';
 import { codigoPrincipal, lerPaginaDeProdutos, lerProduto, type Produto } from '../produtos/dados';
@@ -29,14 +31,19 @@ export interface LeitorDaCompraProps {
  */
 export function LeitorDaCompra({ ponte, aoAchar, aoNaoAchar, desativado }: LeitorDaCompraProps) {
   const [texto, setTexto] = useState('');
-  const [procurando, setProcurando] = useState(false);
+  const {
+    lendo: procurando,
+    enfileirar,
+    repetir,
+    naoEntraram,
+    limparNaoEntraram,
+  } = useFilaDeLeituras();
   const [mensagem, setMensagem] = useState<string | null>(null);
   const [naoAchou, setNaoAchou] = useState<string | null>(null);
   const [acrescentando, setAcrescentando] = useState(false);
   const [acrescentado, setAcrescentado] = useState<string | null>(null);
   const [opcoes, setOpcoes] = useState<Produto[] | null>(null);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
-  const trava = useRef(false);
 
   // O foco volta para o campo depois de cada leitura.
   useEffect(() => {
@@ -45,10 +52,15 @@ export function LeitorDaCompra({ ponte, aoAchar, aoNaoAchar, desativado }: Leito
     }
   }, [procurando, desativado, opcoes, acrescentando, mensagem, naoAchou]);
 
+  function por(produto: Produto): Promise<FimDaLeitura> {
+    setMensagem(aoAchar(produto));
+    return Promise.resolve('entrou');
+  }
+
   function escolher(produto: Produto) {
     setOpcoes(null);
     setNaoAchou(null);
-    setMensagem(aoAchar(produto));
+    void repetir(codigoPrincipal(produto), () => por(produto));
   }
 
   /** O código foi gravado na peça: segue como se o leitor tivesse lido a peça. */
@@ -56,49 +68,54 @@ export function LeitorDaCompra({ ponte, aoAchar, aoNaoAchar, desativado }: Leito
     setNaoAchou(null);
     setAcrescentando(false);
     setAcrescentado(frase);
-    setMensagem(aoAchar(produto));
+    void repetir(codigoPrincipal(produto), () => por(produto));
   }
 
-  async function ler(e: FormEvent) {
+  function ler(e: FormEvent) {
     e.preventDefault();
     const lido = normalizarCodigo(texto);
-    if (lido === '' || trava.current) return;
-    trava.current = true;
-    setProcurando(true);
+    if (lido === '') return;
+    // O campo fica livre na hora: a próxima peça pode ser lida enquanto esta é procurada.
+    setTexto('');
+    void enfileirar(lido, (temOutraEsperando) => procurar(lido, temOutraEsperando));
+  }
+
+  async function procurar(lido: string, temOutraEsperando: () => boolean): Promise<FimDaLeitura> {
     setErro(null);
     setMensagem(null);
     setNaoAchou(null);
     setAcrescentando(false);
     setAcrescentado(null);
     setOpcoes(null);
+    const falhou = (e: ErroDaTela): FimDaLeitura => {
+      setErro(e);
+      return e.tipo === 'sem-conexao' ? 'parar' : 'nao-entrou';
+    };
     const porCodigo = await chamar(ponte, 'produtos.porCodigo', { codigo: lido });
-    let sair = true;
     if (porCodigo.ok) {
       const produto = lerProduto(porCodigo.dados);
-      if (produto) setMensagem(aoAchar(produto));
-      else setErro({ tipo: 'outro', mensagem: TEXTOS.algoDeuErrado, campos: {} });
-    } else if (porCodigo.erro.status === 404) {
-      // Não é um código conhecido: tenta como nome.
-      const porNome = await chamar(ponte, 'produtos.listar', {
-        busca: lido,
-        ativo: true,
-        pagina: 0,
-        tamanho: 8,
-      });
-      if (porNome.ok) {
-        const achados = lerPaginaDeProdutos(porNome.dados).itens;
-        if (achados.length === 1 && achados[0]) setMensagem(aoAchar(achados[0]));
-        else if (achados.length > 1) {
-          setOpcoes(achados);
-          sair = false;
-        } else setNaoAchou(lido);
-      } else setErro(porNome.erro);
-    } else {
-      setErro(porCodigo.erro);
+      if (produto) return por(produto);
+      return falhou({ tipo: 'outro', mensagem: TEXTOS.algoDeuErrado, campos: {} });
     }
-    setTexto(sair ? '' : lido);
-    setProcurando(false);
-    trava.current = false;
+    if (porCodigo.erro.status !== 404) return falhou(porCodigo.erro);
+    // Não é um código conhecido: tenta como nome.
+    const porNome = await chamar(ponte, 'produtos.listar', {
+      busca: lido,
+      ativo: true,
+      pagina: 0,
+      tamanho: 8,
+    });
+    if (!porNome.ok) return falhou(porNome.erro);
+    const achados = lerPaginaDeProdutos(porNome.dados).itens;
+    if (achados.length === 1 && achados[0]) return por(achados[0]);
+    if (achados.length > 1) {
+      // Com outra peça na fila não dá para escolher agora: o nome fica na lista das que não entraram.
+      if (temOutraEsperando()) return 'nao-entrou';
+      setOpcoes(achados);
+      return 'nao-entrou';
+    }
+    setNaoAchou(lido);
+    return 'nao-entrou';
   }
 
   return (
@@ -106,7 +123,7 @@ export function LeitorDaCompra({ ponte, aoAchar, aoNaoAchar, desativado }: Leito
       <h3 id="titulo-leitor" className="gestao-subtitulo">
         {T.titulo}
       </h3>
-      <form className="gestao-filtros" onSubmit={(e) => void ler(e)}>
+      <form className="gestao-filtros" onSubmit={ler}>
         <Campo
           id={ID_DO_CAMPO_DO_LEITOR}
           rotulo={T.campo}
@@ -118,7 +135,7 @@ export function LeitorDaCompra({ ponte, aoAchar, aoNaoAchar, desativado }: Leito
           disabled={desativado}
           onChange={(e) => setTexto(e.target.value)}
         />
-        <Botao type="submit" variante="primario" disabled={procurando || desativado}>
+        <Botao type="submit" variante="primario" disabled={desativado}>
           {T.adicionar}
         </Botao>
       </form>
@@ -130,6 +147,7 @@ export function LeitorDaCompra({ ponte, aoAchar, aoNaoAchar, desativado }: Leito
       ) : null}
       {acrescentado ? <Aviso tipo="sucesso">{acrescentado}</Aviso> : null}
       {erro ? <AvisoDeErro erro={erro} /> : null}
+      <LeiturasQueNaoEntraram codigos={naoEntraram} aoLimpar={limparNaoEntraram} />
       {naoAchou ? (
         <div className="gestao-nao-achou">
           <Aviso tipo="atencao">{T.naoAchou(naoAchou)}</Aviso>

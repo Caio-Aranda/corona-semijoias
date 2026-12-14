@@ -164,6 +164,11 @@ export const PT_TEXTOS = {
     titulo: 'Em breve.',
     texto: (nome: string) => `${nome} ainda está sendo preparado. Logo você poderá usar por aqui.`,
   },
+  leituras: {
+    naoEntraram: 'Peças que não entraram',
+    lerDeNovo: (codigos: string) => `Leia de novo, uma por uma: ${codigos}.`,
+    limpar: 'Já conferi, apagar a lista',
+  },
   lista: {
     buscar: 'Buscar',
     limparBusca: 'Limpar busca',
