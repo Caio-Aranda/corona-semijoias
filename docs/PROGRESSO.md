@@ -1084,3 +1084,15 @@ Apps mudados: Corona Gestão.
 **Verificação local:** `npm run typecheck`, eslint, `format:check` e testes do Corona Gestão passam (PowerShell em C:\). No backend passam `SemanaDaMaletaTest` (11), `PassarMaletaTest` (11), `RemessasDaDonaTest` (29) e `ClientesDoOpenApiEmDiaTest`, com o cliente regerado por `npm run api:clientes`.
 
 Apps mudados: Corona Gestão (API).
+
+## Lista vazia ao continuar um rascunho de maleta (14/12/2026)
+
+**Feito**
+
+- Defeito: "Continuar montando" abria a montagem com o resumo que vem na lista de maletas (total de peças e valor, sem as peças). A tela dizia "A maleta está vazia" e não deixava enviar; as peças estavam salvas no servidor.
+- Corona Gestão: a tela Maletas busca a maleta inteira (`maletas.ver`) antes de abrir a montagem. Se a busca falhar, avisa e continua na lista, sem mostrar uma maleta vazia.
+- Testes em `gerir-maletas.test.tsx`, escritos antes do código: rascunho com peças abre com elas e deixa enviar; falha na busca mostra o erro e não abre a montagem.
+
+**Verificação local:** `npm run typecheck`, `npm run lint`, `npm run format:check` e testes do Corona Gestão (PowerShell em C:\).
+
+Apps mudados: Corona Gestão (1.2.24).

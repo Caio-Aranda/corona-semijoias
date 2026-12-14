@@ -1,5 +1,5 @@
 import { Aviso, Botao } from '@corona/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { chamar } from '../../nucleo/chamadas';
 import { TEXTOS_DE_MALETAS } from '../../textos-maletas';
@@ -10,7 +10,7 @@ import { ListaDeMaletas } from './ListaDeMaletas';
 import { MontagemDaMaleta } from './MontagemDaMaleta';
 import { PedirMotivo } from './PedirMotivo';
 import { ReporMaleta } from './ReporMaleta';
-import { lerSaldoDaMaleta, type Maleta, type SaldoDaMaleta } from './dados';
+import { lerMaleta, lerSaldoDaMaleta, type Maleta, type SaldoDaMaleta } from './dados';
 
 const T = TEXTOS_DE_MALETAS;
 
@@ -46,13 +46,32 @@ export function TelaMaletas({
   const [volta, setVolta] = useState(0);
   const [aviso, setAviso] = useState<string | null>(null);
   const [erroAoAbrir, setErroAoAbrir] = useState<string | null>(null);
+  const ultimoPedido = useRef(0);
   const voltarParaLista = () => {
     setVolta((v) => v + 1);
     setPasso({ passo: 'lista' });
   };
 
-  const abrir = (maleta: Maleta) => {
+  /**
+   * A lista só traz o resumo da maleta, sem as peças: o rascunho é buscado inteiro antes de
+   * continuar a montagem (sem isso a tela dizia "vazia" e não deixava enviar).
+   */
+  const abrir = async (daLista: Maleta) => {
     setAviso(null);
+    setErroAoAbrir(null);
+    const pedido = ++ultimoPedido.current;
+    if (daLista.status !== 'RASCUNHO') {
+      setPasso({ passo: 'ficha', id: daLista.id });
+      return;
+    }
+    const r = await chamar(ponte, 'maletas.ver', { id: daLista.id });
+    // Enquanto buscava, a dona abriu outra maleta: vale o último clique.
+    if (pedido !== ultimoPedido.current) return;
+    const maleta = r.ok ? lerMaleta(r.dados) : null;
+    if (!maleta) {
+      setErroAoAbrir(r.ok ? T.naoAbriu : r.erro.mensagem);
+      return;
+    }
     setPasso(
       maleta.status === 'RASCUNHO'
         ? { passo: 'montando', maleta }
@@ -83,7 +102,7 @@ export function TelaMaletas({
         <ListaDeMaletas
           ponte={ponte}
           chave={String(volta)}
-          aoAbrir={abrir}
+          aoAbrir={(m) => void abrir(m)}
           aoRepor={(vendedorId, vendedorNome) =>
             setPasso({ passo: 'repor', vendedorId, vendedorNome })
           }
