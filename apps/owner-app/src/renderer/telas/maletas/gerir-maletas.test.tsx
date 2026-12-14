@@ -947,6 +947,47 @@ describe('Imprimir nota', () => {
   });
 });
 
+describe('Continuar montando um rascunho', () => {
+  // A lista só traz o resumo da maleta: as peças vêm ao abrir (maletas.ver).
+  const resumo = { ...maletaEnviada('RASCUNHO'), enviadaEm: null, itens: [] };
+  const inteira = {
+    ...resumo,
+    itens: [
+      {
+        produto: { id: ID_ANEL, nome: 'Anel Solitário', codigo: '0012' },
+        quantidade: 3,
+        precoUnitario: 70,
+        total: 210,
+      },
+    ],
+  };
+
+  it('busca a maleta inteira: as peças aparecem e dá para enviar', async () => {
+    const m = montar({
+      'maletas.listar': () => pagina([resumo]),
+      'maletas.ver': () => ({ ok: true, dados: inteira }),
+    });
+    const u = await abrirLista(m);
+    await u.click(await screen.findByRole('button', { name: /Continuar montando/ }));
+    expect(await screen.findByText('Anel Solitário')).toBeTruthy();
+    expect(ultima(m, 'maletas.ver')).toEqual({ id: ID_MALETA });
+    await u.click(screen.getByRole('button', { name: 'Enviar maleta' }));
+    expect(screen.queryByText(/pelo menos uma peça/)).toBeNull();
+  });
+
+  it('se não conseguir buscar, avisa e continua na lista, sem mostrar maleta vazia', async () => {
+    const m = montar({
+      'maletas.listar': () => pagina([resumo]),
+      'maletas.ver': () => ({ ok: false, motivo: 'erro', mensagem: 'Sem internet agora.' }),
+    });
+    const u = await abrirLista(m);
+    await u.click(await screen.findByRole('button', { name: /Continuar montando/ }));
+    expect(await screen.findByText('Sem internet agora.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Enviar maleta' })).toBeNull();
+    expect(screen.getByRole('button', { name: /Continuar montando/ })).toBeTruthy();
+  });
+});
+
 describe('Trocar a semana da maleta enviada', () => {
   const ID_OUTRA_SEMANA = '7d8e28ba-2fa1-41d3-b9a5-2c3a9a8f6b77';
   const ID_NOVA = '8c9e28ba-2fa1-41d3-b9a5-2c3a9a8f6b99';
