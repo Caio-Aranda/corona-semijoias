@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 import br.com.coronasemijoias.api.comum.erros.ErroDaApi;
 import br.com.coronasemijoias.api.consignado.ServicoDoFechamentoDaMaleta.LeituraDoFechamento;
 import br.com.coronasemijoias.api.consignado.ServicoDoFechamentoDaMaleta.LinhaDaPeca;
+import br.com.coronasemijoias.api.remessas.ServicoDaMaleta;
+import br.com.coronasemijoias.api.remessas.ServicoDaMaleta.LinhaDeDevolucao;
 import br.com.coronasemijoias.api.testes.UsuariosDeTeste.UsuarioDeTeste;
 import java.util.List;
 import java.util.UUID;
@@ -21,6 +23,9 @@ class FechamentoDaMaletaTest extends ApoioDoConsignado {
 
     @Autowired
     ServicoDoFechamentoDaMaleta fechamento;
+
+    @Autowired
+    ServicoDaMaleta devolucoes;
 
     private UUID donaId() {
         return usuarios.dona().id();
@@ -190,5 +195,40 @@ class FechamentoDaMaletaTest extends ApoioDoConsignado {
         assertThat(codigoDoErro(erro)).isEqualTo("PECA_NAO_E_DESTA_MALETA");
         assertThat(((ErroDaApi) erro).getBody().getDetail()).contains("não é desta maleta").contains("maleta " + codigoDaOutra);
         assertThat(contar("SELECT count(*) FROM corona.leituras_fechamento_maleta WHERE produto_id = ?", brinco)).isZero();
+    }
+
+    @Test
+    void pecaDevolvidaADonaAntesDeFecharNaoContaComoFalta() throws Exception {
+        UsuarioDeTeste v = usuarios.criarVendedor();
+        UUID anel = peca("100.00", 10);
+        UUID colar = peca("50.00", 10);
+        UUID maleta = maletaEnviada(v, anel, 5, colar, 5);
+        devolucoes.devolver(maleta, List.of(devolucao(anel, 2), devolucao(colar, 3)), donaId());
+        fechamento.iniciar(maleta, donaId());
+        // Também devolve no meio do fechamento: continua fora do esperado.
+        devolucoes.devolver(maleta, List.of(devolucao(anel, 1)), donaId());
+        fechamento.registrarLeituras(maleta, List.of(bipe(anel, 2), bipe(colar, 1)), donaId());
+
+        LeituraDoFechamento antes = fechamento.ler(maleta);
+        assertThat(linha(antes, anel).esperadoNaMaleta()).isEqualTo(2);
+        assertThat(linha(antes, anel).diferenca()).isZero();
+        assertThat(linha(antes, colar).esperadoNaMaleta()).isEqualTo(2);
+        assertThat(linha(antes, colar).diferenca()).isEqualTo(-1);
+
+        // A tela pede decisão só para o que falta, e o servidor aceita.
+        fechamento.concluir(maleta, List.of(new ServicoDoFechamentoDaMaleta.DecisaoDaFalta(UUID.randomUUID(), colar,
+                "COBRAR_DO_REPRESENTANTE", null)), donaId());
+        LeituraDoFechamento depois = fechamento.ler(maleta);
+        assertThat(linha(depois, anel).esperadoNaMaleta()).isEqualTo(2);
+        assertThat(linha(depois, anel).diferenca()).isZero();
+        assertThat(linha(depois, anel).devolvidasALoja()).isEqualTo(5);
+        assertThat(linha(depois, anel).paraLerDepois()).isZero();
+        assertThat(linha(depois, colar).paraLerDepois()).isZero();
+        assertThat(contar("SELECT estoque_atual FROM corona.produtos WHERE id = ?", anel)).isEqualTo(10);
+        assertThat(contar("SELECT estoque_atual FROM corona.produtos WHERE id = ?", colar)).isEqualTo(9);
+    }
+
+    private static LinhaDeDevolucao devolucao(UUID produto, int q) {
+        return new LinhaDeDevolucao(UUID.randomUUID(), produto, q);
     }
 }

@@ -156,7 +156,6 @@ function FechamentoAberto({
   // Muda a cada leitura e ao concluir: o relatório (que vem do servidor) é buscado de novo.
   const [versao, setVersao] = useState(0);
   const [concluiu, setConcluiu] = useState(false);
-  // O relatório é refeito a cada leitura; o aviso da última leitura fica aqui para não sumir junto.
   const [aviso, setAviso] = useState<AvisoDaTela | null>(null);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const leitura = useBusca<LeituraDoFechamentoLida | 'nao-comecou'>(async () => {
@@ -202,7 +201,7 @@ function FechamentoAberto({
 
   return (
     <TelaDeRelatorio
-      key={`${maleta.id}-${versao}`}
+      versao={versao}
       ponte={ponte}
       relatorio="maleta-fechamento"
       usuario={usuario}

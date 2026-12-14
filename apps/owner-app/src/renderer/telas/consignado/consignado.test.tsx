@@ -814,6 +814,30 @@ describe('Fechamento da maleta (§23.10)', () => {
     expect(pedido.remessaId).toBe(ID_MALETA);
   });
 
+  it('o campo do leitor não é trocado quando uma peça é gravada: a leitura seguinte não se perde', async () => {
+    const m = montar({
+      'fechamento.ler': () => ({ ok: true, dados: leitura('EM_ANDAMENTO') }),
+      'fechamento.leituras': () => ({ ok: true, dados: { novas: 1 } }),
+      'relatorios.cadastros': () => ({ ok: true, dados: RELATORIO }),
+    });
+    const u = await abrirPeloMenu(m, T.menu.fechamento);
+    await u.selectOptions(await screen.findByLabelText(T.fechamento.escolher), ID_MALETA);
+    await u.click(screen.getByRole('button', { name: T.fechamento.abrir }));
+    await screen.findByText('Maria Cliente (nota 65-21): 2');
+    const campo = screen.getByLabelText(/código/i);
+    const buscas = () => m.chamadas.filter((c) => c.operacao === 'relatorios.cadastros').length;
+    const antes = buscas();
+    // A segunda peça está no meio da leitura quando a primeira termina de ser gravada.
+    await u.type(campo, 'F-100{Enter}F-1');
+    await waitFor(() => expect(buscas()).toBeGreaterThan(antes));
+    expect(screen.getByLabelText(/código/i)).toBe(campo);
+    expect(campo).toHaveValue('F-1');
+    await u.type(campo, '00{Enter}');
+    await waitFor(() =>
+      expect(m.chamadas.filter((c) => c.operacao === 'fechamento.leituras')).toHaveLength(2),
+    );
+  });
+
   it('peça que o servidor recusa (fora da maleta) mostra o motivo em português e nada some', async () => {
     const m = montar({
       'fechamento.ler': () => ({ ok: true, dados: leitura('EM_ANDAMENTO') }),
