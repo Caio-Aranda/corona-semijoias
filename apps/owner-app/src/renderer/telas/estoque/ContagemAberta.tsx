@@ -3,8 +3,10 @@ import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
+import { LeiturasQueNaoEntraram } from '../../componentes/LeiturasQueNaoEntraram';
 import { ImagemDoProduto } from '../../componentes/ImagemDoProduto';
 import { chamar, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
+import { useFilaDeLeituras, type FimDaLeitura } from '../../nucleo/fila-de-leituras';
 import { conferirAjuste, quantidadeComSinal } from '../../nucleo/estoque';
 import { TEXTOS_DE_ESTOQUE } from '../../textos-estoque';
 import { AcrescentarCodigoLido } from '../maletas/AcrescentarCodigoLido';
@@ -114,7 +116,7 @@ function Contando({
   aoEncerrar: (mensagem: string) => void;
 }) {
   const [texto, setTexto] = useState('');
-  const [lendo, setLendo] = useState(false);
+  const { lendo, enfileirar, repetir, naoEntraram, limparNaoEntraram } = useFilaDeLeituras();
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const [mensagem, setMensagem] = useState<string | null>(null);
   /** O código lido que não é de nenhuma peça, enquanto a dona pode acrescentá-lo a uma. */
@@ -126,7 +128,6 @@ function Contando({
   const [versao, setVersao] = useState(0);
   const [fechando, setFechando] = useState(false);
   const [cancelando, setCancelando] = useState(false);
-  const trava = useRef(false);
   // Uma leitura que falhou por falta de internet é repetida com o mesmo identificador: não soma duas vezes.
   const pendente = useRef<{ codigo: string; id: string } | null>(null);
 
@@ -139,13 +140,21 @@ function Contando({
 
   function ler(e: FormEvent) {
     e.preventDefault();
-    return lerCodigo(texto.trim());
+    const codigo = texto.trim();
+    if (codigo === '') return;
+    // O campo fica livre na hora: a próxima peça pode ser lida enquanto esta é gravada.
+    setTexto('');
+    void enfileirar(codigo, () => lerCodigo(codigo));
   }
 
-  async function lerCodigo(codigo: string) {
-    if (codigo === '' || trava.current) return;
-    trava.current = true;
-    setLendo(true);
+  /** Sem internet, repete a mesma leitura (o campo já foi limpo); nos outros casos, só tira o aviso. */
+  function tentarDeNovo() {
+    const codigo = pendente.current?.codigo;
+    if (codigo) void repetir(codigo, () => lerCodigo(codigo));
+    else setErro(null);
+  }
+
+  async function lerCodigo(codigo: string): Promise<FimDaLeitura> {
     setErro(null);
     setMensagem(null);
     setSemCadastro(null);
@@ -167,19 +176,19 @@ function Contando({
         );
         setVersao((v) => v + 1);
       }
-      setTexto('');
+      return 'entrou';
     } else {
-      // Recusa do servidor (código desconhecido, peça de fora): a próxima leitura é outra.
-      if (r.erro.tipo !== 'sem-conexao') pendente.current = null;
       setErro(r.erro);
+      if (r.erro.tipo === 'sem-conexao') return 'parar';
+      // Recusa do servidor (código desconhecido, peça de fora): a próxima leitura é outra.
+      pendente.current = null;
       // O servidor também recusa a peça que não é da contagem: só oferece acrescentar se o código não é de nenhuma peça.
       if (r.erro.status === 400 || r.erro.status === 422) {
         const existe = await chamar(ponte, 'produtos.porCodigo', { codigo });
         if (!existe.ok && existe.erro.status === 404) setSemCadastro(codigo);
       }
+      return 'nao-entrou';
     }
-    trava.current = false;
-    setLendo(false);
   }
 
   /** O código foi gravado na peça: a contagem segue como se o leitor tivesse lido o código. */
@@ -187,7 +196,7 @@ function Contando({
     const codigo = semCadastro;
     setSemCadastro(null);
     setAcrescentando(false);
-    if (codigo) await lerCodigo(codigo);
+    if (codigo) await enfileirar(codigo, () => lerCodigo(codigo));
     setAcrescentado(frase);
   }
 
@@ -210,7 +219,7 @@ function Contando({
         <h2 id="titulo-leitor-contagem" className="gestao-subtitulo">
           {T.leitor.ler}
         </h2>
-        <form className="gestao-filtros" onSubmit={(e) => void ler(e)}>
+        <form className="gestao-filtros" onSubmit={ler}>
           <Campo
             id={ID_DO_CAMPO_DA_CONTAGEM}
             rotulo={T.leitor.campo}
@@ -222,7 +231,7 @@ function Contando({
             disabled={fechando || cancelando}
             onChange={(e) => setTexto(e.target.value)}
           />
-          <Botao type="submit" variante="primario" disabled={lendo}>
+          <Botao type="submit" variante="primario">
             {T.leitor.ler}
           </Botao>
         </form>
@@ -233,7 +242,8 @@ function Contando({
           </p>
         ) : null}
         {acrescentado ? <Aviso tipo="sucesso">{acrescentado}</Aviso> : null}
-        {erro ? <AvisoDeErro erro={erro} aoTentarDeNovo={() => setErro(null)} /> : null}
+        {erro ? <AvisoDeErro erro={erro} aoTentarDeNovo={tentarDeNovo} /> : null}
+        <LeiturasQueNaoEntraram codigos={naoEntraram} aoLimpar={limparNaoEntraram} />
         {semCadastro ? (
           <AcrescentarCodigoLido
             ponte={ponte}
@@ -260,7 +270,7 @@ function Contando({
       />
       <div className="gestao-acoes-da-linha">
         <Botao onClick={() => setCancelando(true)}>{T.cancelar}</Botao>
-        <Botao variante="primario" onClick={() => setFechando(true)}>
+        <Botao variante="primario" disabled={lendo} onClick={() => setFechando(true)}>
           {T.fechar}
         </Botao>
       </div>

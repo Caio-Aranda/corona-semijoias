@@ -1,6 +1,6 @@
 import { SaldoDaLoja } from '../../componentes/SaldoDaLoja';
 import { Aviso, Botao, Campo, ValorTresMoedas } from '@corona/ui';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { ImagemDoProduto } from '../../componentes/ImagemDoProduto';
@@ -30,6 +30,7 @@ export function ConsultaDeProduto({ ponte, aoAbrir }: ConsultaDeProdutoProps) {
   const [acrescentando, setAcrescentando] = useState(false);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const [procurando, setProcurando] = useState(false);
+  const ultimoPedido = useRef(0);
 
   // O foco volta para o campo depois de cada leitura: a próxima peça já pode ser lida.
   useEffect(() => {
@@ -40,14 +41,17 @@ export function ConsultaDeProduto({ ponte, aoAbrir }: ConsultaDeProdutoProps) {
     e.preventDefault();
     const lido = normalizarCodigo(codigo);
     if (lido === '') return;
+    // O campo fica livre na hora; se outra peça for lida antes da resposta, vale a última.
+    setCodigo('');
+    const pedido = ++ultimoPedido.current;
     setProcurando(true);
     setErro(null);
     setNaoAchou(null);
     setSemCadastro(null);
     setAcrescentando(false);
     const r = await chamar(ponte, 'produtos.porCodigo', { codigo: lido });
+    if (pedido !== ultimoPedido.current) return;
     setProcurando(false);
-    setCodigo('');
     if (r.ok) {
       setProduto(lerProduto(r.dados));
     } else if (r.erro.status === 404) {
@@ -78,7 +82,7 @@ export function ConsultaDeProduto({ ponte, aoAbrir }: ConsultaDeProdutoProps) {
           autoFocus
           onChange={(e) => setCodigo(e.target.value)}
         />
-        <Botao type="submit" variante="primario" disabled={procurando}>
+        <Botao type="submit" variante="primario">
           {T.consultar}
         </Botao>
       </form>

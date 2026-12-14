@@ -15,7 +15,7 @@ import { avisoDaMaleta, ehAvisoDeEstoque } from '../../idioma/erros-es';
 import { LancarNoEstoque } from '../estoque/LancarNoEstoque';
 import { codigoPrincipal, lerProduto, type Produto } from '../produtos/dados';
 import { Dinheiro } from './Dinheiro';
-import { LeitorDaMaleta } from './LeitorDaMaleta';
+import { LeitorDaMaleta, type AcoesDoLeitor } from './LeitorDaMaleta';
 import {
   lerMaleta,
   lerSemanasParaEscolher,
@@ -73,6 +73,8 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
   );
   const semanaDoEnvio = semanaEscolhida ?? maleta.semanaId;
   const [enviando, setEnviando] = useState(false);
+  const [lendo, setLendo] = useState(false);
+  const leitor = useRef<AcoesDoLeitor>(null);
   const [semPecas, setSemPecas] = useState(false);
   /** A peça cujo estoque a dona está ajustando (o mesmo ajuste da ficha da peça). */
   const [ajustando, setAjustando] = useState<Produto | null>(null);
@@ -145,12 +147,16 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
   }
 
   /** A peça lida entra na maleta (soma 1), ou aparece o motivo de não entrar. */
-  async function aoAchar(produto: Produto) {
+  async function aoAchar(produto: Produto): Promise<boolean> {
+    // Uma quantidade digitada pode ainda estar sendo gravada: a conta parte do que ficar gravado.
+    await fila.current;
     setNaoAchou(null);
     setSemPecas(false);
     const jaNaMaleta = atual.current.itens.find((i) => i.produtoId === produto.id)?.quantidade ?? 0;
-    const recusa = (texto: string, faltaEstoque = false) =>
+    const recusa = (texto: string, faltaEstoque = false) => {
       setLida({ produto, resultado: { tipo: 'erro', texto }, faltaEstoque });
+      return false;
+    };
     if (!produto.ativo) return recusa(T.leitor.desativada(produto.nome));
     if (produto.estoqueAtual <= 0) {
       // Sem estoque na loja: se a peça está na maleta de alguém, diz de quem (item 13).
@@ -180,6 +186,7 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
     } else {
       setLida(null);
     }
+    return ok;
   }
 
   /** O ajuste foi gravado: lê a peça de novo, com o estoque novo, como se o leitor a lesse. */
@@ -195,7 +202,7 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
       setErro({ tipo: 'outro', mensagem: TEXTOS.algoDeuErrado, campos: {} });
       return;
     }
-    await aoAchar(produto);
+    leitor.current?.lerDeNovo(produto);
   }
 
   async function confirmarQuantidade(produtoId: string) {
@@ -284,6 +291,8 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
           setLida(null);
           setNaoAchou(codigo);
         }}
+        acoes={leitor}
+        aoMudarLendo={setLendo}
         desativado={enviando || ajustando !== null}
       />
       {naoAchou ? (
@@ -486,7 +495,11 @@ export function MontagemDaMaleta({ ponte, inicial, aoVoltar, aoEnviar }: Montage
         {avisoDoLimite}
         <div className="gestao-acoes-da-linha">
           <Botao onClick={aoVoltar}>{T.voltar}</Botao>
-          <Botao variante="primario" onClick={pedirEnvio} disabled={enviando || salvando > 0}>
+          <Botao
+            variante="primario"
+            onClick={pedirEnvio}
+            disabled={enviando || lendo || salvando > 0}
+          >
             {T.enviar}
           </Botao>
         </div>

@@ -55,6 +55,7 @@ export function DevolverPecas({ ponte, maleta, saldo, aoVoltar }: DevolverPecasP
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const [resultado, setResultado] = useState<'feita' | 'jaEstava' | null>(null);
   const trava = useRef(false);
+  const [lendo, setLendo] = useState(false);
 
   const saldoDe = (produtoId: string) =>
     saldo.linhas.find((l) => l.produtoId === produtoId) ?? null;
@@ -69,12 +70,12 @@ export function DevolverPecas({ ponte, maleta, saldo, aoVoltar }: DevolverPecasP
     setSemPecas(false);
   }
 
-  function aoAchar(produto: Produto): Promise<void> {
+  function aoAchar(produto: Produto): Promise<boolean> {
     setErro(null);
     const linha = saldoDe(produto.id);
     const aviso = (texto: string) => {
       setLida({ produto, tipo: 'erro', texto });
-      return Promise.resolve();
+      return Promise.resolve(false);
     };
     if (!linha) return aviso(D.naoEstaNaMaleta(produto.nome));
     const atual = linhas[produto.id]?.quantidade ?? 0;
@@ -82,7 +83,7 @@ export function DevolverPecas({ ponte, maleta, saldo, aoVoltar }: DevolverPecasP
     if (atual + 1 > linha.saldo) return aviso(D.passaDoSaldo(produto.nome, linha.saldo));
     mudar(produto.id, atual + 1);
     setLida({ produto, tipo: 'sucesso', texto: D.entrou(produto.nome, atual + 1) });
-    return Promise.resolve();
+    return Promise.resolve(true);
   }
 
   function aoNaoAchar(codigo: string) {
@@ -176,6 +177,7 @@ export function DevolverPecas({ ponte, maleta, saldo, aoVoltar }: DevolverPecasP
         ponte={ponte}
         aoAchar={aoAchar}
         aoNaoAchar={aoNaoAchar}
+        aoMudarLendo={setLendo}
         desativado={ocupado}
       />
       {lida ? (
@@ -234,7 +236,7 @@ export function DevolverPecas({ ponte, maleta, saldo, aoVoltar }: DevolverPecasP
         {semPecas ? <Aviso tipo="atencao">{D.vazioAviso}</Aviso> : null}
         {erro ? <AvisoDeErro erro={erro} aoTentarDeNovo={() => void devolver()} /> : null}
         <div className="gestao-acoes-da-linha">
-          <Botao variante="primario" onClick={pedirConfirmacao} disabled={ocupado}>
+          <Botao variante="primario" onClick={pedirConfirmacao} disabled={ocupado || lendo}>
             {D.confirmar}
           </Botao>
           <Botao onClick={aoVoltar} disabled={ocupado}>

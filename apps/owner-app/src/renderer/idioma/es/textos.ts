@@ -160,6 +160,11 @@ export const ES_TEXTOS: NoMesmoFormato<typeof PT_TEXTOS> = {
     titulo: 'Próximamente.',
     texto: (nome: string) => `${nome} todavía se está preparando. Pronto podrá usarlo por aquí.`,
   },
+  leituras: {
+    naoEntraram: 'Piezas que no entraron',
+    lerDeNovo: (codigos: string) => `Vuelva a leerlas, una por una: ${codigos}.`,
+    limpar: 'Listo, borrar la lista',
+  },
   lista: {
     buscar: 'Buscar',
     limparBusca: 'Limpiar búsqueda',
