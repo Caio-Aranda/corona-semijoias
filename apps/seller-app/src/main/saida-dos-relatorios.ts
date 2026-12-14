@@ -8,9 +8,19 @@ import { ehEnderecoDoWhatsapp, enderecoDoWhatsapp } from '../shared/whatsapp';
  * guarda o PDF numa pasta, mostra a pasta e abre a conversa com a mensagem pronta; quem anexa e envia é o representante.
  * Tudo que toca o Electron entra por `DependenciasDaSaida`, para testar sem janela.
  */
+export type FimDaImpressao = 'impresso' | 'cancelado' | 'sem-impressora' | 'erro';
+
+/** O que o Electron diz ao fim da impressão, nas palavras da tela. */
+export function comoTerminou(imprimiu: boolean, motivo: string): FimDaImpressao {
+  if (imprimiu) return 'impresso';
+  if (/cancel/i.test(motivo)) return 'cancelado';
+  if (/printer|device/i.test(motivo)) return 'sem-impressora';
+  return 'erro';
+}
+
 export interface DependenciasDaSaida {
-  /** Imprime a tela do relatório (a folha é a única parte visível na impressão). `false` se a pessoa cancelou. */
-  imprimirPagina(): Promise<boolean>;
+  /** Imprime a tela do relatório (a folha é a única parte visível na impressão) e diz como terminou. */
+  imprimirPagina(): Promise<FimDaImpressao>;
   /** O PDF da tela do relatório, A4, em bytes. */
   paginaEmPdf(): Promise<Uint8Array>;
   /** Pergunta onde guardar; `null` se a pessoa cancelou. */
@@ -40,7 +50,8 @@ export class SaidaDosRelatorios {
 
   async imprimir(): Promise<ResultadoDeSaidaDoRelatorio> {
     try {
-      return (await this.d.imprimirPagina()) ? { ok: true } : { ok: false, motivo: 'cancelado' };
+      const fim = await this.d.imprimirPagina();
+      return fim === 'impresso' ? { ok: true } : { ok: false, motivo: fim };
     } catch {
       return { ok: false, motivo: 'erro' };
     }

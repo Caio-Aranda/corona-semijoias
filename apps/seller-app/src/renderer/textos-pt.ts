@@ -1407,6 +1407,8 @@ export const TEXTOS_PT = {
       },
       saida: {
         imprimindo: 'Abrindo a impressão...',
+        semImpressora:
+          'Este computador não tem impressora instalada. Instale a impressora no Windows ou use o botão "Salvar em PDF".',
         cancelado: 'Nada foi salvo nem impresso.',
         salvouPdf: (onde: string) => `PDF salvo em ${onde}.`,
         erro: 'Não foi possível fazer isso agora. Tente de novo.',

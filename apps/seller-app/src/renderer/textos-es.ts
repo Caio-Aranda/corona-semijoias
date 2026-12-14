@@ -1406,6 +1406,8 @@ export const TEXTOS_ES: Igual<typeof TEXTOS_PT> = {
       },
       saida: {
         imprimindo: 'Abriendo la impresión...',
+        semImpressora:
+          'Esta computadora no tiene impresora instalada. Instale la impresora en Windows o use el botón "Guardar en PDF".',
         cancelado: 'No se guardó ni se imprimió nada.',
         salvouPdf: (onde: string) => `PDF guardado en ${onde}.`,
         erro: 'No se pudo hacer ahora. Intente de nuevo.',
