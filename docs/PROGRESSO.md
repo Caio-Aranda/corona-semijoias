@@ -1115,3 +1115,13 @@ Apps mudados: Corona Gestão (1.2.24).
 **Verificação local:** `npm run typecheck`, `npm run lint`, `npm run format:check`, testes do Corona Gestão, do Corona Vendas e da interface; `npm run e2e` (17 passam, 5 de capturas pulados), com o passo novo de sair do rascunho e voltar e o da nota em PDF atualizado para o botão "Guardar em PDF".
 
 Apps mudados: Corona Gestão, Corona Vendas e `packages/ui`. Versões não mudaram; nada publicado.
+
+## Caminhos que faltavam conferir no programa real (14/12/2026)
+
+Só testes (`testes-e2e/`), com o Electron e a API de teste: nada de código dos programas mudou e nenhuma versão mudou.
+
+**Conferidos na tela e na API:** passar a maleta para outro representante; trocar a semana da maleta enviada; escolher outra semana no envio; devolver peças; fechamento da maleta até o fim (falta cobrada do representante); cadastrar representante, cliente (com as três fotos) e semana; ajustar o estoque pela ficha (contando e pela diferença); e a Data do retorno digitada tecla a tecla no Corona Vendas (sem a correção de 14/12 o teste falha: grava outra data).
+
+**Defeito aberto, relatado sem corrigir (estoque e dinheiro):** fechamento de maleta que teve "Devolver peças à dona" antes de fechar. A leitura do fechamento (`ServicoDoFechamentoDaMaleta.ler`) não desconta essas peças do esperado, mas a conclusão desconta. A tela mostra falta a mais e pede uma decisão para peça que não falta; o servidor recusa ("Esta peça não falta na maleta") e a maleta não fecha. No teste: saíram 5 + 5, voltaram 2 + 3, lidos 3 + 1; a tela pede decisão para 6 peças, falta 1. O teste fica marcado com `test.fail` e acusa quando for corrigido.
+
+**Ainda sem conferir:** Troca, Reposição, "Perda da loja" no fechamento, peças que voltam depois de fechada, PDF do Corona Vendas e o espanhol nestes caminhos.

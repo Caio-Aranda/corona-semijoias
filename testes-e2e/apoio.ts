@@ -1,4 +1,9 @@
-import { _electron as electron, type ElectronApplication, type Page } from '@playwright/test';
+import {
+  _electron as electron,
+  type ElectronApplication,
+  type Locator,
+  type Page,
+} from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -120,4 +125,20 @@ export async function idiomaPeloMenuDaConta(
   await botaoDaConta(janela).click();
   await janela.getByRole('menuitemradio', { name: idioma }).click();
   await janela.waitForLoadState('domcontentloaded');
+}
+
+/**
+ * Digita uma data num campo de data, tecla a tecla, como a pessoa faz (o `fill` põe a data inteira de uma vez e não
+ * pega o campo que volta atrás no meio da digitação). A ordem dia/mês/ano segue o idioma do programa.
+ */
+export async function digitarData(janela: Page, campo: Locator, iso: string): Promise<void> {
+  const [ano = '', mes = '', dia = ''] = iso.split('-');
+  const ordem = await janela.evaluate(() =>
+    new Intl.DateTimeFormat(navigator.language)
+      .formatToParts(new Date(2000, 10, 22))
+      .map((p) => p.type),
+  );
+  const parte: Record<string, string> = { day: dia, month: mes, year: ano };
+  await campo.click({ position: { x: 8, y: 8 } });
+  await campo.pressSequentially(ordem.map((t) => parte[t] ?? '').join(''), { delay: 100 });
 }
