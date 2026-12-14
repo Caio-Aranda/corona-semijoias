@@ -2,7 +2,13 @@ import { Botao, JanelaDeConfirmacao, Tabela } from '@corona/ui';
 import { useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
-import { chamar, chamarTodasAsPaginas, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
+import {
+  chamar,
+  chamarTodasAsPaginas,
+  useBusca,
+  type ErroDaTela,
+  textoDaListaVazia,
+} from '../../nucleo/chamadas';
 import { TEXTOS_DE_MALETAS } from '../../textos-maletas';
 import { dataNaTela } from '../cadastros/definicoes';
 import { Dinheiro } from './Dinheiro';
@@ -68,7 +74,7 @@ export function ListaDeRascunhos({ ponte, aoRetomar, chave }: ListaDeRascunhosPr
       <Tabela
         legenda={T.legenda}
         legendaSoParaLeitor
-        textoVazio={T.vazia}
+        textoVazio={textoDaListaVazia(busca, T.vazia)}
         colunas={[
           { chave: 'vendedor', titulo: T.colunas.vendedor },
           { chave: 'semana', titulo: T.colunas.semana },

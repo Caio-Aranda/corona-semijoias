@@ -171,6 +171,11 @@ export const PT_TEXTOS = {
       'Não foi possível buscar agora. Tente de novo. Se continuar, fale com o suporte do sistema.',
     atualizar: 'Atualizar',
     tentarDeNovo: 'Tentar de novo',
+    carregando: 'Carregando…',
+    naoCarregou: 'A lista não pôde ser carregada.',
+    anterior: 'Anterior',
+    proxima: 'Próxima',
+    pagina: (pagina: number, paginas: number): string => `Página ${pagina} de ${paginas}`,
     vazio: (item: string) => `Ainda não há nenhum ${item}.`,
     semResultado: (item: string) =>
       `Nenhum ${item} encontrado. Confira o que você digitou ou limpe a busca.`,

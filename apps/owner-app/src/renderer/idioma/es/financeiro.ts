@@ -135,6 +135,7 @@ export const ES_TEXTOS_DE_FINANCEIRO: NoMesmoFormato<typeof PT_TEXTOS_DE_FINANCE
     titulo: 'Cuentas a pagar',
     ajuda: 'Las cuotas de las compras que la tienda todavía debe a los proveedores.',
     legenda: 'Cuentas a pagar',
+    itens: ['cuenta', 'cuentas'] as const,
     naoLeu: 'No se pudieron leer las cuentas a pagar. Intente de nuevo.',
     vazia: 'Ninguna cuenta a pagar con estos filtros.',
     filtros: {

@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { TIPOS_DO_CAIXA } from '../../../shared/financeiro';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
-import { chamar, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
+import { chamar, useBusca, type ErroDaTela, textoDaListaVazia } from '../../nucleo/chamadas';
 import { TEXTOS_DE_FINANCEIRO } from '../../textos-financeiro';
 import { CampoDeEscolha } from '../devolucoes/Apoio';
 import { erroDoFinanceiro, lerCategorias, type CategoriaDoCaixa } from './dados';
@@ -160,7 +160,7 @@ export function TelaCategoriasDoCaixa({ ponte }: { ponte: PonteDoCorona }) {
       {busca.erro ? <AvisoDeErro erro={busca.erro} aoTentarDeNovo={busca.recarregar} /> : null}
       <Tabela
         legenda={T.legenda}
-        textoVazio={T.vazia}
+        textoVazio={textoDaListaVazia(busca, T.vazia)}
         colunas={[
           { chave: 'nome', titulo: T.colunas.nome },
           { chave: 'tipo', titulo: T.colunas.tipo },

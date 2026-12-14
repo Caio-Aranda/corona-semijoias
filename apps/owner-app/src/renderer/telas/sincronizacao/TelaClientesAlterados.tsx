@@ -1,7 +1,7 @@
 import { Tabela } from '@corona/ui';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
-import { chamar, useBusca } from '../../nucleo/chamadas';
+import { chamar, useBusca, textoDaListaVazia } from '../../nucleo/chamadas';
 import { TEXTOS_DE_SINCRONIZACAO } from '../../textos-sincronizacao';
 import { dataEHora, lerValoresSubstituidos } from './dados';
 
@@ -21,7 +21,7 @@ export function TelaClientesAlterados({ ponte }: { ponte: PonteDoCorona }) {
       {busca.erro ? <AvisoDeErro erro={busca.erro} aoTentarDeNovo={busca.recarregar} /> : null}
       <Tabela
         legenda={T.legenda}
-        textoVazio={T.vazio}
+        textoVazio={textoDaListaVazia(busca, T.vazio)}
         colunas={[
           { chave: 'cliente', titulo: T.colunas.cliente },
           { chave: 'quem', titulo: T.colunas.quemMudou },

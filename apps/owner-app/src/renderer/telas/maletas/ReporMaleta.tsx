@@ -47,8 +47,9 @@ export function ReporMaleta({
     `repor-aberto-${vendedorId}`,
   );
   const semanas = useBusca(() => chamarTodasAsPaginas(ponte, 'semanas.listar'), 'repor-semanas');
-  // Vindo da ficha, a semana da maleta reposta; sem ela, a de hoje (se aberta). Depois, o que a dona escolher.
-  const [semanaEscolhida, setSemanaId] = useState<string | null>(semanaInicial ?? null);
+  // null: a dona ainda não mexeu. Vindo da ficha, vale a semana da maleta reposta se ainda aberta (fechada, o servidor
+  // recusaria); senão, a de hoje (se aberta).
+  const [semanaEscolhida, setSemanaId] = useState<string | null>(null);
   const [tentou, setTentou] = useState(false);
   const [criando, setCriando] = useState(false);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
@@ -56,8 +57,9 @@ export function ReporMaleta({
   const trava = useRef(false);
 
   const todas = semanas.dados ? lerSemanasParaEscolher(semanas.dados) : [];
-  const semanaId = semanaEscolhida ?? semanaAbertaDoDia(todas, hojeEmBrasilia()) ?? '';
-  const abertas = todas.filter((s) => s.aberta || s.id === semanaId);
+  const abertas = todas.filter((s) => s.aberta);
+  const daMaleta = abertas.find((s) => s.id === semanaInicial)?.id;
+  const semanaId = semanaEscolhida ?? daMaleta ?? semanaAbertaDoDia(todas, hojeEmBrasilia()) ?? '';
   const aberto = emAberto.dados ? lerEmAberto(emAberto.dados) : null;
 
   async function comecar() {

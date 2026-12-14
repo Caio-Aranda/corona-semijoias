@@ -1096,3 +1096,22 @@ Apps mudados: Corona Gestão (API).
 **Verificação local:** `npm run typecheck`, `npm run lint`, `npm run format:check` e testes do Corona Gestão (PowerShell em C:\).
 
 Apps mudados: Corona Gestão (1.2.24).
+
+## Caça a defeitos no Corona Gestão e no Corona Vendas (14/12/2026)
+
+**Corrigido** (só telas; cada um com teste que falhava antes)
+
+- Rascunho de maleta: "Cancelar maleta" → "Voltar" reabria a montagem com a maleta de quando ela foi aberta, sem as peças lidas depois. Agora busca a maleta de novo.
+- Clientes dos representantes (Gestão): a lista parava nos 50 primeiros, sem aviso nem páginas.
+- Quando a busca falhava, 12 listas do Gestão diziam "Nenhum …" como se estivessem vazias (pendências, rascunhos, acertos, devoluções, trocas, créditos, autorizações, categorias do caixa, computadores, envios com problema, vendas bloqueadas, clientes alterados).
+- Textos em português na tela em espanhol: "Tentar de novo" sem conexão, "Próxima" nas páginas e "contas" em Contas a pagar.
+- Reposição a partir de uma maleta de semana fechada já vinha com essa semana escolhida, que o servidor recusa.
+- Corona Vendas, Novo Pedido: a Data do retorno voltava atrás a cada tecla e não dava para digitar (15/02/2027 virava 22/02/0007 no teste em Electron).
+
+**Relatado, sem corrigir**
+
+- Leitor da montagem da maleta: a segunda leitura feita enquanto a primeira ainda grava se junta ao código anterior e é descartada sem aviso (mexe na quantidade da maleta).
+
+**Verificação local:** `npm run typecheck`, `npm run lint`, `npm run format:check`, testes do Corona Gestão, do Corona Vendas e da interface.
+
+Apps mudados: Corona Gestão, Corona Vendas e `packages/ui`. Versões não mudaram; nada publicado.

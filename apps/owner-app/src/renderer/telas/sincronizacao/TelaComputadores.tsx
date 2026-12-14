@@ -2,7 +2,7 @@ import { Aviso, Botao, JanelaDeConfirmacao, Tabela } from '@corona/ui';
 import { useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
-import { chamar, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
+import { chamar, useBusca, type ErroDaTela, textoDaListaVazia } from '../../nucleo/chamadas';
 import { TEXTOS_DE_SINCRONIZACAO } from '../../textos-sincronizacao';
 import { lerVendedoresParaEscolher } from '../maletas/dados';
 import { dataEHora, lerComputadores, type Computador } from './dados';
@@ -24,7 +24,7 @@ export function TelaComputadores({ ponte }: { ponte: PonteDoCorona }) {
     () =>
       vendedorId
         ? chamar(ponte, 'sincronizacao.aparelhos', { vendedorId })
-        : Promise.resolve({ ok: true as const, dados: [] as unknown }),
+        : Promise.resolve({ ok: true as const, dados: null }),
     `computadores-${vendedorId}`,
   );
   const opcoes = vendedores.dados ? lerVendedoresParaEscolher(vendedores.dados) : [];
@@ -87,7 +87,7 @@ export function TelaComputadores({ ponte }: { ponte: PonteDoCorona }) {
       {vendedorId ? (
         <Tabela
           legenda={T.legenda}
-          textoVazio={T.vazio}
+          textoVazio={textoDaListaVazia(busca, T.vazio)}
           colunas={[
             { chave: 'situacao', titulo: T.colunas.situacao },
             { chave: 'contato', titulo: T.colunas.ultimoContato },

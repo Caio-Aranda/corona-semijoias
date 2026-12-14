@@ -10,6 +10,7 @@ import type {
 } from '../../../shared/ponte';
 import { hojeEmBrasilia } from '../../nucleo/datas';
 import { App } from '../../App';
+import { ReporMaleta } from './ReporMaleta';
 import { esquecerImagens } from '../../componentes/ImagemDoProduto';
 
 const entregues: { nome: string; tipo: string; bytes: Uint8Array }[] = [];
@@ -975,6 +976,22 @@ describe('Continuar montando um rascunho', () => {
     expect(screen.queryByText(/pelo menos uma peça/)).toBeNull();
   });
 
+  it('sair do rascunho para cancelar e voltar mostra a maleta como está agora', async () => {
+    let atual = resumo as object;
+    const m = montar({
+      'maletas.listar': () => pagina([resumo]),
+      'maletas.ver': () => ({ ok: true, dados: atual }),
+    });
+    const u = await abrirLista(m);
+    await u.click(await screen.findByRole('button', { name: /Continuar montando/ }));
+    await screen.findByRole('button', { name: 'Enviar maleta' });
+    // A peça foi lida depois de abrir: o rascunho no servidor já a tem.
+    atual = inteira;
+    await u.click(screen.getByRole('button', { name: 'Cancelar maleta' }));
+    await u.click(await screen.findByRole('button', { name: 'Voltar' }));
+    expect(await screen.findByText('Anel Solitário')).toBeTruthy();
+  });
+
   it('se não conseguir buscar, avisa e continua na lista, sem mostrar maleta vazia', async () => {
     const m = montar({
       'maletas.listar': () => pagina([resumo]),
@@ -1060,5 +1077,31 @@ describe('Trocar a semana da maleta enviada', () => {
     await abrirFicha(m);
     await screen.findByText('Devolvida à dona');
     expect(screen.queryByRole('button', { name: BOTAO })).toBeNull();
+  });
+});
+
+describe('Repor a partir de uma maleta de semana já fechada', () => {
+  it('não deixa escolhida a semana fechada, que o servidor recusaria', async () => {
+    const hoje = hojeEmBrasilia();
+    const m = montar({
+      'semanas.listar': () =>
+        pagina([
+          { id: ID_SEMANA, numero: 11, situacao: 'FECHADA' },
+          { id: ID_PRACA, numero: 12, situacao: 'ABERTA', inicio: hoje, fim: hoje },
+        ]),
+    });
+    render(
+      <ReporMaleta
+        ponte={m.ponte}
+        vendedorId={ID_VEND}
+        vendedorNome="Joana Representante"
+        semanaId={ID_SEMANA}
+        aoCriar={() => undefined}
+        aoVoltar={() => undefined}
+      />,
+    );
+    await screen.findByRole('option', { name: /12/ });
+    expect(screen.getByRole<HTMLSelectElement>('combobox').value).toBe(ID_PRACA);
+    expect(screen.queryByRole('option', { name: /11/ })).toBeNull();
   });
 });

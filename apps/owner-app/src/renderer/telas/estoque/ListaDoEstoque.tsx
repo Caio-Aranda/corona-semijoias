@@ -1,4 +1,5 @@
-import { Botao, CaixaDeMarcar, Campo, Paginacao, Tabela } from '@corona/ui';
+import { Botao, CaixaDeMarcar, Campo, Tabela } from '@corona/ui';
+import { Paginacao } from '../../componentes/Paginacao';
 import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';

@@ -1,12 +1,5 @@
-import {
-  Aviso,
-  Botao,
-  Campo,
-  EscolhaEmBotoes,
-  Paginacao,
-  Tabela,
-  ValorTresMoedas,
-} from '@corona/ui';
+import { Aviso, Botao, Campo, EscolhaEmBotoes, Tabela, ValorTresMoedas } from '@corona/ui';
+import { Paginacao } from '../../componentes/Paginacao';
 import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { hojeEmBrasilia } from '../../nucleo/datas';
 import { atalhoDasDatas, datasDoAtalho, type AtalhoDePeriodo } from '../../nucleo/periodo';

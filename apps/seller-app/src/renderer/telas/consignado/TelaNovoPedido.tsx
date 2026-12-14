@@ -44,6 +44,9 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
   const [confirmando, setConfirmando] = useState(false);
   const [descartando, setDescartando] = useState(false);
   const [pronto, setPronto] = useState<DetalheDaNota | null>(null);
+  // A data que a pessoa está digitando. Se o campo só mostrasse o que volta da gravação, ele voltaria atrás a cada tecla e o
+  // dia, o mês e o ano não se completavam.
+  const [dataDigitada, setDataDigitada] = useState<string | null>(null);
 
   useEffect(() => {
     if (pedido) setAtual(pedido);
@@ -132,6 +135,7 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
     setDescartando(false);
     setBuscaDoCliente('');
     setTrocandoCliente(false);
+    setDataDigitada(null);
     await recarregar();
   }
 
@@ -153,6 +157,7 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
               onClick={() => {
                 setPronto(null);
                 setAtual(null);
+                setDataDigitada(null);
                 void recarregar();
               }}
             >
@@ -165,7 +170,7 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
   }
 
   const escolheuCliente = Boolean(atual?.clienteId) && !trocandoCliente;
-  const dataValida = atual ? /^\d{4}-\d{2}-\d{2}$/.test(atual.dataCobranca) : false;
+  const dataValida = atual ? /^\d{4}-\d{2}-\d{2}$/.test(dataDigitada ?? atual.dataCobranca) : false;
   const podeFinalizar = Boolean(atual && atual.clienteId && atual.itens.length > 0 && dataValida);
 
   return (
@@ -221,8 +226,11 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
             <Campo
               rotulo={T.cobranca}
               type="date"
-              value={atual.dataCobranca}
-              onChange={(e) => void definir({ dataCobranca: e.target.value })}
+              value={dataDigitada ?? atual.dataCobranca}
+              onChange={(e) => {
+                setDataDigitada(e.target.value);
+                void definir({ dataCobranca: e.target.value });
+              }}
             />
             <div className="cs-campo">
               <label htmlFor="consignado-maleta">{T.maleta}</label>

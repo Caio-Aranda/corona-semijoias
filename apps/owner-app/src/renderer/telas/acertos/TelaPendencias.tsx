@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { SITUACOES_DA_PENDENCIA } from '../../../shared/acertos';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
-import { chamar, useBusca } from '../../nucleo/chamadas';
+import { chamar, useBusca, textoDaListaVazia } from '../../nucleo/chamadas';
 import { TEXTOS_DE_ACERTOS } from '../../textos-acertos';
 import { CampoDeEscolha, useVendedores } from '../devolucoes/Apoio';
 import { ResolverPendencia } from './ResolverPendencia';
@@ -61,7 +61,7 @@ export function TelaPendencias({ ponte }: { ponte: PonteDoCorona }) {
       {busca.erro ? <AvisoDeErro erro={busca.erro} aoTentarDeNovo={busca.recarregar} /> : null}
       <Tabela
         legenda={T.legenda}
-        textoVazio={T.vazia}
+        textoVazio={textoDaListaVazia(busca, T.vazia)}
         colunas={[
           { chave: 'vendedor', titulo: T.colunas.vendedor },
           { chave: 'peca', titulo: T.colunas.peca },

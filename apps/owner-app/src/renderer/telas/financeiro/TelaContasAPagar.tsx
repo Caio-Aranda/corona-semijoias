@@ -1,4 +1,5 @@
-import { Aviso, Botao, Campo, Paginacao, Tabela } from '@corona/ui';
+import { Aviso, Botao, Campo, Tabela } from '@corona/ui';
+import { Paginacao } from '../../componentes/Paginacao';
 import { useState } from 'react';
 import { SITUACOES_DA_CONTA_A_PAGAR } from '../../../shared/financeiro';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -192,7 +193,7 @@ export function TelaContasAPagar({ ponte }: { ponte: PonteDoCorona }) {
             tamanho={dados.tamanho}
             total={dados.total}
             aoMudar={setPagina}
-            nomeDoItem={['conta', 'contas']}
+            nomeDoItem={T.itens}
           />
           <RodapeDaCotacao />
         </>

@@ -2,7 +2,7 @@ import { Aviso, Botao, JanelaDeConfirmacao, Tabela } from '@corona/ui';
 import { useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
-import { chamar, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
+import { chamar, useBusca, type ErroDaTela, textoDaListaVazia } from '../../nucleo/chamadas';
 import { TEXTOS_DE_SINCRONIZACAO } from '../../textos-sincronizacao';
 import { PedirMotivo } from '../maletas/PedirMotivo';
 import {
@@ -60,7 +60,7 @@ export function TelaVendasBloqueadas({ ponte }: { ponte: PonteDoCorona }) {
       {erro ? <AvisoDeErro erro={erro} aoAtualizar={busca.recarregar} /> : null}
       <Tabela
         legenda={T.legenda}
-        textoVazio={T.vazio}
+        textoVazio={textoDaListaVazia(busca, T.vazio)}
         colunas={[
           { chave: 'oQue', titulo: T.colunas.oQue },
           { chave: 'vendedor', titulo: T.colunas.vendedor },

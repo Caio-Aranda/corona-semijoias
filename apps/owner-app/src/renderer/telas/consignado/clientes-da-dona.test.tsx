@@ -169,6 +169,33 @@ beforeEach(() => {
   URL.revokeObjectURL = vi.fn();
 });
 
+describe('Lista de clientes dos representantes', () => {
+  it('com mais de 50 clientes dá para passar de página, e a busca volta à primeira', async () => {
+    const m = montar({
+      'clientes.listar': (p) => {
+        const n = (p.parametros as { pagina: number }).pagina;
+        return {
+          ok: true,
+          dados: {
+            itens: [{ id: ID_CLIENTE, version: 1, nome: `Cliente da página ${n + 1}` }],
+            pagina: n,
+            tamanho: 50,
+            total: 60,
+          },
+        };
+      },
+    });
+    const u = await abrirClientes(m);
+    await screen.findByText('Cliente da página 1');
+    await u.click(screen.getByRole('button', { name: TEXTOS.lista.proxima }));
+    await screen.findByText('Cliente da página 2');
+    await u.type(screen.getByLabelText(T.buscar), 'Ro');
+    await waitFor(() =>
+      expect(m.de('clientes.listar').at(-1)!.parametros).toMatchObject({ busca: 'Ro', pagina: 0 }),
+    );
+  });
+});
+
 describe('A dona registra a cliente de um representante (§23.5)', () => {
   it('manda o representante escolhido, o cadastro e as três fotos, e abre a ficha', async () => {
     const m = montar();

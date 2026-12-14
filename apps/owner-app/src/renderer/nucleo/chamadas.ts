@@ -202,3 +202,9 @@ export function useBusca<T>(
   const recarregar = useCallback(() => setTentativa((n) => n + 1), []);
   return { ...estado, recarregar };
 }
+
+/** O que a tabela diz sem linhas: "vazia" só depois de a busca responder; antes disso, carregando ou não carregou. */
+export function textoDaListaVazia(busca: { dados: unknown; erro: unknown }, vazia: string): string {
+  if (busca.dados !== null) return vazia;
+  return busca.erro ? TEXTOS.lista.naoCarregou : TEXTOS.lista.carregando;
+}

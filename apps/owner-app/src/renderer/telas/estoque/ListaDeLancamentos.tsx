@@ -1,4 +1,5 @@
-import { Aviso, Botao, Campo, Paginacao } from '@corona/ui';
+import { Aviso, Botao, Campo } from '@corona/ui';
+import { Paginacao } from '../../componentes/Paginacao';
 import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useState, type FormEvent } from 'react';
 import { TIPOS_DO_FILTRO } from '../../../shared/estoque';

@@ -1,5 +1,6 @@
 import { SaldoDaLoja } from '../../componentes/SaldoDaLoja';
-import { Aviso, Botao, Campo, JanelaDeConfirmacao, Paginacao } from '@corona/ui';
+import { Aviso, Botao, Campo, JanelaDeConfirmacao } from '@corona/ui';
+import { Paginacao } from '../../componentes/Paginacao';
 import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
