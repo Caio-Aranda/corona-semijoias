@@ -38,7 +38,7 @@ import {
   registrarSincronizacao,
 } from './ipc';
 import { montarCoronaVendas } from './montagem';
-import { SaidaDosRelatorios } from './saida-dos-relatorios';
+import { comoTerminou, SaidaDosRelatorios, type FimDaImpressao } from './saida-dos-relatorios';
 import { lerIdiomaGuardado } from './idioma-guardado';
 import { enderecoDoApp } from './seguranca';
 import { textosDoFechamento } from './textos-atualizacao';
@@ -215,10 +215,14 @@ async function iniciar(): Promise<void> {
   registrarRelatorios(
     (e) =>
       new SaidaDosRelatorios({
-        imprimirPagina: () =>
-          new Promise<boolean>((resolve) => {
-            e.sender.print({ silent: false, printBackground: true }, (feito) => resolve(feito));
-          }),
+        imprimirPagina: async () => {
+          if ((await e.sender.getPrintersAsync()).length === 0) return 'sem-impressora';
+          return new Promise<FimDaImpressao>((resolve) => {
+            e.sender.print({ silent: false, printBackground: true }, (feito, motivo) =>
+              resolve(comoTerminou(feito, motivo)),
+            );
+          });
+        },
         paginaEmPdf: async () =>
           new Uint8Array(await e.sender.printToPDF({ pageSize: 'A4', printBackground: true })),
         escolherOndeSalvar: async (nome) => {

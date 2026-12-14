@@ -66,52 +66,48 @@ export function useCotacao(ponte: PonteDoCorona): {
   /** "Cotação de 06/11/2026." (para a linha "Dados até..." dos relatórios). */
   curta: string | null;
 } {
+  // Guarda a resposta, não os textos: eles são montados a cada desenho, no idioma de agora.
   const [estado, setEstado] = useState<{
+    recebida: CotacaoDoDia | null;
     cotacao: CotacaoParaTela | null;
-    data: string | null;
     carregada: boolean;
-    aviso: string | null;
-    curta: string | null;
-  }>({
-    cotacao: null,
-    data: null,
-    carregada: false,
-    aviso: null,
-    curta: null,
-  });
+  }>({ recebida: null, cotacao: null, carregada: false });
   useEffect(() => {
     let ativo = true;
     void chamar<CotacaoDoDia>(ponte, { operacao: 'cotacao.hoje' }).then((r) => {
       if (!ativo) return;
       if (r.ok && r.dados.disponivel && r.dados.dolar && r.dados.guarani) {
-        const data = r.dados.dataDaCotacao;
-        const naTela = data ? dataParaTela(data) : null;
         setEstado({
+          recebida: r.dados,
           cotacao: { dolar: r.dados.dolar, guarani: r.dados.guarani },
-          data,
           carregada: true,
-          aviso: naTela
-            ? r.dados.origem === 'DONA'
-              ? TEXTOS.cotacao.daLoja(naTela, horaDeBrasilia(r.dados.vigenteDesde))
-              : r.dados.deDiaAnterior
-                ? TEXTOS.cotacao.ultima(naTela)
-                : TEXTOS.cotacao.deHoje(naTela)
-            : null,
-          curta: naTela
-            ? r.dados.origem === 'DONA'
-              ? TEXTOS.cotacao.daLoja(naTela, horaDeBrasilia(r.dados.vigenteDesde))
-              : TEXTOS.cotacao.doDia(naTela)
-            : null,
         });
       } else {
-        setEstado({ cotacao: null, data: null, carregada: true, aviso: null, curta: null });
+        setEstado({ recebida: null, cotacao: null, carregada: true });
       }
     });
     return () => {
       ativo = false;
     };
   }, [ponte]);
-  return estado;
+  const data = estado.recebida?.dataDaCotacao ?? null;
+  const naTela = data ? dataParaTela(data) : null;
+  const daLoja =
+    naTela && estado.recebida?.origem === 'DONA'
+      ? TEXTOS.cotacao.daLoja(naTela, horaDeBrasilia(estado.recebida.vigenteDesde))
+      : null;
+  return {
+    cotacao: estado.cotacao,
+    data,
+    carregada: estado.carregada,
+    aviso: naTela
+      ? (daLoja ??
+        (estado.recebida?.deDiaAnterior
+          ? TEXTOS.cotacao.ultima(naTela)
+          : TEXTOS.cotacao.deHoje(naTela)))
+      : null,
+    curta: naTela ? (daLoja ?? TEXTOS.cotacao.doDia(naTela)) : null,
+  };
 }
 
 /** Valor em reais (texto da API) nas três moedas, pela cotação do dia. */

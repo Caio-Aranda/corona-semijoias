@@ -274,7 +274,7 @@ export type ResultadoDeSaidaDoRelatorio =
   | { ok: true; arquivo?: string; pasta?: string }
   | {
       ok: false;
-      motivo: 'cancelado' | 'sem-telefone' | 'sem-internet' | 'erro';
+      motivo: 'cancelado' | 'sem-impressora' | 'sem-telefone' | 'sem-internet' | 'erro';
       /** Com `sem-internet` o PDF já ficou guardado aqui. */
       arquivo?: string;
       pasta?: string;

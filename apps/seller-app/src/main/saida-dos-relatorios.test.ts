@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ehEnderecoDoWhatsapp, enderecoDoWhatsapp, numeroParaWhatsapp } from '../shared/whatsapp';
 import {
+  comoTerminou,
   type DependenciasDaSaida,
   nomeDoArquivo,
   SaidaDosRelatorios,
@@ -15,7 +16,7 @@ function dependencias(parcial: Partial<DependenciasDaSaida> = {}) {
   const abertos: string[] = [];
   const mostrados: string[] = [];
   const d: DependenciasDaSaida = {
-    imprimirPagina: () => Promise.resolve(true),
+    imprimirPagina: () => Promise.resolve('impresso'),
     paginaEmPdf: () => Promise.resolve(new Uint8Array([37, 80, 68, 70])),
     escolherOndeSalvar: (nome) => Promise.resolve(`C:/Docs/${nome}`),
     pastaDosRelatorios: () => 'C:/Docs/Corona Vendas/Relatórios',
@@ -77,9 +78,23 @@ describe('nome do arquivo', () => {
 });
 
 describe('Imprimir e Salvar em PDF', () => {
+  it('sem impressora no computador diz isso, e não que a pessoa cancelou', async () => {
+    const semImpressora = dependencias({
+      imprimirPagina: () => Promise.resolve('sem-impressora'),
+    });
+    expect(await semImpressora.saida.imprimir()).toEqual({ ok: false, motivo: 'sem-impressora' });
+  });
+
+  it('o que o Electron diz ao fim da impressão', () => {
+    expect(comoTerminou(true, '')).toBe('impresso');
+    expect(comoTerminou(false, 'Print job canceled')).toBe('cancelado');
+    expect(comoTerminou(false, 'Invalid printer settings')).toBe('sem-impressora');
+    expect(comoTerminou(false, 'Print job failed')).toBe('erro');
+  });
+
   it('imprimir abre a impressão; cancelar não faz nada', async () => {
     expect(await dependencias().saida.imprimir()).toEqual({ ok: true });
-    const cancelou = dependencias({ imprimirPagina: () => Promise.resolve(false) });
+    const cancelou = dependencias({ imprimirPagina: () => Promise.resolve('cancelado') });
     expect(await cancelou.saida.imprimir()).toEqual({ ok: false, motivo: 'cancelado' });
   });
 

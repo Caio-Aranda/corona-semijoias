@@ -795,6 +795,9 @@ export function RelatorioAberto({
       case 'cancelado':
         setAviso({ tipo: 'atencao', texto: T.saida.cancelado });
         break;
+      case 'sem-impressora':
+        setAviso({ tipo: 'erro', texto: T.saida.semImpressora });
+        break;
       case 'sem-telefone':
         setAviso({ tipo: 'atencao', texto: T.saida.semTelefone });
         break;
