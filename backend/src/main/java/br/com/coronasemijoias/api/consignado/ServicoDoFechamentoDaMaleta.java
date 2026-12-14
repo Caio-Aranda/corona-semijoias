@@ -410,13 +410,19 @@ public class ServicoDoFechamentoDaMaleta {
                                   WHERE m.remessa_id = i.remessa_id AND m.produto_id = i.produto_id AND m.tipo <> 'DEVOLUCAO_DONA'), 0) AS sem_devolucao,
                        coalesce((SELECT -sum(m.quantidade) FROM corona.movimentos_remessa m
                                   WHERE m.remessa_id = i.remessa_id AND m.produto_id = i.produto_id AND m.tipo = 'DEVOLUCAO_DONA'), 0) AS devolvidas,
+                       -- Devolvidas à dona antes da conclusão ("Devolver peças à dona"): não estão na maleta para serem lidas. As da
+                       -- conclusão são da mesma transação que conclui o fechamento (created_at = updated_at dele).
+                       coalesce((SELECT -sum(m.quantidade) FROM corona.movimentos_remessa m
+                                  JOIN corona.fechamentos_maleta fm ON fm.id = ?
+                                 WHERE m.remessa_id = i.remessa_id AND m.produto_id = i.produto_id AND m.tipo = 'DEVOLUCAO_DONA'
+                                   AND (fm.situacao = 'EM_ANDAMENTO' OR m.created_at < fm.updated_at)), 0) AS devolvidas_antes,
                        coalesce((SELECT sum(a.qtd_dx - a.qtd_dv) FROM corona.itens_acerto_nota a
                                   JOIN corona.acertos_nota z ON z.id = a.acerto_id AND z.estornado_em IS NULL
                                  WHERE a.remessa_id = i.remessa_id AND a.produto_id = i.produto_id), 0) AS vendidas,
                        coalesce((SELECT sum(l.quantidade) FROM corona.leituras_fechamento_maleta l
                                   WHERE l.fechamento_id = ? AND l.produto_id = i.produto_id), 0) AS bipadas
                   FROM corona.itens_remessa i JOIN corona.produtos p ON p.id = i.produto_id
-                 WHERE i.remessa_id = ? AND i.deleted_at IS NULL ORDER BY p.nome, i.produto_id""", fechamento, remessaId);
+                 WHERE i.remessa_id = ? AND i.deleted_at IS NULL ORDER BY p.nome, i.produto_id""", fechamento, fechamento, remessaId);
         for (Map<String, Object> l : linhas) {
             UUID produto = (UUID) l.get("produto_id");
             int enviadas = ((Number) l.get("qtd_enviada")).intValue();
@@ -424,11 +430,12 @@ public class ServicoDoFechamentoDaMaleta {
             int saidas = ((Number) l.get("saidas")).intValue();
             int vendidas = ((Number) l.get("vendidas")).intValue();
             int comClientes = -(saidas + retornos) - vendidas;
-            int esperado = enviadas + ((Number) l.get("sem_devolucao")).intValue();
+            int semDevolucao = enviadas + ((Number) l.get("sem_devolucao")).intValue();
+            int esperado = semDevolucao - ((Number) l.get("devolvidas_antes")).intValue();
             int bipadas = ((Number) l.get("bipadas")).intValue();
             int devolvidas = ((Number) l.get("devolvidas")).intValue();
             // Na maleta fechada, o saldo positivo é o que as clientes devolveram depois e ainda não foi lido.
-            int paraLerDepois = fechada ? Math.max(0, esperado - devolvidas) : 0;
+            int paraLerDepois = fechada ? Math.max(0, semDevolucao - devolvidas) : 0;
             pecas.add(new LinhaDaPeca(produto, (String) l.get("nome"), enviadas, retornos, vendidas, comClientes, esperado, bipadas,
                     bipadas - esperado, devolvidas, pecasComClientes(remessaId, produto), paraLerDepois));
         }

@@ -389,6 +389,8 @@ export interface TelaDeRelatorioProps {
   anexos?: readonly Grade[];
   /** Conteúdo da tela que abriu o relatório (ex.: o Fechamento da maleta), logo abaixo da explicação. */
   aposOTitulo?: ReactNode;
+  /** Mudou no servidor o que o relatório mostra: busca de novo, sem refazer a tela (o leitor de código não pode perder o campo). */
+  versao?: number;
   /** Relatórios de maleta: abre a ficha da maleta da linha (na tela Maletas). */
   aoAbrirMaleta?: (id: string) => void;
   /** Relatório aberto a partir do painel da semana: já começa com estes filtros. */
@@ -411,6 +413,7 @@ export function TelaDeRelatorio({
   rotuloDoVoltar,
   anexos,
   aposOTitulo,
+  versao = 0,
   aoAbrirMaleta,
   filtrosIniciais,
 }: TelaDeRelatorioProps) {
@@ -483,7 +486,7 @@ export function TelaDeRelatorio({
     : faltaALinha
       ? T.filtros.escolhaALinha
       : def.vazio;
-  const chaveDosFiltros = `${relatorio}|${JSON.stringify(consulta)}`;
+  const chaveDosFiltros = `${relatorio}|${JSON.stringify(consulta)}|${versao}`;
 
   const lista = useBusca(
     () =>

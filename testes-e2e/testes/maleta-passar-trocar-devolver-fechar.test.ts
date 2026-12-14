@@ -222,13 +222,30 @@ async function abrirOFechamento(maletaId: string): Promise<void> {
   await janela.getByRole('button', { name: 'Começar o fechamento' }).click();
 }
 
-// DEFEITO ABERTO (estoque e dinheiro, só relatado): a leitura do fechamento não desconta o que já foi devolvido à dona
-// antes de fechar. A tela mostra 5 colares esperados em vez de 3, pede decisão para peças que não faltam e o servidor
-// recusa a conclusão ("Esta peça não falta na maleta"). Ao corrigir, o Playwright acusa este teste: tire o `test.fail`.
 test('fechamento de maleta com devolução à dona espera só o que ficou com o representante', async () => {
-  test.fail();
   await abrirOFechamento((await maletaEnviada(outro.id)).id);
-  await expect(janela.getByText(`${m.nomeDoColar}: 3 peças`)).toBeVisible({ timeout: 5_000 });
+  await expect(janela.getByText(`${m.nomeDoColar}: 3 peças`)).toBeVisible();
+  await expect(janela.getByText(`${m.nomeDaPulseira}: 2 peças`)).toBeVisible();
+
+  // Lê as cinco seguidas, sem esperar a tela: nenhuma se perde e nada falta.
+  const campo = janela.locator('#maleta-leitor');
+  await campo.click();
+  for (const codigo of [
+    m.codigoDoColar,
+    m.codigoDoColar,
+    m.codigoDoColar,
+    m.codigoDaPulseira,
+    m.codigoDaPulseira,
+  ]) {
+    await janela.keyboard.type(codigo);
+    await janela.keyboard.press('Enter');
+  }
+  await expect(janela.getByText(/^Falta/)).toHaveCount(0);
+  await janela.getByRole('button', { name: 'Concluir o fechamento' }).click();
+  await janela.getByRole('dialog').getByRole('button', { name: 'Concluir', exact: true }).click();
+  await expect(janela.getByText(/Fechamento concluído/)).toBeVisible();
+  expect(await estoque(m.colarId)).toEqual({ loja: 8, emMaletas: 2 });
+  expect(await estoque(m.pulseiraId)).toEqual({ loja: 9, emMaletas: 1 });
 });
 
 test('fechar a maleta até o fim: o lido volta ao estoque e a falta fica cobrada', async () => {
