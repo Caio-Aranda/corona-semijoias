@@ -51,6 +51,16 @@ quem falhou ficam em `testes-e2e/resultados/` (ignorado pelo Git).
      O Corona Vendas de hoje é só o do consignado (Novo Pedido, Cobrança, Clientes): não há mais tela de venda à vista ou a
      prazo, então o "recebimento" é o pagamento do que ficou devendo. Rodar só estes: `npm run e2e -- vendedor`. O
      `better-sqlite3-multiple-ciphers` já traz o binário que o Electron usa: não precisa recompilar, e o vitest segue igual.
+   - `vendedor-data-do-retorno`: a Data do retorno digitada tecla a tecla no Novo Pedido e conferida na nota do servidor.
+
+8. Maleta já enviada (`maleta-passar-trocar-devolver-fechar.test.ts`): três leituras seguidas na montagem, passar para outro representante, trocar a semana,
+   escolher a semana no envio, devolver peças e fechar a maleta, conferindo estoque, totais e semana na tela e na API.
+   Um teste está marcado com `test.fail`: o fechamento de maleta com devolução à dona (defeito aberto, veja
+   `docs/PROGRESSO.md`).
+9. Cadastros e estoque (`pecas-e-cadastros.test.ts`): representante, cliente com as três fotos, semana e o ajuste de
+   estoque pela ficha da peça.
+
+Data em campo de data: use `digitarData` (`apoio.ts`), que digita tecla a tecla na ordem do idioma do programa.
 
 Os dados são criados pelo próprio teste (conta, categoria, peça) num banco que some no fim. Os testes rodam
 **um depois do outro**, na ordem do arquivo: o 1º define a senha da dona e o 2º cria o fornecedor que o 3º usa.
@@ -62,4 +72,4 @@ Os dados são criados pelo próprio teste (conta, categoria, peça) num banco qu
 - Os testes do Corona Vendas rodam depois dos do Gestão (ordem alfabética), mas também sozinhos: a massa troca a senha da dona
   sozinha se ainda for a temporária.
 - Manual e vídeo da dona (`zz-manual-da-dona.test.ts`): só rodam com `CORONA_MANUAL`; veja `docs/PROGRESSO.md`.
-- Não cobrem ainda: PDF do Corona Vendas, fotos, Troca, Reposição e o idioma espanhol do Vendas.
+- Não cobrem ainda: PDF do Corona Vendas, fotos de produto, Troca, Reposição e o idioma espanhol do Vendas.
