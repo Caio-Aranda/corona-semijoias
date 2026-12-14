@@ -7,6 +7,7 @@ import { chamar, useBusca } from '../../nucleo/chamadas';
 import { TEXTOS_DE_CONSIGNADO } from '../../textos-consignado';
 import { dataNaTela } from '../cadastros/definicoes';
 import { lerPagina } from '../cadastros/definicoes';
+import { Paginacao } from '../../componentes/Paginacao';
 import { reais } from '../devolucoes/Apoio';
 import { lerFichaDoCliente, type FichaDoCliente } from './dados';
 import { FormularioDaCliente } from './FormularioDaCliente';
@@ -16,6 +17,8 @@ const T = TEXTOS_DE_CONSIGNADO.clientes;
 const F = T.ficha;
 
 /** Consignado → Clientes dos representantes: a lista, a ficha de cada cliente e o cadastro feito pela dona (§23.5). */
+const CLIENTES_POR_PAGINA = 50;
+
 export function TelaClientesDoConsignado({
   ponte,
   aoAbrirNota,
@@ -31,6 +34,7 @@ export function TelaClientesDoConsignado({
   const [aviso, setAviso] = useState<string | null>(null);
   const [texto, setTexto] = useState('');
   const [busca, setBusca] = useState('');
+  const [pagina, setPagina] = useState(0);
 
   // A busca espera a pessoa parar de digitar.
   useEffect(() => {
@@ -41,12 +45,12 @@ export function TelaClientesDoConsignado({
   const lista = useBusca(
     () =>
       chamar(ponte, 'clientes.listar', {
-        pagina: 0,
-        tamanho: 50,
+        pagina,
+        tamanho: CLIENTES_POR_PAGINA,
         ...(busca ? { busca } : {}),
         situacao: 'ATIVOS',
       }),
-    `consignado-clientes-${busca}`,
+    `consignado-clientes-${pagina}-${busca}`,
   );
 
   if (formulario) {
@@ -82,7 +86,8 @@ export function TelaClientesDoConsignado({
       />
     );
   }
-  const clientes = lista.dados ? lerPagina(lista.dados).itens : [];
+  const dados = lista.dados ? lerPagina(lista.dados) : null;
+  const clientes = dados?.itens ?? [];
   const nome = (r: Record<string, unknown>) => (typeof r.nome === 'string' ? r.nome : '');
 
   return (
@@ -100,7 +105,10 @@ export function TelaClientesDoConsignado({
           rotulo={T.buscar}
           value={texto}
           autoComplete="off"
-          onChange={(e) => setTexto(e.target.value)}
+          onChange={(e) => {
+            setTexto(e.target.value);
+            setPagina(0);
+          }}
         />
       </div>
       <EstadoDaLista
@@ -127,6 +135,15 @@ export function TelaClientesDoConsignado({
           }))}
           textoVazio={T.vazio}
         />
+        {dados ? (
+          <Paginacao
+            pagina={dados.pagina}
+            tamanho={dados.tamanho}
+            total={dados.total}
+            aoMudar={setPagina}
+            nomeDoItem={T.itens}
+          />
+        ) : null}
       </EstadoDaLista>
     </div>
   );

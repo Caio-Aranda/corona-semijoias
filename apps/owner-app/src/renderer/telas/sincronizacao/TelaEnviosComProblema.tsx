@@ -2,7 +2,7 @@ import { Aviso, Botao, Tabela } from '@corona/ui';
 import { useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
-import { chamar, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
+import { chamar, useBusca, type ErroDaTela, textoDaListaVazia } from '../../nucleo/chamadas';
 import { TEXTOS_DE_SINCRONIZACAO } from '../../textos-sincronizacao';
 import { PedirMotivo } from '../maletas/PedirMotivo';
 import { dataEHora, ehCpfRepetido, lerEnvios, type EnvioComProblema } from './dados';
@@ -66,7 +66,7 @@ export function TelaEnviosComProblema({ ponte }: { ponte: PonteDoCorona }) {
       {erro ? <AvisoDeErro erro={erro} aoAtualizar={busca.recarregar} /> : null}
       <Tabela
         legenda={T.legenda}
-        textoVazio={T.vazio}
+        textoVazio={textoDaListaVazia(busca, T.vazio)}
         colunas={[
           { chave: 'oQue', titulo: T.colunas.oQue },
           { chave: 'vendedor', titulo: T.colunas.vendedor },
@@ -89,7 +89,7 @@ export function TelaEnviosComProblema({ ponte }: { ponte: PonteDoCorona }) {
         <p className="gestao-texto">{T.cpf.ajuda}</p>
         <Tabela
           legenda={T.cpf.legenda}
-          textoVazio={T.cpf.vazio}
+          textoVazio={textoDaListaVazia(busca, T.cpf.vazio)}
           colunas={[
             { chave: 'nome', titulo: T.cpf.colunas.nome },
             { chave: 'cpf', titulo: T.cpf.colunas.cpf },

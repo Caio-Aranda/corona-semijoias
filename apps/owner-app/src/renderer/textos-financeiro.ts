@@ -138,6 +138,7 @@ export const PT_TEXTOS_DE_FINANCEIRO = {
     titulo: 'Contas a pagar',
     ajuda: 'As parcelas das compras que a loja ainda deve aos fornecedores.',
     legenda: 'Contas a pagar',
+    itens: ['conta', 'contas'] as const,
     naoLeu: 'Não deu para ler as contas a pagar. Tente de novo.',
     vazia: 'Nenhuma conta a pagar com estes filtros.',
     filtros: {

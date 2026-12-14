@@ -2,7 +2,7 @@ import { Aviso, Botao, Tabela } from '@corona/ui';
 import { useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
-import { chamar, useBusca } from '../../nucleo/chamadas';
+import { chamar, useBusca, textoDaListaVazia } from '../../nucleo/chamadas';
 import { TEXTOS_DE_DEVOLUCOES } from '../../textos-devolucoes';
 import { PedirMotivo } from '../maletas/PedirMotivo';
 import { dataEHora } from '../sincronizacao/dados';
@@ -155,7 +155,7 @@ export function TelaDevolucoes({
       {busca.erro ? <AvisoDeErro erro={busca.erro} aoTentarDeNovo={busca.recarregar} /> : null}
       <Tabela
         legenda={revisando ? R.legenda : L.legenda}
-        textoVazio={revisando ? R.vazio : L.vazio}
+        textoVazio={textoDaListaVazia(busca, revisando ? R.vazio : L.vazio)}
         colunas={colunas}
         linhas={devolucoes.map((d) => ({
           quando: dataEHora(d.devolvidaEm),

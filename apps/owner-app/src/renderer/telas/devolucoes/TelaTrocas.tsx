@@ -2,7 +2,7 @@ import { Aviso, Botao, Tabela } from '@corona/ui';
 import { useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
-import { chamar, useBusca } from '../../nucleo/chamadas';
+import { chamar, useBusca, textoDaListaVazia } from '../../nucleo/chamadas';
 import { centavosDeTexto } from '../../nucleo/moedas';
 import { TEXTOS_DE_DEVOLUCOES } from '../../textos-devolucoes';
 import { PedirMotivo } from '../maletas/PedirMotivo';
@@ -84,7 +84,7 @@ export function TelaTrocas({ ponte }: { ponte: PonteDoCorona }) {
       {busca.erro ? <AvisoDeErro erro={busca.erro} aoTentarDeNovo={busca.recarregar} /> : null}
       <Tabela
         legenda={L.legenda}
-        textoVazio={L.vazio}
+        textoVazio={textoDaListaVazia(busca, L.vazio)}
         colunas={[
           { chave: 'quando', titulo: L.colunas.trocadaEm },
           { chave: 'vendedor', titulo: L.colunas.vendedor },

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { SITUACOES_DO_ACERTO } from '../../../shared/acertos';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
-import { chamar, useBusca } from '../../nucleo/chamadas';
+import { chamar, useBusca, textoDaListaVazia } from '../../nucleo/chamadas';
 import { TEXTOS_DE_ACERTOS } from '../../textos-acertos';
 import { CampoDeEscolha, useVendedores } from '../devolucoes/Apoio';
 import { dataEHora } from '../sincronizacao/dados';
@@ -65,7 +65,7 @@ export function ListaDeAcertos({ ponte, chave, aoAbrir, aoComecar }: ListaDeAcer
       {busca.erro ? <AvisoDeErro erro={busca.erro} aoTentarDeNovo={busca.recarregar} /> : null}
       <Tabela
         legenda={L.legenda}
-        textoVazio={L.vazia}
+        textoVazio={textoDaListaVazia(busca, L.vazia)}
         colunas={[
           { chave: 'vendedor', titulo: L.colunas.vendedor },
           { chave: 'semana', titulo: L.colunas.semana },

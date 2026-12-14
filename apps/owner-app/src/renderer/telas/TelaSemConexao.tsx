@@ -33,7 +33,7 @@ export function TelaSemConexao({
           <Aviso tipo="atencao">{TEXTOS.semConexao.texto}</Aviso>
           <p className="gestao-texto">{TEXTOS.semConexao.aviso}</p>
           <Botao variante="primario" grande onClick={aoTentarDeNovo}>
-            Tentar de novo
+            {TEXTOS.lista.tentarDeNovo}
           </Botao>
         </div>
       </main>

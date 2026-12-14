@@ -122,13 +122,25 @@ test('a dona monta a maleta lendo o código, envia e baixa a nota em PDF', async
   await lerPeca(janela, PECA.codigo);
   await expect(janela.getByLabel(`Quantidade de ${PECA.nome}`)).toHaveValue('2');
 
+  // Sai do rascunho com peças e volta pela lista de maletas: continuam lá.
+  await irPara(janela, 'maletas/lista');
+  await janela
+    .getByRole('button', { name: `Continuar montando a maleta de ${REPRESENTANTE}` })
+    .click();
+  await expect(janela.getByLabel(`Quantidade de ${PECA.nome}`)).toHaveValue('2');
+
+  // Abre o cancelamento e desiste: o rascunho volta com as peças.
+  await janela.getByRole('button', { name: 'Cancelar maleta' }).click();
+  await janela.getByRole('button', { name: 'Voltar', exact: true }).click();
+  await expect(janela.getByLabel(`Quantidade de ${PECA.nome}`)).toHaveValue('2');
+
   await janela.getByRole('button', { name: 'Enviar maleta' }).click();
   const dialogo = janela.getByRole('dialog');
   await expect(dialogo.getByText(/2 peças para Representante da Revisão/)).toBeVisible();
   await dialogo.getByRole('button', { name: 'Enviar maleta' }).click();
   await expect(janela.getByText('Maleta enviada', { exact: true }).first()).toBeVisible();
 
-  await janela.getByRole('button', { name: `Imprimir nota: ${REPRESENTANTE}` }).click();
+  await janela.getByRole('button', { name: `Guardar em PDF a nota de ${REPRESENTANTE}` }).click();
   await expect(janela.getByText(/A nota .* foi preparada/)).toBeVisible();
   const pdf = textoDoPdf(await esperarArquivo(pastaDeDownloads, '.pdf'));
   expect(pdf.startsWith('%PDF-1.4')).toBe(true);

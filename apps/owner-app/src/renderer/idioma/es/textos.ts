@@ -167,6 +167,11 @@ export const ES_TEXTOS: NoMesmoFormato<typeof PT_TEXTOS> = {
       'No se pudo buscar ahora. Intente de nuevo. Si sigue así, hable con el soporte del sistema.',
     atualizar: 'Actualizar',
     tentarDeNovo: 'Intentar de nuevo',
+    carregando: 'Cargando…',
+    naoCarregou: 'No se pudo cargar la lista.',
+    anterior: 'Anterior',
+    proxima: 'Siguiente',
+    pagina: (pagina: number, paginas: number): string => `Página ${pagina} de ${paginas}`,
     vazio: (item: string) => `Todavía no hay ningún ${item}.`,
     semResultado: (item: string) =>
       `Ningún ${item} encontrado. Revise lo que escribió o limpie la búsqueda.`,

@@ -279,6 +279,7 @@ export const PT_TEXTOS_DE_CONSIGNADO = {
   },
   clientes: {
     titulo: 'Clientes dos representantes',
+    itens: ['cliente', 'clientes'] as const,
     ajuda:
       'Cada representante tem a sua lista de clientes. Aqui você vê o cadastro, as fotos, a comissão, o que o cliente deve e as notas dele. Você também pode cadastrar um cliente para um representante e corrigir o cadastro; ele aparece no computador do representante quando ele se conectar à internet.',
     registrar: 'Cadastrar cliente',

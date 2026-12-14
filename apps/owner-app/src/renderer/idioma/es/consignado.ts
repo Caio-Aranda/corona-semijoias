@@ -272,6 +272,7 @@ export const ES_TEXTOS_DE_CONSIGNADO: NoMesmoFormato<typeof PT_TEXTOS_DE_CONSIGN
   },
   clientes: {
     titulo: 'Clientes de los representantes',
+    itens: ['cliente', 'clientes'] as const,
     ajuda:
       'Cada representante tiene su lista de clientes. Aquí usted ve el registro, las fotos, la comisión, lo que el cliente debe y sus notas. También puede registrar un cliente para un representante y corregir el registro; aparece en la computadora del representante cuando él se conecte a internet.',
     registrar: 'Registrar cliente',

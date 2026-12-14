@@ -8,6 +8,10 @@ export interface PaginacaoProps {
   aoMudar: (pagina: number) => void;
   /** Palavra no singular e no plural para o total, ex.: ["usuário", "usuários"]. */
   nomeDoItem?: readonly [string, string];
+  /** Os textos dos botões e de "Página 2 de 5", para quem usa outro idioma; o padrão é português. */
+  rotuloAnterior?: string;
+  rotuloProxima?: string;
+  rotuloDaPagina?: (pagina: number, paginas: number) => string;
 }
 
 /** "Página 2 de 5" com Anterior e Próxima. Os botões só aparecem se houver mais de uma página. */
@@ -17,6 +21,9 @@ export function Paginacao({
   total,
   aoMudar,
   nomeDoItem = ['resultado', 'resultados'],
+  rotuloAnterior = 'Anterior',
+  rotuloProxima = 'Próxima',
+  rotuloDaPagina = (p, t) => `Página ${p} de ${t}`,
 }: PaginacaoProps) {
   const paginas = Math.max(1, Math.ceil(total / tamanho));
   const resumo = `${total} ${total === 1 ? nomeDoItem[0] : nomeDoItem[1]}`;
@@ -26,11 +33,11 @@ export function Paginacao({
       {paginas > 1 ? (
         <>
           <Botao disabled={pagina <= 0} onClick={() => aoMudar(pagina - 1)}>
-            Anterior
+            {rotuloAnterior}
           </Botao>
-          <span aria-live="polite">{`Página ${pagina + 1} de ${paginas}`}</span>
+          <span aria-live="polite">{rotuloDaPagina(pagina + 1, paginas)}</span>
           <Botao disabled={pagina >= paginas - 1} onClick={() => aoMudar(pagina + 1)}>
-            Próxima
+            {rotuloProxima}
           </Botao>
         </>
       ) : null}

@@ -1,4 +1,5 @@
-import { Botao, Campo, Paginacao, Tabela } from '@corona/ui';
+import { Botao, Campo, Tabela } from '@corona/ui';
+import { Paginacao } from '../../componentes/Paginacao';
 import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useState } from 'react';
 import { FILTROS_DOS_ITENS } from '../../../shared/estoque';

@@ -54,7 +54,8 @@ export function TelaMaletas({
 
   /**
    * A lista só traz o resumo da maleta, sem as peças: o rascunho é buscado inteiro antes de
-   * continuar a montagem (sem isso a tela dizia "vazia" e não deixava enviar).
+   * continuar a montagem (sem isso a tela dizia "vazia" e não deixava enviar). Voltar do
+   * cancelamento passa por aqui também: o objeto guardado é o de quando a montagem abriu.
    */
   const abrir = async (daLista: Maleta) => {
     setAviso(null);
@@ -181,7 +182,7 @@ export function TelaMaletas({
             setAviso(T.cancelar.feitoRascunho);
             voltarParaLista();
           }}
-          aoCancelar={() => setPasso({ passo: 'montando', maleta: passo.maleta })}
+          aoCancelar={() => void abrir(passo.maleta)}
         />
       ) : null}
       {passo.passo === 'enviada' ? (

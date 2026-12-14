@@ -499,6 +499,25 @@ describe('Novo Pedido', () => {
     });
     expect(await screen.findByText('Pedido 0000065-33 finalizado.')).toBeInTheDocument();
   });
+  it('a data de cobrança não volta atrás enquanto grava (senão não dá para digitar)', async () => {
+    const { ponte, chamadas } = criarPonte({
+      'consignado.painel': () => ok(painel),
+      'consignado.pedidoVer': () => ok(vazio),
+      // Nunca responde: o campo tem de mostrar o que a pessoa digitou mesmo assim.
+      'consignado.pedidoDefinir': () =>
+        new Promise(() => undefined) as unknown as ResultadoDeChamada,
+    });
+    const u = userEvent.setup();
+    await irParaPrincipal(ponte);
+    await u.click(screen.getByRole('button', { name: 'Novo Pedido' }));
+    await screen.findByDisplayValue('2026-12-31');
+    const data = screen.getByDisplayValue<HTMLInputElement>('2026-12-31');
+    fireEvent.change(data, { target: { value: '2027-02-15' } });
+    expect(data.value).toBe('2027-02-15');
+    expect(chamadas.find((c) => c.operacao === 'consignado.pedidoDefinir')).toMatchObject({
+      dataCobranca: '2027-02-15',
+    });
+  });
 });
 
 describe('Cobrança e acerto', () => {
