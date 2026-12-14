@@ -140,7 +140,7 @@ test('a dona monta a maleta lendo o código, envia e baixa a nota em PDF', async
   await dialogo.getByRole('button', { name: 'Enviar maleta' }).click();
   await expect(janela.getByText('Maleta enviada', { exact: true }).first()).toBeVisible();
 
-  await janela.getByRole('button', { name: `Imprimir nota: ${REPRESENTANTE}` }).click();
+  await janela.getByRole('button', { name: `Guardar em PDF a nota de ${REPRESENTANTE}` }).click();
   await expect(janela.getByText(/A nota .* foi preparada/)).toBeVisible();
   const pdf = textoDoPdf(await esperarArquivo(pastaDeDownloads, '.pdf'));
   expect(pdf.startsWith('%PDF-1.4')).toBe(true);

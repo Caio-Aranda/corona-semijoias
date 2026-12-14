@@ -1112,6 +1112,6 @@ Apps mudados: Corona Gestão (1.2.24).
 
 - Leitor da montagem da maleta: a segunda leitura feita enquanto a primeira ainda grava se junta ao código anterior e é descartada sem aviso (mexe na quantidade da maleta).
 
-**Verificação local:** `npm run typecheck`, `npm run lint`, `npm run format:check`, testes do Corona Gestão, do Corona Vendas e da interface.
+**Verificação local:** `npm run typecheck`, `npm run lint`, `npm run format:check`, testes do Corona Gestão, do Corona Vendas e da interface; `npm run e2e` (17 passam, 5 de capturas pulados), com o passo novo de sair do rascunho e voltar e o da nota em PDF atualizado para o botão "Guardar em PDF".
 
 Apps mudados: Corona Gestão, Corona Vendas e `packages/ui`. Versões não mudaram; nada publicado.
