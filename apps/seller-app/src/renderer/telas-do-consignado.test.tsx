@@ -574,7 +574,7 @@ describe('Novo Pedido', () => {
         }
         return {
           ok: false,
-          motivo: 'recusada',
+          motivo: 'erro',
           mensagem: 'Este pedido ainda não tem peças.',
         } as ResultadoDeChamada;
       },
@@ -1134,6 +1134,39 @@ describe('Clientes e Lançar pagamento', () => {
     expect(await screen.findByText('Pagamento lançado. R 0000065-40.')).toBeInTheDocument();
   });
 
+  it('clique duplo em Lançar pagamento manda o pagamento uma vez só', async () => {
+    const { ponte, chamadas } = criarPonte({
+      'consignado.painel': () => ok(painel),
+      'consignado.clientes': () =>
+        ok([
+          {
+            id: 'c1',
+            nome: 'Vendedora Ana',
+            telefone: '67 99999-0000',
+            cidade: 'Ponta Porã',
+            pendencia: '345.10',
+            fotoHash: null,
+          },
+        ]),
+      'consignado.cliente': () => ok(cliente),
+      'consignado.pagamento': () => ok({ cliente: { ...cliente, pendencia: '45.10' } }),
+    });
+    const u = userEvent.setup();
+    await irParaPrincipal(ponte);
+    await u.click(screen.getByRole('button', { name: 'Clientes' }));
+    await u.click(await screen.findByRole('button', { name: 'Abrir' }));
+    await screen.findByText('M-ABC123: 4 peça(s)');
+    await u.click(screen.getByRole('button', { name: 'Lançar pagamento' }));
+    await u.type(screen.getByLabelText('Pix'), '300');
+    const lancar = screen
+      .getAllByRole('button', { name: 'Lançar pagamento' })
+      .at(-1) as HTMLElement;
+    fireEvent.click(lancar);
+    fireEvent.click(lancar);
+    await screen.findByText(/Pagamento lançado/);
+    expect(chamadas.filter((c) => c.operacao === 'consignado.pagamento')).toHaveLength(1);
+  });
+
   it('o cadastro do cliente não tem Comissão (a regra é a mesma para todas, issue 283)', async () => {
     const { ponte } = criarPonte({ 'consignado.clientes': () => ok([]) });
     render(
@@ -1299,10 +1332,11 @@ describe('Troca mostra o valor da diferença (defeito 7 do 9.10)', () => {
     disponivel: 3,
   });
 
+  let ponteDoTeste: { chamadas: PedidoDeChamada[] } | undefined;
   async function prepararTroca(precoNovo: string, idioma: 'pt' | 'es' = 'pt') {
     definirIdioma(idioma);
     const T = idioma === 'pt' ? PT : ES;
-    const { ponte } = criarPonte({
+    const { ponte, chamadas } = criarPonte({
       'consignado.notas': () =>
         ok([
           {
@@ -1328,6 +1362,7 @@ describe('Troca mostra o valor da diferença (defeito 7 do 9.10)', () => {
     await u.selectOptions(await screen.findByLabelText(T.queVolta), 'p1|m1');
     await u.selectOptions(screen.getByLabelText(T.maleta), 'm1');
     await u.type(screen.getByLabelText(T.lerCodigo), 'B-1{enter}');
+    ponteDoTeste = { chamadas };
     return { u, T };
   }
 
@@ -1385,5 +1420,19 @@ describe('Troca mostra o valor da diferença (defeito 7 do 9.10)', () => {
       ).toBeInTheDocument();
       cleanup();
     }
+  });
+
+  it('clique duplo em confirmar a troca manda a troca uma vez só', async () => {
+    const { u, T } = await prepararTroca('260.00');
+    await u.click(await screen.findByRole('button', { name: T.trocar }));
+    const janela = await screen.findByRole('dialog');
+    const confirmar = within(janela).getByRole('button', { name: T.trocar });
+    fireEvent.click(confirmar);
+    fireEvent.click(confirmar);
+    await screen.findByText(/Troca registrada/);
+    const trocas = (ponteDoTeste?.chamadas ?? []).filter(
+      (c) => c.operacao === 'consignado.trocaNaNota',
+    );
+    expect(trocas).toHaveLength(1);
   });
 });
