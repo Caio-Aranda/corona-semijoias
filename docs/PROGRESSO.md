@@ -1199,3 +1199,9 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 - Testes novos de ponta a ponta, que calculam o esperado à mão e comparam com a tela, a API e o banco (centavos inteiros): `dinheiro-compra-caixa-estorno` (compra em 7 parcelas, pagamento parcial e inteiro, estorno, caixa do dia, compra desfeita), `dinheiro-acerto-comissao-meta` (vendas com desconto e devolução, acerto com comissão pela meta, Real, Dólar e Guarani, estornos), `dinheiro-fechamento-maleta-e-duplo` (fechamento com falta cobrada e perda da loja, cobrança paga em PIX e Guarani, clique duplo e resposta perdida), `dinheiro-exportacoes-iguais-a-tela` (CSV e Excel de 10 relatórios de dinheiro iguais à tela, com os totais). Massa em `testes-e2e/massa-de-dinheiro.ts`.
 - `testes-e2e/apoio.ts`: `chamarApi` aceita resposta vazia.
 - Nenhuma diferença de valor encontrada entre tela, API e banco nesses caminhos.
+
+## Revisão geral do Corona Vendas: clique duplo (15/12/2026)
+
+- "Finalizar pedido" e "Abrir semana nova" (e "Começar a semana") ignoram o segundo clique enquanto o primeiro não responde. Antes, o segundo abria outra semana, ou deixava um erro velho na tela do próximo pedido.
+- Testes novos de duas pontas: cenários 26 (reposição, troca e remarcar sem internet) e 27 (a dona tira peças antes de o pedido chegar: aceito, com alerta).
+- O teste da reposição no programa real tinha limite menor que a espera pelo ciclo de um minuto; agora são 180 s.
