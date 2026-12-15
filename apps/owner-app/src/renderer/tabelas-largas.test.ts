@@ -13,6 +13,13 @@ describe('tabelas em telas de 1366 px', () => {
     expect(regra).toContain('background');
   });
 
+  it('o título da coluna presa tem fundo próprio, mesmo com o cabeçalho transparente das outras colunas', () => {
+    const transparente = css.indexOf(":root[data-app='gestao'] .gestao-tela .cs-tabela th {");
+    const preso = css.indexOf(":root[data-app='gestao'] .gestao-tela .cs-tabela th.cs-acoes {");
+    expect(preso).toBeGreaterThan(transparente);
+    expect(css.slice(preso, css.indexOf('}', preso))).toContain('background: var(--cor-fundo)');
+  });
+
   it('em janela estreita as células têm menos respiro e o botão da linha pode quebrar o texto', () => {
     const estreita = css.slice(css.indexOf('@media (max-width: 1440px)'));
     expect(estreita).toContain('padding-left: 0.375rem');

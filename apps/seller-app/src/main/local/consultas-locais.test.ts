@@ -452,6 +452,21 @@ describe('envios que o servidor não aceitou', () => {
       .run(idDeTeste(5), tipo, JSON.stringify(dados), situacao, motivo);
   }
 
+  it('leva o código guardado junto do motivo, e nada mais da fila', () => {
+    recusar('CLIENTE_NOVO', { nome: 'Carla' }, 'Este cliente já foi cadastrado.');
+    b.db.prepare("UPDATE outbox SET codigo_do_resultado = 'CLIENTE_CPF_JA_CADASTRADO'").run();
+    const [envio] = pedir<EnvioNaoAceito[]>({ operacao: 'envios.naoAceitos' });
+    expect(envio?.codigo).toBe('CLIENTE_CPF_JA_CADASTRADO');
+    expect(Object.keys(envio ?? {}).sort()).toEqual([
+      'codigo',
+      'descricao',
+      'ehVenda',
+      'feitoEm',
+      'id',
+      'motivo',
+    ]);
+  });
+
   it('lista cada um com o que foi, a hora e o motivo em palavras simples; "Entendi" tira da lista', () => {
     recusar(
       'VENDA',

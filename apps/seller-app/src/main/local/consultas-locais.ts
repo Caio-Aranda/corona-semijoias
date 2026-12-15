@@ -1213,7 +1213,7 @@ export class ConsultasLocais {
     const db = this.db();
     const linhas = db
       .prepare(
-        `SELECT operacao_id, tipo, dados, criado_em_local, ultimo_erro FROM outbox
+        `SELECT operacao_id, tipo, dados, criado_em_local, ultimo_erro, codigo_do_resultado FROM outbox
           WHERE situacao IN ('RECUSADO', 'CONFLITO') AND entendido_em IS NULL ORDER BY ordem`,
       )
       .all() as {
@@ -1222,6 +1222,7 @@ export class ConsultasLocais {
       dados: string;
       criado_em_local: string;
       ultimo_erro: string | null;
+      codigo_do_resultado: string | null;
     }[];
     const nomeDoCliente = (id: unknown): string => {
       if (typeof id !== 'string') return '';
@@ -1290,6 +1291,7 @@ export class ConsultasLocais {
         descricao,
         feitoEm: l.criado_em_local,
         motivo: l.ultimo_erro?.trim() || 'Sem motivo informado. Fale com a dona.',
+        ...(l.codigo_do_resultado ? { codigo: l.codigo_do_resultado } : {}),
       };
     });
   }

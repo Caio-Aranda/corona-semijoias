@@ -272,6 +272,8 @@ export interface EnvioNaoAceito {
   /** Hora em que a pessoa fez isto neste computador (ISO, UTC). */
   feitoEm: string;
   motivo: string;
+  /** Código da recusa: em espanhol, é por ele que a tela escreve o motivo. */
+  codigo?: string;
 }
 
 // --- devolução, troca e crédito no Corona Vendas (tarefa 6.8). Valores são PRÉVIA: o que vale vem do servidor. ---
