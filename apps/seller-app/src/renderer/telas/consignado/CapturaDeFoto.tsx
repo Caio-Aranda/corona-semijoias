@@ -4,6 +4,7 @@ import type { PonteDoCorona } from '../../../shared/ponte';
 import { chamar } from '../../chamadas';
 import { TEXTOS } from '../../textos';
 import { FotoDoCliente } from './apoio';
+import { useFrase } from '../../mensagens';
 
 /** O lado maior da foto guardada: o suficiente para ler um documento, sem encher o disco. */
 const LADO_MAXIMO = 1600;
@@ -38,7 +39,7 @@ export function CapturaDeFoto({
 }) {
   const T = TEXTOS.consignado.cadastro;
   const [camera, setCamera] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
+  const [erro, setErro] = useFrase();
   const [recemTirada, setRecemTirada] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const fluxo = useRef<MediaStream | null>(null);
@@ -87,10 +88,10 @@ export function CapturaDeFoto({
     } catch (e) {
       if (!montado.current) return;
       const nome = e instanceof DOMException ? e.name : '';
-      if (nome === 'NotAllowedError' || nome === 'SecurityError') setErro(T.cameraNegada);
+      if (nome === 'NotAllowedError' || nome === 'SecurityError') setErro(() => T.cameraNegada);
       else if (nome === 'NotFoundError' || nome === 'OverconstrainedError')
-        setErro(T.cameraAusente);
-      else setErro(T.semCamera);
+        setErro(() => T.cameraAusente);
+      else setErro(() => T.semCamera);
     } finally {
       if (montado.current) setAbrindo(false);
     }
@@ -98,7 +99,7 @@ export function CapturaDeFoto({
 
   async function guardar(endereco: string | null): Promise<void> {
     if (!endereco) {
-      setErro(TEXTOS.consignado.cadastro.semCamera);
+      setErro(() => TEXTOS.consignado.cadastro.semCamera);
       return;
     }
     const r = await chamar<{ hash: string }>(ponte, {
@@ -106,7 +107,7 @@ export function CapturaDeFoto({
       dataUrl: endereco,
     });
     if (!r.ok) {
-      setErro(r.mensagem);
+      setErro(() => r.mensagem);
       return;
     }
     setErro(null);
@@ -118,7 +119,7 @@ export function CapturaDeFoto({
     const v = video.current;
     if (!v) return;
     if (v.videoWidth === 0) {
-      setErro(T.cameraAbrindo);
+      setErro(() => T.cameraAbrindo);
       return;
     }
     const endereco = paraJpeg(v, v.videoWidth, v.videoHeight);
@@ -134,7 +135,7 @@ export function CapturaDeFoto({
       imagem.close();
       await guardar(endereco);
     } catch {
-      setErro(TEXTOS.consignado.cadastro.semCamera);
+      setErro(() => TEXTOS.consignado.cadastro.semCamera);
     }
   }
 

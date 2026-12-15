@@ -35,6 +35,7 @@ import { diaEmBrasilia } from '../../../shared/garantia';
 import { RelatoriosDoCliente, useRelatorioDaTela, ValorDoRelatorio } from './Relatorio';
 import type { SituacaoDoCliente } from '../../../shared/relatorios-do-consignado';
 import { CapturaDeFoto } from './CapturaDeFoto';
+import { useFrase, useMensagem, type Mensagem } from '../../mensagens';
 
 export interface TelaClientesProps {
   ponte: PonteDoCorona;
@@ -62,7 +63,7 @@ export function TelaClientes({
     clienteInicial ? { tipo: 'ficha', id: clienteInicial } : { tipo: 'lista' },
   );
   const [busca, setBusca] = useState('');
-  const [aviso, setAviso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<Mensagem | null>(null);
   const {
     dados: clientes,
     erro,
@@ -93,7 +94,10 @@ export function TelaClientes({
             setModo(modo.tipo === 'editar' ? { tipo: 'ficha', id: modo.id } : { tipo: 'lista' })
           }
           aoSalvar={(c) => {
-            setAviso(modo.tipo === 'novo' ? T.salvo : T.atualizado);
+            setAviso({
+              tipo: 'sucesso',
+              texto: () => (modo.tipo === 'novo' ? T.salvo : T.atualizado),
+            });
             setModo({ tipo: 'ficha', id: c.id });
             void recarregar();
           }}
@@ -193,7 +197,7 @@ function FichaDoCliente({
 }: {
   ponte: PonteDoCorona;
   id: string;
-  aviso: string | null;
+  aviso: Mensagem | null;
   aoVoltar: () => void;
   aoEditar: () => void;
   aoAbrirPedido: (notaId: string) => void;
@@ -212,9 +216,7 @@ function FichaDoCliente({
   );
   const [lancando, setLancando] = useState(false);
   const [estornando, setEstornando] = useState<string | null>(null);
-  const [mensagem, setMensagem] = useState<{ tipo: 'sucesso' | 'erro'; texto: string } | null>(
-    aviso ? { tipo: 'sucesso', texto: aviso } : null,
-  );
+  const [mensagem, setMensagem] = useMensagem(aviso);
 
   return (
     <PaginaDoVendedor ponte={ponte} titulo={c?.nome ?? T.titulo} aoVoltar={aoVoltar}>
@@ -452,7 +454,7 @@ function FichaDoCliente({
           aoFechar={() => setLancando(false)}
           aoLancar={(numero) => {
             setLancando(false);
-            setMensagem({ tipo: 'sucesso', texto: T.lancado(numero) });
+            setMensagem({ tipo: 'sucesso', texto: () => T.lancado(numero) });
             void recarregar();
           }}
         />
@@ -464,7 +466,7 @@ function FichaDoCliente({
           aoFechar={() => setEstornando(null)}
           aoEstornar={() => {
             setEstornando(null);
-            setMensagem({ tipo: 'sucesso', texto: T.pagamentoEstornado });
+            setMensagem({ tipo: 'sucesso', texto: () => T.pagamentoEstornado });
             void recarregar();
           }}
         />
@@ -493,7 +495,7 @@ function LancarPagamento({
   });
   const hoje = diaEmBrasilia(new Date());
   const [dataDoPagamento, setDataDoPagamento] = useState(hoje);
-  const [erro, setErro] = useState<string | null>(null);
+  const [erro, setErro] = useFrase();
   const [ocupado, setOcupado] = useState(false);
   const dataInvalida = !/^\d{4}-\d{2}-\d{2}$/.test(dataDoPagamento) || dataDoPagamento > hoje;
   const formas: FormaPaga[] = [];
@@ -518,7 +520,7 @@ function LancarPagamento({
     });
     setOcupado(false);
     if (!r.ok) {
-      setErro(r.mensagem);
+      setErro(() => r.mensagem);
       return;
     }
     const recibo = r.dados.cliente?.pagamentos.find((p) => !p.estornado && !p.doAcerto);
@@ -583,7 +585,7 @@ function EstornarPagamento({
 }) {
   const T = TEXTOS.consignado.clientes;
   const [motivo, setMotivo] = useState('');
-  const [erro, setErro] = useState<string | null>(null);
+  const [erro, setErro] = useFrase();
   const [ocupado, setOcupado] = useState(false);
   return (
     <JanelaDeConfirmacao
@@ -601,7 +603,7 @@ function EstornarPagamento({
         }).then((r) => {
           setOcupado(false);
           if (r.ok) aoEstornar();
-          else setErro(r.mensagem);
+          else setErro(() => r.mensagem);
         });
       }}
       aoCancelar={aoFechar}
@@ -668,7 +670,7 @@ function FormularioDoCliente({
     frente: null,
     verso: null,
   });
-  const [erro, setErro] = useState<string | null>(null);
+  const [erro, setErro] = useFrase();
   const [repetido, setRepetido] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
 
@@ -732,11 +734,11 @@ function FormularioDoCliente({
   async function salvar(): Promise<void> {
     setErro(null);
     if (faltaObrigatorio) {
-      setErro(TEXTOS.consignado.cadastro.obrigatorios);
+      setErro(() => TEXTOS.consignado.cadastro.obrigatorios);
       return;
     }
     if (faltaFoto) {
-      setErro(T.faltaFoto);
+      setErro(() => T.faltaFoto);
       return;
     }
     setOcupado(true);
@@ -769,7 +771,7 @@ function FormularioDoCliente({
       });
       setOcupado(false);
       if (r.ok) aoSalvar(r.dados);
-      else setErro(r.mensagem);
+      else setErro(() => r.mensagem);
       return;
     }
     const campos: Partial<Record<CampoDoClienteDoConsignado, string>> = {
@@ -811,7 +813,7 @@ function FormularioDoCliente({
     }
     setOcupado(false);
     if (r.ok) aoSalvar(r.dados);
-    else setErro(r.mensagem);
+    else setErro(() => r.mensagem);
   }
 
   return (

@@ -14,6 +14,7 @@ import { FotoDoCliente, FotoDoProduto, reais, useConsulta } from './apoio';
 import { LeitorDeCodigo } from './componentes';
 import { BotaoDeRelatorio } from './Relatorio';
 import { PaginaDoVendedor } from '../PaginaDoVendedor';
+import { useMensagem } from '../../mensagens';
 
 export interface TelaNovoPedidoProps {
   ponte: PonteDoCorona;
@@ -34,10 +35,7 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
     recarregar,
   } = useConsulta<PedidoEmMontagem>(ponte, { operacao: 'consignado.pedidoVer' }, []);
   const [atual, setAtual] = useState<PedidoEmMontagem | null>(null);
-  const [mensagem, setMensagem] = useState<{
-    tipo: 'sucesso' | 'atencao' | 'erro';
-    texto: string;
-  } | null>(null);
+  const [mensagem, setMensagem] = useMensagem();
   const [buscaDoCliente, setBuscaDoCliente] = useState('');
   const [clientes, setClientes] = useState<ClienteDaLista[]>([]);
   const [trocandoCliente, setTrocandoCliente] = useState(false);
@@ -81,7 +79,7 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
     if (r.ok) {
       setAtual(r.dados);
       setMensagem(null);
-    } else setMensagem({ tipo: 'erro', texto: r.mensagem });
+    } else setMensagem({ tipo: 'erro', texto: () => r.mensagem });
   }
 
   async function ler(codigo: string): Promise<void> {
@@ -90,22 +88,26 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
       codigo,
     });
     if (!r.ok) {
-      setMensagem({ tipo: 'erro', texto: r.mensagem });
+      setMensagem({ tipo: 'erro', texto: () => r.mensagem });
       return;
     }
-    switch (r.dados.resultado) {
+    const lido = r.dados;
+    switch (lido.resultado) {
       case 'ADICIONADA':
-        setAtual(r.dados.pedido);
-        setMensagem({ tipo: 'sucesso', texto: T.lida(r.dados.pedido.itens.at(-1)?.nome ?? '') });
+        setAtual(lido.pedido);
+        setMensagem({
+          tipo: 'sucesso',
+          texto: () => T.lida(lido.pedido.itens.at(-1)?.nome ?? ''),
+        });
         break;
       case 'FORA_DA_MALETA':
-        setMensagem({ tipo: 'atencao', texto: T.foraDaMaleta });
+        setMensagem({ tipo: 'atencao', texto: () => T.foraDaMaleta });
         break;
       case 'EM_OUTRA_MALETA':
-        setMensagem({ tipo: 'atencao', texto: T.emOutraMaleta(r.dados.maleta) });
+        setMensagem({ tipo: 'atencao', texto: () => T.emOutraMaleta(lido.maleta) });
         break;
       case 'SEM_SALDO':
-        setMensagem({ tipo: 'atencao', texto: T.semSaldo(r.dados.disponivel) });
+        setMensagem({ tipo: 'atencao', texto: () => T.semSaldo(lido.disponivel) });
         break;
     }
   }
@@ -117,7 +119,7 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
       quantidade,
     });
     if (r.ok) setAtual(r.dados);
-    else setMensagem({ tipo: 'erro', texto: r.mensagem });
+    else setMensagem({ tipo: 'erro', texto: () => r.mensagem });
   }
 
   async function finalizar(): Promise<void> {
@@ -127,7 +129,7 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
     });
     setConfirmando(false);
     if (r.ok) setPronto(r.dados.nota);
-    else setMensagem({ tipo: 'erro', texto: r.mensagem });
+    else setMensagem({ tipo: 'erro', texto: () => r.mensagem });
   }
 
   async function descartar(): Promise<void> {

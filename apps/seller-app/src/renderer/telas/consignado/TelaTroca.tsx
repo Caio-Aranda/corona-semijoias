@@ -14,6 +14,7 @@ import { textoDeCentavos as textoDe } from '../../../shared/dinheiro';
 import { centavosDeTexto } from '../../moedas';
 import { FotoDoProduto, reais, useConsulta } from './apoio';
 import { EscolherPedido, LeitorDeCodigo } from './componentes';
+import { useMensagem } from '../../mensagens';
 
 type Achada = Extract<ResultadoDaPeca, { tipo: 'ACHADA' }>;
 
@@ -26,10 +27,7 @@ export function TelaTroca({ ponte, aoVoltar }: { ponte: PonteDoCorona; aoVoltar:
   const [volta, setVolta] = useState('');
   const [remessaId, setRemessaId] = useState('');
   const [entra, setEntra] = useState<Achada | null>(null);
-  const [mensagem, setMensagem] = useState<{
-    tipo: 'sucesso' | 'atencao' | 'erro';
-    texto: string;
-  } | null>(null);
+  const [mensagem, setMensagem] = useMensagem();
   const [confirmando, setConfirmando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const { dados: nota, recarregar } = useConsulta<DetalheDaNota>(
@@ -53,7 +51,7 @@ export function TelaTroca({ ponte, aoVoltar }: { ponte: PonteDoCorona; aoVoltar:
 
   async function ler(codigo: string): Promise<void> {
     if (!remessaId) {
-      setMensagem({ tipo: 'atencao', texto: TEXTOS.consignado.pedido.semMaletas });
+      setMensagem({ tipo: 'atencao', texto: () => TEXTOS.consignado.pedido.semMaletas });
       return;
     }
     const r = await chamar<ResultadoDaPeca>(ponte, {
@@ -61,19 +59,23 @@ export function TelaTroca({ ponte, aoVoltar }: { ponte: PonteDoCorona; aoVoltar:
       remessaId,
       codigo,
     });
-    if (!r.ok) setMensagem({ tipo: 'erro', texto: r.mensagem });
-    else if (r.dados.tipo === 'FORA_DA_MALETA')
-      setMensagem({ tipo: 'atencao', texto: TEXTOS.consignado.pedido.foraDaMaleta });
-    else if (r.dados.tipo === 'EM_OUTRA_MALETA')
+    if (!r.ok) {
+      setMensagem({ tipo: 'erro', texto: () => r.mensagem });
+      return;
+    }
+    const lida = r.dados;
+    if (lida.tipo === 'FORA_DA_MALETA')
+      setMensagem({ tipo: 'atencao', texto: () => TEXTOS.consignado.pedido.foraDaMaleta });
+    else if (lida.tipo === 'EM_OUTRA_MALETA')
       setMensagem({
         tipo: 'atencao',
-        texto: TEXTOS.consignado.pedido.emOutraMaleta(r.dados.maleta),
+        texto: () => TEXTOS.consignado.pedido.emOutraMaleta(lida.maleta),
       });
-    else if (r.dados.disponivel < 1)
-      setMensagem({ tipo: 'atencao', texto: TEXTOS.consignado.pedido.semSaldo(0) });
+    else if (lida.disponivel < 1)
+      setMensagem({ tipo: 'atencao', texto: () => TEXTOS.consignado.pedido.semSaldo(0) });
     else {
-      setEntra(r.dados);
-      setMensagem({ tipo: 'sucesso', texto: TEXTOS.consignado.pedido.lida(r.dados.nome) });
+      setEntra(lida);
+      setMensagem({ tipo: 'sucesso', texto: () => TEXTOS.consignado.pedido.lida(lida.nome) });
     }
   }
 
@@ -95,12 +97,12 @@ export function TelaTroca({ ponte, aoVoltar }: { ponte: PonteDoCorona; aoVoltar:
       const nova = (r.dados as { nota?: DetalheDaNota } | null)?.nota;
       setMensagem({
         tipo: 'sucesso',
-        texto: nova ? T.trocadaComValor(reais(nova.valorDx)) : T.trocada,
+        texto: () => (nova ? T.trocadaComValor(reais(nova.valorDx)) : T.trocada),
       });
       setEntra(null);
       setVolta('');
       await recarregar();
-    } else setMensagem({ tipo: 'erro', texto: r.mensagem });
+    } else setMensagem({ tipo: 'erro', texto: () => r.mensagem });
   }
 
   return (

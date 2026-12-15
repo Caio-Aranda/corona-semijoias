@@ -15,13 +15,23 @@ import { comMotivos, mensagemDoErro } from './erros-es';
 import { idiomaAtual } from './idioma';
 import { TEXTOS } from './textos';
 
-export type Resposta<T> =
-  | { ok: true; dados: T }
-  | {
-      ok: false;
-      mensagem: string;
-      clienteExistente?: { id: string; nome: string; telefone?: string; cidade?: string };
-    };
+export interface Recusa {
+  ok: false;
+  /** Lida no idioma de agora: quem guarda a recusa numa tela guarda `() => r.mensagem` (ver `mensagens.ts`). */
+  readonly mensagem: string;
+  clienteExistente?: { id: string; nome: string; telefone?: string; cidade?: string };
+}
+
+export type Resposta<T> = { ok: true; dados: T } | Recusa;
+
+function recusa(ler: () => string): Recusa {
+  return {
+    ok: false,
+    get mensagem() {
+      return ler();
+    },
+  };
+}
 
 /** Pede algo ao processo principal e traduz a falha em texto para a pessoa (a mensagem da API vale primeiro). */
 export async function chamar<T>(
@@ -31,23 +41,20 @@ export async function chamar<T>(
   try {
     const r = await ponte.chamarApi(pedido);
     if (r.ok) return { ok: true, dados: r.dados as T };
-    if (r.motivo === 'sem-conexao') return { ok: false, mensagem: TEXTOS.semInternet.curto };
+    if (r.motivo === 'sem-conexao') return recusa(() => TEXTOS.semInternet.curto);
     if (r.motivo === 'sessao-terminou') {
-      return {
-        ok: false,
-        mensagem: `${TEXTOS.sessaoTerminou.titulo} ${TEXTOS.sessaoTerminou.texto}`,
-      };
+      return recusa(() => `${TEXTOS.sessaoTerminou.titulo} ${TEXTOS.sessaoTerminou.texto}`);
     }
-    return {
-      ok: false,
-      mensagem: comMotivos(
+    const falha = recusa(() =>
+      comMotivos(
         mensagemDoErro(idiomaAtual(), r.codigo, r.mensagem, TEXTOS.algoDeuErrado),
         r.campos,
       ),
-      ...(r.clienteExistente ? { clienteExistente: r.clienteExistente } : {}),
-    };
+    );
+    if (r.clienteExistente) falha.clienteExistente = r.clienteExistente;
+    return falha;
   } catch {
-    return { ok: false, mensagem: TEXTOS.algoDeuErrado };
+    return recusa(() => TEXTOS.algoDeuErrado);
   }
 }
 

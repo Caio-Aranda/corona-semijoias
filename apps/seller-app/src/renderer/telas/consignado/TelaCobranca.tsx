@@ -33,6 +33,7 @@ import type {
   RelatorioDoAcerto,
   ValorNasTresMoedas,
 } from '../../../shared/relatorios-do-consignado';
+import { useMensagem } from '../../mensagens';
 
 export interface TelaCobrancaProps {
   ponte: PonteDoCorona;
@@ -149,10 +150,7 @@ function AcertoDoPedido({
     DEBITO: '',
     CREDITO: '',
   });
-  const [mensagem, setMensagem] = useState<{
-    tipo: 'sucesso' | 'atencao' | 'erro';
-    texto: string;
-  } | null>(null);
+  const [mensagem, setMensagem] = useMensagem();
   const [escolhaDeMaleta, setEscolhaDeMaleta] = useState<LinhaDaNota[] | null>(null);
   const [confirmando, setConfirmando] = useState<
     'concluir' | 'salvar' | 'estornar' | 'remarcar' | null
@@ -222,7 +220,7 @@ function AcertoDoPedido({
       if (r.ok) {
         setPrevia(r.dados);
         setMensagem((m) => (m?.tipo === 'erro' ? null : m));
-      } else setMensagem({ tipo: 'erro', texto: r.mensagem });
+      } else setMensagem({ tipo: 'erro', texto: () => r.mensagem });
     });
     return () => {
       ativo = false;
@@ -252,12 +250,12 @@ function AcertoDoPedido({
     const lido = codigo.trim().toLowerCase();
     const achadas = nota.linhas.filter((l) => l.codigos.includes(lido));
     if (achadas.length === 0) {
-      setMensagem({ tipo: 'atencao', texto: T.foraDaNota });
+      setMensagem({ tipo: 'atencao', texto: () => T.foraDaNota });
       return;
     }
     const comFolga = achadas.filter((l) => (devolvidos[chaveDaLinha(l)] ?? 0) < l.dx);
     if (comFolga.length === 0) {
-      setMensagem({ tipo: 'atencao', texto: T.devolvidaDemais });
+      setMensagem({ tipo: 'atencao', texto: () => T.devolvidaDemais });
       return;
     }
     if (comFolga.length > 1) {
@@ -292,9 +290,9 @@ function AcertoDoPedido({
     setOcupado(false);
     setConfirmando(null);
     if (r.ok) {
-      setMensagem({ tipo: 'sucesso', texto: T.salvo });
+      setMensagem({ tipo: 'sucesso', texto: () => T.salvo });
       await aoMudar();
-    } else setMensagem({ tipo: 'erro', texto: r.mensagem });
+    } else setMensagem({ tipo: 'erro', texto: () => r.mensagem });
   }
 
   async function estornar(): Promise<void> {
@@ -312,9 +310,9 @@ function AcertoDoPedido({
     if (r.ok) {
       setDevolvidos({});
       setConcluida(false);
-      setMensagem({ tipo: 'sucesso', texto: T.estornado });
+      setMensagem({ tipo: 'sucesso', texto: () => T.estornado });
       await aoMudar();
-    } else setMensagem({ tipo: 'erro', texto: r.mensagem });
+    } else setMensagem({ tipo: 'erro', texto: () => r.mensagem });
   }
 
   async function remarcar(): Promise<void> {
@@ -328,9 +326,9 @@ function AcertoDoPedido({
     setOcupado(false);
     setConfirmando(null);
     if (r.ok) {
-      setMensagem({ tipo: 'sucesso', texto: T.remarcado });
+      setMensagem({ tipo: 'sucesso', texto: () => T.remarcado });
       await aoMudar();
-    } else setMensagem({ tipo: 'erro', texto: r.mensagem });
+    } else setMensagem({ tipo: 'erro', texto: () => r.mensagem });
   }
 
   const naoLidas = nota.linhas.filter((l) => l.dx - (devolvidos[chaveDaLinha(l)] ?? 0) > 0);
