@@ -1180,3 +1180,9 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 - Corona Gestão: ao concluir o fechamento aparece um aviso só. O da data ("Fechamento concluído em ...") aparece quando a maleta fechada é aberta depois, ou quando o aviso verde sai.
 - Corona Vendas: o aviso que já está na tela troca de idioma junto com ela. A tela guarda como ler a frase, não a frase pronta (`mensagens.ts`: `useFrase` e `useMensagem`), e um pedaço de `TEXTOS` guardado numa constante também acompanha o idioma.
 - Testes: `consignado.test.tsx` (um aviso só), `telas-do-consignado.test.tsx` (troca de idioma) e `maleta-espanhol-caminhos.test.ts` (lista a 1200 px no programa real).
+
+## Avisos de campo em espanhol e título da coluna presa (15/12/2026)
+
+- Corona Gestão em espanhol: o aviso de cada campo recusado nos cadastros, representantes e produtos passa a sair em espanhol (`idioma/campos-es.ts`). O teste `campos-em-espanhol.test.ts` lê o código da API e acusa o aviso novo sem tradução.
+- Corona Gestão: com uma tabela rolada para o lado, o título "Abrir" (coluna presa) não se embaralha mais com os outros títulos.
+- Continua em português no modo espanhol: os avisos de campo de compras, estoque, caixa, contas, consignado, acertos, devoluções, vendas e remessas; no Corona Vendas, o motivo que o servidor junta à frase geral.

@@ -1323,6 +1323,11 @@ dl.gestao-totais {
   font-weight: 700;
   vertical-align: bottom;
 }
+/* O cabeçalho da coluna presa precisa de fundo: sem ele, com a tabela rolada para o lado, os outros títulos aparecem por
+   baixo de "Abrir" e os dois textos se embaralham. */
+:root[data-app='gestao'] .gestao-tela .cs-tabela th.cs-acoes {
+  background: var(--cor-fundo);
+}
 :root[data-app='gestao'] .gestao-tela .cs-tabela tbody tr:nth-child(even) td {
   background: var(--cor-linha-alternada);
 }
