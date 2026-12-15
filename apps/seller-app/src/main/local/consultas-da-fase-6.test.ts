@@ -197,12 +197,12 @@ describe('números locais com devolução e troca (teste 13)', () => {
       .prepare("UPDATE outbox SET situacao = 'RECUSADO', ultimo_erro = 'x' WHERE tipo <> 'VENDA'")
       .run();
     const envios = pedir<EnvioNaoAceito[]>({ operacao: 'envios.naoAceitos' });
-    expect(envios.map((e) => e.descricao)).toEqual([
-      'Devolução de Ana',
-      'Troca de Ana',
-      'Cancelamento de devolução',
-      'Cancelamento de troca',
-      'Pedido de autorização: venda de Ana',
+    expect(envios.map((e) => [e.tipo, e.nome])).toEqual([
+      ['DEVOLUCAO', 'Ana'],
+      ['TROCA', 'Ana'],
+      ['CANCELAR_DEVOLUCAO', ''],
+      ['CANCELAR_TROCA', ''],
+      ['PEDIDO_AUTORIZACAO', 'Ana'],
     ]);
     expect(envios.every((e) => !e.ehVenda)).toBe(true);
   });

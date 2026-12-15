@@ -6,6 +6,7 @@ import type {
   Conferencia,
   CotacaoDoDia,
   EnvioNaoAceito,
+  TipoDeEnvio,
   LinhaDaConferencia,
   LinhaDaMaleta,
   Maleta,
@@ -1218,7 +1219,7 @@ export class ConsultasLocais {
       )
       .all() as {
       operacao_id: string;
-      tipo: string;
+      tipo: TipoDeEnvio;
       dados: string;
       criado_em_local: string;
       ultimo_erro: string | null;
@@ -1235,7 +1236,7 @@ export class ConsultasLocais {
       try {
         d = JSON.parse(l.dados) as Record<string, unknown>;
       } catch {
-        /* a descrição fica genérica */
+        /* fica sem o nome */
       }
       const clienteDaVenda = (vendaId: unknown): string => {
         if (typeof vendaId !== 'string') return '';
@@ -1243,54 +1244,57 @@ export class ConsultasLocais {
           { cliente_id: string | null } | undefined;
         return nomeDoCliente(r?.cliente_id);
       };
-      const descricao = ((): string => {
+      const clienteDe = (
+        tabela: 'notas_consignado' | 'recibos_consignado',
+        id: unknown,
+      ): string => {
+        if (typeof id !== 'string') return '';
+        const r = db.prepare(`SELECT cliente_id FROM ${tabela} WHERE id = ?`).get(id) as
+          { cliente_id: string } | undefined;
+        return nomeDoCliente(r?.cliente_id);
+      };
+      const nome = ((): string => {
         switch (l.tipo) {
-          case 'VENDA': {
-            const nome = nomeDoCliente(d['clienteId']);
-            return nome ? `Venda para ${nome}` : 'Venda';
-          }
-          // Tarefa 6.8 (glossário, parte 6).
-          case 'DEVOLUCAO': {
-            const nome = clienteDaVenda(d['vendaId']);
-            return nome ? `Devolução de ${nome}` : 'Devolução';
-          }
+          case 'VENDA':
+          case 'CLIENTE_ALTERADO':
+          case 'NOTA_CONSIGNADO':
+          case 'PAGAMENTO_CONSIGNADO':
+            return nomeDoCliente(d['clienteId']);
+          case 'CLIENTE_NOVO':
+            return typeof d['nome'] === 'string' ? d['nome'] : '';
+          case 'DEVOLUCAO':
+          case 'PEDIDO_AUTORIZACAO':
+          case 'RECEBIMENTO_CLIENTE':
+            return clienteDaVenda(d['vendaId']);
           case 'TROCA': {
             const a = d['devolucao'] as Record<string, unknown> | undefined;
-            const nome = clienteDaVenda(a?.['vendaId']);
-            return nome ? `Troca de ${nome}` : 'Troca';
+            return clienteDaVenda(a?.['vendaId']);
           }
-          case 'PEDIDO_AUTORIZACAO': {
-            const nome = clienteDaVenda(d['vendaId']);
-            return nome ? `Pedido de autorização: venda de ${nome}` : 'Pedido de autorização';
+          case 'REPOSICAO_NOTA':
+          case 'TROCA_NA_NOTA':
+          case 'REMARCAR_NOTA':
+          case 'ACERTO_NOTA':
+            return clienteDe('notas_consignado', d['notaId']);
+          case 'ESTORNO_ACERTO_NOTA': {
+            const a = db
+              .prepare('SELECT nota_id FROM acertos_nota WHERE id = ?')
+              .get(typeof d['acertoId'] === 'string' ? d['acertoId'] : '') as
+              { nota_id: string } | undefined;
+            return clienteDe('notas_consignado', a?.nota_id);
           }
-          case 'RECEBIMENTO_CLIENTE': {
-            const nome = clienteDaVenda(d['vendaId']);
-            return nome ? `Recebimento de ${nome}` : 'Recebimento de cliente';
-          }
-          case 'ESTORNO_RECEBIMENTO_CLIENTE':
-            return 'Estorno de recebimento';
-          case 'CANCELAR_DEVOLUCAO':
-            return 'Cancelamento de devolução';
-          case 'CANCELAR_TROCA':
-            return 'Cancelamento de troca';
-          case 'ESTORNO_VENDA':
-            return 'Estorno de venda';
-          case 'CLIENTE_NOVO':
-            return typeof d['nome'] === 'string' ? `Cliente novo: ${d['nome']}` : 'Cliente novo';
-          case 'CLIENTE_ALTERADO': {
-            const nome = nomeDoCliente(d['clienteId']);
-            return nome ? `Mudança no cadastro de ${nome}` : 'Mudança no cadastro de cliente';
-          }
+          case 'ESTORNO_RECIBO':
+            return clienteDe('recibos_consignado', d['reciboId']);
           default:
-            return 'Conferência da maleta';
+            return '';
         }
       })();
       return {
         id: l.operacao_id,
         ehVenda: l.tipo === 'VENDA',
-        descricao,
+        tipo: l.tipo,
+        nome,
         feitoEm: l.criado_em_local,
-        motivo: l.ultimo_erro?.trim() || 'Sem motivo informado. Fale com a dona.',
+        motivo: l.ultimo_erro?.trim() ?? '',
         ...(l.codigo_do_resultado ? { codigo: l.codigo_do_resultado } : {}),
       };
     });

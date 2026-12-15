@@ -259,18 +259,46 @@ export interface RelatorioAReceber {
   totais: TotaisDeRelatorio;
 }
 
+/** Os tipos de operação do formato 1 (tarefa 5.5) e os da Fase 6 (tarefa 6.7, gravados pelo computador desde a 6.8). */
+export type TipoDeEnvio =
+  | 'VENDA'
+  | 'ESTORNO_VENDA'
+  | 'CLIENTE_NOVO'
+  | 'CLIENTE_ALTERADO'
+  | 'CONFERENCIA'
+  | 'DEVOLUCAO'
+  | 'PEDIDO_AUTORIZACAO'
+  | 'TROCA'
+  | 'CANCELAR_DEVOLUCAO'
+  | 'CANCELAR_TROCA'
+  | 'RECEBIMENTO_CLIENTE'
+  | 'ESTORNO_RECEBIMENTO_CLIENTE'
+  // Consignado ao cliente (tarefa 9.2; ADR-0016, item 13): formato 1; o cadastro do cliente vai no formato 2.
+  | 'SEMANA_NOVA'
+  | 'NOTA_CONSIGNADO'
+  | 'REPOSICAO_NOTA'
+  | 'TROCA_NA_NOTA'
+  | 'REMARCAR_NOTA'
+  | 'ACERTO_NOTA'
+  | 'PAGAMENTO_CONSIGNADO'
+  | 'ESTORNO_ACERTO_NOTA'
+  | 'ESTORNO_RECIBO';
+
 /**
  * Um envio que o servidor não aceitou (uma venda que a peça já não estava na maleta, por exemplo). O motivo é o texto em
- * palavras simples que o servidor devolveu; a descrição diz o que foi, sem código nem termo técnico.
+ * palavras simples que o servidor devolveu. A tela escreve o que foi pelo tipo e pelo nome, no idioma dela: o tipo
+ * nunca aparece como está.
  */
 export interface EnvioNaoAceito {
   id: string;
   /** Se foi uma venda (para o aviso dizer "venda" ou "item"). */
   ehVenda: boolean;
-  /** "Venda para Ana", "Estorno de venda", "Cliente novo: Ana"... */
-  descricao: string;
+  tipo: TipoDeEnvio;
+  /** O cliente de quem é o envio; vazio quando não há ou não se sabe. */
+  nome: string;
   /** Hora em que a pessoa fez isto neste computador (ISO, UTC). */
   feitoEm: string;
+  /** Vazio quando o servidor não explicou. */
   motivo: string;
   /** Código da recusa: em espanhol, é por ele que a tela escreve o motivo. */
   codigo?: string;

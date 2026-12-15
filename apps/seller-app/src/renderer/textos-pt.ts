@@ -110,6 +110,39 @@ export const TEXTOS_PT = {
           : `${n} itens não foram aceitos. A dona já foi avisada.`,
     tituloDaLista: 'Envios que não foram aceitos',
     feitoEm: (quando: string) => `Feito em ${quando}`,
+    /** O que foi o envio não aceito, com o nome do cliente quando se sabe. */
+    oQueFoi: {
+      VENDA: (nome: string) => (nome ? `Venda para ${nome}` : 'Venda'),
+      DEVOLUCAO: (nome: string) => (nome ? `Devolução de ${nome}` : 'Devolução'),
+      TROCA: (nome: string) => (nome ? `Troca de ${nome}` : 'Troca'),
+      PEDIDO_AUTORIZACAO: (nome: string) =>
+        nome ? `Pedido de autorização: venda de ${nome}` : 'Pedido de autorização',
+      RECEBIMENTO_CLIENTE: (nome: string) =>
+        nome ? `Recebimento de ${nome}` : 'Recebimento de cliente',
+      ESTORNO_RECEBIMENTO_CLIENTE: () => 'Estorno de recebimento',
+      CANCELAR_DEVOLUCAO: () => 'Cancelamento de devolução',
+      CANCELAR_TROCA: () => 'Cancelamento de troca',
+      ESTORNO_VENDA: () => 'Estorno de venda',
+      CLIENTE_NOVO: (nome: string) => (nome ? `Cliente novo: ${nome}` : 'Cliente novo'),
+      CLIENTE_ALTERADO: (nome: string) =>
+        nome ? `Mudança no cadastro de ${nome}` : 'Mudança no cadastro de cliente',
+      CONFERENCIA: () => 'Conferência da maleta',
+      SEMANA_NOVA: () => 'Nova semana',
+      NOTA_CONSIGNADO: (nome: string) => (nome ? `Novo pedido de ${nome}` : 'Novo pedido'),
+      REPOSICAO_NOTA: (nome: string) =>
+        nome ? `Reposição no pedido de ${nome}` : 'Reposição no pedido',
+      TROCA_NA_NOTA: (nome: string) => (nome ? `Troca no pedido de ${nome}` : 'Troca no pedido'),
+      REMARCAR_NOTA: (nome: string) =>
+        nome ? `Nova data de retorno de ${nome}` : 'Nova data de retorno',
+      ACERTO_NOTA: (nome: string) => (nome ? `Cobrança de ${nome}` : 'Cobrança'),
+      PAGAMENTO_CONSIGNADO: (nome: string) =>
+        nome ? `Pagamento de ${nome}` : 'Pagamento de cliente',
+      ESTORNO_ACERTO_NOTA: (nome: string) =>
+        nome ? `Estorno da cobrança de ${nome}` : 'Estorno de cobrança',
+      ESTORNO_RECIBO: (nome: string) =>
+        nome ? `Estorno do pagamento de ${nome}` : 'Estorno de pagamento',
+    },
+    semMotivo: 'Sem motivo informado. Fale com a dona.',
     motivo: 'Motivo',
     entendi: 'Entendi',
     entendiDe: (descricao: string) => `Entendi: ${descricao}`,

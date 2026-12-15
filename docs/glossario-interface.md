@@ -553,7 +553,7 @@ Quando uma operação não consegue ser enviada 5 vezes seguidas (o envio contin
 
 > 1 venda não foi aceita. A dona já foi avisada. / 3 vendas não foram aceitas. A dona já foi avisada. (quando for outro tipo de registro: "1 item não foi aceito. A dona já foi avisada." / "3 itens não foram aceitos. A dona já foi avisada.")
 
-> **Envios que não foram aceitos** (título da lista, aberta pelo aviso). Cada linha diz o que foi ("Venda para {cliente}", "Estorno de venda", "Cliente novo: {nome}", "Mudança no cadastro de {nome}", "Conferência da maleta"), o dia e a hora em que foi feito neste computador e o motivo em palavras simples (o texto que o servidor devolveu). Botão **Entendi**: a linha sai da lista e nada mais é apagado.
+> **Envios que não foram aceitos** (título da lista, aberta pelo aviso). Cada linha diz o que foi ("Venda para {cliente}", "Estorno de venda", "Cliente novo: {nome}", "Mudança no cadastro de {nome}", "Conferência da maleta"; no consignado, "Nova semana", "Novo pedido de {cliente}", "Reposição no pedido de {cliente}", "Troca no pedido de {cliente}", "Nova data de retorno de {cliente}", "Cobrança de {cliente}", "Pagamento de {cliente}", "Estorno da cobrança de {cliente}", "Estorno do pagamento de {cliente}"), no idioma da tela, o dia e a hora em que foi feito neste computador e o motivo em palavras simples (o texto que o servidor devolveu). Botão **Entendi**: a linha sai da lista e nada mais é apagado.
 
 > Nenhum envio com problema. (lista vazia)
 

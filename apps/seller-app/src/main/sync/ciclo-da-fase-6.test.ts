@@ -253,8 +253,11 @@ describe('volta da internet com devolução, troca e crédito (teste 12)', () =>
       aReceber: '0.00',
     });
     expect(
-      pedir<EnvioNaoAceito[]>({ operacao: 'envios.naoAceitos' }).map((e) => e.descricao),
-    ).toEqual(['Devolução de Ana', 'Troca de Ana']);
+      pedir<EnvioNaoAceito[]>({ operacao: 'envios.naoAceitos' }).map((e) => [e.tipo, e.nome]),
+    ).toEqual([
+      ['DEVOLUCAO', 'Ana'],
+      ['TROCA', 'Ana'],
+    ]);
   });
 
   it('ACEITO com a cópia "para revisão da dona" e a venda com crédito que já tinha acabado aparecem', async () => {

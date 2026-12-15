@@ -459,11 +459,12 @@ describe('envios que o servidor não aceitou', () => {
     expect(envio?.codigo).toBe('CLIENTE_CPF_JA_CADASTRADO');
     expect(Object.keys(envio ?? {}).sort()).toEqual([
       'codigo',
-      'descricao',
       'ehVenda',
       'feitoEm',
       'id',
       'motivo',
+      'nome',
+      'tipo',
     ]);
   });
 
@@ -477,23 +478,58 @@ describe('envios que o servidor não aceitou', () => {
     const lista = pedir<EnvioNaoAceito[]>({ operacao: 'envios.naoAceitos' });
     expect(lista).toMatchObject([
       {
-        descricao: 'Venda para Ana',
+        tipo: 'VENDA',
+        nome: 'Ana',
         ehVenda: true,
         feitoEm: '2026-11-12T12:00:00.000Z',
         motivo: 'Esta peça já não está na maleta. A dona já foi avisada.',
       },
       {
-        descricao: 'Cliente novo: Carla',
+        tipo: 'CLIENTE_NOVO',
+        nome: 'Carla',
         ehVenda: false,
-        motivo: 'Sem motivo informado. Fale com a dona.',
+        motivo: '',
       },
     ]);
     pedir<null>({ operacao: 'envios.entendi', id: lista[0]?.id ?? '' });
     expect(avisos).toBe(1);
     const resto = pedir<EnvioNaoAceito[]>({ operacao: 'envios.naoAceitos' });
-    expect(resto.map((e) => e.descricao)).toEqual(['Cliente novo: Carla']);
+    expect(resto.map((e) => [e.tipo, e.nome])).toEqual([['CLIENTE_NOVO', 'Carla']]);
     // Nada é apagado: a linha continua na fila, só marcada como entendida.
     expect(b.db.prepare('SELECT count(*) AS n FROM outbox').get()).toEqual({ n: 2 });
+  });
+
+  it('os do consignado dizem o que são e de quem, e não "Conferência da maleta"', () => {
+    const [nota, acerto, recibo] = [idDeTeste(6), idDeTeste(6), idDeTeste(6)];
+    b.db
+      .prepare(
+        'INSERT INTO notas_consignado (id, version, semana_id, sequencia, cliente_id) VALUES (?, 1, ?, 1, ?)',
+      )
+      .run(nota, idDeTeste(6), m.clienteId);
+    b.db
+      .prepare('INSERT INTO acertos_nota (id, version, nota_id) VALUES (?, 1, ?)')
+      .run(acerto, nota);
+    b.db
+      .prepare(
+        'INSERT INTO recibos_consignado (id, version, cliente_id, sequencia) VALUES (?, 1, ?, 1)',
+      )
+      .run(recibo, m.clienteId);
+    const casos: [string, object, string][] = [
+      ['SEMANA_NOVA', { numero: 51 }, ''],
+      ['NOTA_CONSIGNADO', { clienteId: m.clienteId }, 'Ana'],
+      ['REPOSICAO_NOTA', { notaId: nota }, 'Ana'],
+      ['TROCA_NA_NOTA', { notaId: nota }, 'Ana'],
+      ['REMARCAR_NOTA', { notaId: nota }, 'Ana'],
+      ['ACERTO_NOTA', { notaId: nota }, 'Ana'],
+      ['PAGAMENTO_CONSIGNADO', { clienteId: m.clienteId }, 'Ana'],
+      ['ESTORNO_ACERTO_NOTA', { acertoId: acerto }, 'Ana'],
+      ['ESTORNO_RECIBO', { reciboId: recibo }, 'Ana'],
+      // A nota recusada já saiu do computador: fica sem o nome.
+      ['REPOSICAO_NOTA', { notaId: idDeTeste(6) }, ''],
+    ];
+    for (const [tipo, dados] of casos) recusar(tipo, dados, 'x');
+    const lista = pedir<EnvioNaoAceito[]>({ operacao: 'envios.naoAceitos' });
+    expect(lista.map((e) => [e.tipo, e.nome])).toEqual(casos.map(([tipo, , nome]) => [tipo, nome]));
   });
 });
 
