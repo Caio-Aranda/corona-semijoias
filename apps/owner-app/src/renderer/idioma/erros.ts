@@ -4,6 +4,7 @@ import {
   erroDePecaDeOutraMaleta,
   erroDoLimite,
 } from './erros-es';
+import { campoEmEspanhol } from './campos-es';
 import { idiomaAtual } from './idioma';
 
 /**
@@ -24,10 +25,8 @@ export function mensagemDaApi(r: {
   return r.mensagem;
 }
 
-/** Textos de campo que o servidor manda em português e que a tela em espanhol traduz (pelo texto exato). */
+/** Avisos de campo fora dos cadastros. */
 const CAMPOS_EM_ESPANHOL: Record<string, string> = {
-  'Confira o CPF ou o CNPJ: o número não parece estar certo.':
-    'Revise el CPF o el CNPJ: el número no parece estar correcto.',
   // Panel de la semana: hoy no cae en ninguna semana registrada (ConsultasDoPainelSemanal.SEM_SEMANA_PARA_HOJE).
   'Não há semana cadastrada para hoje. Cadastre a semana em Cadastros › Semanas ou escolha outra na lista.':
     'No hay una semana registrada para hoy. Registre la semana en Registros › Semanas o elija otra de la lista.',
@@ -35,5 +34,6 @@ const CAMPOS_EM_ESPANHOL: Record<string, string> = {
 
 /** A mensagem de um campo recusado: em espanhol, a tradução conhecida; senão, a que a API mandou. */
 export function mensagemDeCampo(mensagem: string): string {
-  return idiomaAtual() === 'es' ? (CAMPOS_EM_ESPANHOL[mensagem] ?? mensagem) : mensagem;
+  if (idiomaAtual() !== 'es') return mensagem;
+  return CAMPOS_EM_ESPANHOL[mensagem] ?? campoEmEspanhol(mensagem);
 }
