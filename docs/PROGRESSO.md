@@ -1173,3 +1173,10 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 **Só a loja pode testar:** a janela de impressão do Windows e a folha saindo na impressora de verdade (margens, tamanho do papel, quebra de página), o leitor de código de barras, e anexar o PDF no WhatsApp.
 
 **Testes novos:** `testes-e2e/testes/maleta-fechamento-perda-e-voltas`, `vendedor-troca-e-reposicao`, `vendedor-relatorios-em-pdf` e `maleta-espanhol-caminhos`; conferências reutilizáveis em `testes-e2e/conferencias.ts`.
+
+## Pequenos defeitos de tela que tinham sobrado (15/12/2026)
+
+- Corona Gestão: "Todas as maletas" não rola mais de lado na janela de abertura (1200 px). Até 1280 px, "Abrir" e "Imprimir nota" ficam um embaixo do outro; a 1366 px nada muda.
+- Corona Gestão: ao concluir o fechamento aparece um aviso só. O da data ("Fechamento concluído em ...") aparece quando a maleta fechada é aberta depois, ou quando o aviso verde sai.
+- Corona Vendas: o aviso que já está na tela troca de idioma junto com ela. A tela guarda como ler a frase, não a frase pronta (`mensagens.ts`: `useFrase` e `useMensagem`), e um pedaço de `TEXTOS` guardado numa constante também acompanha o idioma.
+- Testes: `consignado.test.tsx` (um aviso só), `telas-do-consignado.test.tsx` (troca de idioma) e `maleta-espanhol-caminhos.test.ts` (lista a 1200 px no programa real).
