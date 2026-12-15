@@ -90,7 +90,8 @@ export async function chamarApi<T = unknown>(
     ...(corpo === undefined ? {} : { body: JSON.stringify(corpo) }),
   });
   if (!r.ok) throw new Error(`${metodo} ${caminho} -> ${r.status}: ${await r.text()}`);
-  return (await r.json()) as T;
+  const corpoDaResposta = await r.text();
+  return (corpoDaResposta ? JSON.parse(corpoDaResposta) : undefined) as T;
 }
 
 export async function tokenDaDona(): Promise<string> {

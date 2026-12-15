@@ -627,11 +627,18 @@
   font-size: 1.125rem;
   font-weight: 600;
 }
+/* Cada rótulo (dt) fica ao lado do seu valor (dd): colunas sempre em pares, "rótulo valor rótulo valor". Com colunas
+   automáticas (auto-fit) a janela de 1200 px dava 3 colunas e o valor de um rótulo caía embaixo do rótulo do vizinho. */
 .gestao-resumo {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: max-content 1fr max-content 1fr;
   gap: 0.75rem 1.5rem;
   margin: 1rem 0;
+}
+@media (max-width: 1000px) {
+  .gestao-resumo {
+    grid-template-columns: max-content 1fr;
+  }
 }
 .gestao-resumo dt {
   font-size: 0.875rem;

@@ -25,4 +25,13 @@ describe('tabelas em telas de 1366 px', () => {
     expect(estreita).toContain('padding-left: 0.375rem');
     expect(estreita).toContain('white-space: normal');
   });
+
+  it('o resumo "rótulo e valor" tem colunas em pares: o valor nunca cai embaixo do rótulo do vizinho', () => {
+    const regra = /\.gestao-resumo \{[^}]*\}/.exec(css)?.[0] ?? '';
+    // auto-fit/auto-fill criam um número de colunas que muda com a largura; com número ímpar os pares se embaralham.
+    expect(regra).not.toMatch(/auto-(fit|fill)/);
+    const colunas = /grid-template-columns:\s*([^;]+);/.exec(regra)?.[1]?.trim().split(/\s+/) ?? [];
+    expect(colunas.length % 2).toBe(0);
+    expect(colunas.length).toBeGreaterThanOrEqual(2);
+  });
 });

@@ -1192,3 +1192,10 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 
 - Corona Vendas em espanhol: o que foi o envio não aceito ("Venta para Ana") e a frase de quando falta o motivo passam a sair em espanhol, e acompanham a troca de idioma. O computador manda o tipo e o nome do cliente; a tela escreve a frase (`TEXTOS.envio.oQueFoi`).
 - Corona Vendas, nos dois idiomas: um envio do consignado não aceito (pedido, reposição, troca, cobrança, pagamento, estornos, nova semana) aparecia como "Conferência da maleta". Agora diz o que é e de qual cliente.
+
+## Revisão geral do Corona Gestão: dinheiro e estoque conferidos valor por valor (15/12/2026)
+
+- Defeito de tela corrigido: no cartão "Resumo" (Caixa, detalhe da compra, ficha da peça, maletas) a 1200 px o valor de "Saídas" aparecia embaixo do rótulo "Entradas". `.gestao-resumo` agora tem colunas fixas (rótulo, valor, rótulo, valor) e uma coluna só abaixo de 1000 px. Teste: `resumo-do-caixa-alinhado` (falhava antes) e `tabelas-largas.test.ts`.
+- Testes novos de ponta a ponta, que calculam o esperado à mão e comparam com a tela, a API e o banco (centavos inteiros): `dinheiro-compra-caixa-estorno` (compra em 7 parcelas, pagamento parcial e inteiro, estorno, caixa do dia, compra desfeita), `dinheiro-acerto-comissao-meta` (vendas com desconto e devolução, acerto com comissão pela meta, Real, Dólar e Guarani, estornos), `dinheiro-fechamento-maleta-e-duplo` (fechamento com falta cobrada e perda da loja, cobrança paga em PIX e Guarani, clique duplo e resposta perdida), `dinheiro-exportacoes-iguais-a-tela` (CSV e Excel de 10 relatórios de dinheiro iguais à tela, com os totais). Massa em `testes-e2e/massa-de-dinheiro.ts`.
+- `testes-e2e/apoio.ts`: `chamarApi` aceita resposta vazia.
+- Nenhuma diferença de valor encontrada entre tela, API e banco nesses caminhos.
