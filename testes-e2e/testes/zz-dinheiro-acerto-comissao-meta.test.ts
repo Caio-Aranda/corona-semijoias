@@ -1,9 +1,10 @@
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
-import { writeFileSync } from 'node:fs';
 import { DONA } from '../ambiente';
 import { abrirOApp, botaoDaConta, chamarApi, entrar, irPara, novoId } from '../apoio';
 import { gravarCotacaoDeHoje, mostrarOAcertoAntigo, tokenDaDonaPronta } from '../massa-do-acerto';
 import {
+  guardarTabela,
+  hojeNaLoja,
   centavos,
   consultaNoBanco,
   criarCompraComCentavos,
@@ -33,14 +34,11 @@ import {
 // da meta: 30%. Comissão 187,725 -> 187,73 (metade para cima). Líquido 438,02, pago na hora.
 test.describe.configure({ mode: 'serial' });
 
-const SAIDA =
-  process.env['SAIDA_ACERTO'] ??
-  'C:/Users/caioa/AppData/Local/Temp/claude/s/545593052153/scratchpad/dinheiro-acerto.json';
 type Linha = { item: string; esperado: string; tela: string; api: string; banco: string };
 const tabela: Linha[] = [];
 function conferir(item: string, esperado: string, tela: string, api: string, banco: string) {
   tabela.push({ item, esperado, tela, api, banco });
-  writeFileSync(SAIDA, JSON.stringify(tabela, null, 1));
+  guardarTabela('dinheiro-acerto', tabela);
   expect.soft([tela, api, banco], item).toEqual([esperado, esperado, esperado]);
 }
 
@@ -52,7 +50,7 @@ let app: ElectronApplication;
 let janela: Page;
 let acerto1 = '';
 let acerto2 = '';
-const hoje = new Date().toISOString().slice(0, 10);
+const hoje = hojeNaLoja();
 const texto = async () => (await janela.locator('body').innerText()).replace(/\s+/g, ' ');
 const estoqueApi = async (id: string) =>
   (await chamarApi<{ saldo: number }>('GET', `/api/dona/estoque/produtos/${id}`, token)).saldo;
@@ -62,10 +60,14 @@ const estoqueBanco = (id: string) =>
       `SELECT coalesce(sum(quantidade),0) FROM corona.movimentacoes_estoque WHERE produto_id='${id}';`,
     )[0]![0],
   );
-const caixaApi = async () =>
-  centavos((await chamarApi<{ saldo: string }>('GET', '/api/dona/caixa/saldo', token)).saldo);
-const caixaBanco = () =>
+// O caixa já pode ter dinheiro dos outros arquivos do e2e: conta-se só o que entrou desde o começo deste.
+let caixaNoComeco = 0n;
+const somaDoCaixa = () =>
   centavos(consultaNoBanco('SELECT coalesce(sum(valor),0) FROM corona.lancamentos_caixa;')[0]![0]!);
+const caixaApi = async () =>
+  centavos((await chamarApi<{ saldo: string }>('GET', '/api/dona/caixa/saldo', token)).saldo) -
+  caixaNoComeco;
+const caixaBanco = () => somaDoCaixa() - caixaNoComeco;
 async function estoqueNaTela(codigo: string): Promise<string> {
   await irPara(janela, 'inicio');
   await irPara(janela, 'estoque/posicao');
@@ -100,6 +102,7 @@ const venda = (v: VendedorComMaleta, corpo: Record<string, unknown>) =>
 
 test.beforeAll(async () => {
   token = await tokenDaDonaPronta();
+  caixaNoComeco = somaDoCaixa();
   gravarCotacaoDeHoje();
   mostrarOAcertoAntigo();
   escreverNoBanco(
@@ -475,5 +478,5 @@ function registrarPrevia(item: string, objeto: unknown) {
     api: JSON.stringify(objeto).slice(0, 900),
     banco: '',
   });
-  writeFileSync(SAIDA, JSON.stringify(tabela, null, 1));
+  guardarTabela('dinheiro-acerto', tabela);
 }

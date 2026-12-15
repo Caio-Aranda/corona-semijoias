@@ -1,9 +1,10 @@
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
-import { writeFileSync } from 'node:fs';
 import { DONA } from '../ambiente';
 import { abrirOApp, botaoDaConta, chamarApi, entrar, irPara, novoId } from '../apoio';
 import { gravarCotacaoDeHoje, mostrarOAcertoAntigo, tokenDaDonaPronta } from '../massa-do-acerto';
 import {
+  guardarTabela,
+  hojeNaLoja,
   centavos,
   consultaNoBanco,
   criarCompraComCentavos,
@@ -22,14 +23,11 @@ import {
 // Cobrança de 59,90: paga 40,00 em PIX (falta 19,90); paga Gs. 19.900 (= R$ 19,90, cotação 1 Real = 1.000 Gs) e quita.
 test.describe.configure({ mode: 'serial' });
 
-const SAIDA =
-  process.env['SAIDA_DINHEIRO'] ??
-  'C:/Users/caioa/AppData/Local/Temp/claude/s/545593052153/scratchpad/dinheiro-fechamento.json';
 type Linha = { item: string; esperado: string; tela: string; api: string; banco: string };
 const tabela: Linha[] = [];
 function conferir(item: string, esperado: string, tela: string, api: string, banco: string) {
   tabela.push({ item, esperado, tela, api, banco });
-  writeFileSync(SAIDA, JSON.stringify(tabela, null, 1));
+  guardarTabela('dinheiro-fechamento', tabela);
   expect.soft([tela, api, banco], item).toEqual([esperado, esperado, esperado]);
 }
 
@@ -38,7 +36,7 @@ let m: MassaDeDinheiro;
 let v: VendedorComMaleta;
 let app: ElectronApplication;
 let janela: Page;
-const hoje = new Date().toISOString().slice(0, 10);
+const hoje = hojeNaLoja();
 const texto = async () => (await janela.locator('body').innerText()).replace(/\s+/g, ' ');
 const caixaApi = async () =>
   centavos((await chamarApi<{ saldo: string }>('GET', '/api/dona/caixa/saldo', token)).saldo);

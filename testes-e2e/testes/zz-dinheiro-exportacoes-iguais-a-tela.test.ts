@@ -1,11 +1,13 @@
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DONA } from '../ambiente';
 import { abrirOApp, botaoDaConta, chamarApi, entrar, irPara, novoId } from '../apoio';
 import { gravarCotacaoDeHoje, mostrarOAcertoAntigo, tokenDaDonaPronta } from '../massa-do-acerto';
 import {
+  guardarTabela,
+  hojeNaLoja,
   criarCompraComCentavos,
   criarVendedorComMaleta,
   escreverNoBanco,
@@ -16,16 +18,13 @@ import {
 // da tabela que a tela mostra, e os totais do arquivo aparecem na tela. Tudo comparado em centavos (texto normalizado).
 test.describe.configure({ mode: 'serial' });
 
-const SAIDA =
-  process.env['SAIDA_DINHEIRO'] ??
-  'C:/Users/caioa/AppData/Local/Temp/claude/s/545593052153/scratchpad/dinheiro-exportacoes.json';
 const PASTA = join(process.env['TEMP'] ?? '.', `exportacoes-${Date.now().toString(36)}`);
 type Linha = { item: string; esperado: string; tela: string; api: string; banco: string };
 const tabela: Linha[] = [];
 const dif: string[] = [];
 const registrar = (item: string, tela: string, csv: string, xlsx: string, observacao = '') => {
   tabela.push({ item, esperado: tela, tela, api: csv, banco: xlsx });
-  writeFileSync(SAIDA, JSON.stringify(tabela, null, 1));
+  guardarTabela('dinheiro-exportacoes', tabela);
   if (csv !== tela || xlsx !== tela)
     dif.push(`${item}: tela=${tela} csv=${csv} xlsx=${xlsx} ${observacao}`);
 };
@@ -34,7 +33,7 @@ let token: string;
 let m: MassaDeDinheiro;
 let app: ElectronApplication;
 let janela: Page;
-const hoje = new Date().toISOString().slice(0, 10);
+const hoje = hojeNaLoja();
 
 test.beforeAll(async () => {
   mkdirSync(PASTA, { recursive: true });

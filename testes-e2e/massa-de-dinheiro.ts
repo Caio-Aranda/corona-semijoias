@@ -1,9 +1,21 @@
 import { spawnSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chamarApi, novoId } from './apoio';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
+
+/** O dia de hoje no horário de Brasília (AAAA-MM-DD); pelo UTC, depois das 21h já seria amanhã. */
+export const hojeNaLoja = (): string =>
+  new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+
+/** Guarda a tabela "esperado x tela x API x banco" em testes-e2e/resultados (fora do repositório). */
+export function guardarTabela(nome: string, tabela: unknown): void {
+  const pasta = join(aqui, 'resultados');
+  mkdirSync(pasta, { recursive: true });
+  writeFileSync(join(pasta, `${nome}.json`), JSON.stringify(tabela, null, 1));
+}
 
 /** Consulta o banco descartável do e2e (somente leitura) e devolve as linhas como listas de texto. */
 export function consultaNoBanco(sql: string): string[][] {
@@ -141,7 +153,7 @@ export async function criarCompraComCentavos(token: string): Promise<MassaDeDinh
   await chamarApi('POST', '/api/dona/compras', token, {
     id: compraId,
     fornecedorId: fornecedor.id,
-    dataCompra: new Date().toISOString().slice(0, 10),
+    dataCompra: hojeNaLoja(),
     numero: `NF-DIN-${sufixo}`,
     itens: PRODUTOS.map((p) => ({
       produtoId: produtos[p.chave],
@@ -171,7 +183,13 @@ export interface VendedorComMaleta {
   clienteId: string;
 }
 
-let proximaSemana = 2800;
+/** Uma semana livre, depois de todas as que já existem: os outros arquivos do e2e também criam as suas no mesmo banco. */
+function semanaLivre(): { numero: number; inicio: Date } {
+  const [linha] = consultaNoBanco(
+    'SELECT coalesce(max(numero), 0) + 1, extract(year FROM coalesce(max(fim), now()))::int + 1 FROM corona.semanas;',
+  );
+  return { numero: Number(linha![0]), inicio: new Date(Date.UTC(Number(linha![1]), 0, 4)) };
+}
 
 /** Um representante com a maleta enviada e conferida por ele. `itens` são [produtoId, quantidade]. */
 export async function criarVendedorComMaleta(
@@ -205,8 +223,7 @@ export async function criarVendedorComMaleta(
     'vendas',
   );
   const semanaId = novoId();
-  const numero = proximaSemana++;
-  const inicio = new Date(Date.UTC(2700 + (numero - 2800), 0, 4));
+  const { numero, inicio } = semanaLivre();
   await chamarApi('POST', '/api/dona/semanas', token, {
     id: semanaId,
     numero,

@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 // A janela da loja é de 1366 x 768 (Revisão 2, item 3.2). O jsdom não mede largura, então o teste confere que as
@@ -26,12 +28,21 @@ describe('tabelas em telas de 1366 px', () => {
     expect(estreita).toContain('white-space: normal');
   });
 
-  it('o resumo "rótulo e valor" tem colunas em pares: o valor nunca cai embaixo do rótulo do vizinho', () => {
-    const regra = /\.gestao-resumo \{[^}]*\}/.exec(css)?.[0] ?? '';
-    // auto-fit/auto-fill criam um número de colunas que muda com a largura; com número ímpar os pares se embaralham.
-    expect(regra).not.toMatch(/auto-(fit|fill)/);
-    const colunas = /grid-template-columns:\s*([^;]+);/.exec(regra)?.[1]?.trim().split(/\s+/) ?? [];
-    expect(colunas.length % 2).toBe(0);
-    expect(colunas.length).toBeGreaterThanOrEqual(2);
+  it('no resumo, cada rótulo fica num grupo com o seu valor, em todas as telas', () => {
+    // Soltos na grade, rótulos e valores se embaralham: o valor de um cai embaixo do rótulo do vizinho.
+    const telas = join(dirname(fileURLToPath(import.meta.url)), 'telas');
+    const comResumo = readdirSync(telas, { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.tsx') && !f.endsWith('.test.tsx'))
+      .map((f) => ({ f, codigo: readFileSync(join(telas, f), 'utf8') }))
+      .filter((t) => t.codigo.includes('<dl className="gestao-resumo"'));
+    expect(comResumo.length).toBeGreaterThan(5);
+    for (const { f, codigo } of comResumo) {
+      for (const [, resumo = ''] of codigo.matchAll(
+        /<dl className="gestao-resumo"[^>]*>([^]*?)<\/dl>/g,
+      )) {
+        const soltos = resumo.replace(/<div>[^]*?<\/div>/g, '');
+        expect(soltos, f).not.toMatch(/<dt|<dd/);
+      }
+    }
   });
 });

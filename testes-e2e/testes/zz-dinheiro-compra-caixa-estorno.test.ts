@@ -1,9 +1,10 @@
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
-import { writeFileSync } from 'node:fs';
 import { DONA } from '../ambiente';
 import { abrirOApp, botaoDaConta, chamarApi, entrar, irPara, novoId } from '../apoio';
 import { gravarCotacaoDeHoje, tokenDaDonaPronta } from '../massa-do-acerto';
 import {
+  guardarTabela,
+  hojeNaLoja,
   PRODUTOS,
   centavos,
   consultaNoBanco,
@@ -22,14 +23,11 @@ import {
 // arredondado ao centavo 662,47; seis parcelas de 662,47 (3.974,82) e a sétima fecha em 662,48.
 test.describe.configure({ mode: 'serial' });
 
-const SAIDA =
-  process.env['SAIDA_DINHEIRO'] ??
-  'C:/Users/caioa/AppData/Local/Temp/claude/s/545593052153/scratchpad/dinheiro-compra.json';
 type Linha = { item: string; esperado: string; tela: string; api: string; banco: string };
 const tabela: Linha[] = [];
 const registrar = (l: Linha) => {
   tabela.push(l);
-  writeFileSync(SAIDA, JSON.stringify(tabela, null, 1));
+  guardarTabela('dinheiro-compra', tabela);
 };
 /** Compara os quatro lugares; todos têm de dizer o mesmo. */
 function conferir(item: string, esperado: string, tela: string, api: string, banco: string) {
@@ -294,7 +292,7 @@ test('4/5. lançamento manual e estorno; extrato do dia fecha com entradas, saí
     tipo: 'ENTRADA',
   });
   const antes = await saldoDoCaixaApi();
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeNaLoja();
   const lancId = novoId();
   await chamarApi('POST', '/api/dona/caixa/lancamentos', token, {
     id: lancId,
@@ -384,7 +382,7 @@ test('4. compra desfeita devolve o estoque exato e cancela o que estava aberto',
   await chamarApi('POST', '/api/dona/compras', token, {
     id: compra2,
     fornecedorId: m.fornecedorId,
-    dataCompra: new Date().toISOString().slice(0, 10),
+    dataCompra: hojeNaLoja(),
     numero: `${m.numero}-B`,
     itens: [{ produtoId: pingente, quantidade: 3, custoUnitario: '2.99' }],
   });

@@ -125,14 +125,22 @@ export function TelaCaixa({ ponte }: { ponte: PonteDoCorona }) {
       {extrato ? (
         <>
           <dl className="gestao-resumo">
-            <dt>{T.saldoAnterior}</dt>
-            <dd>{soReal(extrato.saldoAnterior)}</dd>
-            <dt>{T.entradas}</dt>
-            <dd>{soReal(extrato.entradas)}</dd>
-            <dt>{T.saidas}</dt>
-            <dd>{soReal(extrato.saidas)}</dd>
-            <dt>{T.saldoFinal}</dt>
-            <dd>{soReal(extrato.saldoFinal)}</dd>
+            <div>
+              <dt>{T.saldoAnterior}</dt>
+              <dd>{soReal(extrato.saldoAnterior)}</dd>
+            </div>
+            <div>
+              <dt>{T.entradas}</dt>
+              <dd>{soReal(extrato.entradas)}</dd>
+            </div>
+            <div>
+              <dt>{T.saidas}</dt>
+              <dd>{soReal(extrato.saidas)}</dd>
+            </div>
+            <div>
+              <dt>{T.saldoFinal}</dt>
+              <dd>{soReal(extrato.saldoFinal)}</dd>
+            </div>
           </dl>
           <Tabela
             legenda={T.legenda}
