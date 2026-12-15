@@ -6,6 +6,7 @@ import { chamar, type Resposta, useFoto } from '../../chamadas';
 import { centavosDeTexto, dataParaTela, formatarReais } from '../../moedas';
 import { useEstadoDeEnvio } from '../../IndicadorDeEnvio';
 import { TEXTOS } from '../../textos';
+import { useFrase } from '../../mensagens';
 
 /** Texto da API ("1617.00") → "R$ 1.617,00"; o que não for dinheiro aparece como veio. */
 export function reais(texto: string | null | undefined): string {
@@ -48,7 +49,7 @@ export function useConsulta<T>(
   dependencias: readonly unknown[],
 ): { dados: T | null; erro: string | null; recarregar: () => Promise<void> } {
   const [dados, setDados] = useState<T | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
+  const [erro, setErro] = useFrase();
   const chave = JSON.stringify(pedido);
   const recarregar = useCallback(async () => {
     if (!pedido) return;
@@ -56,7 +57,7 @@ export function useConsulta<T>(
     if (r.ok) {
       setDados(r.dados);
       setErro(null);
-    } else setErro(r.mensagem);
+    } else setErro(() => r.mensagem);
   }, [ponte, chave]);
   useEffect(() => {
     void recarregar();

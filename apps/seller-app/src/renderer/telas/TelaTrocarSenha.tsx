@@ -19,7 +19,7 @@ export function senhaPareceBoa(senha: string): boolean {
 export function TelaTrocarSenha({ ponte, aoMudar }: TelaTrocarSenhaProps) {
   const [senhaNova, setSenhaNova] = useState('');
   const [repeticao, setRepeticao] = useState('');
-  const [aviso, setAviso] = useState<{ senhaNova?: string; repeticao?: string }>({});
+  const [aviso, setAviso] = useState<'senhaNova' | 'repeticao' | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [resultado, setResultado] = useState<ResultadoDeEntrada | null>(null);
 
@@ -27,11 +27,13 @@ export function TelaTrocarSenha({ ponte, aoMudar }: TelaTrocarSenhaProps) {
     evento.preventDefault();
     if (enviando) return;
     setResultado(null);
-    const novo: { senhaNova?: string; repeticao?: string } = {};
-    if (!senhaPareceBoa(senhaNova)) novo.senhaNova = TEXTOS.senhaNova.naoEstaBoa;
-    else if (senhaNova !== repeticao) novo.repeticao = TEXTOS.senhaNova.naoSaoIguais;
+    const novo = !senhaPareceBoa(senhaNova)
+      ? 'senhaNova'
+      : senhaNova !== repeticao
+        ? 'repeticao'
+        : null;
     setAviso(novo);
-    if (novo.senhaNova || novo.repeticao) return;
+    if (novo) return;
 
     setEnviando(true);
     try {
@@ -73,7 +75,7 @@ export function TelaTrocarSenha({ ponte, aoMudar }: TelaTrocarSenhaProps) {
             onChange={(e) => setSenhaNova(e.target.value)}
             autoComplete="new-password"
             autoFocus
-            {...(aviso.senhaNova ? { erro: aviso.senhaNova } : {})}
+            {...(aviso === 'senhaNova' ? { erro: TEXTOS.senhaNova.naoEstaBoa } : {})}
           />
           <Campo
             rotulo={TEXTOS.senhaNova.campoRepeticao}
@@ -81,7 +83,7 @@ export function TelaTrocarSenha({ ponte, aoMudar }: TelaTrocarSenhaProps) {
             value={repeticao}
             onChange={(e) => setRepeticao(e.target.value)}
             autoComplete="new-password"
-            {...(aviso.repeticao ? { erro: aviso.repeticao } : {})}
+            {...(aviso === 'repeticao' ? { erro: TEXTOS.senhaNova.naoSaoIguais } : {})}
           />
           <Botao type="submit" variante="primario" grande disabled={enviando}>
             {TEXTOS.senhaNova.salvar}

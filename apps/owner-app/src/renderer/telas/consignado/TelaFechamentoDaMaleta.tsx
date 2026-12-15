@@ -155,7 +155,6 @@ function FechamentoAberto({
 }) {
   // Muda a cada leitura e ao concluir: o relatório (que vem do servidor) é buscado de novo.
   const [versao, setVersao] = useState(0);
-  const [concluiu, setConcluiu] = useState(false);
   const [aviso, setAviso] = useState<AvisoDaTela | null>(null);
   const [erro, setErro] = useState<ErroDaTela | null>(null);
   const leitura = useBusca<LeituraDoFechamentoLida | 'nao-comecou'>(async () => {
@@ -214,7 +213,6 @@ function FechamentoAberto({
           ponte={ponte}
           maletaId={maleta.id}
           leitura={dados}
-          concluiuAgora={concluiu}
           aviso={aviso}
           erro={erro}
           aoAvisar={(a, e) => {
@@ -222,10 +220,6 @@ function FechamentoAberto({
             setErro(e);
           }}
           aoMudar={() => setVersao((v) => v + 1)}
-          aoConcluir={() => {
-            setConcluiu(true);
-            setVersao((v) => v + 1);
-          }}
         />
       }
     />
@@ -287,22 +281,18 @@ function ControlesDoFechamento({
   ponte,
   maletaId,
   leitura,
-  concluiuAgora,
   aviso,
   erro,
   aoAvisar,
   aoMudar,
-  aoConcluir,
 }: {
   ponte: PonteDoCorona;
   maletaId: string;
   leitura: LeituraDoFechamentoLida;
-  concluiuAgora: boolean;
   aviso: AvisoDaTela | null;
   erro: ErroDaTela | null;
   aoAvisar: (aviso: AvisoDaTela | null, erro: ErroDaTela | null) => void;
   aoMudar: () => void;
-  aoConcluir: () => void;
 }) {
   const [confirmando, setConfirmando] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -383,7 +373,7 @@ function ControlesDoFechamento({
     setConfirmando(false);
     if (r.ok) {
       aoAvisar({ tipo: 'sucesso', texto: T.concluiu }, null);
-      aoConcluir();
+      aoMudar();
     } else {
       aoAvisar(null, r.erro);
     }
@@ -404,10 +394,9 @@ function ControlesDoFechamento({
             }}
           />
         </>
-      ) : (
-        <Aviso tipo={concluiuAgora ? 'sucesso' : 'informacao'}>
-          {T.concluido(dataEHora(leitura.concluidoEm))}
-        </Aviso>
+      ) : aviso?.texto === T.concluiu ? null : (
+        // Logo depois de concluir, o aviso verde já diz que fechou: não repetir a mesma coisa aqui.
+        <Aviso tipo="informacao">{T.concluido(dataEHora(leitura.concluidoEm))}</Aviso>
       )}
       {!emAndamento && (paraLerDepois > 0 || comClientes > 0) ? (
         <>

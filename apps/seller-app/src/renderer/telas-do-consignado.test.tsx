@@ -21,6 +21,7 @@ import { App } from './App';
 import { TelaTroca } from './telas/consignado/TelaTroca';
 import { TelaClientes } from './telas/consignado/TelaClientes';
 import { definirIdioma } from './idioma';
+import { TEXTOS_ES, TEXTOS_PT } from './textos';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -454,6 +455,33 @@ describe('Novo Pedido', () => {
     ).toBeInTheDocument();
     expect(chamadas.filter((c) => c.operacao === 'consignado.pedidoBipar')).toHaveLength(3);
     expect(screen.getByRole('button', { name: 'Finalizar pedido' })).toBeDisabled();
+  });
+
+  it('o aviso que já está na tela troca de idioma junto com ela (o da peça e o do erro)', async () => {
+    const respostas: ResultadoDeChamada[] = [
+      ok({ resultado: 'SEM_SALDO', disponivel: 2 }),
+      { ok: false, motivo: 'sem-conexao' },
+    ];
+    const { ponte } = criarPonte({
+      'consignado.painel': () => ok(painel),
+      'consignado.pedidoVer': () => ok(vazio),
+      'consignado.pedidoBipar': () => respostas.shift() as ResultadoDeChamada,
+    });
+    const u = userEvent.setup();
+    await irParaPrincipal(ponte);
+    await u.click(screen.getByRole('button', { name: 'Novo Pedido' }));
+    await u.type(await screen.findByLabelText('Ler o código da peça'), 'B-2{Enter}');
+    await screen.findByText(TEXTOS_PT.consignado.pedido.semSaldo(2));
+
+    act(() => definirIdioma('es'));
+    expect(screen.getByText(TEXTOS_ES.consignado.pedido.semSaldo(2))).toBeInTheDocument();
+    expect(screen.queryByText(TEXTOS_PT.consignado.pedido.semSaldo(2))).toBeNull();
+
+    await u.type(screen.getByLabelText(TEXTOS_ES.consignado.pedido.lerCodigo), 'B-3{Enter}');
+    await screen.findByText(TEXTOS_ES.semInternet.curto);
+    act(() => definirIdioma('pt'));
+    expect(screen.getByText(TEXTOS_PT.semInternet.curto)).toBeInTheDocument();
+    expect(screen.queryByText(TEXTOS_ES.semInternet.curto)).toBeNull();
   });
 
   it('com peças, Finalizar confirma e manda só o id da nota (nunca preço nem total)', async () => {

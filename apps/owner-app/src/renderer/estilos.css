@@ -351,6 +351,21 @@
   width: 0;
   min-width: 100%;
 }
+/* Na largura em que o programa abre (1200 px), um botão embaixo do outro: a tabela cabe sem rolar para o lado. */
+@media (max-width: 1280px) {
+  .gestao-acoes-da-tabela {
+    grid-auto-flow: row;
+  }
+  .gestao-tela .cs-tabela td .gestao-acoes-da-tabela > .cs-botao,
+  .gestao-acoes-da-tabela > .cs-botao {
+    grid-row: auto;
+    justify-self: stretch;
+  }
+  .gestao-acoes-da-tabela > :not(.cs-botao) {
+    grid-row: auto;
+    grid-column: 1;
+  }
+}
 
 .gestao-senha {
   display: flex;

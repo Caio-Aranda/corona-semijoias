@@ -373,6 +373,8 @@ describe('Fechamento da maleta (§23.10)', () => {
     ]);
     expect(await screen.findByText(T.fechamento.concluiu)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: T.fechamento.concluir })).toBeNull();
+    // Um aviso só: o verde. O outro ("Fechamento concluído em ...") repetiria a mesma coisa logo acima.
+    expect(screen.getAllByText(/Fechamento concluído/)).toHaveLength(1);
   });
 
   it('C3: perda da loja pede o motivo antes de concluir', async () => {

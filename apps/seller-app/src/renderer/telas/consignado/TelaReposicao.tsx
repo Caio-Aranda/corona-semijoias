@@ -8,6 +8,7 @@ import { PaginaDoVendedor } from '../PaginaDoVendedor';
 import { FotoDoProduto, useConsulta } from './apoio';
 import { EscolherPedido, LeitorDeCodigo } from './componentes';
 import { BotaoDeRelatorio } from './Relatorio';
+import { useMensagem } from '../../mensagens';
 
 type Achada = Extract<ResultadoDaPeca, { tipo: 'ACHADA' }>;
 interface Linha {
@@ -39,10 +40,7 @@ export function TelaReposicao({
   );
   const [remessaId, setRemessaId] = useState('');
   const [linhas, setLinhas] = useState<Linha[]>([]);
-  const [mensagem, setMensagem] = useState<{
-    tipo: 'sucesso' | 'atencao' | 'erro';
-    texto: string;
-  } | null>(null);
+  const [mensagem, setMensagem] = useMensagem();
   const [ocupado, setOcupado] = useState(false);
   const [notaGerada, setNotaGerada] = useState<string | null>(null);
   const { dados: maletas } = useConsulta<MaletaDoConsignado[]>(
@@ -54,7 +52,7 @@ export function TelaReposicao({
 
   async function ler(codigo: string): Promise<void> {
     if (!remessaId) {
-      setMensagem({ tipo: 'atencao', texto: TEXTOS.consignado.pedido.semMaletas });
+      setMensagem({ tipo: 'atencao', texto: () => TEXTOS.consignado.pedido.semMaletas });
       return;
     }
     const r = await chamar<ResultadoDaPeca>(ponte, {
@@ -63,29 +61,33 @@ export function TelaReposicao({
       codigo,
     });
     if (!r.ok) {
-      setMensagem({ tipo: 'erro', texto: r.mensagem });
+      setMensagem({ tipo: 'erro', texto: () => r.mensagem });
       return;
     }
-    if (r.dados.tipo === 'FORA_DA_MALETA') {
-      setMensagem({ tipo: 'atencao', texto: TEXTOS.consignado.pedido.foraDaMaleta });
+    const lida = r.dados;
+    if (lida.tipo === 'FORA_DA_MALETA') {
+      setMensagem({ tipo: 'atencao', texto: () => TEXTOS.consignado.pedido.foraDaMaleta });
       return;
     }
-    if (r.dados.tipo === 'EM_OUTRA_MALETA') {
+    if (lida.tipo === 'EM_OUTRA_MALETA') {
       setMensagem({
         tipo: 'atencao',
-        texto: TEXTOS.consignado.pedido.emOutraMaleta(r.dados.maleta),
+        texto: () => TEXTOS.consignado.pedido.emOutraMaleta(lida.maleta),
       });
       return;
     }
-    const peca: Achada = r.dados;
+    const peca: Achada = lida;
     const atual = linhas.find(
       (l) => l.produtoId === peca.produtoId && l.remessaId === peca.remessaId,
     );
     if ((atual?.quantidade ?? 0) + 1 > peca.disponivel) {
-      setMensagem({ tipo: 'atencao', texto: TEXTOS.consignado.pedido.semSaldo(peca.disponivel) });
+      setMensagem({
+        tipo: 'atencao',
+        texto: () => TEXTOS.consignado.pedido.semSaldo(peca.disponivel),
+      });
       return;
     }
-    setMensagem({ tipo: 'sucesso', texto: TEXTOS.consignado.pedido.lida(peca.nome) });
+    setMensagem({ tipo: 'sucesso', texto: () => TEXTOS.consignado.pedido.lida(peca.nome) });
     setLinhas((ls) =>
       atual
         ? ls.map((l) => (l === atual ? { ...l, quantidade: l.quantidade + 1 } : l))
@@ -124,13 +126,13 @@ export function TelaReposicao({
     );
     setOcupado(false);
     if (!r.ok) {
-      setMensagem({ tipo: 'erro', texto: r.mensagem });
+      setMensagem({ tipo: 'erro', texto: () => r.mensagem });
       return;
     }
     const numero = r.dados.nota?.numero ?? '';
     setMensagem({
       tipo: 'sucesso',
-      texto: `${T.registrada} ${r.dados.novaNota ? T.novaNota(numero) : T.mudou(numero)}`,
+      texto: () => `${T.registrada} ${r.dados.novaNota ? T.novaNota(numero) : T.mudou(numero)}`,
     });
     setLinhas([]);
     setNotaGerada(r.dados.nota?.id ?? null);

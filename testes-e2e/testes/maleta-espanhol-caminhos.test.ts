@@ -54,7 +54,7 @@ test.beforeAll(async () => {
     })
   ).id;
   ({ app, janela } = await abrirOApp('es'));
-  // A janela da loja (1366 x 768); na de abertura (1200 px) a tabela de maletas rola um pouco, nos dois idiomas.
+  // A janela da loja (1366 x 768).
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(1366, 768));
   await janela.getByLabel('Usuario').fill(DONA.login);
   await janela.getByLabel('Contraseña', { exact: true }).fill(DONA.senhaNova);
@@ -75,6 +75,17 @@ test('lista e ficha da maleta, passar para outro e trocar a semana', async () =>
     }),
   ).toBeVisible();
   await conferir('maletas-lista');
+  // Na largura em que o programa abre (1200 px), a tabela cabe: nada passa da borda nem rola para o lado.
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(1200, 768));
+  await conferir('maletas-lista-1200');
+  const sobra = await janela.evaluate(() => {
+    const sobras: number[] = [];
+    for (let e = document.querySelector('.cs-tabela')?.parentElement; e; e = e.parentElement)
+      sobras.push(e.scrollWidth - e.clientWidth);
+    return Math.max(...sobras);
+  });
+  expect(sobra, 'a lista de maletas rola de lado a 1200 px').toBeLessThanOrEqual(0);
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(1366, 768));
   await abrirAFicha();
   await conferir('maleta-ficha');
 

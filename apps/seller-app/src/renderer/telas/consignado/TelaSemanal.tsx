@@ -14,6 +14,7 @@ import type {
 } from '../../../shared/relatorios-do-consignado';
 import type { CotacaoParaTela } from '../../moedas';
 import { classeDaSituacao, dia, porCento, reais, situacaoNaTela, useConsulta } from './apoio';
+import { useFrase } from '../../mensagens';
 
 export type DestinoDoConsignado =
   'pedido' | 'cobranca' | 'reposicao' | 'troca' | 'clientes' | 'maletas';
@@ -58,7 +59,7 @@ export function TelaSemanal({
   const [texto, setTexto] = useState('');
   const [confirmandoNova, setConfirmandoNova] = useState(false);
   const [numeroInicial, setNumeroInicial] = useState('1');
-  const [erro, setErro] = useState<string | null>(null);
+  const [erro, setErro] = useFrase();
   const cotacao = useCotacao(ponte);
   const {
     dados: painel,
@@ -77,7 +78,7 @@ export function TelaSemanal({
       id: novoId(),
       ...(numero ? { numero } : {}),
     });
-    if (!r.ok) setErro(r.mensagem);
+    if (!r.ok) setErro(() => r.mensagem);
     setConfirmandoNova(false);
     setSemanaId(undefined);
     await recarregar();

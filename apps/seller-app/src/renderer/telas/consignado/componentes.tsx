@@ -6,6 +6,7 @@ import { chamar } from '../../chamadas';
 import { Campo, EstadoDaLista } from '../../componentes-do-vendedor';
 import { TEXTOS } from '../../textos';
 import { classeDaSituacao, dia, reais, situacaoNaTela } from './apoio';
+import { useFrase } from '../../mensagens';
 
 /** O campo em que se lê o código (o leitor "digita" e dá Enter) ou se digita à mão. Limpa e volta o foco depois de cada leitura. */
 export function LeitorDeCodigo({
@@ -69,7 +70,7 @@ export function EscolherPedido({
   const T = TEXTOS.consignado.escolherPedido;
   const [texto, setTexto] = useState('');
   const [notas, setNotas] = useState<LinhaDeNotaNaBusca[] | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
+  const [erro, setErro] = useFrase();
 
   useEffect(() => {
     if (escolhido) return;
@@ -84,7 +85,7 @@ export function EscolherPedido({
         if (r.ok) {
           setNotas(r.dados);
           setErro(null);
-        } else setErro(r.mensagem);
+        } else setErro(() => r.mensagem);
       });
     }, 200);
     return () => {

@@ -21,6 +21,7 @@ import { centavosDeTexto, formatarDolar, formatarGuarani, formatarReais } from '
 import { TEXTOS } from '../../textos';
 import { diaEmBrasilia } from '../../../shared/garantia';
 import { dia, porCento, reais } from './apoio';
+import { useFrase, useMensagem } from '../../mensagens';
 
 /**
  * Os relatórios do consignado ao cliente (tarefa 9.3; §23.11). Cada um abre numa folha branca, de texto escuro, que o
@@ -759,11 +760,8 @@ export function RelatorioAberto({
 }) {
   const T = TEXTOS.consignado.relatorios;
   const [relatorio, setRelatorio] = useState<RelatorioDoConsignado | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<{
-    tipo: 'sucesso' | 'atencao' | 'erro';
-    texto: string;
-  } | null>(null);
+  const [erro, setErro] = useFrase();
+  const [aviso, setAviso] = useMensagem();
   const [ocupado, setOcupado] = useState(false);
   const chave = JSON.stringify(pedido);
 
@@ -775,7 +773,7 @@ export function RelatorioAberto({
     }).then((r) => {
       if (!ativo) return;
       if (r.ok) setRelatorio(r.dados);
-      else setErro(r.mensagem);
+      else setErro(() => r.mensagem);
     });
     return () => {
       ativo = false;
@@ -784,28 +782,29 @@ export function RelatorioAberto({
 
   function contar(r: ResultadoDeSaidaDoRelatorio, quando: 'imprimir' | 'pdf' | 'whatsapp'): void {
     if (r.ok) {
-      if (quando === 'pdf' && r.arquivo)
-        setAviso({ tipo: 'sucesso', texto: T.saida.salvouPdf(r.arquivo) });
+      const arquivo = r.arquivo;
+      if (quando === 'pdf' && arquivo)
+        setAviso({ tipo: 'sucesso', texto: () => T.saida.salvouPdf(arquivo) });
       else if (quando === 'whatsapp')
-        setAviso({ tipo: 'sucesso', texto: T.saida.whatsappPronto(r.pasta ?? '') });
+        setAviso({ tipo: 'sucesso', texto: () => T.saida.whatsappPronto(r.pasta ?? '') });
       else setAviso(null);
       return;
     }
     switch (r.motivo) {
       case 'cancelado':
-        setAviso({ tipo: 'atencao', texto: T.saida.cancelado });
+        setAviso({ tipo: 'atencao', texto: () => T.saida.cancelado });
         break;
       case 'sem-impressora':
-        setAviso({ tipo: 'erro', texto: T.saida.semImpressora });
+        setAviso({ tipo: 'erro', texto: () => T.saida.semImpressora });
         break;
       case 'sem-telefone':
-        setAviso({ tipo: 'atencao', texto: T.saida.semTelefone });
+        setAviso({ tipo: 'atencao', texto: () => T.saida.semTelefone });
         break;
       case 'sem-internet':
-        setAviso({ tipo: 'atencao', texto: T.saida.semInternet(r.pasta ?? '') });
+        setAviso({ tipo: 'atencao', texto: () => T.saida.semInternet(r.pasta ?? '') });
         break;
       default:
-        setAviso({ tipo: 'erro', texto: T.saida.erro });
+        setAviso({ tipo: 'erro', texto: () => T.saida.erro });
     }
   }
 
@@ -827,7 +826,7 @@ export function RelatorioAberto({
               });
       contar(resultado, quando);
     } catch {
-      setAviso({ tipo: 'erro', texto: T.saida.erro });
+      setAviso({ tipo: 'erro', texto: () => T.saida.erro });
     } finally {
       setOcupado(false);
     }
