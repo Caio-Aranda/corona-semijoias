@@ -130,4 +130,79 @@ describe('duas pontas: reposição, troca e remarcar sem internet', () => {
 
     await cenario.afirmarNoFim([a]);
   });
+
+  it('27. a dona tira peças da maleta antes de o pedido chegar: o servidor aceita com alerta para a dona (dúvida D4) e os dois lados ficam iguais', async () => {
+    const [peca] = await cenario.pecas(1, { preco: '100.00' });
+    const rosa = await cenario.vendedor('Rosa');
+    const a = rosa.aparelho;
+    const maletaId = await cenario.dona.maleta(rosa.vendedorId, { [peca!.id]: 3 });
+    await a.sincronizar();
+
+    a.semInternet();
+    await a.pedir({ operacao: 'consignado.semanaNova', id: randomUUID(), numero: 67 });
+    const hashes: string[] = [];
+    for (const f of ['cliente', 'frente', 'verso'])
+      hashes.push(
+        (await a.pedir<{ hash: string }>({ operacao: 'consignado.fotoGuardar', dataUrl: foto(f) }))
+          .hash,
+      );
+    const clienteId = randomUUID();
+    await a.pedir({
+      operacao: 'consignado.clienteCadastrar',
+      cliente: {
+        id: clienteId,
+        nome: 'Vendedora Cleo',
+        telefone: '67 97777-0000',
+        enderecoLogradouro: 'Rua dos Lírios',
+        enderecoNumero: '7',
+        enderecoBairro: 'Centro',
+        enderecoCidade: 'Ponta Porã',
+        enderecoUf: 'MS',
+        documento: 'CI-1112223',
+        documentoTipo: 'CI',
+        fotoHash: hashes[0]!,
+        fotoDocumentoFrenteHash: hashes[1]!,
+        fotoDocumentoVersoHash: hashes[2]!,
+      },
+    });
+    await a.pedir({ operacao: 'consignado.pedidoDefinir', clienteId, remessaId: maletaId });
+    for (let i = 0; i < 3; i += 1)
+      await a.pedir({ operacao: 'consignado.pedidoBipar', codigo: peca!.codigo });
+    const notaId = randomUUID();
+    await a.pedir({ operacao: 'consignado.pedidoFinalizar', id: notaId });
+
+    // Sem o computador saber, a dona devolve 2 das 3 peças ao estoque da loja: sobra 1 na maleta.
+    await cenario.dona.devolverPecasDaMaleta(maletaId, peca!.id, 2);
+
+    a.comInternet();
+    await a.sincronizar();
+
+    // O pedido de 3 peças não cabe mais na maleta: o servidor não grava a nota.
+    const nota = texto(notaId);
+    // Decisão do servidor (ServicoDeNotas, dúvida D4): a peça já está com a cliente, então a nota é aceita e a dona recebe um
+    // alerta. O saldo da maleta fica negativo (3 enviadas, 3 do pedido, 2 devolvidas à dona) até ela conferir.
+    expect(await contar(`SELECT count(*) FROM corona.notas_consignado WHERE id = ${nota}`)).toBe(1);
+    expect(
+      await contar(
+        `SELECT count(*) FROM corona.alertas_consignado WHERE tipo = 'PECA_SEM_SALDO_NA_MALETA' AND vendedor_id = ${texto(rosa.vendedorId)}`,
+      ),
+    ).toBe(1);
+    const saldoNoServidor = await contar(`
+      SELECT i.qtd_enviada + coalesce((SELECT sum(m.quantidade) FROM corona.movimentos_remessa m
+               WHERE m.remessa_id = i.remessa_id AND m.produto_id = i.produto_id), 0)
+        FROM corona.itens_remessa i
+       WHERE i.remessa_id = ${texto(maletaId)} AND i.produto_id = ${texto(peca!.id)} AND i.deleted_at IS NULL`);
+    expect(saldoNoServidor).toBe(-2);
+    const saldoLocal = a.ler<{ saldo: number }>(
+      `SELECT i.qtd_enviada + coalesce((SELECT sum(m.quantidade) FROM movimentos_remessa m
+               WHERE m.remessa_id = i.remessa_id AND m.produto_id = i.produto_id AND m.deleted_at IS NULL), 0) AS saldo
+         FROM itens_remessa i WHERE i.remessa_id = ? AND i.produto_id = ? AND i.deleted_at IS NULL`,
+      maletaId,
+      peca!.id,
+    )[0]!.saldo;
+    expect(saldoLocal).toBe(-2);
+    expect(a.outbox().every((o) => o.situacao === 'ENVIADO')).toBe(true);
+
+    await cenario.afirmarNoFim([a]);
+  });
 });

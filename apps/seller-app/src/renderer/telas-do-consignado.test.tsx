@@ -19,6 +19,7 @@ import type {
 } from '../shared/ponte';
 import { App } from './App';
 import { TelaTroca } from './telas/consignado/TelaTroca';
+import { TelaReposicao } from './telas/consignado/TelaReposicao';
 import { TelaClientes } from './telas/consignado/TelaClientes';
 import { definirIdioma } from './idioma';
 import { TEXTOS_ES, TEXTOS_PT } from './textos';
@@ -1167,6 +1168,51 @@ describe('Clientes e Lançar pagamento', () => {
     expect(chamadas.filter((c) => c.operacao === 'consignado.pagamento')).toHaveLength(1);
   });
 
+  it('clique duplo em Estornar o pagamento manda o estorno uma vez só', async () => {
+    const comRecibo = {
+      ...cliente,
+      pagamentos: [
+        {
+          reciboId: 'r1',
+          numero: 'R 0000065-40',
+          pagoEm: null,
+          total: '300.00',
+          formas: [],
+          podeEstornar: true,
+          estornado: false,
+          doAcerto: false,
+        },
+      ],
+    };
+    const e = criarPonte({
+      'consignado.painel': () => ok(painel),
+      'consignado.clientes': () =>
+        ok([
+          {
+            id: 'c1',
+            nome: 'Vendedora Ana',
+            telefone: '67 99999-0000',
+            cidade: 'Ponta Porã',
+            pendencia: '345.10',
+            fotoHash: null,
+          },
+        ]),
+      'consignado.cliente': () => ok(comRecibo),
+      'consignado.estornarRecibo': () => ok({ cliente: comRecibo }),
+    });
+    const u = userEvent.setup();
+    await irParaPrincipal(e.ponte);
+    await u.click(screen.getByRole('button', { name: 'Clientes' }));
+    await u.click(await screen.findByRole('button', { name: 'Abrir' }));
+    await u.click(await screen.findByRole('button', { name: 'Estornar' }));
+    await u.type(screen.getByLabelText('Motivo do estorno'), 'Lançado por engano');
+    const estornar = screen.getByRole('button', { name: 'Estornar o pagamento' });
+    fireEvent.click(estornar);
+    fireEvent.click(estornar);
+    await screen.findByText('Pagamento estornado.');
+    expect(e.chamadas.filter((c) => c.operacao === 'consignado.estornarRecibo')).toHaveLength(1);
+  });
+
   it('o cadastro do cliente não tem Comissão (a regra é a mesma para todas, issue 283)', async () => {
     const { ponte } = criarPonte({ 'consignado.clientes': () => ok([]) });
     render(
@@ -1332,6 +1378,38 @@ describe('Troca mostra o valor da diferença (defeito 7 do 9.10)', () => {
     disponivel: 3,
   });
 
+  let chamadasDaReposicao: PedidoDeChamada[] = [];
+  async function prepararReposicao() {
+    const { ponte, chamadas } = criarPonte({
+      'consignado.notas': () =>
+        ok([
+          {
+            notaId: NOTA(1),
+            numero: '0000065-01',
+            cliente: 'Cliente 1',
+            clienteId: 'c1',
+            dataCobranca: null,
+            valorDx: '400.00',
+            situacao: 'EM_ABERTO',
+            maletas: ['0007'],
+          },
+        ]),
+      'consignado.nota': () => ok(notaDaTroca),
+      'consignado.maletas': () => ok([{ id: 'm1', codigo: '0007', status: 'ENVIADA' }]),
+      'consignado.peca': () => ok(peca('260.00')),
+      'consignado.reposicao': () =>
+        ok({ novaNota: false, nota: { id: 'n1', numero: '0000065-01' } }),
+    });
+    chamadasDaReposicao = chamadas;
+    const u = userEvent.setup();
+    render(
+      <TelaReposicao ponte={ponte} aoVoltar={() => undefined} aoAbrirPedido={() => undefined} />,
+    );
+    await u.click(await screen.findByRole('button', { name: 'Escolher' }));
+    await u.selectOptions(await screen.findByLabelText('Maleta'), 'm1');
+    await u.type(screen.getByLabelText('Ler o código da peça'), 'B-1{enter}');
+    return { u, T: { registrar: 'Registrar a reposição' } };
+  }
   let ponteDoTeste: { chamadas: PedidoDeChamada[] } | undefined;
   async function prepararTroca(precoNovo: string, idioma: 'pt' | 'es' = 'pt') {
     definirIdioma(idioma);
@@ -1434,5 +1512,17 @@ describe('Troca mostra o valor da diferença (defeito 7 do 9.10)', () => {
       (c) => c.operacao === 'consignado.trocaNaNota',
     );
     expect(trocas).toHaveLength(1);
+  });
+
+  it('clique duplo em Registrar a reposição manda a reposição uma vez só', async () => {
+    const { T } = await prepararReposicao();
+    const registrar = await screen.findByRole('button', { name: T.registrar });
+    await waitFor(() => expect(registrar).toBeEnabled());
+    fireEvent.click(registrar);
+    fireEvent.click(registrar);
+    await screen.findByText(/Reposição registrada/);
+    expect(chamadasDaReposicao.filter((c) => c.operacao === 'consignado.reposicao')).toHaveLength(
+      1,
+    );
   });
 });
