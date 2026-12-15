@@ -63,7 +63,8 @@ describe('o motivo do envio não aceito segue o idioma da tela', () => {
   const envio: EnvioNaoAceito = {
     id: '0190aaaa-0000-7000-8000-000000000001',
     ehVenda: true,
-    descricao: 'Venda para Ana',
+    tipo: 'VENDA',
+    nome: 'Ana',
     feitoEm: '2026-11-09T17:30:00Z',
     motivo: 'Não há peças suficientes na sua maleta para esta venda.',
     codigo: 'VENDA_SEM_SALDO',
@@ -71,13 +72,13 @@ describe('o motivo do envio não aceito segue o idioma da tela', () => {
 
   afterEach(() => definirIdioma('pt'));
 
-  async function abrirLista(lista: EnvioNaoAceito[]) {
+  async function abrirLista(lista: EnvioNaoAceito[], primeira = /^Ven[dt]a para Ana\.$/) {
     const { ponte, estado } = criarPonte({
       'envios.naoAceitos': () => ({ ok: true, dados: lista }),
     });
     const tela = render(<IndicadorDeEnvio ponte={ponte} />);
     estado({ recusadas: lista.length });
-    await screen.findByText('Venda para Ana.');
+    await screen.findByText(primeira);
     return () => tela.rerender(<IndicadorDeEnvio ponte={ponte} />);
   }
 
@@ -95,6 +96,21 @@ describe('o motivo do envio não aceito segue o idioma da tela', () => {
     definirIdioma('es');
     await abrirLista([{ ...envio, codigo: 'CODIGO_NOVO' }]);
     expect(screen.getByRole('listitem')).toHaveTextContent(envio.motivo);
+  });
+
+  it('o que foi, o botão e a falta de motivo também seguem o idioma, e mudam com ele', async () => {
+    definirIdioma('es');
+    const semMotivo: EnvioNaoAceito = { ...envio, motivo: '' };
+    delete semMotivo.codigo;
+    const redesenhar = await abrirLista([semMotivo]);
+    const linha = screen.getByRole('listitem');
+    expect(linha).toHaveTextContent('Venta para Ana.');
+    expect(linha).toHaveTextContent('Sin motivo informado. Hable con la dueña.');
+    expect(screen.getByRole('button', { name: 'Entendí: Venta para Ana' })).toBeInTheDocument();
+    act(() => definirIdioma('pt'));
+    redesenhar();
+    expect(linha).toHaveTextContent('Venda para Ana.');
+    expect(linha).toHaveTextContent('Sem motivo informado. Fale com a dona.');
   });
 });
 
@@ -175,7 +191,8 @@ describe('envios que o servidor não aceitou', () => {
   const venda: EnvioNaoAceito = {
     id: '11111111-1111-4111-8111-111111111111',
     ehVenda: true,
-    descricao: 'Venda para Ana',
+    tipo: 'VENDA',
+    nome: 'Ana',
     feitoEm: '2026-11-12T12:00:00.000Z',
     motivo: 'Esta peça já não estava na sua maleta. A dona já foi avisada.',
   };
@@ -213,7 +230,8 @@ describe('envios que o servidor não aceitou', () => {
       ...venda,
       id: '22222222-2222-4222-8222-222222222222',
       ehVenda: false,
-      descricao: 'Cliente novo: Carla',
+      tipo: 'CLIENTE_NOVO',
+      nome: 'Carla',
     };
     const { ponte, estado } = criarPonte({
       'envios.naoAceitos': () => ({ ok: true, dados: [venda, outro] }),
@@ -284,6 +302,8 @@ describe('palavras proibidas na tela (glossário, parte 2)', () => {
       T.motivo,
       T.entendi,
       T.entendiDe('Venda para Ana'),
+      T.semMotivo,
+      ...Object.values(T.oQueFoi).flatMap((f) => [f('Ana'), f('')]),
       T.dadosAte('09/11 às 14:30'),
       T.semDados,
       TEXTOS.cotacao.deHoje('06/11/2026'),
@@ -321,7 +341,8 @@ describe('palavras proibidas na tela (glossário, parte 2)', () => {
           {
             id: '11111111-1111-4111-8111-111111111111',
             ehVenda: true,
-            descricao: 'Venda para Ana',
+            tipo: 'VENDA',
+            nome: 'Ana',
             feitoEm: '2026-11-12T12:00:00.000Z',
             motivo: 'Esta peça já não estava na sua maleta.',
           },

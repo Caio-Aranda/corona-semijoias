@@ -1,32 +1,10 @@
+import type { TipoDeEnvio } from '../../shared/dados';
 import type { BancoAberto } from '../banco/banco-local';
 import { aplicarCamposSeIguais, lerAlteracao } from './camada-de-pendentes';
 import { ehTabelaSincronizavel } from './colunas';
 import { CHAVES, lerEstado } from './estado-sync';
 
-/** Os tipos de operação do formato 1 (tarefa 5.5) e os da Fase 6 (tarefa 6.7, gravados pelo computador desde a 6.8). */
-export type TipoDeOperacao =
-  | 'VENDA'
-  | 'ESTORNO_VENDA'
-  | 'CLIENTE_NOVO'
-  | 'CLIENTE_ALTERADO'
-  | 'CONFERENCIA'
-  | 'DEVOLUCAO'
-  | 'PEDIDO_AUTORIZACAO'
-  | 'TROCA'
-  | 'CANCELAR_DEVOLUCAO'
-  | 'CANCELAR_TROCA'
-  | 'RECEBIMENTO_CLIENTE'
-  | 'ESTORNO_RECEBIMENTO_CLIENTE'
-  // Consignado ao cliente (tarefa 9.2; ADR-0016, item 13): formato 1; o cadastro do cliente vai no formato 2.
-  | 'SEMANA_NOVA'
-  | 'NOTA_CONSIGNADO'
-  | 'REPOSICAO_NOTA'
-  | 'TROCA_NA_NOTA'
-  | 'REMARCAR_NOTA'
-  | 'ACERTO_NOTA'
-  | 'PAGAMENTO_CONSIGNADO'
-  | 'ESTORNO_ACERTO_NOTA'
-  | 'ESTORNO_RECIBO';
+export type TipoDeOperacao = TipoDeEnvio;
 
 export type SituacaoNaOutbox = 'AGUARDANDO' | 'ENVIADO' | 'RECUSADO' | 'CONFLITO';
 

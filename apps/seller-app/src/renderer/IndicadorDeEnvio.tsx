@@ -125,10 +125,14 @@ export function IndicadorDeEnvio({ ponte }: { ponte: PonteDoCorona }) {
             {lista.map((e) => (
               <li key={e.id}>
                 <span>
-                  <strong>{e.descricao}.</strong> {T.feitoEm(dataEHoraParaTela(e.feitoEm))}.{' '}
-                  {T.motivo}: {mensagemDoErro(idiomaAtual(), e.codigo, e.motivo, e.motivo)}
+                  <strong>{T.oQueFoi[e.tipo](e.nome)}.</strong>{' '}
+                  {T.feitoEm(dataEHoraParaTela(e.feitoEm))}. {T.motivo}:{' '}
+                  {mensagemDoErro(idiomaAtual(), e.codigo, e.motivo || undefined, T.semMotivo)}
                 </span>
-                <Botao aria-label={T.entendiDe(e.descricao)} onClick={() => void entendi(e.id)}>
+                <Botao
+                  aria-label={T.entendiDe(T.oQueFoi[e.tipo](e.nome))}
+                  onClick={() => void entendi(e.id)}
+                >
                   {T.entendi}
                 </Botao>
               </li>

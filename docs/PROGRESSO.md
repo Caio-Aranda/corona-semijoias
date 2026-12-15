@@ -1187,3 +1187,8 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 - Corona Gestão: com uma tabela rolada para o lado, o título "Abrir" (coluna presa) não se embaralha mais com os outros títulos.
 - Corona Vendas: o motivo de campo que o servidor junta à frase geral (`comMotivos`) não mudou: as chamadas pela internet que as telas fazem hoje (cotação e foto) não recusam campo.
 - Corona Vendas em espanhol: o motivo de um envio não aceito passa a sair pelo código da recusa (`erros-es.ts`), e acompanha a troca de idioma. Sem código conhecido, fica o texto do servidor.
+
+## Envios não aceitos no idioma da tela (15/12/2026)
+
+- Corona Vendas em espanhol: o que foi o envio não aceito ("Venta para Ana") e a frase de quando falta o motivo passam a sair em espanhol, e acompanham a troca de idioma. O computador manda o tipo e o nome do cliente; a tela escreve a frase (`TEXTOS.envio.oQueFoi`).
+- Corona Vendas, nos dois idiomas: um envio do consignado não aceito (pedido, reposição, troca, cobrança, pagamento, estornos, nova semana) aparecia como "Conferência da maleta". Agora diz o que é e de qual cliente.

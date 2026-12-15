@@ -109,6 +109,35 @@ export const TEXTOS_ES: Igual<typeof TEXTOS_PT> = {
           : `${n} ítems no fueron aceptados. La dueña ya fue avisada.`,
     tituloDaLista: 'Envíos que no fueron aceptados',
     feitoEm: (quando) => `Hecho el ${quando}`,
+    oQueFoi: {
+      VENDA: (nome) => (nome ? `Venta para ${nome}` : 'Venta'),
+      DEVOLUCAO: (nome) => (nome ? `Devolución de ${nome}` : 'Devolución'),
+      TROCA: (nome) => (nome ? `Cambio de ${nome}` : 'Cambio'),
+      PEDIDO_AUTORIZACAO: (nome) =>
+        nome ? `Pedido de autorización: venta de ${nome}` : 'Pedido de autorización',
+      RECEBIMENTO_CLIENTE: (nome) => (nome ? `Cobro a ${nome}` : 'Cobro a cliente'),
+      ESTORNO_RECEBIMENTO_CLIENTE: () => 'Anulación de cobro',
+      CANCELAR_DEVOLUCAO: () => 'Cancelación de devolución',
+      CANCELAR_TROCA: () => 'Cancelación de cambio',
+      ESTORNO_VENDA: () => 'Anulación de venta',
+      CLIENTE_NOVO: (nome) => (nome ? `Cliente nuevo: ${nome}` : 'Cliente nuevo'),
+      CLIENTE_ALTERADO: (nome) =>
+        nome ? `Cambio en los datos de ${nome}` : 'Cambio en los datos de cliente',
+      CONFERENCIA: () => 'Control de la maleta',
+      SEMANA_NOVA: () => 'Nueva semana',
+      NOTA_CONSIGNADO: (nome) => (nome ? `Nuevo pedido de ${nome}` : 'Nuevo pedido'),
+      REPOSICAO_NOTA: (nome) =>
+        nome ? `Reposición en el pedido de ${nome}` : 'Reposición en el pedido',
+      TROCA_NA_NOTA: (nome) => (nome ? `Cambio en el pedido de ${nome}` : 'Cambio en el pedido'),
+      REMARCAR_NOTA: (nome) =>
+        nome ? `Nueva fecha de retorno de ${nome}` : 'Nueva fecha de retorno',
+      ACERTO_NOTA: (nome) => (nome ? `Cobranza de ${nome}` : 'Cobranza'),
+      PAGAMENTO_CONSIGNADO: (nome) => (nome ? `Pago de ${nome}` : 'Pago de cliente'),
+      ESTORNO_ACERTO_NOTA: (nome) =>
+        nome ? `Anulación de la cobranza de ${nome}` : 'Anulación de cobranza',
+      ESTORNO_RECIBO: (nome) => (nome ? `Anulación del pago de ${nome}` : 'Anulación de pago'),
+    },
+    semMotivo: 'Sin motivo informado. Hable con la dueña.',
     motivo: 'Motivo',
     entendi: 'Entendí',
     entendiDe: (descricao) => `Entendí: ${descricao}`,
