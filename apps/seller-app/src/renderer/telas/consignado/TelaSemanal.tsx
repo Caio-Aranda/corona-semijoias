@@ -1,5 +1,5 @@
 import { Aviso, Botao, CabecalhoDeMarca, RodapeDeAcoes } from '@corona/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { PainelDaSemana } from '../../../shared/dados-do-consignado';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { chamar, Dinheiro, novoId, useCotacao } from '../../chamadas';
@@ -60,6 +60,7 @@ export function TelaSemanal({
   const [confirmandoNova, setConfirmandoNova] = useState(false);
   const [numeroInicial, setNumeroInicial] = useState('1');
   const [erro, setErro] = useFrase();
+  const abrindo = useRef(false);
   const cotacao = useCotacao(ponte);
   const {
     dados: painel,
@@ -72,11 +73,16 @@ export function TelaSemanal({
   );
 
   async function abrirSemana(numero?: number): Promise<void> {
+    // Clique duplo: o segundo clique chega antes da resposta e abriria uma segunda semana.
+    if (abrindo.current) return;
+    abrindo.current = true;
     setErro(null);
     const r = await chamar<unknown>(ponte, {
       operacao: 'consignado.semanaNova',
       id: novoId(),
       ...(numero ? { numero } : {}),
+    }).finally(() => {
+      abrindo.current = false;
     });
     if (!r.ok) setErro(() => r.mensagem);
     setConfirmandoNova(false);

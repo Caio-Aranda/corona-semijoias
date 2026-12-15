@@ -185,6 +185,20 @@ describe('Gerenciamento Semanal', () => {
     expect(pedido).not.toHaveProperty('numero');
   });
 
+  it('clique duplo em "Abrir semana nova" abre uma semana só', async () => {
+    const { ponte, chamadas } = criarPonte({ 'consignado.painel': () => ok(painel) });
+    const u = userEvent.setup();
+    await irParaPrincipal(ponte);
+    await u.click(await screen.findByRole('button', { name: 'Nova semana' }));
+    const confirmar = screen.getByRole('button', { name: 'Abrir semana nova' });
+    fireEvent.click(confirmar);
+    fireEvent.click(confirmar);
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Abrir semana nova' })).toBeNull(),
+    );
+    expect(chamadas.filter((c) => c.operacao === 'consignado.semanaNova')).toHaveLength(1);
+  });
+
   it('primeira vez: pergunta o número da semana (D1) e abre com ele', async () => {
     const vazio: PainelDaSemana = {
       ...painel,
@@ -527,6 +541,62 @@ describe('Novo Pedido', () => {
     });
     expect(await screen.findByText('Pedido 0000065-33 finalizado.')).toBeInTheDocument();
   });
+  it('clique duplo em Finalizar manda o pedido uma vez só e não deixa erro para o próximo pedido', async () => {
+    const comPecas: PedidoEmMontagem = {
+      ...vazio,
+      itens: [
+        {
+          id: 'i1',
+          produtoId: 'p1',
+          remessaId: vazio.remessaId as string,
+          maleta: 'M-ABC123',
+          codigo: 'A-1',
+          nome: 'Brinco A',
+          tamTon: null,
+          fotoHash: null,
+          quantidade: 1,
+          precoUnitario: '200.00',
+          subTotal: '200.00',
+        },
+      ],
+      totalDeItens: 1,
+      totalDx: '200.00',
+    };
+    const nota = { id: 'n1', numero: '0000065-33' } as DetalheDaNota;
+    let primeira = true;
+    const { ponte, chamadas } = criarPonte({
+      'consignado.painel': () => ok(painel),
+      'consignado.pedidoVer': () => ok({ ...comPecas }),
+      'consignado.pedidoFinalizar': () => {
+        if (primeira) {
+          primeira = false;
+          return ok({ notaId: 'n1', nota });
+        }
+        return {
+          ok: false,
+          motivo: 'recusada',
+          mensagem: 'Este pedido ainda não tem peças.',
+        } as ResultadoDeChamada;
+      },
+    });
+    const u = userEvent.setup();
+    await irParaPrincipal(ponte);
+    await u.click(screen.getByRole('button', { name: 'Novo Pedido' }));
+    const botao = await screen.findByRole('button', { name: 'Finalizar pedido' });
+    await waitFor(() => expect(botao).toBeEnabled());
+    await u.click(botao);
+    const confirmar = screen
+      .getAllByRole('button', { name: 'Finalizar pedido' })
+      .at(-1) as HTMLElement;
+    fireEvent.click(confirmar);
+    fireEvent.click(confirmar);
+    await screen.findByText('Pedido 0000065-33 finalizado.');
+    expect(chamadas.filter((c) => c.operacao === 'consignado.pedidoFinalizar')).toHaveLength(1);
+    await u.click(screen.getByRole('button', { name: TEXTOS_PT.consignado.pedido.novoOutro }));
+    await screen.findByLabelText('Ler o código da peça');
+    expect(screen.queryByText('Este pedido ainda não tem peças.')).toBeNull();
+  });
+
   it('a data de cobrança não volta atrás enquanto grava (senão não dá para digitar)', async () => {
     const { ponte, chamadas } = criarPonte({
       'consignado.painel': () => ok(painel),
