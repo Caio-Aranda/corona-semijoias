@@ -1279,6 +1279,7 @@ Termos de tela do estoque e das compras. Vale a regra da §19.1: nada de termo t
 - **Cadastro rápido:** "Não encontramos a peça com o código {código}. Cadastre agora e ela já entra na compra." Botões **Cadastrar esta peça agora**, **Cadastrar e pôr na compra**, **Agora não**.
 - Ao ler a mesma peça de novo: "{peça}: agora são {n} peças nesta compra." A mesma frase vale para o leitor e para quem digita.
 - Confirmação: **Confirmar esta compra?** "Vão entrar {n} peças no estoque, num total de {valor}. Se precisar corrigir depois, é preciso desfazer a compra." Depois: **Compra gravada.** "Entraram {n} peças no estoque, num total de {valor}." (o valor é o que o sistema conferiu).
+- **Preço para conferir** (ficha da peça, cadastro rápido, compra e planilhas): "Confira: o custo é maior que o preço de venda. Se for isso mesmo, pode gravar." e "Confira: o preço de venda está zerado. Se for isso mesmo, pode gravar." Só avisa, nunca impede de gravar.
 - Planilha: colunas **código, quantidade e custo**; botão **Baixar a planilha modelo**; situações da linha **Entra na compra**, **Peça não cadastrada** e **Não entra**; ações **Cadastrar peça**, **Corrigir código**, **Tirar linha**. A compra só grava com todas as linhas boas. Fim: **Compra importada.**
 
 **Telas de estoque (tarefa 2.7, Corona Gestão)**

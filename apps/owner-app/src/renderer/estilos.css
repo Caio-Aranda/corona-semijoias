@@ -622,6 +622,22 @@
 .gestao-erro-da-linha {
   display: block;
 }
+.gestao-conferir-preco {
+  flex: 1 1 12rem;
+  margin: var(--espaco-1) 0 0;
+  padding: var(--espaco-1) var(--espaco-2);
+  max-width: 34rem;
+  border-left: 4px solid var(--cor-aviso-borda);
+  background: var(--cor-aviso-fundo);
+  color: var(--cor-aviso-texto);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+}
+td .gestao-conferir-preco {
+  max-width: 16rem;
+}
 .gestao-total-da-compra {
   margin: 1rem 0;
   font-size: 1.125rem;

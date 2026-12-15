@@ -357,6 +357,30 @@ describe('Produtos: ficha', () => {
     });
   });
 
+  it('custo maior que a venda e venda zerada só avisam: dá para salvar do mesmo jeito', async () => {
+    const m = montar({
+      'produtos.editar': () => ({
+        ok: true,
+        dados: { ...ANEL, version: 4, precoVenda: 0, precoCusto: 80 },
+      }),
+    });
+    const u = await abrirFicha(m);
+    expect(screen.queryByText(/^Confira:/)).not.toBeInTheDocument();
+    await u.clear(screen.getByLabelText('Preço de custo'));
+    await u.type(screen.getByLabelText('Preço de custo'), '80');
+    expect(screen.getByText(/o custo é maior que o preço de venda/)).toBeInTheDocument();
+    await u.clear(screen.getByLabelText('Preço de venda'));
+    await u.type(screen.getByLabelText('Preço de venda'), '0');
+    expect(screen.getByText(/o preço de venda está zerado/)).toBeInTheDocument();
+    expect(screen.getAllByText(/^Confira:/)).toHaveLength(1);
+    await u.click(screen.getByRole('button', { name: 'Salvar' }));
+    await waitFor(() => expect(quantas(m, 'produtos.editar')).toBe(1));
+    expect(ultima(m, 'produtos.editar')).toMatchObject({
+      precoVenda: '0.00',
+      precoCusto: '80.00',
+    });
+  });
+
   it('Tam./Ton. é opcional: vai ao salvar quando preenchido e sai do corpo quando esvaziado', async () => {
     const m = montar({
       'produtos.editar': () => ({ ok: true, dados: { ...ANEL, version: 4, tamTon: '17' } }),
@@ -565,6 +589,25 @@ describe('Produtos: importação por planilha', () => {
       precoVenda: '80.00',
       precoCusto: '12.00',
     });
+  });
+
+  it('preço para conferir aparece na prévia, logo no começo, e a linha entra do mesmo jeito', async () => {
+    const m = montar({ 'produtos.criar': () => ({ ok: true, dados: ANEL }) });
+    const u = await escolher(
+      m,
+      'código;nome;categoria;custo;preço\n' +
+        '0200;Anel Certo;Anéis;5;30\n' +
+        '0201;Anel Caro;Anéis;31;30\n' +
+        '0202;Anel Zerado;Anéis;5;0\n',
+    );
+    expect(await screen.findByText(/^2 linhas têm preço para conferir/)).toBeInTheDocument();
+    const linhas = screen.getAllByRole('row').slice(1);
+    expect(linhas[0]).toHaveTextContent(/Anel Caro.*o custo é maior que o preço de venda/);
+    expect(linhas[1]).toHaveTextContent(/Anel Zerado.*o preço de venda está zerado/);
+    expect(linhas[2]).not.toHaveTextContent('Confira');
+    await u.click(screen.getByRole('button', { name: 'Importar produtos' }));
+    await screen.findByText('Importação concluída.');
+    expect(quantas(m, 'produtos.criar')).toBe(3);
   });
 
   it('a coluna opcional Tam./Ton. vai ao servidor; planilha sem o valor não apaga o que o produto já tem', async () => {

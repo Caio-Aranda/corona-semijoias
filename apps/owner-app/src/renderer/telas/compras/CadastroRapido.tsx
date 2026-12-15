@@ -7,6 +7,7 @@ import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { CampoDeDinheiro } from '../../componentes/CampoDeDinheiro';
 import { FaltaDeCadastro } from '../../componentes/FaltaDeCadastro';
 import { TEXTOS } from '../../textos';
+import { avisoDePreco } from '../../nucleo/aviso-de-preco';
 import { chamar, chamarTodasAsPaginas, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
 import { avaliarCodigo, normalizarCodigo, tipoSugerido } from '../../nucleo/codigos';
 import { lerReaisDigitados } from '../../nucleo/moedas';
@@ -66,6 +67,7 @@ export function CadastroRapido({
 
   const vendaLida = lerReaisDigitados(venda);
   const custoLido = lerReaisDigitados(custo);
+  const precoParaConferir = avisoDePreco(vendaLida, custoLido);
   const avisoDoCodigo = avaliarCodigo(codigoDigitado, tipo);
   const campo = (nomeDoCampo: string) => erro?.campos[nomeDoCampo];
   const obrigatorio = (vazio: boolean) => (tentou && vazio ? T.obrigatorio : undefined);
@@ -216,6 +218,7 @@ export function CadastroRapido({
               ? { erro: campo('precoCusto')! }
               : {})}
         />
+        {precoParaConferir ? <Aviso tipo="atencao">{precoParaConferir}</Aviso> : null}
         {erro ? <AvisoDeErro erro={erro} camposJaMostrados={CAMPOS_DO_CADASTRO_RAPIDO} /> : null}
         <div className="gestao-acoes-da-linha">
           <Botao onClick={aoCancelar} disabled={salvando}>

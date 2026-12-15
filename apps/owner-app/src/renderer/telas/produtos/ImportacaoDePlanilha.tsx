@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { lerBytes } from '../../nucleo/arquivos';
+import { avisoDePreco } from '../../nucleo/aviso-de-preco';
 import { chamar, type ErroDaTela } from '../../nucleo/chamadas';
 import { guardarResultadoDaImportacao, novoLoteDeImportacao } from '../../nucleo/importacoes';
 import { chaveDoCodigo, digitoDoEan13Confere } from '../../nucleo/codigos';
@@ -136,6 +137,10 @@ function ordenar<T extends { motivo?: string | undefined }>(
   return [...itens.filter(recusado), ...itens.filter((i) => !recusado(i))];
 }
 
+/** O preço que vale a pena conferir numa linha que vai entrar (só avisa, não recusa). */
+const precoParaConferir = (l: LinhaDaPrevia): string | null =>
+  l.situacao === 'recusar' ? null : avisoDePreco(l.preco ?? null, l.custo ?? null);
+
 /** Importação em massa: escolher planilha → prévia linha a linha (nada gravado) → confirmar → relatório. */
 export function ImportacaoDePlanilha({ ponte, aoMudar }: ImportacaoDePlanilhaProps) {
   const [estado, setEstado] = useState<Fase>({ fase: 'inicio' });
@@ -241,16 +246,21 @@ export function ImportacaoDePlanilha({ ponte, aoMudar }: ImportacaoDePlanilhaPro
       {estado.fase === 'previa'
         ? (() => {
             const n = contarPrevia(estado.linhas);
-            const mostradas = ordenar(estado.linhas, (l) => l.situacao === 'recusar').slice(
-              0,
-              Math.max(LINHAS_NA_TELA, n.recusar),
-            );
+            const paraConferir = estado.linhas.filter((l) => precoParaConferir(l) !== null).length;
+            // Primeiro as recusadas, depois as de preço para conferir: nenhuma delas fica de fora.
+            const mostradas = ordenar(
+              ordenar(estado.linhas, (l) => precoParaConferir(l) !== null),
+              (l) => l.situacao === 'recusar',
+            ).slice(0, Math.max(LINHAS_NA_TELA, n.recusar + paraConferir));
             const importaveis = estado.linhas.filter((l) => l.situacao !== 'recusar');
             return (
               <>
                 <Aviso tipo="informacao">{T.previa}</Aviso>
                 <p className="gestao-texto">{T.resumo(n.criar, n.atualizar, n.recusar)}</p>
                 {importaveis.length === 0 ? <Aviso tipo="atencao">{T.soRecusadas}</Aviso> : null}
+                {paraConferir > 0 ? (
+                  <Aviso tipo="atencao">{T.precosParaConferir(paraConferir)}</Aviso>
+                ) : null}
                 <Tabela
                   legenda={T.legendaPrevia}
                   colunas={[
@@ -265,7 +275,7 @@ export function ImportacaoDePlanilha({ ponte, aoMudar }: ImportacaoDePlanilhaPro
                     codigo: l.codigo,
                     nome: l.nome,
                     situacao: situacaoNaTela(l),
-                    motivo: l.motivo ?? '',
+                    motivo: l.motivo ?? precoParaConferir(l) ?? '',
                   }))}
                 />
                 <div className="gestao-acoes-da-linha">
