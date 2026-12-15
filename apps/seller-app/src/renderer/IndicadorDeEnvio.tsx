@@ -4,6 +4,7 @@ import type { EnvioNaoAceito } from '../shared/dados';
 import type { EstadoDaSincronizacao, PonteDoCorona } from '../shared/ponte';
 import { textoDoPrazo } from '../shared/prazo';
 import { chamar } from './chamadas';
+import { mensagemDoErro } from './erros-es';
 import { idiomaAtual, LOCAL_DO_IDIOMA } from './idioma';
 import { TEXTOS } from './textos';
 
@@ -125,7 +126,7 @@ export function IndicadorDeEnvio({ ponte }: { ponte: PonteDoCorona }) {
               <li key={e.id}>
                 <span>
                   <strong>{e.descricao}.</strong> {T.feitoEm(dataEHoraParaTela(e.feitoEm))}.{' '}
-                  {T.motivo}: {e.motivo}
+                  {T.motivo}: {mensagemDoErro(idiomaAtual(), e.codigo, e.motivo, e.motivo)}
                 </span>
                 <Botao aria-label={T.entendiDe(e.descricao)} onClick={() => void entendi(e.id)}>
                   {T.entendi}

@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EnvioNaoAceito } from '../shared/dados';
 import type {
   EstadoDaSincronizacao,
@@ -13,6 +13,7 @@ import type {
   ResultadoDeChamada,
 } from '../shared/ponte';
 import { AvisoDosDados, IndicadorDeEnvio } from './IndicadorDeEnvio';
+import { ERROS_ES } from './erros-es';
 import { definirIdioma } from './idioma';
 import { TEXTOS } from './textos';
 
@@ -57,6 +58,45 @@ function criarPonte(manipuladores: Partial<Record<string, Manipulador>> = {}) {
     },
   };
 }
+
+describe('o motivo do envio não aceito segue o idioma da tela', () => {
+  const envio: EnvioNaoAceito = {
+    id: '0190aaaa-0000-7000-8000-000000000001',
+    ehVenda: true,
+    descricao: 'Venda para Ana',
+    feitoEm: '2026-11-09T17:30:00Z',
+    motivo: 'Não há peças suficientes na sua maleta para esta venda.',
+    codigo: 'VENDA_SEM_SALDO',
+  };
+
+  afterEach(() => definirIdioma('pt'));
+
+  async function abrirLista(lista: EnvioNaoAceito[]) {
+    const { ponte, estado } = criarPonte({
+      'envios.naoAceitos': () => ({ ok: true, dados: lista }),
+    });
+    const tela = render(<IndicadorDeEnvio ponte={ponte} />);
+    estado({ recusadas: lista.length });
+    await screen.findByText('Venda para Ana.');
+    return () => tela.rerender(<IndicadorDeEnvio ponte={ponte} />);
+  }
+
+  it('em espanhol sai pelo código, e volta ao texto do servidor ao trocar para português', async () => {
+    definirIdioma('es');
+    const redesenhar = await abrirLista([envio]);
+    expect(screen.getByRole('listitem')).toHaveTextContent(ERROS_ES['VENDA_SEM_SALDO']!);
+    expect(screen.getByRole('listitem')).not.toHaveTextContent(envio.motivo);
+    act(() => definirIdioma('pt'));
+    redesenhar();
+    expect(screen.getByRole('listitem')).toHaveTextContent(envio.motivo);
+  });
+
+  it('com código que não conhece, mostra o texto do servidor', async () => {
+    definirIdioma('es');
+    await abrirLista([{ ...envio, codigo: 'CODIGO_NOVO' }]);
+    expect(screen.getByRole('listitem')).toHaveTextContent(envio.motivo);
+  });
+});
 
 describe('o indicador de envio (glossário, parte 7)', () => {
   it('com internet e nada a enviar: "Com internet. Tudo enviado."', () => {

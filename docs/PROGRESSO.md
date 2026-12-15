@@ -1185,4 +1185,5 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 
 - Corona Gestão em espanhol: o aviso de cada campo recusado, de todas as áreas, passa a sair em espanhol (`idioma/campos-es.ts`). O teste `campos-em-espanhol.test.ts` lê o código da API e acusa o aviso novo sem tradução.
 - Corona Gestão: com uma tabela rolada para o lado, o título "Abrir" (coluna presa) não se embaralha mais com os outros títulos.
-- Corona Vendas: o motivo de campo que o servidor junta à frase geral (`comMotivos`) não mudou: as chamadas pela internet que as telas fazem hoje (cotação e foto) não recusam campo. O motivo de um envio não aceito (indicador de envio) continua em português no modo espanhol.
+- Corona Vendas: o motivo de campo que o servidor junta à frase geral (`comMotivos`) não mudou: as chamadas pela internet que as telas fazem hoje (cotação e foto) não recusam campo.
+- Corona Vendas em espanhol: o motivo de um envio não aceito passa a sair pelo código da recusa (`erros-es.ts`), e acompanha a troca de idioma. Sem código conhecido, fica o texto do servidor.
