@@ -1,5 +1,5 @@
 import { Aviso, Botao, RodapeDeAcoes } from '@corona/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   ClienteDaLista,
   DetalheDaNota,
@@ -41,6 +41,8 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
   const [trocandoCliente, setTrocandoCliente] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
   const [descartando, setDescartando] = useState(false);
+  // Trava do clique duplo: o segundo clique chega antes da resposta do primeiro e mandaria o pedido de novo.
+  const finalizando = useRef(false);
   const [pronto, setPronto] = useState<DetalheDaNota | null>(null);
   // A data que a pessoa está digitando. Se o campo só mostrasse o que volta da gravação, ele voltaria atrás a cada tecla e o
   // dia, o mês e o ano não se completavam.
@@ -123,9 +125,13 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
   }
 
   async function finalizar(): Promise<void> {
+    if (finalizando.current) return;
+    finalizando.current = true;
     const r = await chamar<{ notaId: string; nota: DetalheDaNota }>(ponte, {
       operacao: 'consignado.pedidoFinalizar',
       id: novoId(),
+    }).finally(() => {
+      finalizando.current = false;
     });
     setConfirmando(false);
     if (r.ok) setPronto(r.dados.nota);
@@ -158,6 +164,7 @@ export function TelaNovoPedido({ ponte, aoVoltar, aoAbrirPedido }: TelaNovoPedid
               variante="primario"
               onClick={() => {
                 setPronto(null);
+                setMensagem(null);
                 setAtual(null);
                 setDataDigitada(null);
                 void recarregar();

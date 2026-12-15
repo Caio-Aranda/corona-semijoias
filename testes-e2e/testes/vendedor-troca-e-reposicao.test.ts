@@ -161,6 +161,8 @@ test('Cliente não veio: a janela da nova data do retorno, em espanhol', async (
 });
 
 test('Reposição de maleta no Corona Gestão: sai do estoque e chega à representante', async () => {
+  // O Corona Vendas busca de minuto em minuto (agenda.ts): esperar a maleta pode levar até 90 s, mais que o limite padrão de 60 s.
+  test.setTimeout(180_000);
   const aberto = await abrirOApp();
   gestao = aberto.app;
   dona = aberto.janela;

@@ -19,6 +19,7 @@ import type {
 } from '../shared/ponte';
 import { App } from './App';
 import { TelaTroca } from './telas/consignado/TelaTroca';
+import { TelaReposicao } from './telas/consignado/TelaReposicao';
 import { TelaClientes } from './telas/consignado/TelaClientes';
 import { definirIdioma } from './idioma';
 import { TEXTOS_ES, TEXTOS_PT } from './textos';
@@ -183,6 +184,20 @@ describe('Gerenciamento Semanal', () => {
     expect(pedido).toMatchObject({ operacao: 'consignado.semanaNova' });
     expect((pedido as { id: string }).id).toMatch(UUID);
     expect(pedido).not.toHaveProperty('numero');
+  });
+
+  it('clique duplo em "Abrir semana nova" abre uma semana só', async () => {
+    const { ponte, chamadas } = criarPonte({ 'consignado.painel': () => ok(painel) });
+    const u = userEvent.setup();
+    await irParaPrincipal(ponte);
+    await u.click(await screen.findByRole('button', { name: 'Nova semana' }));
+    const confirmar = screen.getByRole('button', { name: 'Abrir semana nova' });
+    fireEvent.click(confirmar);
+    fireEvent.click(confirmar);
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Abrir semana nova' })).toBeNull(),
+    );
+    expect(chamadas.filter((c) => c.operacao === 'consignado.semanaNova')).toHaveLength(1);
   });
 
   it('primeira vez: pergunta o número da semana (D1) e abre com ele', async () => {
@@ -527,6 +542,62 @@ describe('Novo Pedido', () => {
     });
     expect(await screen.findByText('Pedido 0000065-33 finalizado.')).toBeInTheDocument();
   });
+  it('clique duplo em Finalizar manda o pedido uma vez só e não deixa erro para o próximo pedido', async () => {
+    const comPecas: PedidoEmMontagem = {
+      ...vazio,
+      itens: [
+        {
+          id: 'i1',
+          produtoId: 'p1',
+          remessaId: vazio.remessaId as string,
+          maleta: 'M-ABC123',
+          codigo: 'A-1',
+          nome: 'Brinco A',
+          tamTon: null,
+          fotoHash: null,
+          quantidade: 1,
+          precoUnitario: '200.00',
+          subTotal: '200.00',
+        },
+      ],
+      totalDeItens: 1,
+      totalDx: '200.00',
+    };
+    const nota = { id: 'n1', numero: '0000065-33' } as DetalheDaNota;
+    let primeira = true;
+    const { ponte, chamadas } = criarPonte({
+      'consignado.painel': () => ok(painel),
+      'consignado.pedidoVer': () => ok({ ...comPecas }),
+      'consignado.pedidoFinalizar': () => {
+        if (primeira) {
+          primeira = false;
+          return ok({ notaId: 'n1', nota });
+        }
+        return {
+          ok: false,
+          motivo: 'erro',
+          mensagem: 'Este pedido ainda não tem peças.',
+        };
+      },
+    });
+    const u = userEvent.setup();
+    await irParaPrincipal(ponte);
+    await u.click(screen.getByRole('button', { name: 'Novo Pedido' }));
+    const botao = await screen.findByRole('button', { name: 'Finalizar pedido' });
+    await waitFor(() => expect(botao).toBeEnabled());
+    await u.click(botao);
+    const confirmar = screen
+      .getAllByRole('button', { name: 'Finalizar pedido' })
+      .at(-1) as HTMLElement;
+    fireEvent.click(confirmar);
+    fireEvent.click(confirmar);
+    await screen.findByText('Pedido 0000065-33 finalizado.');
+    expect(chamadas.filter((c) => c.operacao === 'consignado.pedidoFinalizar')).toHaveLength(1);
+    await u.click(screen.getByRole('button', { name: TEXTOS_PT.consignado.pedido.novoOutro }));
+    await screen.findByLabelText('Ler o código da peça');
+    expect(screen.queryByText('Este pedido ainda não tem peças.')).toBeNull();
+  });
+
   it('a data de cobrança não volta atrás enquanto grava (senão não dá para digitar)', async () => {
     const { ponte, chamadas } = criarPonte({
       'consignado.painel': () => ok(painel),
@@ -1064,6 +1135,84 @@ describe('Clientes e Lançar pagamento', () => {
     expect(await screen.findByText('Pagamento lançado. R 0000065-40.')).toBeInTheDocument();
   });
 
+  it('clique duplo em Lançar pagamento manda o pagamento uma vez só', async () => {
+    const { ponte, chamadas } = criarPonte({
+      'consignado.painel': () => ok(painel),
+      'consignado.clientes': () =>
+        ok([
+          {
+            id: 'c1',
+            nome: 'Vendedora Ana',
+            telefone: '67 99999-0000',
+            cidade: 'Ponta Porã',
+            pendencia: '345.10',
+            fotoHash: null,
+          },
+        ]),
+      'consignado.cliente': () => ok(cliente),
+      'consignado.pagamento': () => ok({ cliente: { ...cliente, pendencia: '45.10' } }),
+    });
+    const u = userEvent.setup();
+    await irParaPrincipal(ponte);
+    await u.click(screen.getByRole('button', { name: 'Clientes' }));
+    await u.click(await screen.findByRole('button', { name: 'Abrir' }));
+    await screen.findByText('M-ABC123: 4 peça(s)');
+    await u.click(screen.getByRole('button', { name: 'Lançar pagamento' }));
+    await u.type(screen.getByLabelText('Pix'), '300');
+    const lancar = screen
+      .getAllByRole('button', { name: 'Lançar pagamento' })
+      .at(-1) as HTMLElement;
+    fireEvent.click(lancar);
+    fireEvent.click(lancar);
+    await screen.findByText(/Pagamento lançado/);
+    expect(chamadas.filter((c) => c.operacao === 'consignado.pagamento')).toHaveLength(1);
+  });
+
+  it('clique duplo em Estornar o pagamento manda o estorno uma vez só', async () => {
+    const comRecibo = {
+      ...cliente,
+      pagamentos: [
+        {
+          reciboId: 'r1',
+          numero: 'R 0000065-40',
+          pagoEm: null,
+          total: '300.00',
+          formas: [],
+          podeEstornar: true,
+          estornado: false,
+          doAcerto: false,
+        },
+      ],
+    };
+    const e = criarPonte({
+      'consignado.painel': () => ok(painel),
+      'consignado.clientes': () =>
+        ok([
+          {
+            id: 'c1',
+            nome: 'Vendedora Ana',
+            telefone: '67 99999-0000',
+            cidade: 'Ponta Porã',
+            pendencia: '345.10',
+            fotoHash: null,
+          },
+        ]),
+      'consignado.cliente': () => ok(comRecibo),
+      'consignado.estornarRecibo': () => ok({ cliente: comRecibo }),
+    });
+    const u = userEvent.setup();
+    await irParaPrincipal(e.ponte);
+    await u.click(screen.getByRole('button', { name: 'Clientes' }));
+    await u.click(await screen.findByRole('button', { name: 'Abrir' }));
+    await u.click(await screen.findByRole('button', { name: 'Estornar' }));
+    await u.type(screen.getByLabelText('Motivo do estorno'), 'Lançado por engano');
+    const estornar = screen.getByRole('button', { name: 'Estornar o pagamento' });
+    fireEvent.click(estornar);
+    fireEvent.click(estornar);
+    await screen.findByText('Pagamento estornado.');
+    expect(e.chamadas.filter((c) => c.operacao === 'consignado.estornarRecibo')).toHaveLength(1);
+  });
+
   it('o cadastro do cliente não tem Comissão (a regra é a mesma para todas, issue 283)', async () => {
     const { ponte } = criarPonte({ 'consignado.clientes': () => ok([]) });
     render(
@@ -1229,10 +1378,43 @@ describe('Troca mostra o valor da diferença (defeito 7 do 9.10)', () => {
     disponivel: 3,
   });
 
+  let chamadasDaReposicao: PedidoDeChamada[] = [];
+  async function prepararReposicao() {
+    const { ponte, chamadas } = criarPonte({
+      'consignado.notas': () =>
+        ok([
+          {
+            notaId: NOTA(1),
+            numero: '0000065-01',
+            cliente: 'Cliente 1',
+            clienteId: 'c1',
+            dataCobranca: null,
+            valorDx: '400.00',
+            situacao: 'EM_ABERTO',
+            maletas: ['0007'],
+          },
+        ]),
+      'consignado.nota': () => ok(notaDaTroca),
+      'consignado.maletas': () => ok([{ id: 'm1', codigo: '0007', status: 'ENVIADA' }]),
+      'consignado.peca': () => ok(peca('260.00')),
+      'consignado.reposicao': () =>
+        ok({ novaNota: false, nota: { id: 'n1', numero: '0000065-01' } }),
+    });
+    chamadasDaReposicao = chamadas;
+    const u = userEvent.setup();
+    render(
+      <TelaReposicao ponte={ponte} aoVoltar={() => undefined} aoAbrirPedido={() => undefined} />,
+    );
+    await u.click(await screen.findByRole('button', { name: 'Escolher' }));
+    await u.selectOptions(await screen.findByLabelText('Maleta'), 'm1');
+    await u.type(screen.getByLabelText('Ler o código da peça'), 'B-1{enter}');
+    return { u, T: { registrar: 'Registrar a reposição' } };
+  }
+  let ponteDoTeste: { chamadas: PedidoDeChamada[] } | undefined;
   async function prepararTroca(precoNovo: string, idioma: 'pt' | 'es' = 'pt') {
     definirIdioma(idioma);
     const T = idioma === 'pt' ? PT : ES;
-    const { ponte } = criarPonte({
+    const { ponte, chamadas } = criarPonte({
       'consignado.notas': () =>
         ok([
           {
@@ -1258,6 +1440,7 @@ describe('Troca mostra o valor da diferença (defeito 7 do 9.10)', () => {
     await u.selectOptions(await screen.findByLabelText(T.queVolta), 'p1|m1');
     await u.selectOptions(screen.getByLabelText(T.maleta), 'm1');
     await u.type(screen.getByLabelText(T.lerCodigo), 'B-1{enter}');
+    ponteDoTeste = { chamadas };
     return { u, T };
   }
 
@@ -1315,5 +1498,31 @@ describe('Troca mostra o valor da diferença (defeito 7 do 9.10)', () => {
       ).toBeInTheDocument();
       cleanup();
     }
+  });
+
+  it('clique duplo em confirmar a troca manda a troca uma vez só', async () => {
+    const { u, T } = await prepararTroca('260.00');
+    await u.click(await screen.findByRole('button', { name: T.trocar }));
+    const janela = await screen.findByRole('dialog');
+    const confirmar = within(janela).getByRole('button', { name: T.trocar });
+    fireEvent.click(confirmar);
+    fireEvent.click(confirmar);
+    await screen.findByText(/Troca registrada/);
+    const trocas = (ponteDoTeste?.chamadas ?? []).filter(
+      (c) => c.operacao === 'consignado.trocaNaNota',
+    );
+    expect(trocas).toHaveLength(1);
+  });
+
+  it('clique duplo em Registrar a reposição manda a reposição uma vez só', async () => {
+    const { T } = await prepararReposicao();
+    const registrar = await screen.findByRole('button', { name: T.registrar });
+    await waitFor(() => expect(registrar).toBeEnabled());
+    fireEvent.click(registrar);
+    fireEvent.click(registrar);
+    await screen.findByText(/Reposição registrada/);
+    expect(chamadasDaReposicao.filter((c) => c.operacao === 'consignado.reposicao')).toHaveLength(
+      1,
+    );
   });
 });

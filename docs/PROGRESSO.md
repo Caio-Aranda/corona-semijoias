@@ -1192,3 +1192,9 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 
 - Corona Vendas em espanhol: o que foi o envio não aceito ("Venta para Ana") e a frase de quando falta o motivo passam a sair em espanhol, e acompanham a troca de idioma. O computador manda o tipo e o nome do cliente; a tela escreve a frase (`TEXTOS.envio.oQueFoi`).
 - Corona Vendas, nos dois idiomas: um envio do consignado não aceito (pedido, reposição, troca, cobrança, pagamento, estornos, nova semana) aparecia como "Conferência da maleta". Agora diz o que é e de qual cliente.
+
+## Revisão geral do Corona Vendas: clique duplo (15/12/2026)
+
+- "Finalizar pedido" e "Abrir semana nova" (e "Começar a semana") ignoram o segundo clique enquanto o primeiro não responde. Antes, o segundo abria outra semana, ou deixava um erro velho na tela do próximo pedido.
+- Testes novos de duas pontas: cenários 26 (reposição, troca e remarcar sem internet) e 27 (a dona tira peças antes de o pedido chegar: aceito, com alerta).
+- O teste da reposição no programa real tinha limite menor que a espera pelo ciclo de um minuto; agora são 180 s.

@@ -146,6 +146,17 @@ export class Dona {
     return new Dona(((await r.json()) as { tokenDeAcesso: string }).tokenDeAcesso);
   }
 
+  /** A dona devolve peças da maleta enviada ao estoque da loja (POST /api/dona/remessas/{id}/devolucoes). */
+  async devolverPecasDaMaleta(
+    remessaId: string,
+    produtoId: string,
+    quantidade: number,
+  ): Promise<void> {
+    await this.chamar('POST', `/api/dona/remessas/${remessaId}/devolucoes`, {
+      itens: [{ id: randomUUID(), produtoId, quantidade }],
+    });
+  }
+
   async chamar<T = unknown>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
     const r = await fetch(`${URL_DA_API}${caminho}`, {
       method: metodo,
