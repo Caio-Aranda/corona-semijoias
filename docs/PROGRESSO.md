@@ -1193,6 +1193,13 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 - Corona Vendas em espanhol: o que foi o envio não aceito ("Venta para Ana") e a frase de quando falta o motivo passam a sair em espanhol, e acompanham a troca de idioma. O computador manda o tipo e o nome do cliente; a tela escreve a frase (`TEXTOS.envio.oQueFoi`).
 - Corona Vendas, nos dois idiomas: um envio do consignado não aceito (pedido, reposição, troca, cobrança, pagamento, estornos, nova semana) aparecia como "Conferência da maleta". Agora diz o que é e de qual cliente.
 
+## Revisão geral do Corona Gestão: dinheiro e estoque conferidos valor por valor (15/12/2026)
+
+- Defeito de tela corrigido: no resumo do Caixa, a 1200 px, o valor de "Saídas" aparecia embaixo do rótulo "Entradas". O Caixa era a única tela com rótulos e valores soltos na grade; agora cada par fica junto, como nas outras. Testes: `zz-resumo-do-caixa-alinhado` e `tabelas-largas.test.ts`.
+- Testes novos de ponta a ponta, que calculam o esperado à mão e comparam com a tela, a API e o banco (centavos inteiros): `zz-dinheiro-compra-caixa-estorno` (compra em 7 parcelas, pagamento parcial e inteiro, estorno, caixa do dia, compra desfeita), `zz-dinheiro-acerto-comissao-meta` (vendas com desconto e devolução, acerto com comissão pela meta, Real, Dólar e Guarani, estornos), `zz-dinheiro-fechamento-maleta-e-duplo` (fechamento com falta cobrada e perda da loja, cobrança paga em PIX e Guarani, clique duplo e resposta perdida), `zz-dinheiro-exportacoes-iguais-a-tela` (CSV e Excel de 10 relatórios de dinheiro iguais à tela, com os totais). Massa em `testes-e2e/massa-de-dinheiro.ts`. Começam por `zz-` porque mudam a senha da dona e as configurações, e têm de rodar depois dos outros.
+- `testes-e2e/apoio.ts`: `chamarApi` aceita resposta vazia.
+- Nenhuma diferença de valor encontrada entre tela, API e banco nesses caminhos.
+
 ## Revisão geral do Corona Vendas: clique duplo (15/12/2026)
 
 - "Finalizar pedido" e "Abrir semana nova" (e "Começar a semana") ignoram o segundo clique enquanto o primeiro não responde. Antes, o segundo abria outra semana, ou deixava um erro velho na tela do próximo pedido.

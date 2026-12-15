@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 // A janela da loja é de 1366 x 768 (Revisão 2, item 3.2). O jsdom não mede largura, então o teste confere que as
@@ -24,5 +26,23 @@ describe('tabelas em telas de 1366 px', () => {
     const estreita = css.slice(css.indexOf('@media (max-width: 1440px)'));
     expect(estreita).toContain('padding-left: 0.375rem');
     expect(estreita).toContain('white-space: normal');
+  });
+
+  it('no resumo, cada rótulo fica num grupo com o seu valor, em todas as telas', () => {
+    // Soltos na grade, rótulos e valores se embaralham: o valor de um cai embaixo do rótulo do vizinho.
+    const telas = join(dirname(fileURLToPath(import.meta.url)), 'telas');
+    const comResumo = readdirSync(telas, { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.tsx') && !f.endsWith('.test.tsx'))
+      .map((f) => ({ f, codigo: readFileSync(join(telas, f), 'utf8') }))
+      .filter((t) => t.codigo.includes('<dl className="gestao-resumo"'));
+    expect(comResumo.length).toBeGreaterThan(5);
+    for (const { f, codigo } of comResumo) {
+      for (const [, resumo = ''] of codigo.matchAll(
+        /<dl className="gestao-resumo"[^>]*>([^]*?)<\/dl>/g,
+      )) {
+        const soltos = resumo.replace(/<div>[^]*?<\/div>/g, '');
+        expect(soltos, f).not.toMatch(/<dt|<dd/);
+      }
+    }
   });
 });
