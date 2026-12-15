@@ -17,6 +17,8 @@ export interface LinhaDaCompra {
   quantidade: string;
   /** O que está no campo: "12,50". */
   custo: string;
+  /** Preço de venda do cadastro ("30.00"), só para avisar quando o custo passa dele. */
+  precoVenda?: string;
 }
 
 /** Quantidade inteira de 1 até o limite do servidor; qualquer outra coisa → `null`. */

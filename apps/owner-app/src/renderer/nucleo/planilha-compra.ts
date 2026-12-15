@@ -116,6 +116,8 @@ export function analisarPlanilhaDeCompra(tabela: Tabela): ResultadoDaLeituraDaCo
 export interface PecaDaPrevia {
   id: string;
   nome: string;
+  /** Preço de venda do cadastro, só para avisar quando o custo passa dele. */
+  precoVenda?: string;
 }
 
 export interface LinhaDaPreviaDeCompra extends LinhaLidaDaCompra {

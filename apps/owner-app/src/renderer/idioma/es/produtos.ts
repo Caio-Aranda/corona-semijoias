@@ -145,6 +145,10 @@ export const ES_TEXTOS_DE_PRODUTOS: NoMesmoFormato<typeof PT_TEXTOS_DE_PRODUTOS>
     nenhuma: 'Este producto todavía no tiene foto.',
     erroAoLer: 'No se pudo leer este archivo. Elija otro.',
   },
+  conferirPreco: {
+    vendaZero: 'Revise: el precio de venta está en cero. Si es así, puede guardar.',
+    custoMaior: 'Revise: el costo es mayor que el precio de venta. Si es así, puede guardar.',
+  },
   planilha: {
     titulo: 'Importar productos por planilla',
     ajuda:
@@ -161,6 +165,10 @@ export const ES_TEXTOS_DE_PRODUTOS: NoMesmoFormato<typeof PT_TEXTOS_DE_PRODUTOS>
     previa: 'Vista previa: todavía no se guardó nada.',
     resumo: (criar: number, atualizar: number, recusar: number) =>
       `${criar} para registrar, ${atualizar} para actualizar, ${recusar} con problema.`,
+    precosParaConferir: (n: number) =>
+      n === 1
+        ? '1 línea tiene un precio para revisar. Mire la columna Motivo.'
+        : `${n} líneas tienen un precio para revisar. Mire la columna Motivo.`,
     soRecusadas: 'Ninguna línea se puede importar. Corrija la planilla y elija de nuevo.',
     legendaPrevia: 'Vista previa de la planilla, línea por línea',
     legendaRelatorio: 'Resultado de la importación, línea por línea',

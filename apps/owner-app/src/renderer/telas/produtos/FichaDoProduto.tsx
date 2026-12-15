@@ -13,6 +13,7 @@ import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDosObrigatorios } from '../../componentes/AvisoDosObrigatorios';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { CampoDeDinheiro } from '../../componentes/CampoDeDinheiro';
+import { avisoDePreco } from '../../nucleo/aviso-de-preco';
 import { chamar, chamarTodasAsPaginas, useBusca, type ErroDaTela } from '../../nucleo/chamadas';
 import { conferirListaDeCodigos, normalizarCodigo } from '../../nucleo/codigos';
 import { useGuardaDeSaida } from '../../nucleo/guarda-de-saida';
@@ -182,6 +183,8 @@ export function FichaDoProduto({ ponte, produtoId, aoVoltar, aoAbrirOutro }: Fic
 
   const errosDaLista = useMemo(() => conferirListaDeCodigos(form.codigos), [form.codigos]);
   const erroDoCodigo = tentouSalvar && errosDaLista.length > 0 ? errosDaLista.join(' ') : undefined;
+
+  const precoParaConferir = avisoDePreco(form.precoVenda, form.precoCusto);
 
   const campoDoServidor = (nome: string): string | undefined => erro?.campos[nome];
   const obrigatorio = (vazio: boolean): string | undefined =>
@@ -522,6 +525,12 @@ export function FichaDoProduto({ ponte, produtoId, aoVoltar, aoAbrirOutro }: Fic
               >
                 {salvando ? T.salvando : T.salvar}
               </Botao>
+              {/* Na barra presa, ao lado de Salvar: embaixo dos preços a própria barra o cobriria. */}
+              {precoParaConferir ? (
+                <p className="gestao-conferir-preco" role="status">
+                  {precoParaConferir}
+                </p>
+              ) : null}
             </BarraDoFormulario>
           </form>
         ) : null}

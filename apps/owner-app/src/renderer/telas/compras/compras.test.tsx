@@ -237,6 +237,19 @@ describe('Receber compra: leitor e totais', () => {
     expect(screen.getByText(/Total da compra:/)).toHaveTextContent('R$ 0,30');
   });
 
+  it('custo maior que o preço de venda avisa na linha e deixa confirmar a compra', async () => {
+    const m = montar();
+    const u = await abrirReceber(m);
+    await ler(u, '0012');
+    const custo = await screen.findByLabelText('Custo de cada peça de Anel Solitário');
+    expect(screen.queryByText(/^Confira:/)).not.toBeInTheDocument();
+    await u.clear(custo);
+    await u.type(custo, '70,01');
+    expect(screen.getByText(/o custo é maior que o preço de venda/)).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Confirmar compra' }));
+    expect(await screen.findByText('Confirmar esta compra?')).toBeInTheDocument();
+  });
+
   it('peça sem custo cadastrado entra com o custo vazio e não deixa confirmar', async () => {
     const m = montar();
     const u = await abrirReceber(m);
@@ -323,7 +336,11 @@ describe('Receber compra: cadastro rápido', () => {
     await u.type(screen.getByLabelText('Nome'), 'Colar Novo');
     await u.selectOptions(screen.getByLabelText('Categoria'), 'Anéis');
     await u.type(screen.getByLabelText('Preço de venda'), '30');
+    await u.type(screen.getByLabelText('Custo de cada peça'), '45');
+    expect(screen.getByText(/o custo é maior que o preço de venda/)).toBeInTheDocument();
+    await u.clear(screen.getByLabelText('Custo de cada peça'));
     await u.type(screen.getByLabelText('Custo de cada peça'), '4,50');
+    expect(screen.queryByText(/^Confira:/)).not.toBeInTheDocument();
     await u.click(screen.getByRole('button', { name: 'Cadastrar e pôr na compra' }));
 
     const linha = await screen.findByRole('row', { name: /Colar Novo/ });
@@ -827,6 +844,14 @@ describe('Importar a compra por planilha', () => {
       'só dá para confirmar com tudo certo',
     ).toBeDisabled();
     expect(chamadasDe(m, 'compras.receber')).toHaveLength(0);
+  });
+
+  it('custo maior que o preço de venda avisa na linha, sem impedir a compra', async () => {
+    const m = montar();
+    await escolher(m, 'código;quantidade;custo\n0012;2;70,01\n');
+    await screen.findByText('Prévia: nada foi gravado ainda.');
+    expect(linhaDa(2)).toHaveTextContent(/o custo é maior que o preço de venda/);
+    expect(screen.getByRole('button', { name: 'Confirmar compra' })).toBeEnabled();
   });
 
   it('desconhecido: cadastrar a peça ou corrigir o código; depois grava uma compra só', async () => {

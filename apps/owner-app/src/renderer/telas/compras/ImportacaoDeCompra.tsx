@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { entregarArquivo, lerBytes } from '../../nucleo/arquivos';
+import { avisoDePreco } from '../../nucleo/aviso-de-preco';
 import { chamar, type ErroDaTela } from '../../nucleo/chamadas';
 import { centavosParaApi, separarErrosDoServidor } from '../../nucleo/compra';
 import { chaveDoCodigo, normalizarCodigo } from '../../nucleo/codigos';
@@ -50,7 +51,12 @@ async function procurarCodigos(ponte: PonteDoCorona, codigos: string[]) {
       const r = await chamar(ponte, 'produtos.porCodigo', { codigo });
       if (r.ok) {
         const p = lerProduto(r.dados);
-        if (p) achadas.set(chaveDoCodigo(codigo), { id: p.id, nome: p.nome });
+        if (p)
+          achadas.set(chaveDoCodigo(codigo), {
+            id: p.id,
+            nome: p.nome,
+            precoVenda: p.precoVenda,
+          });
       } else if (r.erro.status !== 404) falha = r.erro;
     }
   };
@@ -128,7 +134,11 @@ export function ImportacaoDeCompra({ ponte }: ImportacaoDeCompraProps) {
 
   function peca(produto: Produto, codigo: string) {
     setAchadas((a) =>
-      new Map(a).set(chaveDoCodigo(codigo), { id: produto.id, nome: produto.nome }),
+      new Map(a).set(chaveDoCodigo(codigo), {
+        id: produto.id,
+        nome: produto.nome,
+        precoVenda: produto.precoVenda,
+      }),
     );
   }
 
@@ -283,7 +293,11 @@ export function ImportacaoDeCompra({ ponte }: ImportacaoDeCompraProps) {
                 situacao: situacaoNaTela(l.situacao),
                 motivo: (
                   <>
-                    {l.motivo ?? ''}
+                    {l.motivo ??
+                      (l.custo === undefined
+                        ? null
+                        : avisoDePreco(l.peca?.precoVenda ?? null, centavosParaApi(l.custo))) ??
+                      ''}
                     {msgsDoServidor.map((m) => (
                       <ErroDeCampo key={m} className="gestao-erro-da-linha">
                         {m}

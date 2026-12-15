@@ -148,6 +148,10 @@ export const PT_TEXTOS_DE_PRODUTOS = {
     nenhuma: 'Este produto ainda não tem foto.',
     erroAoLer: 'Não foi possível ler este arquivo. Escolha outro.',
   },
+  conferirPreco: {
+    vendaZero: 'Confira: o preço de venda está zerado. Se for isso mesmo, pode gravar.',
+    custoMaior: 'Confira: o custo é maior que o preço de venda. Se for isso mesmo, pode gravar.',
+  },
   planilha: {
     titulo: 'Importar produtos por planilha',
     ajuda:
@@ -164,6 +168,10 @@ export const PT_TEXTOS_DE_PRODUTOS = {
     previa: 'Prévia: nada foi gravado ainda.',
     resumo: (criar: number, atualizar: number, recusar: number) =>
       `${criar} para cadastrar, ${atualizar} para atualizar, ${recusar} com problema.`,
+    precosParaConferir: (n: number) =>
+      n === 1
+        ? '1 linha tem preço para conferir. Veja na coluna Motivo.'
+        : `${n} linhas têm preço para conferir. Veja na coluna Motivo.`,
     soRecusadas: 'Nenhuma linha pode ser importada. Corrija a planilha e escolha de novo.',
     legendaPrevia: 'Prévia da planilha, linha a linha',
     legendaRelatorio: 'Resultado da importação, linha a linha',

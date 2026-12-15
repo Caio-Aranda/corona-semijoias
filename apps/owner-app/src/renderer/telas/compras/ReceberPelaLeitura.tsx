@@ -10,6 +10,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { ImagemDoProduto } from '../../componentes/ImagemDoProduto';
+import { avisoDePreco } from '../../nucleo/aviso-de-preco';
 import {
   adicionarOuSomar,
   centavosParaApi,
@@ -26,7 +27,7 @@ import {
 import { chamar, type ErroDaTela } from '../../nucleo/chamadas';
 import { useCotacao } from '../../nucleo/cotacao';
 import { useGuardaDeSaida } from '../../nucleo/guarda-de-saida';
-import { centavosDeTexto, formatarReais, tresMoedas } from '../../nucleo/moedas';
+import { centavosDeTexto, formatarReais, lerReaisDigitados, tresMoedas } from '../../nucleo/moedas';
 import { TEXTOS_DE_COMPRAS } from '../../textos-compras';
 import { codigoPrincipal, type Produto } from '../produtos/dados';
 import { CabecalhoDaCompra, hojeEmTexto, type DadosDoCabecalho } from './CabecalhoDaCompra';
@@ -88,6 +89,7 @@ export function ReceberPelaLeitura({ ponte, aoVerLista }: ReceberPelaLeituraProp
       fotoHash: produto.fotoPrincipal?.hash ?? null,
       quantidade: '1',
       custo: custoSugerido(produto),
+      precoVenda: produto.precoVenda,
     };
     const jaTinha = linhasAtuais.current.some((l) => l.produtoId === produto.id);
     const novas = adicionarOuSomar(linhasAtuais.current, nova);
@@ -185,6 +187,7 @@ export function ReceberPelaLeitura({ ponte, aoVerLista }: ReceberPelaLeituraProp
     const doServidor = errosDoServidor.porItem.get(i) ?? [];
     const total = totalDaLinha(l);
     const mostrarProblema = tentou;
+    const precoParaConferir = avisoDePreco(l.precoVenda ?? null, lerReaisDigitados(l.custo));
     return {
       foto: <ImagemDoProduto ponte={ponte} hash={l.fotoHash} tamanho="miniatura" nome={l.nome} />,
       nome: (
@@ -227,6 +230,11 @@ export function ReceberPelaLeitura({ ponte, aoVerLista }: ReceberPelaLeituraProp
           />
           {mostrarProblema && p.custo ? (
             <ErroDeCampo className="gestao-erro-da-linha">{p.custo}</ErroDeCampo>
+          ) : null}
+          {precoParaConferir ? (
+            <p className="gestao-conferir-preco" role="status">
+              {precoParaConferir}
+            </p>
           ) : null}
         </>
       ),
