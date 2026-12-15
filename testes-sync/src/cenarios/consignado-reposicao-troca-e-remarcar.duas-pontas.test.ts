@@ -177,9 +177,8 @@ describe('duas pontas: reposição, troca e remarcar sem internet', () => {
     a.comInternet();
     await a.sincronizar();
 
-    // O pedido de 3 peças não cabe mais na maleta: o servidor não grava a nota.
     const nota = texto(notaId);
-    // Decisão do servidor (ServicoDeNotas, dúvida D4): a peça já está com a cliente, então a nota é aceita e a dona recebe um
+    // O pedido de 3 peças não cabe mais na maleta. Decisão do servidor (ServicoDeNotas, dúvida D4): a peça já está com a cliente, então a nota é aceita e a dona recebe um
     // alerta. O saldo da maleta fica negativo (3 enviadas, 3 do pedido, 2 devolvidas à dona) até ela conferir.
     expect(await contar(`SELECT count(*) FROM corona.notas_consignado WHERE id = ${nota}`)).toBe(1);
     expect(

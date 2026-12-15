@@ -577,7 +577,7 @@ describe('Novo Pedido', () => {
           ok: false,
           motivo: 'erro',
           mensagem: 'Este pedido ainda não tem peças.',
-        } as ResultadoDeChamada;
+        };
       },
     });
     const u = userEvent.setup();
