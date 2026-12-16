@@ -944,6 +944,27 @@ dl.gestao-totais {
   }
 }
 
+/* Relatórios: têm até 13 colunas. Na janela estreita a letra fica em 15 px (títulos em 14) com menos respiro, para caberem
+   inteiros. Sem rolagem própria na tabela: a barra ficaria no fim da lista, longe dos olhos. */
+@media (max-width: 1440px) {
+  .gestao-tela .gestao-tabela-do-relatorio .cs-tabela :is(th, td) {
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+  }
+  .gestao-tela .gestao-tabela-do-relatorio .cs-tabela td,
+  .gestao-tela .gestao-tabela-do-relatorio .cs-tabela .cs-valor__real {
+    font-size: var(--letra-15);
+  }
+  :root[data-app='gestao'] .gestao-tela .gestao-tabela-do-relatorio .cs-tabela th {
+    font-size: var(--letra-14);
+  }
+  .gestao-tela .gestao-tabela-do-relatorio .cs-tabela td .cs-botao {
+    padding-left: var(--espaco-2);
+    padding-right: var(--espaco-2);
+    font-size: var(--letra-15);
+  }
+}
+
 /* Ficha do produto: os campos à esquerda e a foto grande à direita (revisão 3, seção 3.1 D). */
 .gestao-ficha-com-foto {
   display: grid;

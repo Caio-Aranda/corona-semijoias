@@ -10,7 +10,7 @@ import {
   textoDaListaVazia,
 } from '../../nucleo/chamadas';
 import { TEXTOS_DE_MALETAS } from '../../textos-maletas';
-import { dataNaTela } from '../cadastros/definicoes';
+import { dataParaTela } from '../../nucleo/moedas';
 import { Dinheiro } from './Dinheiro';
 import { lerMaleta, lerPaginaDeMaletas, type Maleta } from './dados';
 
@@ -90,7 +90,7 @@ export function ListaDeRascunhos({ ponte, aoRetomar, chave }: ListaDeRascunhosPr
           praca: r.pracaNome,
           pecas: r.totalPecas,
           valor: <Dinheiro valor={r.totalValor} />,
-          criada: dataNaTela(r.criadaEm.slice(0, 10)),
+          criada: dataParaTela(r.criadaEm),
           acoes: (
             <div className="gestao-acoes-da-linha">
               <Botao aria-label={T.retomarDe(r.vendedorNome)} onClick={() => void retomar(r)}>

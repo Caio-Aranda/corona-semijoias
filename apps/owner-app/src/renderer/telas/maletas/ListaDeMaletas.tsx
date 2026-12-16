@@ -3,9 +3,8 @@ import { useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { chamar, chamarTodasAsPaginas, useBusca, type Retorno } from '../../nucleo/chamadas';
-import { formatarReais } from '../../nucleo/moedas';
+import { dataParaTela, formatarReais } from '../../nucleo/moedas';
 import { TEXTOS_DE_MALETAS } from '../../textos-maletas';
-import { dataNaTela } from '../cadastros/definicoes';
 import { BotaoImprimirNota } from './BotaoImprimirNota';
 import { Dinheiro } from './Dinheiro';
 import {
@@ -159,7 +158,7 @@ function TodasAsMaletas({
           situacao: T.enviada.ficha.situacoes[m.status] ?? m.status,
           pecas: m.totalPecas,
           valor: <Dinheiro valor={m.totalValor} />,
-          enviada: m.enviadaEm ? dataNaTela(m.enviadaEm.slice(0, 10)) : L.semData,
+          enviada: m.enviadaEm ? dataParaTela(m.enviadaEm) : L.semData,
           acoes:
             m.status === 'RASCUNHO' ? (
               <Botao aria-label={L.continuarDe(m.vendedorNome)} onClick={() => aoAbrir(m)}>

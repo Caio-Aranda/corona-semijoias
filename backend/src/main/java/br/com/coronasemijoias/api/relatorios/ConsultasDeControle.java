@@ -24,7 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Relatórios de Controle da dona (tarefa 8.9; §12, "Controle"): Auditoria, Sincronizações e computadores, Acessos. Só leitura, sem
  * dinheiro, sem migração: leem as tabelas que o servidor já grava ({@code auditoria}, {@code dispositivos}, {@code sync_log},
  * {@code envios_em_quarentena}, {@code tentativas_login}) pelo mesmo motor dos outros relatórios, então a linha, o rodapé e o
- * detalhamento de cada total saem das mesmas condições (§13, item 2). Datas de filtro em UTC, como nos relatórios de cadastro.
+ * detalhamento de cada total saem das mesmas condições (§13, item 2). Datas de filtro em dias de Brasília, como nos relatórios de cadastro.
  */
 @Service
 public class ConsultasDeControle {

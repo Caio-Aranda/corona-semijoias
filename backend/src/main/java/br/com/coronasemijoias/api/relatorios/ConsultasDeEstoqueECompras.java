@@ -30,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Relatórios de estoque e de compras da dona (tarefa 2.5, §12): posição atual, movimentações, estoque mínimo,
  * produtos parados, inventário e divergências, conciliação, compras, compras por fornecedor, itens de uma
  * compra e histórico de custo. Só leitura, no mesmo motor dos relatórios de cadastro (linhas, rodapé e
- * detalhamento saem das mesmas condições). Custo e compras só existem aqui, na API da dona. Datas em UTC
+ * detalhamento saem das mesmas condições). Custo e compras só existem aqui, na API da dona. Dias de Brasília
  * (de e ate inclusive); a data da compra é uma data de calendário, comparada como está.
  */
 @Service

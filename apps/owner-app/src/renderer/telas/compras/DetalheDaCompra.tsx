@@ -122,7 +122,7 @@ export function DetalheDaCompra({
             {compra.resumo.situacao === 'ESTORNADA' ? (
               <Aviso tipo="atencao">
                 {T.desfeita(
-                  compra.desfeitaEm ? dataParaTela(compra.desfeitaEm.slice(0, 10)) : '—',
+                  compra.desfeitaEm ? dataParaTela(compra.desfeitaEm) : '—',
                   compra.motivoDeDesfeita,
                 )}
               </Aviso>

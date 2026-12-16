@@ -123,7 +123,11 @@ function criarJanela(): void {
     },
   });
   travarNavegacao(janela.webContents);
-  janela.once('ready-to-show', () => janela?.show());
+  // Abre ocupando a tela toda: no monitor da loja (1366 x 768) os relatórios cabem sem rolar para o lado.
+  janela.once('ready-to-show', () => {
+    janela?.maximize();
+    janela?.show();
+  });
   // Fechar a janela no meio do download pergunta antes; "Fechar assim mesmo" fecha de verdade.
   janela.on('close', (evento) => guardaDoDownload?.aoFechar(evento, () => janela?.close()));
   janela.on('closed', () => {

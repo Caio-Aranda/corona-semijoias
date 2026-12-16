@@ -136,7 +136,7 @@ class ControleDeComputadoresTest extends ApoioDoControle {
     void periodoPeloUltimoContato() throws Exception {
         String v = "vendedorId=" + a.vendedorId();
         assertThat(relatorio(v + "&de=2000-01-01&ate=2000-01-02").get("total").asInt()).isZero();
-        String hoje = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString();
+        String hoje = java.time.LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo")).toString();
         assertThat(relatorio(v + "&de=" + hoje + "&ate=" + hoje).get("total").asInt()).isEqualTo(2);
     }
 

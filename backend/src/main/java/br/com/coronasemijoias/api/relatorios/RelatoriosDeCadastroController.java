@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class RelatoriosDeCadastroController {
 
     private static final String PADRAO = " Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). "
-            + "Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). "
+            + "Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). "
             + "recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.";
 
     private final ConsultasDeCadastro consultas;

@@ -28,6 +28,18 @@ describe('tabelas em telas de 1366 px', () => {
     expect(estreita).toContain('white-space: normal');
   });
 
+  it('nos relatórios a letra e o respiro são menores em janela estreita, sem passar de 14 px para baixo', () => {
+    const inicio = css.indexOf('.gestao-tela .gestao-tabela-do-relatorio .cs-tabela :is(th, td)');
+    const regras = css.slice(
+      inicio,
+      css.indexOf('/* Ficha do produto: os campos à esquerda', inicio),
+    );
+    expect(inicio).toBeGreaterThan(0);
+    expect(regras).toContain('padding-left: 0.25rem');
+    expect(regras).toContain('font-size: var(--letra-15)');
+    expect(regras).toContain('font-size: var(--letra-14)');
+  });
+
   it('no resumo, cada rótulo fica num grupo com o seu valor, em todas as telas', () => {
     // Soltos na grade, rótulos e valores se embaralham: o valor de um cai embaixo do rótulo do vizinho.
     const telas = join(dirname(fileURLToPath(import.meta.url)), 'telas');

@@ -17830,7 +17830,7 @@
     },
     "/api/dona/estoque/movimentacoes" : {
       "get" : {
-        "description" : "Filtros: produtoId, tipo, origem (MANUAL, AJUSTE_MANUAL, COMPRA, INVENTARIO, MALETA, ESTORNO), usuarioId e período (de, ate: datas em UTC, as duas inclusivas). Mais novo primeiro. A página começa em 0 (até 200 por página).",
+        "description" : "Filtros: produtoId, tipo, origem (MANUAL, AJUSTE_MANUAL, COMPRA, INVENTARIO, MALETA, ESTORNO), usuarioId e período (de, ate: dias de Brasília, as duas inclusivas). Mais novo primeiro. A página começa em 0 (até 200 por página).",
         "operationId" : "listar_10",
         "parameters" : [ {
           "in" : "query",
@@ -20031,7 +20031,7 @@
     },
     "/api/dona/relatorios/cadastros/alteracoes-de-produtos" : {
       "get" : {
-        "description" : "Produtos cadastrados e preços alterados no período, com quem fez (pela auditoria). O resultado das importações em massa tem o relatório próprio (resultado-das-importacoes). Filtros: busca (produto ou pessoa), de e ate. Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
+        "description" : "Produtos cadastrados e preços alterados no período, com quem fez (pela auditoria). O resultado das importações em massa tem o relatório próprio (resultado-das-importacoes). Filtros: busca (produto ou pessoa), de e ate. Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
         "operationId" : "alteracoesDeProdutos",
         "parameters" : [ {
           "in" : "query",
@@ -20101,7 +20101,7 @@
     },
     "/api/dona/relatorios/cadastros/aniversariantes" : {
       "get" : {
-        "description" : "Quem faz aniversário no mês (mes de 1 a 12; sem mes, o mês de hoje em Brasília). quem: TODOS (padrão), VENDEDORES ou CLIENTES. A praça do cliente é a do vendedor responsável. A data é de calendário, sem fuso. Filtros: busca, quem, pracaId, situacao. Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
+        "description" : "Quem faz aniversário no mês (mes de 1 a 12; sem mes, o mês de hoje em Brasília). quem: TODOS (padrão), VENDEDORES ou CLIENTES. A praça do cliente é a do vendedor responsável. A data é de calendário, sem fuso. Filtros: busca, quem, pracaId, situacao. Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
         "operationId" : "aniversariantes",
         "parameters" : [ {
           "in" : "query",
@@ -20184,7 +20184,7 @@
     },
     "/api/dona/relatorios/cadastros/clientes" : {
       "get" : {
-        "description" : "Filtros: busca, situacao, vendedorId, pracaId (a do vendedor responsável), comVendedor (SIM ou NAO), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
+        "description" : "Filtros: busca, situacao, vendedorId, pracaId (a do vendedor responsável), comVendedor (SIM ou NAO), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
         "operationId" : "clientes",
         "parameters" : [ {
           "in" : "query",
@@ -20282,7 +20282,7 @@
     },
     "/api/dona/relatorios/cadastros/codigos-em-conflito" : {
       "get" : {
-        "description" : "Códigos quase iguais (muda só espaço, traço ou maiúscula), do mesmo código em fornecedores diferentes, e códigos de barras com número errado. O servidor já recusa o código repetido de verdade. Filtros: busca, fornecedorId, situacao (a do produto). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
+        "description" : "Códigos quase iguais (muda só espaço, traço ou maiúscula), do mesmo código em fornecedores diferentes, e códigos de barras com número errado. O servidor já recusa o código repetido de verdade. Filtros: busca, fornecedorId, situacao (a do produto). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
         "operationId" : "codigosEmConflito",
         "parameters" : [ {
           "in" : "query",
@@ -20350,7 +20350,7 @@
     },
     "/api/dona/relatorios/cadastros/fornecedores" : {
       "get" : {
-        "description" : "Filtros: busca, situacao, comProdutos (SIM ou NAO: tem produtos ativos), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
+        "description" : "Filtros: busca, situacao, comProdutos (SIM ou NAO: tem produtos ativos), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
         "operationId" : "fornecedores",
         "parameters" : [ {
           "in" : "query",
@@ -20434,7 +20434,7 @@
     },
     "/api/dona/relatorios/cadastros/produtos" : {
       "get" : {
-        "description" : "Só a dona vê o custo. Filtros: busca (nome, referência ou código), categoriaId, fornecedorId, situacao, estoque (ZERADO, ABAIXO_DO_MINIMO ou COM_ESTOQUE), precoDe e precoAte (preço de venda, em reais), foto (COM ou SEM), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
+        "description" : "Só a dona vê o custo. Filtros: busca (nome, referência ou código), categoriaId, fornecedorId, situacao, estoque (ZERADO, ABAIXO_DO_MINIMO ou COM_ESTOQUE), precoDe e precoAte (preço de venda, em reais), foto (COM ou SEM), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
         "operationId" : "produtos",
         "parameters" : [ {
           "in" : "query",
@@ -20553,7 +20553,7 @@
     },
     "/api/dona/relatorios/cadastros/produtos-sem-codigo-de-barras" : {
       "get" : {
-        "description" : "Informativo: o código de barras (EAN-13) não é obrigatório, a loja pode usar só o código dela. Filtros: busca, categoriaId, fornecedorId, situacao. Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
+        "description" : "Informativo: o código de barras (EAN-13) não é obrigatório, a loja pode usar só o código dela. Filtros: busca, categoriaId, fornecedorId, situacao. Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
         "operationId" : "semCodigoDeBarras",
         "parameters" : [ {
           "in" : "query",
@@ -20628,7 +20628,7 @@
     },
     "/api/dona/relatorios/cadastros/resultado-das-importacoes" : {
       "get" : {
-        "description" : "Cada linha da planilha e cada foto importadas em massa: o que aconteceu, o motivo se foi recusada, quem importou e quando. Filtros: busca, tipo (PLANILHA ou FOTOS), resultado (CRIADO, ATUALIZADO, JA_EXISTIA ou RECUSADO), de e ate (quando foi importado). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
+        "description" : "Cada linha da planilha e cada foto importadas em massa: o que aconteceu, o motivo se foi recusada, quem importou e quando. Filtros: busca, tipo (PLANILHA ou FOTOS), resultado (CRIADO, ATUALIZADO, JA_EXISTIA ou RECUSADO), de e ate (quando foi importado). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
         "operationId" : "resultadoDasImportacoes",
         "parameters" : [ {
           "in" : "query",
@@ -20712,7 +20712,7 @@
     },
     "/api/dona/relatorios/cadastros/vendedores" : {
       "get" : {
-        "description" : "Limite de consignação, restrição, situação, praça e comissão. Filtros: busca, pracaId, restricaoId, situacao, limiteDe e limiteAte (faixa do limite, em reais), comRestricao (SIM ou NAO), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
+        "description" : "Limite de consignação, restrição, situação, praça e comissão. Filtros: busca, pracaId, restricaoId, situacao, limiteDe e limiteAte (faixa do limite, em reais), comRestricao (SIM ou NAO), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
         "operationId" : "vendedores",
         "parameters" : [ {
           "in" : "query",
@@ -20824,7 +20824,7 @@
     },
     "/api/dona/relatorios/compras/historico-de-custo" : {
       "get" : {
-        "description" : "Cada custo que uma compra deu ao produto: data, compra, fornecedor, custo, custo anterior e variação (em reais e em %). Compras estornadas aparecem marcadas. Filtros: usuarioId, de e ate (data da compra), situacao do produto (TODOS por padrão). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
+        "description" : "Cada custo que uma compra deu ao produto: data, compra, fornecedor, custo, custo anterior e variação (em reais e em %). Compras estornadas aparecem marcadas. Filtros: usuarioId, de e ate (data da compra), situacao do produto (TODOS por padrão). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
         "operationId" : "historicoDeCusto",
         "parameters" : [ {
           "in" : "query",
@@ -20929,7 +20929,7 @@
     },
     "/api/dona/relatorios/compras/por-compra" : {
       "get" : {
-        "description" : "situacao: REGISTRADAS (padrão), ESTORNADAS ou TODAS (as estornadas aparecem marcadas e ficam FORA do total geral). Filtros: fornecedorId, usuarioId, categoriaId e produtoId (compras que têm esse produto), busca (número, fornecedor ou produto), de e ate (data da compra, data de calendário). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
+        "description" : "situacao: REGISTRADAS (padrão), ESTORNADAS ou TODAS (as estornadas aparecem marcadas e ficam FORA do total geral). Filtros: fornecedorId, usuarioId, categoriaId e produtoId (compras que têm esse produto), busca (número, fornecedor ou produto), de e ate (data da compra, data de calendário). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
         "operationId" : "compras",
         "parameters" : [ {
           "in" : "query",
@@ -21034,7 +21034,7 @@
     },
     "/api/dona/relatorios/compras/por-compra/{id}/itens" : {
       "get" : {
-        "description" : "Detalhamento da compra: produto (com foto), quantidade, custo unitário e total; o rodapé soma peças e total (igual ao total da compra). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
+        "description" : "Detalhamento da compra: produto (com foto), quantidade, custo unitário e total; o rodapé soma peças e total (igual ao total da compra). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
         "operationId" : "itensDaCompra",
         "parameters" : [ {
           "in" : "path",
@@ -21089,7 +21089,7 @@
     },
     "/api/dona/relatorios/compras/por-fornecedor" : {
       "get" : {
-        "description" : "Total por fornecedor (compras, peças e valor) e total geral no rodapé, somados dos itens. As compras estornadas ficam em colunas próprias e FORA do total. Mesmos filtros das compras; categoriaId e produtoId somam só os itens desse produto ou categoria. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
+        "description" : "Total por fornecedor (compras, peças e valor) e total geral no rodapé, somados dos itens. As compras estornadas ficam em colunas próprias e FORA do total. Mesmos filtros das compras; categoriaId e produtoId somam só os itens desse produto ou categoria. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
         "operationId" : "porFornecedor",
         "parameters" : [ {
           "in" : "query",
@@ -21194,7 +21194,7 @@
     },
     "/api/dona/relatorios/controle/acessos" : {
       "get" : {
-        "description" : "Cada tentativa de entrar, da mais nova para a mais antiga: quem, em qual programa, o resultado em palavras simples, o endereço de internet e, quando a tentativa completou o limite de erros, até quando o acesso ficou bloqueado. Login que não existe aparece sem nome de pessoa. Filtros: busca (login ou nome), resultado (SUCESSO, SENHA_INCORRETA, BLOQUEADO, USUARIO_DESATIVADO, APP_INCOMPATIVEL, SENHA_TEMPORARIA_VENCIDA, PEDIDO_INVALIDO ou BLOQUEIO_LIMPO), aplicativo (gestao ou vendas), de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
+        "description" : "Cada tentativa de entrar, da mais nova para a mais antiga: quem, em qual programa, o resultado em palavras simples, o endereço de internet e, quando a tentativa completou o limite de erros, até quando o acesso ficou bloqueado. Login que não existe aparece sem nome de pessoa. Filtros: busca (login ou nome), resultado (SUCESSO, SENHA_INCORRETA, BLOQUEADO, USUARIO_DESATIVADO, APP_INCOMPATIVEL, SENHA_TEMPORARIA_VENCIDA, PEDIDO_INVALIDO ou BLOQUEIO_LIMPO), aplicativo (gestao ou vendas), de e ate. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
         "operationId" : "relatorioDeAcessos",
         "parameters" : [ {
           "in" : "query",
@@ -21278,7 +21278,7 @@
     },
     "/api/dona/relatorios/controle/auditoria" : {
       "get" : {
-        "description" : "Cada ação registrada (preço, estoque, desconto, cancelamento, reembolso, autorização de exceção, restrição e as outras), da mais nova para a mais antiga: quem, quando, o quê, em qual registro e o antes e o depois em palavras da loja (nunca senha, hash nem token). Ação do servidor aparece como \"Pelo servidor\". Filtros: busca (pessoa, ação ou registro), usuarioId, acao (código, ex. PRECO_VENDA_ALTERADO), tabela (tipo de registro, ex. produtos), registroId, de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
+        "description" : "Cada ação registrada (preço, estoque, desconto, cancelamento, reembolso, autorização de exceção, restrição e as outras), da mais nova para a mais antiga: quem, quando, o quê, em qual registro e o antes e o depois em palavras da loja (nunca senha, hash nem token). Ação do servidor aparece como \"Pelo servidor\". Filtros: busca (pessoa, ação ou registro), usuarioId, acao (código, ex. PRECO_VENDA_ALTERADO), tabela (tipo de registro, ex. produtos), registroId, de e ate. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
         "operationId" : "relatorioDeAuditoria",
         "parameters" : [ {
           "in" : "query",
@@ -21376,7 +21376,7 @@
     },
     "/api/dona/relatorios/controle/computadores" : {
       "get" : {
-        "description" : "Um computador por linha: de qual vendedor, em que situação, a versão, o último recebimento e o último envio, quantas operações aguardam envio, quantos envios têm problema sem decisão e quantos estão guardados à parte esperando a dona. Filtros: busca (nome do vendedor), vendedorId, situacao (ATIVO, AGUARDANDO_LIBERACAO, SUBSTITUIDO, BLOQUEADO ou TODAS), comProblema (SIM ou NAO), de e ate (sobre o último contato). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
+        "description" : "Um computador por linha: de qual vendedor, em que situação, a versão, o último recebimento e o último envio, quantas operações aguardam envio, quantos envios têm problema sem decisão e quantos estão guardados à parte esperando a dona. Filtros: busca (nome do vendedor), vendedorId, situacao (ATIVO, AGUARDANDO_LIBERACAO, SUBSTITUIDO, BLOQUEADO ou TODAS), comProblema (SIM ou NAO), de e ate (sobre o último contato). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.",
         "operationId" : "relatorioDeComputadores",
         "parameters" : [ {
           "in" : "query",
@@ -22337,7 +22337,7 @@
     },
     "/api/dona/relatorios/estoque/abaixo-do-minimo" : {
       "get" : {
-        "description" : "Mesma regra do aviso: mínimo definido e saldo menor ou igual a ele. falta = peças para chegar ao mínimo. situacao do produto: ATIVOS (padrão), INATIVOS ou TODOS. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
+        "description" : "Mesma regra do aviso: mínimo definido e saldo menor ou igual a ele. falta = peças para chegar ao mínimo. situacao do produto: ATIVOS (padrão), INATIVOS ou TODOS. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
         "operationId" : "abaixoDoMinimo",
         "parameters" : [ {
           "in" : "query",
@@ -22419,7 +22419,7 @@
     },
     "/api/dona/relatorios/estoque/conciliacao" : {
       "get" : {
-        "description" : "Produtos em que o saldo guardado não é a soma dos movimentos. Deve vir vazio; se não vier, mostra o que diverge. Filtros: busca (nome), produtoId. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
+        "description" : "Produtos em que o saldo guardado não é a soma dos movimentos. Deve vir vazio; se não vier, mostra o que diverge. Filtros: busca (nome), produtoId. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
         "operationId" : "conciliacao",
         "parameters" : [ {
           "in" : "query",
@@ -22585,7 +22585,7 @@
     },
     "/api/dona/relatorios/estoque/inventarios" : {
       "get" : {
-        "description" : "Por inventário e produto: esperado, contado, diferença e o ajuste que o fechamento gerou. Filtros: inventarioId, situacao do inventário (EM_ANDAMENTO, FECHADO, CANCELADO ou TODOS), divergencia (SIM: só quem tem diferença; NAO), de e ate (quando o inventário começou). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
+        "description" : "Por inventário e produto: esperado, contado, diferença e o ajuste que o fechamento gerou. Filtros: inventarioId, situacao do inventário (EM_ANDAMENTO, FECHADO, CANCELADO ou TODOS), divergencia (SIM: só quem tem diferença; NAO), de e ate (quando o inventário começou). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
         "operationId" : "inventarios",
         "parameters" : [ {
           "in" : "query",
@@ -22697,7 +22697,7 @@
     },
     "/api/dona/relatorios/estoque/movimentacoes" : {
       "get" : {
-        "description" : "Cada entrada, saída, ajuste, perda e desfazer, com quem fez. Totais por tipo, entradas e saídas (em peças). Filtros: tipo (ENTRADA, SAIDA, AJUSTE, REMESSA, DEVOLUCAO ou AVARIA), origem (MANUAL, AJUSTE_MANUAL, COMPRA, INVENTARIO, MALETA ou ESTORNO), usuarioId, de, ate, situacao do produto (TODOS por padrão). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
+        "description" : "Cada entrada, saída, ajuste, perda e desfazer, com quem fez. Totais por tipo, entradas e saídas (em peças). Filtros: tipo (ENTRADA, SAIDA, AJUSTE, REMESSA, DEVOLUCAO ou AVARIA), origem (MANUAL, AJUSTE_MANUAL, COMPRA, INVENTARIO, MALETA ou ESTORNO), usuarioId, de, ate, situacao do produto (TODOS por padrão). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
         "operationId" : "movimentacoes",
         "parameters" : [ {
           "in" : "query",
@@ -22816,7 +22816,7 @@
     },
     "/api/dona/relatorios/estoque/parados" : {
       "get" : {
-        "description" : "Com saldo e sem saída (SAIDA ou REMESSA, não desfeita) há N dias (dias, de 1 a 3650; padrão 30). Produto cadastrado há menos de N dias não entra. situacao do produto: ATIVOS (padrão), INATIVOS ou TODOS. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
+        "description" : "Com saldo e sem saída (SAIDA ou REMESSA, não desfeita) há N dias (dias, de 1 a 3650; padrão 30). Produto cadastrado há menos de N dias não entra. situacao do produto: ATIVOS (padrão), INATIVOS ou TODOS. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
         "operationId" : "parados",
         "parameters" : [ {
           "in" : "query",
@@ -22906,7 +22906,7 @@
     },
     "/api/dona/relatorios/estoque/posicao-atual" : {
       "get" : {
-        "description" : "Saldo de cada produto e valor a custo (saldo x custo); total geral no rodapé. situacao do produto: ATIVOS (padrão), INATIVOS ou TODOS. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
+        "description" : "Saldo de cada produto e valor a custo (saldo x custo); total geral no rodapé. situacao do produto: ATIVOS (padrão), INATIVOS ou TODOS. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.",
         "operationId" : "posicaoAtual",
         "parameters" : [ {
           "in" : "query",
@@ -22988,7 +22988,7 @@
     },
     "/api/dona/relatorios/financeiro/acertos" : {
       "get" : {
-        "description" : "Um acerto fechado por linha: vendido, descontos, devolvido, comissão, faltas cobradas, valor do acerto, recebido e o que ficou devendo. Filtros: vendedorId, semanaId, busca, de e ate (do fechamento). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
+        "description" : "Um acerto fechado por linha: vendido, descontos, devolvido, comissão, faltas cobradas, valor do acerto, recebido e o que ficou devendo. Filtros: vendedorId, semanaId, busca, de e ate (do fechamento). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
         "operationId" : "relatorioDeAcertos",
         "parameters" : [ {
           "in" : "query",
@@ -23079,7 +23079,7 @@
     },
     "/api/dona/relatorios/financeiro/comissoes" : {
       "get" : {
-        "description" : "A comissão de cada acerto fechado (paga por abatimento no acerto), com o vendido em Guarani, a meta e o percentual que ela decidiu. Filtros: vendedorId, semanaId, busca, de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
+        "description" : "A comissão de cada acerto fechado (paga por abatimento no acerto), com o vendido em Guarani, a meta e o percentual que ela decidiu. Filtros: vendedorId, semanaId, busca, de e ate. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
         "operationId" : "relatorioDeComissoes",
         "parameters" : [ {
           "in" : "query",
@@ -23163,7 +23163,7 @@
     },
     "/api/dona/relatorios/financeiro/contas-a-pagar" : {
       "get" : {
-        "description" : "Uma parcela por linha, de cada compra: valor, pago, cancelado e o que falta. Filtros: fornecedorId, compraId, situacao, busca, de e ate (do vencimento). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
+        "description" : "Uma parcela por linha, de cada compra: valor, pago, cancelado e o que falta. Filtros: fornecedorId, compraId, situacao, busca, de e ate (do vencimento). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
         "operationId" : "relatorioDeContasAPagar",
         "parameters" : [ {
           "in" : "query",
@@ -23254,7 +23254,7 @@
     },
     "/api/dona/relatorios/financeiro/contas-a-receber" : {
       "get" : {
-        "description" : "Uma parcela por linha, do cliente (deve ao vendedor) e do vendedor (deve à loja): valor, recebido, cancelado e o que falta. situacao: ABERTA, PARCIAL, PAGA, CANCELADA ou VENCIDA (calculada pela data de hoje em Brasília). Desde o ADR-0017 a lista tem três origens (campo origem): CONTA (as de sempre), NOTA_CONSIGNADO (o débito de cada acerto da nota ativo) e FALTA_DA_MALETA (a falta cobrada do representante no Fechamento da maleta); as duas últimas nunca ficam VENCIDAS e ficam fora da inadimplência. Filtros: vendedorId, clienteId, devedor (CLIENTE ou VENDEDOR), origem, situacao, busca, de e ate (do vencimento). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
+        "description" : "Uma parcela por linha, do cliente (deve ao vendedor) e do vendedor (deve à loja): valor, recebido, cancelado e o que falta. situacao: ABERTA, PARCIAL, PAGA, CANCELADA ou VENCIDA (calculada pela data de hoje em Brasília). Desde o ADR-0017 a lista tem três origens (campo origem): CONTA (as de sempre), NOTA_CONSIGNADO (o débito de cada acerto da nota ativo) e FALTA_DA_MALETA (a falta cobrada do representante no Fechamento da maleta); as duas últimas nunca ficam VENCIDAS e ficam fora da inadimplência. Filtros: vendedorId, clienteId, devedor (CLIENTE ou VENDEDOR), origem, situacao, busca, de e ate (do vencimento). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
         "operationId" : "relatorioDeContasAReceber",
         "parameters" : [ {
           "in" : "query",
@@ -23359,7 +23359,7 @@
     },
     "/api/dona/relatorios/financeiro/esperado-contado" : {
       "get" : {
-        "description" : "Uma peça de cada maleta de um acerto fechado: o que era esperado, o que foi contado (boa e com defeito) e o que faltou, com o valor da falta. Filtros: vendedorId, semanaId, produtoId, busca, de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
+        "description" : "Uma peça de cada maleta de um acerto fechado: o que era esperado, o que foi contado (boa e com defeito) e o que faltou, com o valor da falta. Filtros: vendedorId, semanaId, produtoId, busca, de e ate. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
         "operationId" : "relatorioDeEsperadoEContado",
         "parameters" : [ {
           "in" : "query",
@@ -23450,7 +23450,7 @@
     },
     "/api/dona/relatorios/financeiro/fluxo-de-caixa" : {
       "get" : {
-        "description" : "Os lançamentos do caixa (entradas positivas, saídas negativas; o estorno vem marcado). Filtros: vendedorId (os que vieram dele), tipo, forma, origem, busca, de e ate (do dia do lançamento). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
+        "description" : "Os lançamentos do caixa (entradas positivas, saídas negativas; o estorno vem marcado). Filtros: vendedorId (os que vieram dele), tipo, forma, origem, busca, de e ate (do dia do lançamento). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
         "operationId" : "relatorioDeFluxoDeCaixa",
         "parameters" : [ {
           "in" : "query",
@@ -23548,7 +23548,7 @@
     },
     "/api/dona/relatorios/financeiro/inadimplencia" : {
       "get" : {
-        "description" : "Só parcelas vencidas e ainda em aberto, do cliente e do vendedor, com os dias de atraso e o rodapé por faixa de atraso. Filtros: vendedorId, clienteId, devedor, busca, de e ate (do vencimento). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
+        "description" : "Só parcelas vencidas e ainda em aberto, do cliente e do vendedor, com os dias de atraso e o rodapé por faixa de atraso. Filtros: vendedorId, clienteId, devedor, busca, de e ate (do vencimento). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
         "operationId" : "relatorioDeInadimplencia",
         "parameters" : [ {
           "in" : "query",
@@ -23807,7 +23807,7 @@
     },
     "/api/dona/relatorios/financeiro/pendencias" : {
       "get" : {
-        "description" : "Uma pendência por linha (falta, defeito, devolução ou crédito não aceitos), com a situação. Filtros: vendedorId, semanaId, produtoId, tipo, situacao, busca, de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
+        "description" : "Uma pendência por linha (falta, defeito, devolução ou crédito não aceitos), com a situação. Filtros: vendedorId, semanaId, produtoId, tipo, situacao, busca, de e ate. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
         "operationId" : "relatorioDePendenciasDoAcerto",
         "parameters" : [ {
           "in" : "query",
@@ -23919,7 +23919,7 @@
     },
     "/api/dona/relatorios/financeiro/recebimentos-por-forma" : {
       "get" : {
-        "description" : "O que entrou, por forma de pagamento: o que os vendedores repassaram à loja (REPRESENTANTE), o que o representante recebeu das clientes do consignado (CLIENTE_DO_CONSIGNADO, que fica com ele até o acerto em dinheiro fora do sistema) e o que ele pagou da falta da maleta (COBRANCA_DA_MALETA). O rodapé separa entrouNoCaixa (REPRESENTANTE e COBRANCA_DA_MALETA) de recebidoPeloRepresentante. Dinheiro, transferência, boleto, débito e crédito (o estorno vem marcado, negativo). Filtros: vendedorId, forma, origem, momento (ACERTO ou AVULSO), busca, de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
+        "description" : "O que entrou, por forma de pagamento: o que os vendedores repassaram à loja (REPRESENTANTE), o que o representante recebeu das clientes do consignado (CLIENTE_DO_CONSIGNADO, que fica com ele até o acerto em dinheiro fora do sistema) e o que ele pagou da falta da maleta (COBRANCA_DA_MALETA). O rodapé separa entrouNoCaixa (REPRESENTANTE e COBRANCA_DA_MALETA) de recebidoPeloRepresentante. Dinheiro, transferência, boleto, débito e crédito (o estorno vem marcado, negativo). Filtros: vendedorId, forma, origem, momento (ACERTO ou AVULSO), busca, de e ate. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).",
         "operationId" : "relatorioDeRecebimentosPorForma",
         "parameters" : [ {
           "in" : "query",
@@ -24134,7 +24134,7 @@
     },
     "/api/dona/relatorios/maleta/em-aberto" : {
       "get" : {
-        "description" : "Uma linha por maleta enviada que ainda tem peça com o vendedor: dias desde o envio (calendário de Brasília), se está atrasada, peças e valor em aberto. Atrasada = mais de diasDeAtraso dias desde o envio (padrão 7; de 0 a 365). situacao: TODAS (padrão), ATRASADAS ou NO_PRAZO. Filtros: vendedorId, pracaId, semanaId, tipo, produtoId, categoriaId, busca, de e ate. Rascunho nunca entra. Datas em UTC (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).",
+        "description" : "Uma linha por maleta enviada que ainda tem peça com o vendedor: dias desde o envio (calendário de Brasília), se está atrasada, peças e valor em aberto. Atrasada = mais de diasDeAtraso dias desde o envio (padrão 7; de 0 a 365). situacao: TODAS (padrão), ATRASADAS ou NO_PRAZO. Filtros: vendedorId, pracaId, semanaId, tipo, produtoId, categoriaId, busca, de e ate. Rascunho nunca entra. Dias de Brasília (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).",
         "operationId" : "relatorioDeMaletasEmAbertoEAtrasadas",
         "parameters" : [ {
           "in" : "query",
@@ -24316,7 +24316,7 @@
     },
     "/api/dona/relatorios/maleta/mercadoria-por-vendedor" : {
       "get" : {
-        "description" : "Por vendedor com peça ainda em maleta: maletas em aberto, atrasadas, peças e valor a preço congelado, limite de consignação e quanto sobra dele (o limite 0 do cadastro vale como sem limite; a sobra conta tudo o que o vendedor tem em aberto, mesmo com filtros). Filtros: vendedorId, pracaId, semanaId, tipo, produtoId, categoriaId, busca, de e ate (das maletas), diasDeAtraso (padrão 7). Rascunho nunca entra. Datas em UTC (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).",
+        "description" : "Por vendedor com peça ainda em maleta: maletas em aberto, atrasadas, peças e valor a preço congelado, limite de consignação e quanto sobra dele (o limite 0 do cadastro vale como sem limite; a sobra conta tudo o que o vendedor tem em aberto, mesmo com filtros). Filtros: vendedorId, pracaId, semanaId, tipo, produtoId, categoriaId, busca, de e ate (das maletas), diasDeAtraso (padrão 7). Rascunho nunca entra. Dias de Brasília (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).",
         "operationId" : "relatorioDeMercadoriaPorVendedor",
         "parameters" : [ {
           "in" : "query",
@@ -24436,7 +24436,7 @@
     },
     "/api/dona/relatorios/maleta/remessas" : {
       "get" : {
-        "description" : "Uma linha por maleta enviada (valor congelado no envio). situacao: REGISTRADAS (padrão: enviadas e adiante), CANCELADAS, TODAS (as canceladas aparecem marcadas e ficam FORA do total geral) ou um estado (ENVIADA, CONFERIDA, EM_ACERTO, ACERTADA). Filtros: vendedorId, pracaId, semanaId, tipo (NOVA ou REPOSICAO), produtoId e categoriaId (maletas que têm a peça), busca (vendedor ou praça), de e ate. Para ver as peças de uma maleta use o relatório de saldo com remessaId. Rascunho nunca entra. Datas em UTC (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).",
+        "description" : "Uma linha por maleta enviada (valor congelado no envio). situacao: REGISTRADAS (padrão: enviadas e adiante), CANCELADAS, TODAS (as canceladas aparecem marcadas e ficam FORA do total geral) ou um estado (ENVIADA, CONFERIDA, EM_ACERTO, ACERTADA). Filtros: vendedorId, pracaId, semanaId, tipo (NOVA ou REPOSICAO), produtoId e categoriaId (maletas que têm a peça), busca (vendedor ou praça), de e ate. Para ver as peças de uma maleta use o relatório de saldo com remessaId. Rascunho nunca entra. Dias de Brasília (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).",
         "operationId" : "relatorioDeRemessasPorVendedorESemana",
         "parameters" : [ {
           "in" : "query",
@@ -24555,7 +24555,7 @@
     },
     "/api/dona/relatorios/maleta/reposicoes" : {
       "get" : {
-        "description" : "As maletas do tipo REPOSICAO, no mesmo formato de maletas por vendedor e semana. Filtros: vendedorId, pracaId, semanaId, produtoId, categoriaId, busca, situacao, de e ate. Rascunho nunca entra. Datas em UTC (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).",
+        "description" : "As maletas do tipo REPOSICAO, no mesmo formato de maletas por vendedor e semana. Filtros: vendedorId, pracaId, semanaId, produtoId, categoriaId, busca, situacao, de e ate. Rascunho nunca entra. Dias de Brasília (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).",
         "operationId" : "relatorioDeReposicoes",
         "parameters" : [ {
           "in" : "query",
@@ -24667,7 +24667,7 @@
     },
     "/api/dona/relatorios/maleta/saldo" : {
       "get" : {
-        "description" : "Por peça de cada maleta com o vendedor: enviada, devolvida à dona, saldo (enviada mais os movimentos) e valor a preço congelado. situacao: COM_SALDO (padrão), ZERADAS ou TODAS. Só maletas enviadas (rascunho e cancelada ficam de fora). Filtros: remessaId (detalha uma maleta), vendedorId, pracaId, semanaId, tipo, produtoId, categoriaId, busca (nome, referência ou código da peça), de e ate. Rascunho nunca entra. Datas em UTC (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).",
+        "description" : "Por peça de cada maleta com o vendedor: enviada, devolvida à dona, saldo (enviada mais os movimentos) e valor a preço congelado. situacao: COM_SALDO (padrão), ZERADAS ou TODAS. Só maletas enviadas (rascunho e cancelada ficam de fora). Filtros: remessaId (detalha uma maleta), vendedorId, pracaId, semanaId, tipo, produtoId, categoriaId, busca (nome, referência ou código da peça), de e ate. Rascunho nunca entra. Dias de Brasília (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).",
         "operationId" : "relatorioDeSaldoPorMaleta",
         "parameters" : [ {
           "in" : "query",
