@@ -4,9 +4,6 @@ import { DONA } from '../ambiente';
 import { abrirOApp, botaoDaConta, entrar, irPara } from '../apoio';
 import { tokenDaDonaPronta } from '../massa-do-acerto';
 
-// "Acertos por representante e semana" tem 13 colunas, quase todas de dinheiro: não cabe no monitor da loja.
-const AINDA_ROLAM = ['financeiro-acertos'];
-
 test('na tela da loja (1366 px) os relatórios cabem sem rolar para o lado', async () => {
   test.setTimeout(300_000);
   await tokenDaDonaPronta();
@@ -15,7 +12,7 @@ test('na tela da loja (1366 px) os relatórios cabem sem rolar para o lado', asy
   await expect(botaoDaConta(janela)).toBeVisible();
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(1366, 768));
   let comTabela = 0;
-  for (const nome of NOMES_DOS_RELATORIOS.filter((r) => !AINDA_ROLAM.includes(r))) {
+  for (const nome of NOMES_DOS_RELATORIOS) {
     await irPara(janela, 'inicio');
     await irPara(janela, `relatorios/${nome}`);
     await expect(janela.getByRole('heading', { level: 1 })).toBeVisible();
@@ -24,6 +21,7 @@ test('na tela da loja (1366 px) os relatórios cabem sem rolar para o lado', asy
       () => true,
       () => false,
     );
+    // Os do acerto antigo ficam escondidos (o endereço cai no início) e dois só abrem de uma linha: sem tabela aqui.
     if (!apareceu) continue;
     comTabela++;
     const sobra = await tabela.evaluate((e) => e.scrollWidth - e.clientWidth);

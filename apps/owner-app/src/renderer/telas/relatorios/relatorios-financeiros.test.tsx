@@ -163,6 +163,15 @@ describe('Relatórios financeiros (tarefa 7.12)', () => {
     const totais = screen.getByRole('region', { name: 'Totais' });
     expect(within(totais).getAllByText(/US\$\s*22,00/).length).toBeGreaterThan(0);
     expect(screen.getByText('40,00%')).toBeInTheDocument();
+    // Para a tabela caber na tela da loja, a semana, o percentual e a cotação ficam embaixo de outro dado, com o título junto.
+    const titulos = screen.getAllByRole('columnheader').map((t) => t.textContent);
+    expect(titulos).toHaveLength(10);
+    expect(titulos).not.toContain('Semana');
+    const representante = screen.getByRole('cell', { name: /^Maria Souza/ });
+    expect(representante).toHaveTextContent(/Semana: \d+/);
+    expect(screen.getByText('40,00%').closest('td')).toHaveTextContent(
+      /Percentual da comissão: 40,00%/,
+    );
   });
 
   it('Recebimentos por forma: mostra "Recebido em Gs. 500.000" só quando não foi em Real, e leva a coluna para a planilha', async () => {

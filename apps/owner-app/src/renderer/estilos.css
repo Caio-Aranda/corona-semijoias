@@ -965,6 +965,24 @@ dl.gestao-totais {
   }
 }
 
+/* Relatório com muitas colunas de dinheiro (as que dividem célula, `embaixoDe`): 14 px também nos valores. */
+@media (max-width: 1440px) {
+  .gestao-tela .gestao-tabela-do-relatorio--cheia .cs-tabela td,
+  .gestao-tela .gestao-tabela-do-relatorio--cheia .cs-tabela .cs-valor__real {
+    font-size: var(--letra-14);
+  }
+}
+
+/* Dado que divide a célula com outro (`embaixoDe`): numa linha própria, com o título junto. */
+.gestao-embaixo {
+  display: block;
+  font-size: var(--letra-14);
+  white-space: normal;
+}
+.gestao-embaixo > span {
+  white-space: nowrap;
+}
+
 /* Ficha do produto: os campos à esquerda e a foto grande à direita (revisão 3, seção 3.1 D). */
 .gestao-ficha-com-foto {
   display: grid;

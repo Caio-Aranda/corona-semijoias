@@ -38,7 +38,12 @@ import {
   registrarSincronizacao,
 } from './ipc';
 import { montarCoronaVendas } from './montagem';
-import { comoTerminou, SaidaDosRelatorios, type FimDaImpressao } from './saida-dos-relatorios';
+import {
+  comoTerminou,
+  nomeDaPastaDosRelatorios,
+  SaidaDosRelatorios,
+  type FimDaImpressao,
+} from './saida-dos-relatorios';
 import { lerIdiomaGuardado } from './idioma-guardado';
 import { enderecoDoApp } from './seguranca';
 import { textosDoFechamento } from './textos-atualizacao';
@@ -236,7 +241,12 @@ async function iniciar(): Promise<void> {
               : await dialog.showSaveDialog(opcoes);
           return r.canceled ? null : (r.filePath ?? null);
         },
-        pastaDosRelatorios: () => join(app.getPath('documents'), NOME_DO_APP, 'Relatórios'),
+        pastaDosRelatorios: () =>
+          join(
+            app.getPath('documents'),
+            NOME_DO_APP,
+            nomeDaPastaDosRelatorios(lerIdiomaGuardado(app.getPath('userData'))),
+          ),
         gravar: async (caminho, bytes) => {
           await mkdir(dirname(caminho), { recursive: true });
           await writeFile(caminho, bytes);

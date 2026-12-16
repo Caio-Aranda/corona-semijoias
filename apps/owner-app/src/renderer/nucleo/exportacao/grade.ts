@@ -39,6 +39,8 @@ export interface ColunaDoRelatorio {
   convertido?: { dolar: string; guarani: string; data: string };
   /** Dinheiro que não depende de cotação (o limite do vendedor): sai só em Real. */
   soReal?: boolean;
+  /** Na tela, aparece embaixo desta outra coluna, com o título junto, para a tabela caber. No arquivo exportado segue separada. */
+  embaixoDe?: string;
 }
 
 export interface TotalDoRelatorio {

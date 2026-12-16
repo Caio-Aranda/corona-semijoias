@@ -31,6 +31,7 @@ const NAO_E_TEXTO = new Set([
   'fichaDaMaleta',
   'operacao',
   'convertido',
+  'embaixoDe',
   'totaisDeValor',
   'linhasDoTotal',
   'totais',
