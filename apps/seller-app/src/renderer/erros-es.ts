@@ -215,6 +215,11 @@ export const ERROS_ES: Readonly<Record<string, string>> = Object.freeze({
     'No encontramos este cliente en esta computadora. Actualice la pantalla e intente de nuevo.',
   MALETA_NAO_ENCONTRADA:
     'No encontramos esta maleta en esta computadora. Actualice la pantalla e intente de nuevo.',
+  CADASTRO_NAO_ENCONTRADO:
+    'No encontramos este cliente. Puede que la dueña lo haya quitado. Actualice la pantalla e intente de nuevo.',
+  SEMANA_NAO_ENCONTRADA:
+    'No encontramos la semana de este pedido. Actualice la pantalla e intente de nuevo. Si sigue igual, hable con la dueña.',
+  REMESSA_NAO_ENCONTRADA: 'No encontramos esta maleta. Actualice la pantalla e intente de nuevo.',
   PRAZO_ESGOTADO:
     'Esta computadora estuvo muchos días sin internet. Conéctese a internet para hacer ventas nuevas.',
   RELOGIO_ERRADO:
