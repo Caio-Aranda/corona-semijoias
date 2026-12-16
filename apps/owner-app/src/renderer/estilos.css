@@ -1672,3 +1672,44 @@ dl.gestao-totais {
 :root[data-app='gestao'] .gestao-cotacao {
   font-size: var(--letra-15);
 }
+
+/* Janela de passar a maleta: mais larga que as de confirmação, para o cadastro curto e o resumo. */
+.cs-janela:has(.gestao-passar),
+.cs-janela.gestao-passar {
+  max-width: 760px;
+}
+
+.gestao-passar__escolha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--espaco-4);
+}
+
+.gestao-passar__escolha > .cs-campo {
+  flex: 1 1 16rem;
+}
+
+/* O resumo da passagem em três colunas, para caber na janela sem rolar (1366 x 768). */
+:root[data-app='gestao'] .gestao-passar .gestao-resumo {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2) var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-4);
+}
+
+:root[data-app='gestao'] .gestao-passar .gestao-resumo dd {
+  font-size: var(--texto-base, 1rem);
+}
+
+/* Espaço entre os avisos, o resumo e os botões da janela de passar a maleta. */
+.gestao-passar > div:not([hidden]),
+.cs-janela.gestao-passar .cs-janela__texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+
+.cs-janela.gestao-passar > .gestao-acoes-da-linha {
+  justify-content: flex-end;
+  margin-top: var(--espaco-3);
+}

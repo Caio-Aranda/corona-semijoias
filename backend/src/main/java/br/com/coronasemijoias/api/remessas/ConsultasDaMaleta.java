@@ -25,7 +25,8 @@ public class ConsultasDaMaleta {
     /** Estados em que as peças estão com o vendedor. */
     static final String COM_O_VENDEDOR = "('ENVIADA', 'CONFERIDA', 'EM_ACERTO')";
 
-    public record Linha(Produto produto, int enviada, int devolvida, int saldo, BigDecimal precoUnitario, BigDecimal valorEmAberto) {
+    public record Linha(Produto produto, int enviada, int devolvida, int saldo, BigDecimal precoUnitario, BigDecimal valorEmAberto,
+            BigDecimal valorHoje) {
     }
 
     public record Movimento(UUID id, String tipo, UUID produtoId, String produtoNome, int quantidade, UUID estornaId,
@@ -33,7 +34,7 @@ public class ConsultasDaMaleta {
     }
 
     public record Maleta(UUID id, String status, String motivoDoCancelamento, UUID vendedorId, int pecasEmAberto,
-            BigDecimal valorEmAberto, List<Linha> itens, List<Movimento> movimentos) {
+            BigDecimal valorEmAberto, BigDecimal valorComPrecosDeHoje, List<Linha> itens, List<Movimento> movimentos) {
     }
 
     public record MaletaEmAberto(UUID id, int semanaNumero, String tipo, String status, Instant enviadaEm, int totalPecas,
@@ -127,7 +128,7 @@ public class ConsultasDaMaleta {
                     return new Linha(new Produto(rs.getObject("produto_id", UUID.class), rs.getString("nome"),
                             rs.getString("referencia"), rs.getString("codigo"), rs.getString("foto_principal_hash")),
                             enviada, comOVendedor ? -rs.getInt("soma_devolvida") : 0, saldo, preco,
-                            Dinheiro.precoDaLinha(preco, saldo));
+                            Dinheiro.precoDaLinha(preco, saldo), Dinheiro.precoDaLinha(rs.getBigDecimal("preco_venda"), saldo));
                 }, remessaId);
         List<Movimento> movimentos = jdbc.query("""
                 SELECT m.id, m.tipo, m.produto_id, p.nome, m.quantidade, m.estorna_id, m.created_at,
@@ -139,8 +140,10 @@ public class ConsultasDaMaleta {
                         rs.getBoolean("desfeito"), rs.getTimestamp("created_at").toInstant()), remessaId);
         int pecas = itens.stream().mapToInt(Linha::saldo).sum();
         BigDecimal valor = Dinheiro.arredondar(itens.stream().map(Linha::valorEmAberto).reduce(BigDecimal.ZERO, BigDecimal::add));
+        // Quanto o saldo vale ao preço de venda de hoje: é com este preço que sai a maleta nova quando ela é passada.
+        BigDecimal hoje = Dinheiro.arredondar(itens.stream().map(Linha::valorHoje).reduce(BigDecimal.ZERO, BigDecimal::add));
         return new Maleta(remessaId, status, (String) cabecalho.get(0).get("motivo_cancelamento"),
-                (UUID) cabecalho.get(0).get("vendedor_id"), pecas, valor, itens, movimentos);
+                (UUID) cabecalho.get(0).get("vendedor_id"), pecas, valor, hoje, itens, movimentos);
     }
 
     @Transactional(readOnly = true)

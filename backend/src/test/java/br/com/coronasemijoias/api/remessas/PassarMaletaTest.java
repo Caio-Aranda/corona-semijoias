@@ -130,6 +130,30 @@ class PassarMaletaTest extends ApoioDoConsignado {
         conferirConciliacoes(new HashSet<>(List.of(a, b, original, nova)));
     }
 
+    /** A janela de passar mostra, antes de confirmar, quanto a maleta vale com os preços de hoje: o cálculo é do servidor. */
+    @Test
+    void aMaletaDizQuantoValeComOsPrecosDeHojeSemMostrarCusto() throws Exception {
+        UsuarioDeTeste antigo = usuarios.criarVendedor();
+        UUID a = peca("100.00", 10);
+        UUID b = peca("50.00", 4);
+        UUID original = maletaEnviada(antigo, a, 3, b, 4);
+
+        JsonNode antes = corpoDe(ler(REMESSAS + "/" + original + "/maleta", dona()).andExpect(status().isOk()));
+        assertThat(dec(antes.get("valorComPrecosDeHoje"))).isEqualByComparingTo("500.00");
+
+        jdbc.update("UPDATE corona.produtos SET preco_venda = 120.00 WHERE id = ?", a);
+        JsonNode depois = corpoDe(ler(REMESSAS + "/" + original + "/maleta", dona()).andExpect(status().isOk()));
+        assertThat(dec(depois.get("valorEmAberto"))).isEqualByComparingTo("500.00");
+        assertThat(dec(depois.get("valorComPrecosDeHoje"))).isEqualByComparingTo("560.00");
+        assertThat(depois.toString()).doesNotContainIgnoringCase("custo");
+
+        // É o mesmo valor com que a maleta nova sai.
+        JsonNode nova = corpoDe(passar(original, UUID.randomUUID(), usuarios.criarVendedor().vendedorId(), null)
+                .andExpect(status().isCreated()));
+        assertThat(dec(nova.get("totalValor"))).isEqualByComparingTo("560.00");
+        ler(REMESSAS + "/" + original + "/maleta", usuarios.comoVendedor()).andExpect(status().isForbidden());
+    }
+
     @Test
     void semMotivoOMotivoDoCancelamentoDizSoParaQuemFoi() throws Exception {
         UsuarioDeTeste antigo = usuarios.criarVendedor();
