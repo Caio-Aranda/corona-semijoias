@@ -382,6 +382,7 @@ export const ES_TEXTOS_DE_MALETAS: NoMesmoFormato<typeof PT_TEXTOS_DE_MALETAS> =
     salvo: (nome: string) => `Registro guardado: ${nome}.`,
     fotoFalhou: 'El registro se guardó, pero la foto de la cédula no.',
     fotoDeNovo: 'Intentar guardar la foto de nuevo',
+    fotoGuardando: 'Guardando la foto de la cédula...',
     cadastroFicou: (nome: string) =>
       `El registro de ${nome} quedó guardado. Puede intentar pasar la maleta de nuevo.`,
     resumo: {

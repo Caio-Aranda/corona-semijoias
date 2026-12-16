@@ -157,12 +157,34 @@ export function PassarMaleta({ ponte, maleta, aoFeito, aoCancelar }: PassarMalet
     />
   ) : null;
 
+  // O mesmo aviso antes e depois de passar: uma foto que não foi guardada não pode sumir calada.
+  const avisoDaFoto = (
+    <>
+      {guardandoFoto ? <p role="status">{P.fotoGuardando}</p> : null}
+      {foto ? (
+        <>
+          <Aviso tipo="atencao">{P.fotoFalhou}</Aviso>
+          <Botao
+            disabled={guardandoFoto}
+            onClick={() => void guardarFoto(foto.vendedorId, foto.arquivo)}
+          >
+            {P.fotoDeNovo}
+          </Botao>
+        </>
+      ) : null}
+    </>
+  );
+
   if (nova) {
+    // Com a foto ainda indo, a janela não fecha: a falha chegaria sem ninguém para ver.
+    const fecharPronto = () => {
+      if (!guardandoFoto) aoFeito(nova);
+    };
     return (
       <div
         className="cs-janela__fundo"
         onKeyDown={(e) => {
-          if (e.key === 'Escape') aoFeito(nova);
+          if (e.key === 'Escape') fecharPronto();
         }}
       >
         <div
@@ -177,6 +199,7 @@ export function PassarMaleta({ ponte, maleta, aoFeito, aoCancelar }: PassarMalet
           <div className="cs-janela__texto">
             <Aviso tipo="sucesso">{P.novaE(nova.codigo, nova.vendedorNome)}</Aviso>
             <Aviso tipo="atencao">{P.folhaAntiga(maleta.codigo)}</Aviso>
+            {avisoDaFoto}
             <div className="gestao-acoes-da-linha">
               <BotaoImprimirNota
                 ponte={ponte}
@@ -186,7 +209,7 @@ export function PassarMaleta({ ponte, maleta, aoFeito, aoCancelar }: PassarMalet
             </div>
           </div>
           <div className="gestao-acoes-da-linha">
-            <Botao variante="primario" autoFocus onClick={() => aoFeito(nova)}>
+            <Botao variante="primario" autoFocus disabled={guardandoFoto} onClick={fecharPronto}>
               {P.fechar}
             </Botao>
           </div>
@@ -243,17 +266,7 @@ export function PassarMaleta({ ponte, maleta, aoFeito, aoCancelar }: PassarMalet
               <AvisoDeErro erro={vendedores.erro} aoTentarDeNovo={vendedores.recarregar} />
             ) : null}
             {criada ? <Aviso tipo="sucesso">{P.salvo(criada)}</Aviso> : null}
-            {foto ? (
-              <>
-                <Aviso tipo="atencao">{P.fotoFalhou}</Aviso>
-                <Botao
-                  disabled={guardandoFoto}
-                  onClick={() => void guardarFoto(foto.vendedorId, foto.arquivo)}
-                >
-                  {P.fotoDeNovo}
-                </Botao>
-              </>
-            ) : null}
+            {avisoDaFoto}
             <div className="gestao-passar__escolha">
               <div className={`cs-campo${aviso ? ' cs-campo--erro' : ''}`}>
                 <label htmlFor="passar-vendedor">{P.vendedor}</label>

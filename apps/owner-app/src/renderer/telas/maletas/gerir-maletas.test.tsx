@@ -1,5 +1,5 @@
 ﻿// @vitest-environment jsdom
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
@@ -963,6 +963,59 @@ describe('Passar para outro representante', () => {
       arquivo: { nome: 'cedula.jpg' },
     });
     expect(chamadasDe(m, 'vendedores.criar')).toHaveLength(1);
+  });
+
+  /** Cadastra com a foto e passa a maleta enquanto o envio da foto ainda não respondeu. */
+  async function passarComAFotoNoAr() {
+    const envios: ((r: ResultadoDeChamada) => void)[] = [];
+    const aberto = await abrirCadastro({
+      'vendedores.documentos.enviar': () => new Promise((r) => envios.push(r)),
+      'maletas.passar': () => ({ ok: true, dados: nova }),
+    });
+    const { u, dialogo } = aberto;
+    await preencher(u, dialogo);
+    await u.upload(
+      within(dialogo).getByLabelText('Foto da cédula (se quiser)'),
+      new File([new Uint8Array([1, 2])], 'cedula.jpg', { type: 'image/jpeg' }),
+    );
+    await salvar(u, dialogo);
+    await within(dialogo).findByRole('region', { name: 'Resumo da passagem' });
+    await u.click(within(dialogo).getByRole('button', { name: 'Passar a maleta' }));
+    const feito = await screen.findByRole('dialog', { name: 'Pronto' });
+    return { ...aberto, feito, envios };
+  }
+  const fechar = (d: HTMLElement) =>
+    within(d).getByRole<HTMLButtonElement>('button', { name: 'Fechar' });
+  const FALHOU = /a foto da cédula não foi guardada/;
+
+  it('a falha da foto que chega depois da passagem aparece na tela final', async () => {
+    const { feito, envios } = await passarComAFotoNoAr();
+    // Enquanto a foto vai, a janela não fecha: a falha se perderia calada.
+    expect(fechar(feito).disabled).toBe(true);
+    fireEvent.keyDown(feito, { key: 'Escape' });
+    expect(screen.getByRole('dialog', { name: 'Pronto' })).toBeTruthy();
+    expect(within(feito).getByText('Guardando a foto da cédula...')).toBeTruthy();
+
+    envios[0]!({ ok: false, motivo: 'sem-conexao' });
+    expect(await within(feito).findByText(FALHOU)).toBeTruthy();
+    expect(
+      within(feito).getByRole('button', { name: 'Tentar guardar a foto de novo' }),
+    ).toBeTruthy();
+    expect(fechar(feito).disabled).toBe(false);
+  });
+
+  it('na tela final dá para tentar de novo guardar a foto', async () => {
+    const { m, u, feito, envios } = await passarComAFotoNoAr();
+    envios[0]!({ ok: false, motivo: 'sem-conexao' });
+    await u.click(
+      await within(feito).findByRole('button', { name: 'Tentar guardar a foto de novo' }),
+    );
+    expect(fechar(feito).disabled).toBe(true);
+    envios[1]!({ ok: true, dados: {} });
+    await waitFor(() => expect(within(feito).queryByText(FALHOU)).toBeNull());
+    expect(chamadasDe(m, 'vendedores.documentos.enviar')).toHaveLength(2);
+    await u.click(fechar(feito));
+    expect(screen.queryByRole('dialog', { name: 'Pronto' })).toBeNull();
   });
 
   it('não aparece em maleta que já teve movimento nem em maleta conferida', async () => {

@@ -386,6 +386,7 @@ export const PT_TEXTOS_DE_MALETAS = {
     salvo: (nome: string) => `Cadastro salvo: ${nome}.`,
     fotoFalhou: 'O cadastro foi salvo, mas a foto da cédula não foi guardada.',
     fotoDeNovo: 'Tentar guardar a foto de novo',
+    fotoGuardando: 'Guardando a foto da cédula...',
     cadastroFicou: (nome: string) =>
       `O cadastro de ${nome} foi salvo. Pode tentar passar a maleta de novo.`,
     resumo: {
