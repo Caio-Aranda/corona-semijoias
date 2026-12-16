@@ -74,11 +74,12 @@ public class MaletaDaDonaController {
     }
 
     public record RespostaDaMaleta(UUID id, String status, String motivoDoCancelamento, UUID vendedorId, int pecasEmAberto,
-            BigDecimal valorEmAberto, List<RespostaDaLinha> itens, List<RespostaDoMovimento> movimentos) {
+            BigDecimal valorEmAberto, BigDecimal valorComPrecosDeHoje, List<RespostaDaLinha> itens,
+            List<RespostaDoMovimento> movimentos) {
 
         static RespostaDaMaleta de(Maleta m) {
             return new RespostaDaMaleta(m.id(), m.status(), m.motivoDoCancelamento(), m.vendedorId(), m.pecasEmAberto(),
-                    m.valorEmAberto(), m.itens().stream().map(RespostaDaLinha::de).toList(),
+                    m.valorEmAberto(), m.valorComPrecosDeHoje(), m.itens().stream().map(RespostaDaLinha::de).toList(),
                     m.movimentos().stream().map(RespostaDoMovimento::de).toList());
         }
     }

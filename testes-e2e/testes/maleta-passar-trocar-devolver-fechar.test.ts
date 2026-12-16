@@ -112,6 +112,11 @@ test('passar a maleta para outro representante não mexe no estoque nem nos tota
   await dialogo.getByLabel('Novo representante').selectOption(outro.id);
   await expect(dialogo.getByText(/com as mesmas 10 peças/)).toBeVisible();
   await dialogo.getByRole('button', { name: 'Passar a maleta' }).click();
+  // A janela mostra o resultado; só depois de fechar a ficha volta.
+  await janela
+    .getByRole('dialog', { name: 'Pronto' })
+    .getByRole('button', { name: 'Fechar' })
+    .click();
   await expect(
     janela.getByText(`Maleta passada para ${outro.nome}.`, { exact: false }),
   ).toBeVisible();

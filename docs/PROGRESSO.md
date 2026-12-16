@@ -1226,3 +1226,12 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 - "Acertos por representante e semana": semana, percentual e cotação aparecem embaixo de outro dado (`embaixoDe` na coluna), com letra de 14 px. Medido a 1366 px com valores de R$ 12.345,67: cabe. PDF, Excel e CSV seguem com as 13 colunas. Este relatório é do acerto antigo: só aparece no menu quando o servidor manda mostrar (ADR-0016, item 15).
 - Testes de duas pontas (envio com internet ruim) rodados na 1.3.11: 34 de 34.
 - Com a janela do Gestão reduzida a 1200 px, alguns relatórios ainda rolam um pouco.
+
+## Passar a maleta para quem ainda não tem cadastro (16/12/2026)
+
+- Corona Gestão, janela "Passar para outro representante": botão "Registrar representante novo" abre um cadastro curto na própria janela (os mesmos campos, regras e limite da ficha; o limite nunca vem preenchido) e a foto da cédula, opcional, vai para os documentos.
+- Antes de salvar, confere cédula e nome na lista de representantes (ativos e desativados). Mesma cédula: só oferece usar aquele cadastro. Mesmo nome: oferece usar ou "É outra pessoa: cadastrar".
+- Antes de confirmar aparece o resumo, com o valor enviado e, quando mudou, o valor com os preços de hoje. O servidor passou a devolver `valorComPrecosDeHoje` em `GET /api/dona/remessas/{id}/maleta` (só ADMIN, só preço de venda). Sem migração.
+- No fim, tela "Pronto" com o número da maleta nova, o aviso de que a folha antiga não vale e os botões da nota. A senha temporária do Corona Vendas aparece na mesma janela da ficha.
+- **Depende do servidor:** publicar o servidor junto com o Corona Gestão; com o servidor antigo o resumo não mostra o valor de hoje. Versões não mudaram.
+- Não feito: praça, endereço e outras abas continuam só na ficha do representante.

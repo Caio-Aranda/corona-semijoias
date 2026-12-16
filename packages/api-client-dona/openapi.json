@@ -12340,6 +12340,12 @@
           "status" : {
             "type" : "string"
           },
+          "valorComPrecosDeHoje" : {
+            "example" : "123.45",
+            "format" : "decimal",
+            "pattern" : "^-?\\d{1,12}(\\.\\d{1,2})?$",
+            "type" : "string"
+          },
           "valorEmAberto" : {
             "example" : "123.45",
             "format" : "decimal",

@@ -3610,6 +3610,7 @@ export type RespostaDaMaleta = {
     movimentos?: Array<MaletaDaDonaControllerRespostaDoMovimento>;
     pecasEmAberto?: number;
     status?: string;
+    valorComPrecosDeHoje?: string;
     valorEmAberto?: string;
     vendedorId?: string;
 };

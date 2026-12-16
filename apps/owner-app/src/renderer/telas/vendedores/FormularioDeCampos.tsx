@@ -54,6 +54,8 @@ export interface FormularioDeCamposProps {
   /** Um bloco entre os campos e o botão de salvar. */
   antesDoRodape?: React.ReactNode;
   autoFocus?: boolean;
+  /** Sem a barra com o botão de salvar: quem chama tem o seu (a janela de passar a maleta). */
+  semRodape?: boolean;
 }
 
 /**
@@ -75,6 +77,7 @@ export function FormularioDeCampos({
   aoMudarValores,
   antesDoRodape,
   autoFocus = true,
+  semRodape = false,
 }: FormularioDeCamposProps) {
   const inicial = useMemo(() => valoresIniciais(campos, registro), [campos, registro]);
   const [salvos, setSalvos] = useState(inicial);
@@ -288,12 +291,14 @@ export function FormularioDeCampos({
         ),
       )}
       {antesDoRodape}
-      <BarraDoFormulario className="gestao-rodape-do-formulario">
-        <Botao type="submit" variante="primario" disabled={salvando}>
-          {salvando ? T.ficha.salvando : rotuloSalvar}
-        </Botao>
-        {rodapeExtra}
-      </BarraDoFormulario>
+      {semRodape ? null : (
+        <BarraDoFormulario className="gestao-rodape-do-formulario">
+          <Botao type="submit" variante="primario" disabled={salvando}>
+            {salvando ? T.ficha.salvando : rotuloSalvar}
+          </Botao>
+          {rodapeExtra}
+        </BarraDoFormulario>
+      )}
     </form>
   );
 }

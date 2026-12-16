@@ -1,5 +1,5 @@
 ﻿// @vitest-environment jsdom
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
@@ -114,6 +114,7 @@ const saldoDaMaleta = (devolvida = 0, comMovimento = false) => ({
   vendedorId: ID_VEND,
   pecasEmAberto: 3 - devolvida,
   valorEmAberto: 70 * (3 - devolvida),
+  valorComPrecosDeHoje: 70 * (3 - devolvida),
   itens: [
     {
       produto: {
@@ -682,6 +683,18 @@ describe('Passar para outro representante', () => {
     await u.type(within(dialogo).getByLabelText('Motivo (se quiser)'), ' Desistiu ');
     await u.click(within(dialogo).getByRole('button', { name: 'Passar a maleta' }));
 
+    // Tela de resultado na própria janela: número da maleta nova, a folha antiga não vale e a nota.
+    const feito = await screen.findByRole('dialog', { name: 'Pronto' });
+    expect(within(feito).getByText('A maleta nova é a 0008, de Carla Nova.')).toBeTruthy();
+    expect(within(feito).getByText(/A folha antiga, da maleta 0007, não vale mais/)).toBeTruthy();
+    await u.click(
+      within(feito).getByRole('button', { name: 'Guardar em PDF a nota de Carla Nova' }),
+    );
+    await waitFor(() => expect(entregues).toHaveLength(1));
+    expect(ultima(m, 'maletas.nota')).toEqual({ id: ID_NOVA });
+    expect(within(feito).getByRole('button', { name: 'Imprimir nota: Carla Nova' })).toBeTruthy();
+    await u.click(within(feito).getByRole('button', { name: 'Fechar' }));
+
     expect(
       await screen.findByText('Maleta passada para Carla Nova. Nova maleta 0008.'),
     ).toBeTruthy();
@@ -697,8 +710,7 @@ describe('Passar para outro representante', () => {
     expect(screen.queryByRole('button', { name: BOTAO })).toBeNull();
 
     await u.click(screen.getByRole('button', { name: 'Guardar em PDF a nota de Carla Nova' }));
-    await waitFor(() => expect(entregues).toHaveLength(1));
-    expect(ultima(m, 'maletas.nota')).toEqual({ id: ID_NOVA });
+    await waitFor(() => expect(entregues).toHaveLength(2));
   });
 
   it('a recusa do limite mostra o texto e o botão que abre os representantes', async () => {
@@ -728,6 +740,282 @@ describe('Passar para outro representante', () => {
       (c) => (c.parametros as { novaRemessaId: string }).novaRemessaId,
     );
     expect(dois).toBe(um);
+  });
+
+  const ID_CADASTRADA = '9d9e28ba-2fa1-41d3-b9a5-2c3a9a8f6baa';
+  const vendedoraNova = (extra: object = {}) => ({
+    id: ID_CADASTRADA,
+    version: 0,
+    codigo: 12,
+    nome: 'Lina Exemplo',
+    ativo: true,
+    ...extra,
+  });
+  const cadastrados =
+    (itens: unknown[] = []) =>
+    () =>
+      pagina(itens);
+  const saldoMaisCaro = () => ({
+    ok: true as const,
+    dados: { ...saldoDaMaleta(), valorComPrecosDeHoje: 240 },
+  });
+
+  async function abrirCadastro(extras: Record<string, Manipulador> = {}) {
+    const m = montar({
+      'vendedores.escolha': representantes,
+      'vendedores.listar': cadastrados(),
+      'vendedores.criar': () => ({ ok: true, dados: vendedoraNova() }),
+      ...extras,
+    });
+    const { u, dialogo } = await abrirJanela(m);
+    await u.click(
+      await within(dialogo).findByRole('button', { name: 'Registrar representante novo' }),
+    );
+    return { m, u, dialogo };
+  }
+
+  type Usuario = Awaited<ReturnType<typeof abrirCadastro>>['u'];
+  const campo = (d: HTMLElement, nome: RegExp) => within(d).getByLabelText(nome);
+  const salvar = (u: Usuario, d: HTMLElement) =>
+    u.click(within(d).getByRole('button', { name: 'Salvar o cadastro' }));
+
+  async function preencher(u: Usuario, d: HTMLElement) {
+    await u.type(campo(d, /^Nome completo/), 'Lina Exemplo');
+    await u.type(campo(d, /^RG ou cédula/), '1.234.567');
+    await u.type(campo(d, /^Limite de consignação/), '500');
+  }
+
+  it('o resumo mostra de quem para quem e o valor com os preços de hoje quando mudou', async () => {
+    const m = montar({ 'vendedores.escolha': representantes, 'maletas.saldo': saldoMaisCaro });
+    const { u, dialogo } = await abrirJanela(m);
+    const lista = await within(dialogo).findByLabelText('Novo representante');
+    await waitFor(() => expect(within(lista).getByText('Carla Nova')).toBeTruthy());
+    await u.selectOptions(lista, 'Carla Nova');
+    const resumo = await within(dialogo).findByRole('region', { name: 'Resumo da passagem' });
+    expect(within(resumo).getByText('0007')).toBeTruthy();
+    expect(within(resumo).getByText('3')).toBeTruthy();
+    expect(within(resumo).getByText('Joana Representante')).toBeTruthy();
+    expect(within(resumo).getByText('Carla Nova')).toBeTruthy();
+    expect(within(resumo).getByText('Valor quando foi enviada')).toBeTruthy();
+    expect(within(resumo).getByText(/210,00/)).toBeTruthy();
+    expect(await within(resumo).findByText('Valor com os preços de hoje')).toBeTruthy();
+    expect(within(resumo).getByText(/240,00/)).toBeTruthy();
+    expect(chamadasDe(m, 'maletas.passar')).toHaveLength(0);
+  });
+
+  it('com o mesmo preço o resumo mostra um valor só', async () => {
+    const m = montar({ 'vendedores.escolha': representantes });
+    const { u, dialogo } = await abrirJanela(m);
+    const lista = await within(dialogo).findByLabelText('Novo representante');
+    await waitFor(() => expect(within(lista).getByText('Carla Nova')).toBeTruthy());
+    await u.selectOptions(lista, 'Carla Nova');
+    await within(dialogo).findByRole('region', { name: 'Resumo da passagem' });
+    expect(within(dialogo).queryByText('Valor com os preços de hoje')).toBeNull();
+  });
+
+  it('cadastrar exige o limite e não passa a maleta sem a confirmação', async () => {
+    const { m, u, dialogo } = await abrirCadastro();
+    expect((campo(dialogo, /^Limite de consignação/) as HTMLInputElement).value).toBe('');
+    await u.type(campo(dialogo, /^Nome completo/), 'Lina Exemplo');
+    await salvar(u, dialogo);
+    expect(
+      await within(dialogo).findByText('Informe o limite em reais ou marque "Sem limite".'),
+    ).toBeTruthy();
+    expect(chamadasDe(m, 'vendedores.criar')).toHaveLength(0);
+
+    await u.type(campo(dialogo, /^RG ou cédula/), '1.234.567');
+    await u.type(campo(dialogo, /^Limite de consignação/), '500');
+    await salvar(u, dialogo);
+
+    const resumo = await within(dialogo).findByRole('region', { name: 'Resumo da passagem' });
+    expect(within(resumo).getByText('Lina Exemplo')).toBeTruthy();
+    expect(within(dialogo).getByLabelText<HTMLSelectElement>('Novo representante').value).toBe(
+      ID_CADASTRADA,
+    );
+    expect(ultima(m, 'vendedores.criar')).toMatchObject({
+      nome: 'Lina Exemplo',
+      rgIe: '1.234.567',
+      limiteConsignacao: '500.00',
+      semLimite: false,
+    });
+    expect(chamadasDe(m, 'maletas.passar')).toHaveLength(0);
+    expect(chamadasDe(m, 'vendedores.documentos.enviar')).toHaveLength(0);
+  });
+
+  it('clique duplo no salvar grava um cadastro só', async () => {
+    const { m, u, dialogo } = await abrirCadastro({
+      'vendedores.criar': () =>
+        new Promise((r) => setTimeout(() => r({ ok: true, dados: vendedoraNova() }), 30)),
+    });
+    await preencher(u, dialogo);
+    await u.dblClick(within(dialogo).getByRole('button', { name: 'Salvar o cadastro' }));
+    await within(dialogo).findByRole('region', { name: 'Resumo da passagem' });
+    expect(chamadasDe(m, 'vendedores.criar')).toHaveLength(1);
+  });
+
+  it('com a cédula já cadastrada não cria outro: oferece usar o cadastro', async () => {
+    const { m, u, dialogo } = await abrirCadastro({
+      'vendedores.listar': cadastrados([
+        vendedoraNova({ nome: 'Lina E. Antiga', rgIe: '1234567' }),
+      ]),
+    });
+    await preencher(u, dialogo);
+    await salvar(u, dialogo);
+    expect(
+      await within(dialogo).findByText(/Já existe um cadastro com esta cédula: Lina E. Antiga/),
+    ).toBeTruthy();
+    expect(within(dialogo).queryByRole('button', { name: /É outra pessoa/ })).toBeNull();
+    expect(chamadasDe(m, 'vendedores.criar')).toHaveLength(0);
+    await u.click(within(dialogo).getByRole('button', { name: 'Usar este cadastro' }));
+    const resumo = await within(dialogo).findByRole('region', { name: 'Resumo da passagem' });
+    expect(within(resumo).getByText('Lina E. Antiga')).toBeTruthy();
+    expect(chamadasDe(m, 'vendedores.criar')).toHaveLength(0);
+    expect(chamadasDe(m, 'maletas.passar')).toHaveLength(0);
+  });
+
+  it('com o nome igual avisa e deixa cadastrar quando é outra pessoa', async () => {
+    const { m, u, dialogo } = await abrirCadastro({
+      'vendedores.listar': cadastrados([
+        vendedoraNova({ id: ID_OUTRO, nome: '  LINA  Exemplo ', rgIe: '999' }),
+      ]),
+    });
+    await preencher(u, dialogo);
+    await salvar(u, dialogo);
+    expect(await within(dialogo).findByText(/Já existe um cadastro com este nome/)).toBeTruthy();
+    expect(chamadasDe(m, 'vendedores.criar')).toHaveLength(0);
+    await u.click(within(dialogo).getByRole('button', { name: 'É outra pessoa: cadastrar' }));
+    await within(dialogo).findByRole('region', { name: 'Resumo da passagem' });
+    expect(chamadasDe(m, 'vendedores.criar')).toHaveLength(1);
+  });
+
+  it('voltar não perde o que foi digitado', async () => {
+    const { u, dialogo } = await abrirCadastro();
+    await u.type(campo(dialogo, /^Nome completo/), 'Lina Exemplo');
+    await u.click(within(dialogo).getByRole('button', { name: 'Voltar' }));
+    await u.click(within(dialogo).getByRole('button', { name: 'Registrar representante novo' }));
+    expect((campo(dialogo, /^Nome completo/) as HTMLInputElement).value).toBe('Lina Exemplo');
+  });
+
+  it('se a passagem falhar, o cadastro fica e tentar de novo não duplica', async () => {
+    let tentativas = 0;
+    const { m, u, dialogo } = await abrirCadastro({
+      'maletas.passar': () =>
+        ++tentativas === 1
+          ? { ok: false, motivo: 'sem-conexao' }
+          : {
+              ok: true,
+              dados: { ...nova, vendedorId: ID_CADASTRADA, vendedorNome: 'Lina Exemplo' },
+            },
+    });
+    await preencher(u, dialogo);
+    await salvar(u, dialogo);
+    await within(dialogo).findByRole('region', { name: 'Resumo da passagem' });
+    await u.click(within(dialogo).getByRole('button', { name: 'Passar a maleta' }));
+    expect(await within(dialogo).findByText(/O cadastro de Lina Exemplo foi salvo/)).toBeTruthy();
+    await u.click(within(dialogo).getByRole('button', { name: 'Passar a maleta' }));
+    await screen.findByRole('dialog', { name: 'Pronto' });
+    expect(chamadasDe(m, 'vendedores.criar')).toHaveLength(1);
+    const [um, dois] = chamadasDe(m, 'maletas.passar').map(
+      (c) => c.parametros as Record<string, string>,
+    );
+    expect(dois).toEqual(um);
+  });
+
+  it('mostra a senha do acesso novo numa janela que só a dona fecha', async () => {
+    const { u, dialogo } = await abrirCadastro({
+      'vendedores.criar': () => ({
+        ok: true,
+        dados: vendedoraNova({
+          acesso: { login: 'lina.exemplo', senhaTemporaria: 'abc12345' },
+        }),
+      }),
+    });
+    await preencher(u, dialogo);
+    await salvar(u, dialogo);
+    expect((await screen.findByTestId('senha-temporaria')).textContent).toBe('abc12345');
+    await u.keyboard('{Escape}');
+    expect(screen.getByTestId('senha-temporaria')).toBeTruthy();
+    await u.click(screen.getByRole('button', { name: 'Já anotei, fechar' }));
+    expect(screen.queryByTestId('senha-temporaria')).toBeNull();
+    expect(within(dialogo).getByRole('region', { name: 'Resumo da passagem' })).toBeTruthy();
+  });
+
+  it('guarda a foto da cédula nos documentos e, se falhar, deixa tentar de novo', async () => {
+    let envios = 0;
+    const { m, u, dialogo } = await abrirCadastro({
+      'vendedores.documentos.enviar': () =>
+        ++envios === 1 ? { ok: false, motivo: 'sem-conexao' } : { ok: true, dados: {} },
+    });
+    await preencher(u, dialogo);
+    await u.upload(
+      within(dialogo).getByLabelText('Foto da cédula (se quiser)'),
+      new File([new Uint8Array([1, 2])], 'cedula.jpg', { type: 'image/jpeg' }),
+    );
+    await salvar(u, dialogo);
+    expect(await within(dialogo).findByText(/a foto da cédula não foi guardada/)).toBeTruthy();
+    await u.click(within(dialogo).getByRole('button', { name: 'Tentar guardar a foto de novo' }));
+    await waitFor(() =>
+      expect(within(dialogo).queryByText(/a foto da cédula não foi guardada/)).toBeNull(),
+    );
+    expect(ultima(m, 'vendedores.documentos.enviar')).toMatchObject({
+      id: ID_CADASTRADA,
+      descricao: 'Cédula',
+      arquivo: { nome: 'cedula.jpg' },
+    });
+    expect(chamadasDe(m, 'vendedores.criar')).toHaveLength(1);
+  });
+
+  /** Cadastra com a foto e passa a maleta enquanto o envio da foto ainda não respondeu. */
+  async function passarComAFotoNoAr() {
+    const envios: ((r: ResultadoDeChamada) => void)[] = [];
+    const aberto = await abrirCadastro({
+      'vendedores.documentos.enviar': () => new Promise((r) => envios.push(r)),
+      'maletas.passar': () => ({ ok: true, dados: nova }),
+    });
+    const { u, dialogo } = aberto;
+    await preencher(u, dialogo);
+    await u.upload(
+      within(dialogo).getByLabelText('Foto da cédula (se quiser)'),
+      new File([new Uint8Array([1, 2])], 'cedula.jpg', { type: 'image/jpeg' }),
+    );
+    await salvar(u, dialogo);
+    await within(dialogo).findByRole('region', { name: 'Resumo da passagem' });
+    await u.click(within(dialogo).getByRole('button', { name: 'Passar a maleta' }));
+    const feito = await screen.findByRole('dialog', { name: 'Pronto' });
+    return { ...aberto, feito, envios };
+  }
+  const fechar = (d: HTMLElement) =>
+    within(d).getByRole<HTMLButtonElement>('button', { name: 'Fechar' });
+  const FALHOU = /a foto da cédula não foi guardada/;
+
+  it('a falha da foto que chega depois da passagem aparece na tela final', async () => {
+    const { feito, envios } = await passarComAFotoNoAr();
+    // Enquanto a foto vai, a janela não fecha: a falha se perderia calada.
+    expect(fechar(feito).disabled).toBe(true);
+    fireEvent.keyDown(feito, { key: 'Escape' });
+    expect(screen.getByRole('dialog', { name: 'Pronto' })).toBeTruthy();
+    expect(within(feito).getByText('Guardando a foto da cédula...')).toBeTruthy();
+
+    envios[0]!({ ok: false, motivo: 'sem-conexao' });
+    expect(await within(feito).findByText(FALHOU)).toBeTruthy();
+    expect(
+      within(feito).getByRole('button', { name: 'Tentar guardar a foto de novo' }),
+    ).toBeTruthy();
+    expect(fechar(feito).disabled).toBe(false);
+  });
+
+  it('na tela final dá para tentar de novo guardar a foto', async () => {
+    const { m, u, feito, envios } = await passarComAFotoNoAr();
+    envios[0]!({ ok: false, motivo: 'sem-conexao' });
+    await u.click(
+      await within(feito).findByRole('button', { name: 'Tentar guardar a foto de novo' }),
+    );
+    expect(fechar(feito).disabled).toBe(true);
+    envios[1]!({ ok: true, dados: {} });
+    await waitFor(() => expect(within(feito).queryByText(FALHOU)).toBeNull());
+    expect(chamadasDe(m, 'vendedores.documentos.enviar')).toHaveLength(2);
+    await u.click(fechar(feito));
+    expect(screen.queryByRole('dialog', { name: 'Pronto' })).toBeNull();
   });
 
   it('não aparece em maleta que já teve movimento nem em maleta conferida', async () => {

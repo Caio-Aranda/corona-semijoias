@@ -202,6 +202,8 @@ export interface MovimentoDaMaleta {
 }
 
 export interface SaldoDaMaleta {
+  /** O que está na maleta a preço de venda de hoje (calculado pelo servidor); null se ele não mandou. */
+  valorComPrecosDeHoje: string | null;
   status: string;
   motivoDoCancelamento: string;
   pecasEmAberto: number;
@@ -251,6 +253,7 @@ export function lerSaldoDaMaleta(bruto: unknown): SaldoDaMaleta | null {
     status: o.status,
     motivoDoCancelamento: texto(o.motivoDoCancelamento),
     pecasEmAberto: inteiro(o.pecasEmAberto),
+    valorComPrecosDeHoje: dinheiroEmTexto(o.valorComPrecosDeHoje),
     valorEmAberto: dinheiroEmTexto(o.valorEmAberto) ?? '0.00',
     linhas,
     movimentos,

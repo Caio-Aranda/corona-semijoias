@@ -1,6 +1,6 @@
 # Especificação completa: Sistema de Semijoias Consignadas
 
-Documento-base para iniciar o desenvolvimento no Claude Code. Consolida todas as decisões do planejamento. Versão 1.48, 14/12/2026.
+Documento-base para iniciar o desenvolvimento no Claude Code. Consolida todas as decisões do planejamento. Versão 1.49, 16/12/2026.
 
 ## 1. Objetivo e contexto
 
@@ -141,6 +141,7 @@ O app **nunca acessa o banco direto**, apenas a API. Segurança (ninguém tem a 
 - **Vínculo:** a maleta nova guarda de qual veio (`remessas.passada_de_id`). A ficha mostra "Viene de la maleta 0002" na nova e "Pasada a <nome> (maleta 0003)" na cancelada.
 - **Repetir o pedido** com o mesmo identificador da maleta nova devolve o mesmo resultado, sem fazer nada de novo. O ato fica na auditoria.
 - **Corona Vendas:** o representante antigo recebe a maleta como cancelada; o novo recebe a maleta nova.
+- **A janela "Passar para outro representante" (16/12/2026):** quem ainda não tem cadastro é registrado ali mesmo ("Registrar representante novo"), com os mesmos campos e regras do cadastro (§6; o limite é escolha da dona, nunca preenchido sozinho) e, se quiser, a foto da cédula nos documentos. Antes de salvar, o aplicativo avisa se a cédula ou o nome já estão cadastrados e oferece usar aquele cadastro (mesma cédula não cria outro). Antes de confirmar, a janela mostra o resumo (maleta, peças, de quem para quem, valor quando foi enviada e, quando mudou, valor com os preços de hoje, calculado pelo servidor em `valorComPrecosDeHoje`). O cadastro e a passagem são dois passos: se a passagem falhar, a representante continua cadastrada e a dona tenta de novo. No fim, a janela mostra o número da maleta nova, avisa que a folha antiga não vale e oferece a nota.
 
 **Escolher a semana da maleta (10/12/2026; issue #414).** A dona monta a maleta dias antes de entregar e quer que ela fique na semana da entrega.
 
@@ -836,6 +837,7 @@ Importação com nome de arquivo inválido, foto duplicada, arquivo corrompido, 
 
 ## 22. Histórico de mudanças
 
+- **v1.49, 16/12/2026:** §7.1: a janela de passar a maleta registra a representante nova ali mesmo, mostra o valor enviado e o de hoje (calculado pelo servidor) antes de confirmar e termina com a nota da maleta nova. Sem migração.
 - **v1.48, 14/12/2026:** §23.10: o esperado no Fechamento da maleta desconta as peças devolvidas à dona antes da conclusão.
 - **v1.47, 10/12/2026 (issue #414):** §7.1: escolher a semana ao enviar o rascunho (só semana aberta) e trocar a semana da maleta enviada sem movimento (cancela e reenvia para o mesmo representante, como o passar).
 - **v1.46, 07/12/2026 (plano da issue #405):** §7.4: a semana de hoje é criada pelo servidor quando falta (segunda a domingo, aberta, maior número + 1), com as semanas do buraco desde a última cadastrada (até 53), sem sobrepor nem mudar semana já cadastrada (fechada nunca reabre); criação na agenda diária, ao subir a API e na hora do uso, uma por vez; Nova maleta e Repor maleta com a semana de hoje já escolhida. §9 (`semanas`), §12 (painel sem semana escolhida e aviso na tela, código `SEMANA_DE_HOJE_NAO_CADASTRADA`) e §17 item 8 (numeração). Sem migração.
