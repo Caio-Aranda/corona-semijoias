@@ -33,6 +33,11 @@ export interface DependenciasDaSaida {
   comInternet(): boolean;
 }
 
+/** O nome da pasta dos PDFs, no idioma da tela (sem escolha guardada, o programa abre em espanhol). */
+export function nomeDaPastaDosRelatorios(idioma: 'es' | 'pt' | null): string {
+  return idioma === 'pt' ? 'Relatórios' : 'Informes';
+}
+
 /** Um nome de arquivo seguro: sem barras nem caracteres que o Windows recusa, sempre `.pdf`. */
 export function nomeDoArquivo(sugerido: string): string {
   const limpo = sugerido

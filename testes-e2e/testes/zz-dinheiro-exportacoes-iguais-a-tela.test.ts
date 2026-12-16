@@ -238,10 +238,22 @@ async function tabelaDaTela(): Promise<{ titulos: string[]; linhas: string[][] }
     x.replace(/\s+/g, ' ').trim(),
   );
   const linhas: string[][] = [];
-  for (const tr of await t.locator('tbody tr').all())
-    linhas.push(
-      (await tr.locator('th,td').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim()),
+  for (const tr of await t.locator('tbody tr').all()) {
+    const celulas = (await tr.locator('th,td').allInnerTexts()).map((x) =>
+      x.replace(/\s+/g, ' ').trim(),
     );
+    // Dado que divide a célula com outro ("Semana: 50" embaixo do nome): no arquivo é uma coluna própria, então aqui também.
+    for (const bruto of await tr.locator('.gestao-embaixo').allInnerTexts()) {
+      const junto = bruto.replace(/\s+/g, ' ').trim();
+      const onde = celulas.findIndex((c) => c.endsWith(junto));
+      expect(onde, `"${junto}" no fim de uma célula`).toBeGreaterThanOrEqual(0);
+      celulas[onde] = celulas[onde]!.slice(0, -junto.length).trim();
+      const corte = junto.indexOf(': ');
+      if (linhas.length === 0) titulos.push(junto.slice(0, corte));
+      celulas.push(junto.slice(corte + 2));
+    }
+    linhas.push(celulas);
+  }
   return { titulos, linhas };
 }
 

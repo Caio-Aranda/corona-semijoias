@@ -3,6 +3,7 @@ import { ehEnderecoDoWhatsapp, enderecoDoWhatsapp, numeroParaWhatsapp } from '..
 import {
   comoTerminou,
   type DependenciasDaSaida,
+  nomeDaPastaDosRelatorios,
   nomeDoArquivo,
   SaidaDosRelatorios,
 } from './saida-dos-relatorios';
@@ -161,4 +162,10 @@ describe('Preparar para o WhatsApp', () => {
     for (const [endereco] of abrir.mock.calls as unknown as [string][])
       expect(endereco.startsWith('https://wa.me/')).toBe(true);
   });
+});
+
+it('a pasta dos PDFs segue o idioma da tela; sem escolha guardada, espanhol', () => {
+  expect(nomeDaPastaDosRelatorios('pt')).toBe('Relatórios');
+  expect(nomeDaPastaDosRelatorios('es')).toBe('Informes');
+  expect(nomeDaPastaDosRelatorios(null)).toBe('Informes');
 });

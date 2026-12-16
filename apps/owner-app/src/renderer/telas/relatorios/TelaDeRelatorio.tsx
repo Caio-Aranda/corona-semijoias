@@ -853,11 +853,13 @@ export function TelaDeRelatorio({
     ) || extrasEscondidos(def).length > 0;
   const sempreAVista = (def.extras ?? []).filter((e) => !extrasEscondidos(def).includes(e));
 
-  const colunasDaTabela = def.colunas.map((c) => ({
-    chave: c.chave,
-    titulo: c.titulo,
-    numerica: c.tipo === 'inteiro' || c.tipo === 'dinheiro' || c.tipo === 'percentual',
-  }));
+  const colunasDaTabela = def.colunas
+    .filter((c) => !c.embaixoDe)
+    .map((c) => ({
+      chave: c.chave,
+      titulo: c.titulo,
+      numerica: c.tipo === 'inteiro' || c.tipo === 'dinheiro' || c.tipo === 'percentual',
+    }));
   const acoes = def.acoes ?? [];
   if (acoes.length > 0 || def.fichaDaMaleta)
     colunasDaTabela.push({
@@ -870,6 +872,17 @@ export function TelaDeRelatorio({
     const celulas: Record<string, ReactNode> = Object.fromEntries(
       def.colunas.map((c) => [c.chave, valorNaTela(c, linha[c.chave], cotacao, ponte, linha)]),
     );
+    for (const c of def.colunas) {
+      if (!c.embaixoDe) continue;
+      celulas[c.embaixoDe] = (
+        <>
+          {celulas[c.embaixoDe]}
+          <span className="gestao-embaixo">
+            {c.titulo}: <span>{celulas[c.chave]}</span>
+          </span>
+        </>
+      );
+    }
     if (acoes.length > 0 || def.fichaDaMaleta) {
       const idDaMaleta = def.fichaDaMaleta ? comoTexto(linha[def.fichaDaMaleta]) : '';
       celulas._abrir = (
@@ -1099,7 +1112,9 @@ export function TelaDeRelatorio({
             {recorte ? (
               <Aviso tipo="informacao">{T.totais.mostrando(rotuloDoRecorte ?? '')}</Aviso>
             ) : null}
-            <div className="gestao-tabela-do-relatorio">
+            <div
+              className={`gestao-tabela-do-relatorio${def.colunas.some((c) => c.embaixoDe) ? ' gestao-tabela-do-relatorio--cheia' : ''}`}
+            >
               <Tabela
                 legenda={def.titulo}
                 colunas={colunasDaTabela}

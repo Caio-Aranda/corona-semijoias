@@ -1219,3 +1219,10 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 - Defeito corrigido nas datas depois das 21h: a nota de saída, o relatório do acerto e as listas do Corona Vendas, e a data de envio e de conferência da maleta no Corona Gestão, mostravam o dia seguinte (o dia em UTC). `dataParaTela` agora lê um instante pelo dia de Brasília. Só a tela errava: o que está gravado sempre esteve certo.
 - Servidor: o período dos relatórios e da lista do estoque passa a contar o dia de Brasília; antes, o que foi feito depois das 21h caía no dia seguinte.
 - O Corona Gestão abre ocupando a tela toda. Relatórios com letra de 15 px (títulos em 14) até 1440 px de largura. Medidos os relatórios com tabela, em português e espanhol, com valores comuns: a 1366 px todos cabem, menos "Acertos por representante e semana" (13 colunas, ainda rola). Com a janela reduzida a 1200 px, uns 12 ainda rolam um pouco. Teste: `zz-relatorios-cabem`.
+
+## Pasta dos PDFs em espanhol e relatório de acertos inteiro na tela (15/12/2026)
+
+- Corona Vendas: a pasta dos PDFs do WhatsApp segue o idioma ("Informes" em espanhol, "Relatórios" em português). PDFs antigos ficam onde estão.
+- "Acertos por representante e semana": semana, percentual e cotação aparecem embaixo de outro dado (`embaixoDe` na coluna), com letra de 14 px. Medido a 1366 px com valores de R$ 12.345,67: cabe. PDF, Excel e CSV seguem com as 13 colunas. Este relatório é do acerto antigo: só aparece no menu quando o servidor manda mostrar (ADR-0016, item 15).
+- Testes de duas pontas (envio com internet ruim) rodados na 1.3.11: 34 de 34.
+- Com a janela do Gestão reduzida a 1200 px, alguns relatórios ainda rolam um pouco.
