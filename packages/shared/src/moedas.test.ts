@@ -141,11 +141,17 @@ describe('campo de dinheiro: o que a pessoa digita', () => {
     ['0,05', '0.05'],
     ['R$ 99,90', '99.90'],
     ['1234,56', '1234.56'],
+    // Ponto com 1 ou 2 números depois vale como vírgula; com 3, é o ponto de milhar.
+    ['100.50', '100.50'],
+    ['0.5', '0.50'],
+    ['12.34', '12.34'],
+    ['1.500', '1500.00'],
+    ['1.234.567', '1234567.00'],
   ])('"%s" vira %s', (digitado, esperado) => {
     expect(lerReaisDigitados(digitado)).toBe(esperado);
   });
 
-  it.each(['', 'abc', '10,555', '-5', '1,234.56', '12.34', '1e5', ',5'])(
+  it.each(['', 'abc', '10,555', '-5', '1,234.56', '1.234.56', '12.', '1500.000', '1e5', ',5'])(
     '"%s" não é um valor',
     (digitado) => {
       expect(lerReaisDigitados(digitado)).toBeNull();
@@ -160,6 +166,7 @@ describe('valor digitado na moeda do recebimento', () => {
     ['REAL', '1.234,56', '1234.56'],
     ['DOLAR', '100', '100.00'],
     ['DOLAR', 'US$ 0,01', '0.01'],
+    ['DOLAR', '20.5', '20.50'],
     ['GUARANI', '500.000', '500000'],
     ['GUARANI', '500000', '500000'],
     ['GUARANI', 'Gs. 1.379.397', '1379397'],
@@ -170,6 +177,7 @@ describe('valor digitado na moeda do recebimento', () => {
   it.each([
     ['GUARANI', '500.000,50'],
     ['GUARANI', '500,5'],
+    ['GUARANI', '500.5'],
     ['GUARANI', '0'],
     ['GUARANI', '1.234.567.890.123'],
     ['DOLAR', '1,005'],

@@ -3,7 +3,7 @@ import type { PedidoDoConsignado } from '../../../shared/operacoes-do-consignado
 import type { PonteDoCorona } from '../../../shared/ponte';
 import type { FotoDoClientePronta } from '../../../shared/dados-do-consignado';
 import { chamar, type Resposta, useFoto } from '../../chamadas';
-import { centavosDeTexto, dataParaTela, formatarReais } from '../../moedas';
+import { centavosDeTexto, dataParaTela, formatarReais, lerReaisDigitados } from '../../moedas';
 import { useEstadoDeEnvio } from '../../IndicadorDeEnvio';
 import { TEXTOS } from '../../textos';
 import { useFrase } from '../../mensagens';
@@ -25,15 +25,9 @@ export function porCento(texto: string | null | undefined): string {
   return texto ? `${texto.replace('.', ',')}%` : '';
 }
 
-/** O que a pessoa digitou no campo de dinheiro ("1.470,50", "300") → "1470.50"; vazio ou errado → `null`. */
+/** O que a pessoa digitou no campo de dinheiro ("1.470,50", "300", "100.50") → "1470.50"; vazio ou errado → `null`. */
 export function dinheiroDigitado(digitado: string): string | null {
-  const limpo = digitado.trim();
-  if (limpo === '') return null;
-  const m = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/.exec(limpo);
-  if (!m) return null;
-  const inteiro = (m[1] ?? '').replace(/\./g, '');
-  if (inteiro.length > 12) return null;
-  return `${inteiro}.${(m[2] ?? '').padEnd(2, '0') || '00'}`;
+  return lerReaisDigitados(digitado);
 }
 
 /** Porcentagem digitada ("30", "7,5") → "30" ou "7.5"; errado → `null`. */

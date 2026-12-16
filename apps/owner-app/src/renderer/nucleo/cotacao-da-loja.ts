@@ -18,10 +18,15 @@ export function dolarDigitado(texto: string): string | null {
   return /^\d{1,3}(\.\d{1,4})?$/.test(t) ? t : null;
 }
 
-/** "1.350" → "1350"; "1.350,5" → "1350.5". O ponto de milhar sai; a vírgula vira o ponto dos centavos. */
+/**
+ * "1.350" → "1350"; "1.350,5" → "1350.5". O ponto de milhar sai; a vírgula vira o ponto dos centavos. O ponto com 1 ou 2
+ * números depois vale como vírgula ("1350.5"); fora disso → `null`, para nunca virar outra cotação ("1350.5" não é 13505).
+ */
 export function guaraniDigitado(texto: string): string | null {
-  const t = texto.trim().replace(/\./g, '').replace(',', '.');
-  return /^\d{1,5}(\.\d{1,2})?$/.test(t) ? t : null;
+  const limpo = texto.trim();
+  if (/^\d{1,5}\.\d{1,2}$/.test(limpo)) return limpo;
+  if (!/^(\d{1,2}\.\d{3}|\d{1,5})(,\d{1,2})?$/.test(limpo)) return null;
+  return limpo.replace('.', '').replace(',', '.');
 }
 
 /** "5.80000000" → "5,80" (o que se mostra e se digita; sem zeros sobrando além dos centavos). */

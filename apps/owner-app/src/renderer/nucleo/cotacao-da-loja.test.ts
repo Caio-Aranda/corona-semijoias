@@ -15,6 +15,10 @@ describe('cotação da loja: o que a dona digita e o que a tela mostra', () => {
     expect(guaraniDigitado('1.350')).toBe('1350');
     expect(guaraniDigitado('1.350,5')).toBe('1350.5');
     expect(guaraniDigitado('')).toBeNull();
+    // Ponto no lugar da vírgula nunca vira uma cotação dez ou cem vezes maior.
+    expect(guaraniDigitado('1350.5')).toBe('1350.5');
+    expect(guaraniDigitado('1117.32')).toBe('1117.32');
+    expect(guaraniDigitado('13.50,1')).toBeNull();
   });
 
   it('mostra a cotação do jeito que se digita', () => {

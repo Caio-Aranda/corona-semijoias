@@ -208,7 +208,11 @@ describe('Relatórios de cadastro: menu e tabela', () => {
     await u.selectOptions(screen.getByLabelText('Foto'), 'Só sem foto');
     await waitFor(() => expect(dosRelatorios(m).at(-1)).toMatchObject({ foto: 'SEM' }));
     await u.type(screen.getByLabelText('Preço de venda a partir de (R$)'), '10,5');
-    await waitFor(() => expect(dosRelatorios(m).at(-1)).toMatchObject({ precoDe: '10.5' }));
+    await waitFor(() => expect(dosRelatorios(m).at(-1)).toMatchObject({ precoDe: '10.50' }));
+    // O ponto de milhar também vale: antes "1.500,00" era ignorado sem avisar.
+    await u.clear(screen.getByLabelText('Preço de venda a partir de (R$)'));
+    await u.type(screen.getByLabelText('Preço de venda a partir de (R$)'), '1.500,00');
+    await waitFor(() => expect(dosRelatorios(m).at(-1)).toMatchObject({ precoDe: '1500.00' }));
     for (const p of dosRelatorios(m)) {
       expect(typeof p.precoDe === 'string' ? /^\d+(\.\d{1,2})?$/.test(p.precoDe) : true).toBe(true);
     }
@@ -226,7 +230,7 @@ describe('Relatórios de cadastro: menu e tabela', () => {
     await u.type(await screen.findByLabelText('Limite a partir de (R$)'), '200');
     await u.selectOptions(screen.getByLabelText('Com restrição'), 'Só com restrição');
     await waitFor(() =>
-      expect(dosRelatorios(m).at(-1)).toMatchObject({ limiteDe: '200', comRestricao: 'SIM' }),
+      expect(dosRelatorios(m).at(-1)).toMatchObject({ limiteDe: '200.00', comRestricao: 'SIM' }),
     );
     await abrirRelatorioPeloMenu(u, 'Fornecedores cadastrados');
     await mostrarTodosOsFiltros(u);

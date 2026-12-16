@@ -55,7 +55,14 @@ export async function abrirOApp(
   const janela = await app.firstWindow();
   await janela.waitForLoadState('domcontentloaded');
   // Sempre no tamanho de abertura do programa: num monitor menor (ou com o computador bloqueado) o Windows encolhe a janela.
-  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(1200, 800));
+  await app.evaluate(async ({ BrowserWindow }) => {
+    const w = BrowserWindow.getAllWindows()[0];
+    if (!w) return;
+    // O programa abre ocupando a tela toda (logo que fica pronto); nos testes a janela tem sempre o mesmo tamanho.
+    if (!w.isVisible()) await new Promise<void>((pronto) => w.once('show', () => pronto()));
+    if (w.isMaximized()) w.unmaximize();
+    w.setSize(1200, 800);
+  });
   return { app, janela, pastaDeDownloads };
 }
 

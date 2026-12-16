@@ -30,6 +30,7 @@ import {
   dataParaTela,
   formatarDolar,
   formatarGuarani,
+  lerReaisDigitados,
   tresMoedas,
 } from '../../nucleo/moedas';
 import {
@@ -128,10 +129,14 @@ function consultaDe(
   }
   if (def.filtros.includes('mes')) c.mes = Number(f.mes || mesDeHoje());
   for (const e of def.extras ?? []) {
-    const bruto = (f.extras[e.chave] ?? '').trim().replace(',', '.');
+    const bruto = (f.extras[e.chave] ?? '').trim();
     if (bruto === '') continue;
-    // Valor digitado pela metade (por exemplo "12.") ainda não vira filtro.
-    if (e.tipo === 'valor' && !VALOR_EM_REAIS.test(bruto)) continue;
+    if (e.tipo === 'valor') {
+      // Lido como nos campos de dinheiro ("1.500,00"); pela metade (por exemplo "12.") ainda não vira filtro.
+      const reais = lerReaisDigitados(bruto);
+      if (reais !== null) c[e.chave as 'precoDe' | 'precoAte' | 'limiteDe' | 'limiteAte'] = reais;
+      continue;
+    }
     if (e.tipo === 'inteiro') {
       // Só número inteiro; o que está pela metade ou fora de 1 a 3650 ainda não vira filtro.
       if (e.chave === 'diasDeAtraso') {
@@ -147,8 +152,6 @@ function consultaDe(
   }
   return c;
 }
-
-const VALOR_EM_REAIS = /^\d{1,12}(\.\d{1,2})?$/;
 
 /** Os filtros que ficam atrás de "Mais filtros" (a busca, o mês e o período ficam sempre à vista). */
 const FILTROS_ESCONDIDOS = {
@@ -1096,12 +1099,14 @@ export function TelaDeRelatorio({
             {recorte ? (
               <Aviso tipo="informacao">{T.totais.mostrando(rotuloDoRecorte ?? '')}</Aviso>
             ) : null}
-            <Tabela
-              legenda={def.titulo}
-              colunas={colunasDaTabela}
-              linhas={linhasDaTabela}
-              textoVazio={textoVazio}
-            />
+            <div className="gestao-tabela-do-relatorio">
+              <Tabela
+                legenda={def.titulo}
+                colunas={colunasDaTabela}
+                linhas={linhasDaTabela}
+                textoVazio={textoVazio}
+              />
+            </div>
             {dados && !semConsulta ? (
               <Paginacao
                 pagina={dados.pagina}

@@ -114,11 +114,13 @@ export function tresMoedas(
 
 /**
  * Lê o que a pessoa digitou no campo de dinheiro ("1.234,56", "10", "0,5") e devolve o texto
- * decimal com ponto que a API entende ("1234.56"). Vazio, sinal, letras ou mais de 2 casas → `null`.
+ * decimal com ponto que a API entende ("1234.56"). O ponto com 1 ou 2 números depois vale como vírgula ("100.50", do teclado
+ * numérico); com 3, é o ponto de milhar ("1.500" é mil e quinhentos). Vazio, sinal, letras ou mais de 2 casas → `null`.
  */
 export function lerReaisDigitados(digitado: string): string | null {
   const limpo = digitado.trim().replace(/^R\$\s*/, '');
-  const m = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/.exec(limpo);
+  const m =
+    /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/.exec(limpo) ?? /^(\d+)\.(\d{1,2})$/.exec(limpo);
   if (!m) return null;
   const inteiro = (m[1] ?? '').replace(/\./g, '');
   if (inteiro.length > 12) return null;
