@@ -136,7 +136,7 @@ class ControleDeAuditoriaTest extends ApoioDoControle {
         assertThat(ler("/auditoria?usuarioId=" + ana.id() + "&tabela=usuarios").get("total").asInt()).isEqualTo(1);
         assertThat(ler("/auditoria?busca=" + bia.nome()).get("total").asInt()).isEqualTo(1);
         assertThat(ler("/auditoria?usuarioId=" + ana.id() + "&de=2000-01-01&ate=2000-01-31").get("total").asInt()).isZero();
-        String hoje = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString();
+        String hoje = java.time.LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo")).toString();
         assertThat(ler("/auditoria?usuarioId=" + ana.id() + "&de=" + hoje + "&ate=" + hoje).get("total").asInt()).isEqualTo(2);
         chamar("/auditoria?usuarioId=" + ana.id() + "&de=2026-02-01&ate=2026-01-01").andExpect(status().isBadRequest());
     }

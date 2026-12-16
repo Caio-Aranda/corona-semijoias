@@ -183,7 +183,7 @@ public class EstoqueDaDonaController {
 
     @Operation(summary = "Entradas e saídas (histórico do estoque)",
             description = "Filtros: produtoId, tipo, origem (MANUAL, AJUSTE_MANUAL, COMPRA, INVENTARIO, MALETA, ESTORNO), usuarioId "
-                    + "e período (de, ate: datas em UTC, as duas inclusivas). Mais novo primeiro. A página começa em 0 (até 200 por página).")
+                    + "e período (de, ate: dias de Brasília, as duas inclusivas). Mais novo primeiro. A página começa em 0 (até 200 por página).")
     @GetMapping("/movimentacoes")
     public Pagina<RespostaDaLinha> listar(@RequestParam(required = false) UUID produtoId,
             @RequestParam(required = false) String tipo, @RequestParam(required = false) String origem,

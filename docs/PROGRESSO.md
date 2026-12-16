@@ -1211,9 +1211,11 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 - Pedido do Caio: o Corona Gestão avisa quando o custo é maior que o preço de venda ou quando o preço de venda é zero, na ficha da peça, no cadastro rápido, em Receber compra e nas prévias das planilhas de produtos e de compra. Só avisa: a dona pode gravar do mesmo jeito. Custo igual à venda e custo zero não avisam. Sem mudança no servidor.
 - Regra em `nucleo/aviso-de-preco.ts` (centavos inteiros). Versões: Corona Gestão 1.2.27 e Corona Vendas 1.3.10.
 
-## Detalhes que faltavam: valores com ponto e relatórios largos (15/12/2026)
+## Detalhes que faltavam: valores com ponto, relatórios largos e datas depois das 21h (15/12/2026)
 
 - Valor em dinheiro com ponto e 1 ou 2 números ("100.50") passa a valer como vírgula, nos dois programas; com 3 números o ponto é de milhar ("1.500").
 - Defeito corrigido na cotação: "1350.5" guaranis virava 13505. Agora vale 1350,5.
 - Defeito corrigido nos filtros de relatório (preço e limite): "1.500,00" era ignorado sem avisar.
+- Defeito corrigido nas datas depois das 21h: a nota de saída, o relatório do acerto e as listas do Corona Vendas, e a data de envio e de conferência da maleta no Corona Gestão, mostravam o dia seguinte (o dia em UTC). `dataParaTela` agora lê um instante pelo dia de Brasília. Só a tela errava: o que está gravado sempre esteve certo.
+- Servidor: o período dos relatórios e da lista do estoque passa a contar o dia de Brasília; antes, o que foi feito depois das 21h caía no dia seguinte.
 - O Corona Gestão abre ocupando a tela toda. Relatórios com letra de 15 px (títulos em 14) até 1440 px de largura. Medidos os relatórios com tabela, em português e espanhol, com valores comuns: a 1366 px todos cabem, menos "Acertos por representante e semana" (13 colunas, ainda rola). Com a janela reduzida a 1200 px, uns 12 ainda rolam um pouco. Teste: `zz-relatorios-cabem`.

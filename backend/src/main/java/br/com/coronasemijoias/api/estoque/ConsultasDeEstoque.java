@@ -1,9 +1,9 @@
 package br.com.coronasemijoias.api.estoque;
 
 import br.com.coronasemijoias.api.cadastros.Validacoes;
+import br.com.coronasemijoias.api.cotacoes.CotacaoVigente;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -89,14 +89,14 @@ public class ConsultasDeEstoque {
             onde.append(" AND m.usuario_id = ?");
             args.add(f.usuarioId());
         }
-        // Datas em UTC: "de" vale desde 00:00 e "ate" vale até o fim do dia.
+        // Dias de Brasília: "de" vale desde 00:00 e "ate" vale até o fim do dia.
         if (f.de() != null) {
             onde.append(" AND m.ocorrida_em >= ?");
-            args.add(java.sql.Timestamp.from(f.de().atStartOfDay(ZoneOffset.UTC).toInstant()));
+            args.add(java.sql.Timestamp.from(f.de().atStartOfDay(CotacaoVigente.BRASILIA).toInstant()));
         }
         if (f.ate() != null) {
             onde.append(" AND m.ocorrida_em < ?");
-            args.add(java.sql.Timestamp.from(f.ate().plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()));
+            args.add(java.sql.Timestamp.from(f.ate().plusDays(1).atStartOfDay(CotacaoVigente.BRASILIA).toInstant()));
         }
         PageRequest pedida = pagina(pagina, tamanho);
         Long total = jdbc.queryForObject("SELECT count(*) " + ORIGENS + onde, Long.class, args.toArray());

@@ -198,6 +198,19 @@ class EstoqueDaDonaTest extends TesteDeIntegracao {
     }
 
     @Test
+    void periodoDaListaValePeloDiaDeBrasilia() throws Exception {
+        UUID p = produto();
+        // 22h30 de 14/03 em Brasília: em UTC já é 15/03, mas para a loja foi no dia 14.
+        // Entra e sai a mesma quantidade: a conciliação dos outros testes (mesmo banco) continua fechando.
+        String as22h30 = INSERT_CRU.replace("now()", "timestamptz '2020-03-15T01:30:00Z'");
+        jdbc.update(as22h30, p, "ENTRADA", 3, donaId());
+        jdbc.update(as22h30, p, "SAIDA", -3, donaId());
+        String filtro = BASE + "/movimentacoes?produtoId=" + p;
+        assertThat(corpoDe(ler(filtro + "&de=2020-03-14&ate=2020-03-14")).get("total").asInt()).isEqualTo(2);
+        assertThat(corpoDe(ler(filtro + "&de=2020-03-15&ate=2020-03-15")).get("total").asInt()).isZero();
+    }
+
+    @Test
     void listaFiltraPorProdutoTipoUsuarioOrigemEPeriodoEPagina() throws Exception {
         UUID p = produto();
         lancar(p, "ENTRADA", 10);

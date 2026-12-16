@@ -296,6 +296,17 @@ class RelatoriosDeMaletaTest extends TesteDeIntegracao {
     }
 
     @Test
+    void periodoValePeloDiaDeBrasilia() throws Exception {
+        Cenario c = cenario();
+        String a = c.a().toString();
+        // 22h30 de 14/03 em Brasília: em UTC já é 15/03, mas para a loja foi no dia 14.
+        jdbc.update("UPDATE corona.remessas SET enviada_em = ? WHERE id = ?",
+                java.sql.Timestamp.from(Instant.parse("2285-03-15T01:30:00Z")), c.ra1());
+        assertThat(relatorio("remessas", "vendedorId", a, "de", "2285-03-14", "ate", "2285-03-14").get("total").asInt()).isEqualTo(1);
+        assertThat(relatorio("remessas", "vendedorId", a, "de", "2285-03-15", "ate", "2285-03-15").get("total").asInt()).isZero();
+    }
+
+    @Test
     void filtrosDasRemessas() throws Exception {
         Cenario c = cenario();
         String a = c.a().toString();

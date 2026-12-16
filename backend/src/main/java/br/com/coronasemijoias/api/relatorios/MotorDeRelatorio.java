@@ -1,6 +1,7 @@
 package br.com.coronasemijoias.api.relatorios;
 
 import br.com.coronasemijoias.api.cadastros.Validacoes;
+import br.com.coronasemijoias.api.cotacoes.CotacaoVigente;
 import br.com.coronasemijoias.api.relatorios.RelatorioDeCadastro.Total;
 import java.math.BigDecimal;
 import br.com.coronasemijoias.api.comum.dinheiro.Dinheiro;
@@ -87,16 +88,20 @@ class MotorDeRelatorio {
             return this;
         }
 
-        /** Período em datas (UTC), inclusive nas duas pontas, sobre a coluna dada. */
+        /** Período em dias de Brasília (depois das 21h o dia em UTC já é o de amanhã), inclusive nas duas pontas, sobre a coluna dada. */
         Consulta periodo(String coluna, LocalDate de, LocalDate ate) {
             if (de != null) {
-                onde(coluna + " >= :periodoDe", "periodoDe", OffsetDateTime.of(de.atStartOfDay(), ZoneOffset.UTC));
+                onde(coluna + " >= :periodoDe", "periodoDe", inicioDoDia(de));
             }
             if (ate != null) {
                 onde(coluna + " < :periodoAte", "periodoAte",
-                        OffsetDateTime.of(ate.plusDays(1).atStartOfDay(), ZoneOffset.UTC));
+                        inicioDoDia(ate.plusDays(1)));
             }
             return this;
+        }
+
+        private static OffsetDateTime inicioDoDia(LocalDate dia) {
+            return dia.atStartOfDay(CotacaoVigente.BRASILIA).toInstant().atOffset(ZoneOffset.UTC);
         }
 
         /** Busca no texto de uma ou mais colunas (sem diferenciar maiúsculas), se a pessoa digitou algo. */

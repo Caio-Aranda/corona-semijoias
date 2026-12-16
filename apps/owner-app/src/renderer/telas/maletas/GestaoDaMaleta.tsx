@@ -6,7 +6,7 @@ import { AvisoDeErro } from '../../componentes/AvisoDeErro';
 import { ImagemDoProduto } from '../../componentes/ImagemDoProduto';
 import { chamar, useBusca } from '../../nucleo/chamadas';
 import { TEXTOS_DE_MALETAS } from '../../textos-maletas';
-import { dataNaTela } from '../cadastros/definicoes';
+import { dataParaTela } from '../../nucleo/moedas';
 import { BotaoImprimirNota } from './BotaoImprimirNota';
 import { Dinheiro } from './Dinheiro';
 import { PassarMaleta } from './PassarMaleta';
@@ -181,7 +181,7 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
           {maleta.enviadaEm ? (
             <div>
               <dt>{E.ficha.enviadaEm}</dt>
-              <dd>{dataNaTela(maleta.enviadaEm.slice(0, 10))}</dd>
+              <dd>{dataParaTela(maleta.enviadaEm)}</dd>
             </div>
           ) : null}
         </dl>
@@ -231,7 +231,7 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
             const peca = m.produtoNome || nomeDoProduto(m.produtoId);
             const podeDesfazer = comOVendedor && m.tipo === 'DEVOLUCAO_DONA' && !m.estornaId;
             return {
-              quando: m.em ? dataNaTela(m.em.slice(0, 10)) : '',
+              quando: m.em ? dataParaTela(m.em) : '',
               peca,
               quantidade: Math.abs(m.quantidade),
               oQueFoi: oQueFoi(m),
@@ -251,7 +251,7 @@ export function GestaoDaMaleta({ ponte, id, aoVoltar, aoRepor, aoDevolver }: Ges
           <>
             <h3 className="gestao-subtitulo">{F.conferencia.titulo}</h3>
             <Aviso tipo={conferencia.divergencias === 0 ? 'sucesso' : 'atencao'}>
-              {F.conferencia.feitaEm(dataNaTela(conferencia.conferidaEm.slice(0, 10)))}{' '}
+              {F.conferencia.feitaEm(dataParaTela(conferencia.conferidaEm))}{' '}
               {conferencia.divergencias === 0
                 ? F.conferencia.tudoCerto
                 : F.conferencia.comDiferenca(conferencia.divergencias)}

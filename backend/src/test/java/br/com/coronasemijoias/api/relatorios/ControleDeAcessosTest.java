@@ -106,7 +106,7 @@ class ControleDeAcessosTest extends ApoioDoControle {
         JsonNode r = ler("/acessos?busca=" + c.login() + "&recorte=bloqueios");
         assertThat(r.get("itens")).hasSize(1);
         assertThat(ler("/acessos?busca=" + c.login() + "&de=2000-01-01&ate=2000-01-02").get("total").asInt()).isZero();
-        String hoje = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString();
+        String hoje = java.time.LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo")).toString();
         assertThat(ler("/acessos?busca=" + c.login() + "&de=" + hoje + "&ate=" + hoje).get("total").asInt()).isEqualTo(3);
         chamar("/acessos?recorte=nada").andExpect(status().isBadRequest());
         chamar("/acessos?resultado=QUALQUER").andExpect(status().isBadRequest());

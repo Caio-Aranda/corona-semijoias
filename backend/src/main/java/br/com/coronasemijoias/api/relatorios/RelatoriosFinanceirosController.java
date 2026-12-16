@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 @ExigePerfil("ADMIN")
 public class RelatoriosFinanceirosController {
 
-    private static final String PADRAO = " Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). "
+    private static final String PADRAO = " Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). "
             + "recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, "
             + "Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).";
 

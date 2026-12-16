@@ -130,6 +130,11 @@ describe('formatos da parte 8 do glossário', () => {
     expect(dataParaTela('2026-11-06')).toBe('06/11/2026');
     // A cotação da dona vem com a hora em que passou a valer (Brasília).
     expect(dataParaTela('2026-11-23T10:15')).toBe('23/11/2026 10:15');
+    // Depois das 21h o dia em UTC já é o de amanhã: na tela vale o dia de Brasília.
+    expect(dataParaTela('2026-12-16T00:14:25.123Z')).toBe('15/12/2026');
+    expect(dataParaTela('2026-12-16T02:59:59Z')).toBe('15/12/2026');
+    expect(dataParaTela('2026-12-16T03:00:00Z')).toBe('16/12/2026');
+    expect(dataParaTela('2026-12-15T23:30:00-03:00')).toBe('15/12/2026');
   });
 });
 

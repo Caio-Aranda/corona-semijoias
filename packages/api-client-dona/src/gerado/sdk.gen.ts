@@ -1331,7 +1331,7 @@ export const conciliar = <ThrowOnError extends boolean = false>(options?: Option
 /**
  * Entradas e saídas (histórico do estoque)
  *
- * Filtros: produtoId, tipo, origem (MANUAL, AJUSTE_MANUAL, COMPRA, INVENTARIO, MALETA, ESTORNO), usuarioId e período (de, ate: datas em UTC, as duas inclusivas). Mais novo primeiro. A página começa em 0 (até 200 por página).
+ * Filtros: produtoId, tipo, origem (MANUAL, AJUSTE_MANUAL, COMPRA, INVENTARIO, MALETA, ESTORNO), usuarioId e período (de, ate: dias de Brasília, as duas inclusivas). Mais novo primeiro. A página começa em 0 (até 200 por página).
  */
 export const listar10 = <ThrowOnError extends boolean = false>(options?: Options<Listar10Data, ThrowOnError>): RequestResult<Listar10Responses, unknown, ThrowOnError> => (options?.client ?? client).get<Listar10Responses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2030,7 +2030,7 @@ export const estornarRecebimentoDoVendedorPelaDona = <ThrowOnError extends boole
 /**
  * Relatório de cadastros e alterações de produtos
  *
- * Produtos cadastrados e preços alterados no período, com quem fez (pela auditoria). O resultado das importações em massa tem o relatório próprio (resultado-das-importacoes). Filtros: busca (produto ou pessoa), de e ate. Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
+ * Produtos cadastrados e preços alterados no período, com quem fez (pela auditoria). O resultado das importações em massa tem o relatório próprio (resultado-das-importacoes). Filtros: busca (produto ou pessoa), de e ate. Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
  */
 export const alteracoesDeProdutos = <ThrowOnError extends boolean = false>(options?: Options<AlteracoesDeProdutosData, ThrowOnError>): RequestResult<AlteracoesDeProdutosResponses, unknown, ThrowOnError> => (options?.client ?? client).get<AlteracoesDeProdutosResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2041,7 +2041,7 @@ export const alteracoesDeProdutos = <ThrowOnError extends boolean = false>(optio
 /**
  * Relatório de aniversariantes (vendedores e clientes)
  *
- * Quem faz aniversário no mês (mes de 1 a 12; sem mes, o mês de hoje em Brasília). quem: TODOS (padrão), VENDEDORES ou CLIENTES. A praça do cliente é a do vendedor responsável. A data é de calendário, sem fuso. Filtros: busca, quem, pracaId, situacao. Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
+ * Quem faz aniversário no mês (mes de 1 a 12; sem mes, o mês de hoje em Brasília). quem: TODOS (padrão), VENDEDORES ou CLIENTES. A praça do cliente é a do vendedor responsável. A data é de calendário, sem fuso. Filtros: busca, quem, pracaId, situacao. Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
  */
 export const aniversariantes = <ThrowOnError extends boolean = false>(options?: Options<AniversariantesData, ThrowOnError>): RequestResult<AniversariantesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<AniversariantesResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2052,7 +2052,7 @@ export const aniversariantes = <ThrowOnError extends boolean = false>(options?: 
 /**
  * Relatório de clientes
  *
- * Filtros: busca, situacao, vendedorId, pracaId (a do vendedor responsável), comVendedor (SIM ou NAO), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
+ * Filtros: busca, situacao, vendedorId, pracaId (a do vendedor responsável), comVendedor (SIM ou NAO), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
  */
 export const clientes = <ThrowOnError extends boolean = false>(options?: Options<ClientesData, ThrowOnError>): RequestResult<ClientesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ClientesResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2063,7 +2063,7 @@ export const clientes = <ThrowOnError extends boolean = false>(options?: Options
 /**
  * Relatório de códigos duplicados ou em conflito
  *
- * Códigos quase iguais (muda só espaço, traço ou maiúscula), do mesmo código em fornecedores diferentes, e códigos de barras com número errado. O servidor já recusa o código repetido de verdade. Filtros: busca, fornecedorId, situacao (a do produto). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
+ * Códigos quase iguais (muda só espaço, traço ou maiúscula), do mesmo código em fornecedores diferentes, e códigos de barras com número errado. O servidor já recusa o código repetido de verdade. Filtros: busca, fornecedorId, situacao (a do produto). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
  */
 export const codigosEmConflito = <ThrowOnError extends boolean = false>(options?: Options<CodigosEmConflitoData, ThrowOnError>): RequestResult<CodigosEmConflitoResponses, unknown, ThrowOnError> => (options?.client ?? client).get<CodigosEmConflitoResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2074,7 +2074,7 @@ export const codigosEmConflito = <ThrowOnError extends boolean = false>(options?
 /**
  * Relatório de fornecedores
  *
- * Filtros: busca, situacao, comProdutos (SIM ou NAO: tem produtos ativos), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
+ * Filtros: busca, situacao, comProdutos (SIM ou NAO: tem produtos ativos), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
  */
 export const fornecedores = <ThrowOnError extends boolean = false>(options?: Options<FornecedoresData, ThrowOnError>): RequestResult<FornecedoresResponses, unknown, ThrowOnError> => (options?.client ?? client).get<FornecedoresResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2085,7 +2085,7 @@ export const fornecedores = <ThrowOnError extends boolean = false>(options?: Opt
 /**
  * Relatório de produtos (com preço de custo)
  *
- * Só a dona vê o custo. Filtros: busca (nome, referência ou código), categoriaId, fornecedorId, situacao, estoque (ZERADO, ABAIXO_DO_MINIMO ou COM_ESTOQUE), precoDe e precoAte (preço de venda, em reais), foto (COM ou SEM), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
+ * Só a dona vê o custo. Filtros: busca (nome, referência ou código), categoriaId, fornecedorId, situacao, estoque (ZERADO, ABAIXO_DO_MINIMO ou COM_ESTOQUE), precoDe e precoAte (preço de venda, em reais), foto (COM ou SEM), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
  */
 export const produtos = <ThrowOnError extends boolean = false>(options?: Options<ProdutosData, ThrowOnError>): RequestResult<ProdutosResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ProdutosResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2096,7 +2096,7 @@ export const produtos = <ThrowOnError extends boolean = false>(options?: Options
 /**
  * Relatório de produtos sem código de barras
  *
- * Informativo: o código de barras (EAN-13) não é obrigatório, a loja pode usar só o código dela. Filtros: busca, categoriaId, fornecedorId, situacao. Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
+ * Informativo: o código de barras (EAN-13) não é obrigatório, a loja pode usar só o código dela. Filtros: busca, categoriaId, fornecedorId, situacao. Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
  */
 export const semCodigoDeBarras = <ThrowOnError extends boolean = false>(options?: Options<SemCodigoDeBarrasData, ThrowOnError>): RequestResult<SemCodigoDeBarrasResponses, unknown, ThrowOnError> => (options?.client ?? client).get<SemCodigoDeBarrasResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2107,7 +2107,7 @@ export const semCodigoDeBarras = <ThrowOnError extends boolean = false>(options?
 /**
  * Relatório de resultado das importações
  *
- * Cada linha da planilha e cada foto importadas em massa: o que aconteceu, o motivo se foi recusada, quem importou e quando. Filtros: busca, tipo (PLANILHA ou FOTOS), resultado (CRIADO, ATUALIZADO, JA_EXISTIA ou RECUSADO), de e ate (quando foi importado). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
+ * Cada linha da planilha e cada foto importadas em massa: o que aconteceu, o motivo se foi recusada, quem importou e quando. Filtros: busca, tipo (PLANILHA ou FOTOS), resultado (CRIADO, ATUALIZADO, JA_EXISTIA ou RECUSADO), de e ate (quando foi importado). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
  */
 export const resultadoDasImportacoes = <ThrowOnError extends boolean = false>(options?: Options<ResultadoDasImportacoesData, ThrowOnError>): RequestResult<ResultadoDasImportacoesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ResultadoDasImportacoesResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2118,7 +2118,7 @@ export const resultadoDasImportacoes = <ThrowOnError extends boolean = false>(op
 /**
  * Relatório de vendedores
  *
- * Limite de consignação, restrição, situação, praça e comissão. Filtros: busca, pracaId, restricaoId, situacao, limiteDe e limiteAte (faixa do limite, em reais), comRestricao (SIM ou NAO), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
+ * Limite de consignação, restrição, situação, praça e comissão. Filtros: busca, pracaId, restricaoId, situacao, limiteDe e limiteAte (faixa do limite, em reais), comRestricao (SIM ou NAO), de e ate (data do cadastro). Por padrão só aparecem os ativos (situacao=TODOS ou INATIVOS para os outros). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
  */
 export const vendedores = <ThrowOnError extends boolean = false>(options?: Options<VendedoresData, ThrowOnError>): RequestResult<VendedoresResponses, unknown, ThrowOnError> => (options?.client ?? client).get<VendedoresResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2129,7 +2129,7 @@ export const vendedores = <ThrowOnError extends boolean = false>(options?: Optio
 /**
  * Histórico de custo por produto
  *
- * Cada custo que uma compra deu ao produto: data, compra, fornecedor, custo, custo anterior e variação (em reais e em %). Compras estornadas aparecem marcadas. Filtros: usuarioId, de e ate (data da compra), situacao do produto (TODOS por padrão). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
+ * Cada custo que uma compra deu ao produto: data, compra, fornecedor, custo, custo anterior e variação (em reais e em %). Compras estornadas aparecem marcadas. Filtros: usuarioId, de e ate (data da compra), situacao do produto (TODOS por padrão). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
  */
 export const historicoDeCusto = <ThrowOnError extends boolean = false>(options?: Options<HistoricoDeCustoData, ThrowOnError>): RequestResult<HistoricoDeCustoResponses, unknown, ThrowOnError> => (options?.client ?? client).get<HistoricoDeCustoResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2140,7 +2140,7 @@ export const historicoDeCusto = <ThrowOnError extends boolean = false>(options?:
 /**
  * Compras por período (uma linha por compra)
  *
- * situacao: REGISTRADAS (padrão), ESTORNADAS ou TODAS (as estornadas aparecem marcadas e ficam FORA do total geral). Filtros: fornecedorId, usuarioId, categoriaId e produtoId (compras que têm esse produto), busca (número, fornecedor ou produto), de e ate (data da compra, data de calendário). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
+ * situacao: REGISTRADAS (padrão), ESTORNADAS ou TODAS (as estornadas aparecem marcadas e ficam FORA do total geral). Filtros: fornecedorId, usuarioId, categoriaId e produtoId (compras que têm esse produto), busca (número, fornecedor ou produto), de e ate (data da compra, data de calendário). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
  */
 export const compras = <ThrowOnError extends boolean = false>(options?: Options<ComprasData, ThrowOnError>): RequestResult<ComprasResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ComprasResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2151,7 +2151,7 @@ export const compras = <ThrowOnError extends boolean = false>(options?: Options<
 /**
  * Itens de uma compra
  *
- * Detalhamento da compra: produto (com foto), quantidade, custo unitário e total; o rodapé soma peças e total (igual ao total da compra). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
+ * Detalhamento da compra: produto (com foto), quantidade, custo unitário e total; o rodapé soma peças e total (igual ao total da compra). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
  */
 export const itensDaCompra = <ThrowOnError extends boolean = false>(options: Options<ItensDaCompraData, ThrowOnError>): RequestResult<ItensDaCompraResponses, unknown, ThrowOnError> => (options.client ?? client).get<ItensDaCompraResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2162,7 +2162,7 @@ export const itensDaCompra = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Compras por fornecedor e período
  *
- * Total por fornecedor (compras, peças e valor) e total geral no rodapé, somados dos itens. As compras estornadas ficam em colunas próprias e FORA do total. Mesmos filtros das compras; categoriaId e produtoId somam só os itens desse produto ou categoria. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
+ * Total por fornecedor (compras, peças e valor) e total geral no rodapé, somados dos itens. As compras estornadas ficam em colunas próprias e FORA do total. Mesmos filtros das compras; categoriaId e produtoId somam só os itens desse produto ou categoria. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
  */
 export const porFornecedor = <ThrowOnError extends boolean = false>(options?: Options<PorFornecedorData, ThrowOnError>): RequestResult<PorFornecedorResponses, unknown, ThrowOnError> => (options?.client ?? client).get<PorFornecedorResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2173,7 +2173,7 @@ export const porFornecedor = <ThrowOnError extends boolean = false>(options?: Op
 /**
  * Acessos: entradas, erros e bloqueios
  *
- * Cada tentativa de entrar, da mais nova para a mais antiga: quem, em qual programa, o resultado em palavras simples, o endereço de internet e, quando a tentativa completou o limite de erros, até quando o acesso ficou bloqueado. Login que não existe aparece sem nome de pessoa. Filtros: busca (login ou nome), resultado (SUCESSO, SENHA_INCORRETA, BLOQUEADO, USUARIO_DESATIVADO, APP_INCOMPATIVEL, SENHA_TEMPORARIA_VENCIDA, PEDIDO_INVALIDO ou BLOQUEIO_LIMPO), aplicativo (gestao ou vendas), de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
+ * Cada tentativa de entrar, da mais nova para a mais antiga: quem, em qual programa, o resultado em palavras simples, o endereço de internet e, quando a tentativa completou o limite de erros, até quando o acesso ficou bloqueado. Login que não existe aparece sem nome de pessoa. Filtros: busca (login ou nome), resultado (SUCESSO, SENHA_INCORRETA, BLOQUEADO, USUARIO_DESATIVADO, APP_INCOMPATIVEL, SENHA_TEMPORARIA_VENCIDA, PEDIDO_INVALIDO ou BLOQUEIO_LIMPO), aplicativo (gestao ou vendas), de e ate. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
  */
 export const relatorioDeAcessos = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeAcessosData, ThrowOnError>): RequestResult<RelatorioDeAcessosResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeAcessosResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2184,7 +2184,7 @@ export const relatorioDeAcessos = <ThrowOnError extends boolean = false>(options
 /**
  * Auditoria: quem fez o quê
  *
- * Cada ação registrada (preço, estoque, desconto, cancelamento, reembolso, autorização de exceção, restrição e as outras), da mais nova para a mais antiga: quem, quando, o quê, em qual registro e o antes e o depois em palavras da loja (nunca senha, hash nem token). Ação do servidor aparece como "Pelo servidor". Filtros: busca (pessoa, ação ou registro), usuarioId, acao (código, ex. PRECO_VENDA_ALTERADO), tabela (tipo de registro, ex. produtos), registroId, de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
+ * Cada ação registrada (preço, estoque, desconto, cancelamento, reembolso, autorização de exceção, restrição e as outras), da mais nova para a mais antiga: quem, quando, o quê, em qual registro e o antes e o depois em palavras da loja (nunca senha, hash nem token). Ação do servidor aparece como "Pelo servidor". Filtros: busca (pessoa, ação ou registro), usuarioId, acao (código, ex. PRECO_VENDA_ALTERADO), tabela (tipo de registro, ex. produtos), registroId, de e ate. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
  */
 export const relatorioDeAuditoria = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeAuditoriaData, ThrowOnError>): RequestResult<RelatorioDeAuditoriaResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeAuditoriaResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2195,7 +2195,7 @@ export const relatorioDeAuditoria = <ThrowOnError extends boolean = false>(optio
 /**
  * Sincronizações e computadores
  *
- * Um computador por linha: de qual vendedor, em que situação, a versão, o último recebimento e o último envio, quantas operações aguardam envio, quantos envios têm problema sem decisão e quantos estão guardados à parte esperando a dona. Filtros: busca (nome do vendedor), vendedorId, situacao (ATIVO, AGUARDANDO_LIBERACAO, SUBSTITUIDO, BLOQUEADO ou TODAS), comProblema (SIM ou NAO), de e ate (sobre o último contato). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
+ * Um computador por linha: de qual vendedor, em que situação, a versão, o último recebimento e o último envio, quantas operações aguardam envio, quantos envios têm problema sem decisão e quantos estão guardados à parte esperando a dona. Filtros: busca (nome do vendedor), vendedorId, situacao (ATIVO, AGUARDANDO_LIBERACAO, SUBSTITUIDO, BLOQUEADO ou TODAS), comProblema (SIM ou NAO), de e ate (sobre o último contato). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total.
  */
 export const relatorioDeComputadores = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeComputadoresData, ThrowOnError>): RequestResult<RelatorioDeComputadoresResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeComputadoresResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2294,7 +2294,7 @@ export const relatorioDeTrocas = <ThrowOnError extends boolean = false>(options?
 /**
  * Produtos no estoque mínimo ou abaixo
  *
- * Mesma regra do aviso: mínimo definido e saldo menor ou igual a ele. falta = peças para chegar ao mínimo. situacao do produto: ATIVOS (padrão), INATIVOS ou TODOS. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
+ * Mesma regra do aviso: mínimo definido e saldo menor ou igual a ele. falta = peças para chegar ao mínimo. situacao do produto: ATIVOS (padrão), INATIVOS ou TODOS. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
  */
 export const abaixoDoMinimo = <ThrowOnError extends boolean = false>(options?: Options<AbaixoDoMinimoData, ThrowOnError>): RequestResult<AbaixoDoMinimoResponses, unknown, ThrowOnError> => (options?.client ?? client).get<AbaixoDoMinimoResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2305,7 +2305,7 @@ export const abaixoDoMinimo = <ThrowOnError extends boolean = false>(options?: O
 /**
  * Conciliação do estoque
  *
- * Produtos em que o saldo guardado não é a soma dos movimentos. Deve vir vazio; se não vier, mostra o que diverge. Filtros: busca (nome), produtoId. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
+ * Produtos em que o saldo guardado não é a soma dos movimentos. Deve vir vazio; se não vier, mostra o que diverge. Filtros: busca (nome), produtoId. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
  */
 export const conciliacao = <ThrowOnError extends boolean = false>(options?: Options<ConciliacaoData, ThrowOnError>): RequestResult<ConciliacaoResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ConciliacaoResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2327,7 +2327,7 @@ export const relatorioDeCurvaAbc = <ThrowOnError extends boolean = false>(option
 /**
  * Inventário e divergências
  *
- * Por inventário e produto: esperado, contado, diferença e o ajuste que o fechamento gerou. Filtros: inventarioId, situacao do inventário (EM_ANDAMENTO, FECHADO, CANCELADO ou TODOS), divergencia (SIM: só quem tem diferença; NAO), de e ate (quando o inventário começou). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
+ * Por inventário e produto: esperado, contado, diferença e o ajuste que o fechamento gerou. Filtros: inventarioId, situacao do inventário (EM_ANDAMENTO, FECHADO, CANCELADO ou TODOS), divergencia (SIM: só quem tem diferença; NAO), de e ate (quando o inventário começou). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
  */
 export const inventarios = <ThrowOnError extends boolean = false>(options?: Options<InventariosData, ThrowOnError>): RequestResult<InventariosResponses, unknown, ThrowOnError> => (options?.client ?? client).get<InventariosResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2338,7 +2338,7 @@ export const inventarios = <ThrowOnError extends boolean = false>(options?: Opti
 /**
  * Movimentações do estoque por período
  *
- * Cada entrada, saída, ajuste, perda e desfazer, com quem fez. Totais por tipo, entradas e saídas (em peças). Filtros: tipo (ENTRADA, SAIDA, AJUSTE, REMESSA, DEVOLUCAO ou AVARIA), origem (MANUAL, AJUSTE_MANUAL, COMPRA, INVENTARIO, MALETA ou ESTORNO), usuarioId, de, ate, situacao do produto (TODOS por padrão). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
+ * Cada entrada, saída, ajuste, perda e desfazer, com quem fez. Totais por tipo, entradas e saídas (em peças). Filtros: tipo (ENTRADA, SAIDA, AJUSTE, REMESSA, DEVOLUCAO ou AVARIA), origem (MANUAL, AJUSTE_MANUAL, COMPRA, INVENTARIO, MALETA ou ESTORNO), usuarioId, de, ate, situacao do produto (TODOS por padrão). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
  */
 export const movimentacoes = <ThrowOnError extends boolean = false>(options?: Options<MovimentacoesData, ThrowOnError>): RequestResult<MovimentacoesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<MovimentacoesResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2349,7 +2349,7 @@ export const movimentacoes = <ThrowOnError extends boolean = false>(options?: Op
 /**
  * Produtos parados
  *
- * Com saldo e sem saída (SAIDA ou REMESSA, não desfeita) há N dias (dias, de 1 a 3650; padrão 30). Produto cadastrado há menos de N dias não entra. situacao do produto: ATIVOS (padrão), INATIVOS ou TODOS. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
+ * Com saldo e sem saída (SAIDA ou REMESSA, não desfeita) há N dias (dias, de 1 a 3650; padrão 30). Produto cadastrado há menos de N dias não entra. situacao do produto: ATIVOS (padrão), INATIVOS ou TODOS. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
  */
 export const parados = <ThrowOnError extends boolean = false>(options?: Options<ParadosData, ThrowOnError>): RequestResult<ParadosResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ParadosResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2360,7 +2360,7 @@ export const parados = <ThrowOnError extends boolean = false>(options?: Options<
 /**
  * Posição atual do estoque (com valor a custo)
  *
- * Saldo de cada produto e valor a custo (saldo x custo); total geral no rodapé. situacao do produto: ATIVOS (padrão), INATIVOS ou TODOS. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
+ * Saldo de cada produto e valor a custo (saldo x custo); total geral no rodapé. situacao do produto: ATIVOS (padrão), INATIVOS ou TODOS. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Filtros de produto: busca (nome, referência ou código), categoriaId, fornecedorId, produtoId.
  */
 export const posicaoAtual = <ThrowOnError extends boolean = false>(options?: Options<PosicaoAtualData, ThrowOnError>): RequestResult<PosicaoAtualResponses, unknown, ThrowOnError> => (options?.client ?? client).get<PosicaoAtualResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2371,7 +2371,7 @@ export const posicaoAtual = <ThrowOnError extends boolean = false>(options?: Opt
 /**
  * Acerto por vendedor e semana
  *
- * Um acerto fechado por linha: vendido, descontos, devolvido, comissão, faltas cobradas, valor do acerto, recebido e o que ficou devendo. Filtros: vendedorId, semanaId, busca, de e ate (do fechamento). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
+ * Um acerto fechado por linha: vendido, descontos, devolvido, comissão, faltas cobradas, valor do acerto, recebido e o que ficou devendo. Filtros: vendedorId, semanaId, busca, de e ate (do fechamento). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
  */
 export const relatorioDeAcertos = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeAcertosData, ThrowOnError>): RequestResult<RelatorioDeAcertosResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeAcertosResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2382,7 +2382,7 @@ export const relatorioDeAcertos = <ThrowOnError extends boolean = false>(options
 /**
  * Comissões por vendedor e semana
  *
- * A comissão de cada acerto fechado (paga por abatimento no acerto), com o vendido em Guarani, a meta e o percentual que ela decidiu. Filtros: vendedorId, semanaId, busca, de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
+ * A comissão de cada acerto fechado (paga por abatimento no acerto), com o vendido em Guarani, a meta e o percentual que ela decidiu. Filtros: vendedorId, semanaId, busca, de e ate. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
  */
 export const relatorioDeComissoes = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeComissoesData, ThrowOnError>): RequestResult<RelatorioDeComissoesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeComissoesResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2393,7 +2393,7 @@ export const relatorioDeComissoes = <ThrowOnError extends boolean = false>(optio
 /**
  * Contas a pagar
  *
- * Uma parcela por linha, de cada compra: valor, pago, cancelado e o que falta. Filtros: fornecedorId, compraId, situacao, busca, de e ate (do vencimento). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
+ * Uma parcela por linha, de cada compra: valor, pago, cancelado e o que falta. Filtros: fornecedorId, compraId, situacao, busca, de e ate (do vencimento). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
  */
 export const relatorioDeContasAPagar = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeContasAPagarData, ThrowOnError>): RequestResult<RelatorioDeContasAPagarResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeContasAPagarResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2404,7 +2404,7 @@ export const relatorioDeContasAPagar = <ThrowOnError extends boolean = false>(op
 /**
  * Contas a receber
  *
- * Uma parcela por linha, do cliente (deve ao vendedor) e do vendedor (deve à loja): valor, recebido, cancelado e o que falta. situacao: ABERTA, PARCIAL, PAGA, CANCELADA ou VENCIDA (calculada pela data de hoje em Brasília). Desde o ADR-0017 a lista tem três origens (campo origem): CONTA (as de sempre), NOTA_CONSIGNADO (o débito de cada acerto da nota ativo) e FALTA_DA_MALETA (a falta cobrada do representante no Fechamento da maleta); as duas últimas nunca ficam VENCIDAS e ficam fora da inadimplência. Filtros: vendedorId, clienteId, devedor (CLIENTE ou VENDEDOR), origem, situacao, busca, de e ate (do vencimento). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
+ * Uma parcela por linha, do cliente (deve ao vendedor) e do vendedor (deve à loja): valor, recebido, cancelado e o que falta. situacao: ABERTA, PARCIAL, PAGA, CANCELADA ou VENCIDA (calculada pela data de hoje em Brasília). Desde o ADR-0017 a lista tem três origens (campo origem): CONTA (as de sempre), NOTA_CONSIGNADO (o débito de cada acerto da nota ativo) e FALTA_DA_MALETA (a falta cobrada do representante no Fechamento da maleta); as duas últimas nunca ficam VENCIDAS e ficam fora da inadimplência. Filtros: vendedorId, clienteId, devedor (CLIENTE ou VENDEDOR), origem, situacao, busca, de e ate (do vencimento). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
  */
 export const relatorioDeContasAReceber = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeContasAReceberData, ThrowOnError>): RequestResult<RelatorioDeContasAReceberResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeContasAReceberResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2415,7 +2415,7 @@ export const relatorioDeContasAReceber = <ThrowOnError extends boolean = false>(
 /**
  * Esperado x contado
  *
- * Uma peça de cada maleta de um acerto fechado: o que era esperado, o que foi contado (boa e com defeito) e o que faltou, com o valor da falta. Filtros: vendedorId, semanaId, produtoId, busca, de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
+ * Uma peça de cada maleta de um acerto fechado: o que era esperado, o que foi contado (boa e com defeito) e o que faltou, com o valor da falta. Filtros: vendedorId, semanaId, produtoId, busca, de e ate. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
  */
 export const relatorioDeEsperadoEContado = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeEsperadoEContadoData, ThrowOnError>): RequestResult<RelatorioDeEsperadoEContadoResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeEsperadoEContadoResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2426,7 +2426,7 @@ export const relatorioDeEsperadoEContado = <ThrowOnError extends boolean = false
 /**
  * Fluxo de caixa
  *
- * Os lançamentos do caixa (entradas positivas, saídas negativas; o estorno vem marcado). Filtros: vendedorId (os que vieram dele), tipo, forma, origem, busca, de e ate (do dia do lançamento). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
+ * Os lançamentos do caixa (entradas positivas, saídas negativas; o estorno vem marcado). Filtros: vendedorId (os que vieram dele), tipo, forma, origem, busca, de e ate (do dia do lançamento). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
  */
 export const relatorioDeFluxoDeCaixa = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeFluxoDeCaixaData, ThrowOnError>): RequestResult<RelatorioDeFluxoDeCaixaResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeFluxoDeCaixaResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2437,7 +2437,7 @@ export const relatorioDeFluxoDeCaixa = <ThrowOnError extends boolean = false>(op
 /**
  * Quem está devendo (inadimplência)
  *
- * Só parcelas vencidas e ainda em aberto, do cliente e do vendedor, com os dias de atraso e o rodapé por faixa de atraso. Filtros: vendedorId, clienteId, devedor, busca, de e ate (do vencimento). Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
+ * Só parcelas vencidas e ainda em aberto, do cliente e do vendedor, com os dias de atraso e o rodapé por faixa de atraso. Filtros: vendedorId, clienteId, devedor, busca, de e ate (do vencimento). Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
  */
 export const relatorioDeInadimplencia = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeInadimplenciaData, ThrowOnError>): RequestResult<RelatorioDeInadimplenciaResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeInadimplenciaResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2470,7 +2470,7 @@ export const relatorioDeLucroPorVendedor = <ThrowOnError extends boolean = false
 /**
  * Faltas e pendências
  *
- * Uma pendência por linha (falta, defeito, devolução ou crédito não aceitos), com a situação. Filtros: vendedorId, semanaId, produtoId, tipo, situacao, busca, de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
+ * Uma pendência por linha (falta, defeito, devolução ou crédito não aceitos), com a situação. Filtros: vendedorId, semanaId, produtoId, tipo, situacao, busca, de e ate. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
  */
 export const relatorioDePendenciasDoAcerto = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDePendenciasDoAcertoData, ThrowOnError>): RequestResult<RelatorioDePendenciasDoAcertoResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDePendenciasDoAcertoResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2481,7 +2481,7 @@ export const relatorioDePendenciasDoAcerto = <ThrowOnError extends boolean = fal
 /**
  * Recebimentos por forma de pagamento
  *
- * O que entrou, por forma de pagamento: o que os vendedores repassaram à loja (REPRESENTANTE), o que o representante recebeu das clientes do consignado (CLIENTE_DO_CONSIGNADO, que fica com ele até o acerto em dinheiro fora do sistema) e o que ele pagou da falta da maleta (COBRANCA_DA_MALETA). O rodapé separa entrouNoCaixa (REPRESENTANTE e COBRANCA_DA_MALETA) de recebidoPeloRepresentante. Dinheiro, transferência, boleto, débito e crédito (o estorno vem marcado, negativo). Filtros: vendedorId, forma, origem, momento (ACERTO ou AVULSO), busca, de e ate. Datas em UTC (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
+ * O que entrou, por forma de pagamento: o que os vendedores repassaram à loja (REPRESENTANTE), o que o representante recebeu das clientes do consignado (CLIENTE_DO_CONSIGNADO, que fica com ele até o acerto em dinheiro fora do sistema) e o que ele pagou da falta da maleta (COBRANCA_DA_MALETA). O rodapé separa entrouNoCaixa (REPRESENTANTE e COBRANCA_DA_MALETA) de recebidoPeloRepresentante. Dinheiro, transferência, boleto, débito e crédito (o estorno vem marcado, negativo). Filtros: vendedorId, forma, origem, momento (ACERTO ou AVULSO), busca, de e ate. Dias de Brasília (de e ate inclusive). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do lançamento (dataDaCotacao).
  */
 export const relatorioDeRecebimentosPorForma = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeRecebimentosPorFormaData, ThrowOnError>): RequestResult<RelatorioDeRecebimentosPorFormaResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeRecebimentosPorFormaResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2514,7 +2514,7 @@ export const detalhamentoDoResultado = <ThrowOnError extends boolean = false>(op
 /**
  * Maletas em aberto e atrasadas
  *
- * Uma linha por maleta enviada que ainda tem peça com o vendedor: dias desde o envio (calendário de Brasília), se está atrasada, peças e valor em aberto. Atrasada = mais de diasDeAtraso dias desde o envio (padrão 7; de 0 a 365). situacao: TODAS (padrão), ATRASADAS ou NO_PRAZO. Filtros: vendedorId, pracaId, semanaId, tipo, produtoId, categoriaId, busca, de e ate. Rascunho nunca entra. Datas em UTC (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).
+ * Uma linha por maleta enviada que ainda tem peça com o vendedor: dias desde o envio (calendário de Brasília), se está atrasada, peças e valor em aberto. Atrasada = mais de diasDeAtraso dias desde o envio (padrão 7; de 0 a 365). situacao: TODAS (padrão), ATRASADAS ou NO_PRAZO. Filtros: vendedorId, pracaId, semanaId, tipo, produtoId, categoriaId, busca, de e ate. Rascunho nunca entra. Dias de Brasília (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).
  */
 export const relatorioDeMaletasEmAbertoEAtrasadas = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeMaletasEmAbertoEAtrasadasData, ThrowOnError>): RequestResult<RelatorioDeMaletasEmAbertoEAtrasadasResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeMaletasEmAbertoEAtrasadasResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2536,7 +2536,7 @@ export const relatorioDoFechamentoDaMaleta = <ThrowOnError extends boolean = fal
 /**
  * Mercadoria em maletas por vendedor
  *
- * Por vendedor com peça ainda em maleta: maletas em aberto, atrasadas, peças e valor a preço congelado, limite de consignação e quanto sobra dele (o limite 0 do cadastro vale como sem limite; a sobra conta tudo o que o vendedor tem em aberto, mesmo com filtros). Filtros: vendedorId, pracaId, semanaId, tipo, produtoId, categoriaId, busca, de e ate (das maletas), diasDeAtraso (padrão 7). Rascunho nunca entra. Datas em UTC (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).
+ * Por vendedor com peça ainda em maleta: maletas em aberto, atrasadas, peças e valor a preço congelado, limite de consignação e quanto sobra dele (o limite 0 do cadastro vale como sem limite; a sobra conta tudo o que o vendedor tem em aberto, mesmo com filtros). Filtros: vendedorId, pracaId, semanaId, tipo, produtoId, categoriaId, busca, de e ate (das maletas), diasDeAtraso (padrão 7). Rascunho nunca entra. Dias de Brasília (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).
  */
 export const relatorioDeMercadoriaPorVendedor = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeMercadoriaPorVendedorData, ThrowOnError>): RequestResult<RelatorioDeMercadoriaPorVendedorResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeMercadoriaPorVendedorResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2547,7 +2547,7 @@ export const relatorioDeMercadoriaPorVendedor = <ThrowOnError extends boolean = 
 /**
  * Maletas por vendedor e semana
  *
- * Uma linha por maleta enviada (valor congelado no envio). situacao: REGISTRADAS (padrão: enviadas e adiante), CANCELADAS, TODAS (as canceladas aparecem marcadas e ficam FORA do total geral) ou um estado (ENVIADA, CONFERIDA, EM_ACERTO, ACERTADA). Filtros: vendedorId, pracaId, semanaId, tipo (NOVA ou REPOSICAO), produtoId e categoriaId (maletas que têm a peça), busca (vendedor ou praça), de e ate. Para ver as peças de uma maleta use o relatório de saldo com remessaId. Rascunho nunca entra. Datas em UTC (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).
+ * Uma linha por maleta enviada (valor congelado no envio). situacao: REGISTRADAS (padrão: enviadas e adiante), CANCELADAS, TODAS (as canceladas aparecem marcadas e ficam FORA do total geral) ou um estado (ENVIADA, CONFERIDA, EM_ACERTO, ACERTADA). Filtros: vendedorId, pracaId, semanaId, tipo (NOVA ou REPOSICAO), produtoId e categoriaId (maletas que têm a peça), busca (vendedor ou praça), de e ate. Para ver as peças de uma maleta use o relatório de saldo com remessaId. Rascunho nunca entra. Dias de Brasília (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).
  */
 export const relatorioDeRemessasPorVendedorESemana = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeRemessasPorVendedorESemanaData, ThrowOnError>): RequestResult<RelatorioDeRemessasPorVendedorESemanaResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeRemessasPorVendedorESemanaResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2558,7 +2558,7 @@ export const relatorioDeRemessasPorVendedorESemana = <ThrowOnError extends boole
 /**
  * Reposições
  *
- * As maletas do tipo REPOSICAO, no mesmo formato de maletas por vendedor e semana. Filtros: vendedorId, pracaId, semanaId, produtoId, categoriaId, busca, situacao, de e ate. Rascunho nunca entra. Datas em UTC (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).
+ * As maletas do tipo REPOSICAO, no mesmo formato de maletas por vendedor e semana. Filtros: vendedorId, pracaId, semanaId, produtoId, categoriaId, busca, situacao, de e ate. Rascunho nunca entra. Dias de Brasília (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).
  */
 export const relatorioDeReposicoes = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeReposicoesData, ThrowOnError>): RequestResult<RelatorioDeReposicoesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeReposicoesResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
@@ -2569,7 +2569,7 @@ export const relatorioDeReposicoes = <ThrowOnError extends boolean = false>(opti
 /**
  * Saldo atual por maleta (peça a peça)
  *
- * Por peça de cada maleta com o vendedor: enviada, devolvida à dona, saldo (enviada mais os movimentos) e valor a preço congelado. situacao: COM_SALDO (padrão), ZERADAS ou TODAS. Só maletas enviadas (rascunho e cancelada ficam de fora). Filtros: remessaId (detalha uma maleta), vendedorId, pracaId, semanaId, tipo, produtoId, categoriaId, busca (nome, referência ou código da peça), de e ate. Rascunho nunca entra. Datas em UTC (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).
+ * Por peça de cada maleta com o vendedor: enviada, devolvida à dona, saldo (enviada mais os movimentos) e valor a preço congelado. situacao: COM_SALDO (padrão), ZERADAS ou TODAS. Só maletas enviadas (rascunho e cancelada ficam de fora). Filtros: remessaId (detalha uma maleta), vendedorId, pracaId, semanaId, tipo, produtoId, categoriaId, busca (nome, referência ou código da peça), de e ate. Rascunho nunca entra. Dias de Brasília (de e ate inclusive, sobre a data do envio). A página começa em 0 (até 100 por página). recorte = a chave de um total do rodapé: devolve só as linhas que formam esse total. Cada valor vem em Real, Dólar e Guarani pela cotação do dia do envio (dataDaCotacao; vazio se ainda não havia cotação).
  */
 export const relatorioDeSaldoPorMaleta = <ThrowOnError extends boolean = false>(options?: Options<RelatorioDeSaldoPorMaletaData, ThrowOnError>): RequestResult<RelatorioDeSaldoPorMaletaResponses, unknown, ThrowOnError> => (options?.client ?? client).get<RelatorioDeSaldoPorMaletaResponses, unknown, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

@@ -2,9 +2,8 @@ import { ordenarPorCodigo } from '@corona/shared/ordem';
 import { Aviso, Botao, Tabela } from '@corona/ui';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { ImagemDoProduto } from '../../componentes/ImagemDoProduto';
-import { centavosDeTexto, formatarReais } from '../../nucleo/moedas';
+import { centavosDeTexto, dataParaTela, formatarReais } from '../../nucleo/moedas';
 import { TEXTOS_DE_MALETAS } from '../../textos-maletas';
-import { dataNaTela } from '../cadastros/definicoes';
 import { BotaoImprimirNota } from './BotaoImprimirNota';
 import { Dinheiro } from './Dinheiro';
 import type { Maleta } from './dados';
@@ -74,7 +73,7 @@ export function FichaDaMaleta({
           {maleta.enviadaEm ? (
             <div>
               <dt>{E.ficha.enviadaEm}</dt>
-              <dd>{dataNaTela(maleta.enviadaEm.slice(0, 10))}</dd>
+              <dd>{dataParaTela(maleta.enviadaEm)}</dd>
             </div>
           ) : null}
         </dl>
