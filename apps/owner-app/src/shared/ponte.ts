@@ -64,6 +64,7 @@ export const CANAIS = {
   atualizacaoEstado: 'corona:atualizacao-estado',
   atualizacaoMudou: 'corona:atualizacao-mudou',
   atualizacaoInstalar: 'corona:atualizacao-instalar',
+  fecharPrograma: 'corona:fechar-programa',
   idiomaLer: 'corona:idioma-ler',
   idiomaGuardar: 'corona:idioma-guardar',
   copiarTexto: 'corona:copiar-texto',
@@ -80,6 +81,7 @@ export const FUNCOES_DA_PONTE = [
   'aoMudarASessao',
   'aoMudarAAtualizacao',
   'instalarAtualizacao',
+  'fecharPrograma',
   'lerIdioma',
   'guardarIdioma',
   'copiarTexto',
@@ -166,8 +168,11 @@ export interface AvisoDeSessao {
 /** Estado da atualização automática do aplicativo (ADR-0009). Só o processo principal decide. */
 export type AvisoDeAtualizacao =
   | { estado: 'nenhuma' }
-  | { estado: 'baixando'; percentual: number }
-  | { estado: 'pronta'; versao: string }
+  /** Ao abrir: perguntando ao servidor se há versão nova (no máximo uns segundos). */
+  | { estado: 'procurando' }
+  /** `obrigatoria`: achada ao abrir; a tela só deixa entrar depois de atualizar. */
+  | { estado: 'baixando'; percentual: number; obrigatoria?: true }
+  | { estado: 'pronta'; versao: string; obrigatoria?: true }
   | { estado: 'erro' };
 
 /** O que a tela enxerga em `window.corona`. */
@@ -186,6 +191,8 @@ export interface PonteDoCorona {
   aoMudarAAtualizacao(ouvinte: (aviso: AvisoDeAtualizacao) => void): () => void;
   /** "Atualizar agora": fecha o programa, instala a versão já baixada e abre o programa de novo. Sem versão pronta, não faz nada. */
   instalarAtualizacao(): Promise<void>;
+  /** Fecha o programa inteiro (a seta da tela de atualização). Com download em andamento, o programa pergunta antes. */
+  fecharPrograma?(): Promise<void>;
   /** O idioma guardado neste computador ("es" ou "pt"), lido na hora; outro valor quer dizer que não há escolha. */
   lerIdioma?(): string;
   /** Guarda o idioma escolhido neste computador. */

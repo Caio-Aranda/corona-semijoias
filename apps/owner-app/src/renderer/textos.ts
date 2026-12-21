@@ -134,6 +134,12 @@ export const PT_TEXTOS = {
     pronta: 'Atualização pronta. Feche e abra o programa para usá-la.',
     atualizarAgora: 'Atualizar agora',
     erro: 'Não foi possível baixar a atualização. Vamos tentar de novo mais tarde.',
+    procurando: 'Procurando atualização…',
+    tituloObrigatoria: 'Há uma versão nova do programa.',
+    textoObrigatoria: 'Para continuar, atualize. Leva só alguns minutos.',
+    prontaObrigatoria: 'A versão nova está pronta.',
+    atualizar: 'Atualizar',
+    fechar: 'Fechar o programa',
   },
   senhaNova: {
     titulo: 'Crie sua senha nova.',

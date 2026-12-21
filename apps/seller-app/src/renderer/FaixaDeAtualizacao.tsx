@@ -15,7 +15,7 @@ export function FaixaDeAtualizacao({ ponte }: { ponte: PonteDoCorona }) {
 
   useEffect(() => ponte.aoMudarAAtualizacao(setAviso), [ponte]);
 
-  if (aviso.estado === 'nenhuma') return null;
+  if (aviso.estado === 'nenhuma' || aviso.estado === 'procurando') return null;
   const T = TEXTOS.atualizacao;
   return (
     <div className="gestao-faixa-de-atualizacao">

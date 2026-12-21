@@ -425,6 +425,8 @@ Vendedor no app da dona:
 
 A versão nova é baixada em segundo plano, com uma faixa de andamento ("Baixando atualização… 45 %"); pronta, a faixa oferece o botão **Atualizar agora**, que fecha, instala e abre o programa de novo. Quem fecha o programa no meio do download é avisado antes (issue 367).
 
+**Atualizar antes de entrar (só Corona Gestão, 21/12/2026).** Ao abrir, o programa pergunta ao servidor se há versão nova ("Procurando atualização…", no máximo 10 segundos). Havendo, a pessoa só entra depois de atualizar: a tela diz **"Há uma versão nova do programa."** e "Para continuar, atualize. Leva só alguns minutos.", com a barra do download e "Não feche o programa até terminar."; quando termina, "A versão nova está pronta." e um único botão **Atualizar** (fecha, instala e abre sozinho). No canto, a seta **Fechar o programa** fecha tudo. Sem internet, sem resposta do servidor, com erro no download ou com o download parado por 2 minutos, a pessoa entra normalmente e a faixa segue como antes. Versão achada depois de entrar continua só na faixa. (es: "Buscando actualización…", "Hay una versión nueva del programa.", "Para seguir, actualice. Tarda solo unos minutos.", "La versión nueva está lista.", **Actualizar**, **Cerrar el programa**.) O Corona Vendas não tem esta tela, porque funciona sem internet e pode ter vendas por enviar.
+
 **Sessão expirada**
 
 > **Sua sessão terminou.**

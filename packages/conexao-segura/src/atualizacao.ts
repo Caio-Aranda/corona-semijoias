@@ -5,12 +5,16 @@ import { dirname } from 'node:path';
  * Estado da atualização automática do aplicativo (ADR-0009). Só o processo principal decide.
  * - `baixando`: a versão nova está vindo do servidor (percentual de 0 a 100); a pessoa não deve fechar o programa;
  * - `pronta`: já baixou; entra ao fechar o programa ou pelo botão "Atualizar agora";
- * - `erro`: o download falhou no meio (sem detalhe técnico: o motivo vai para o registro) e será tentado de novo.
+ * - `erro`: o download falhou no meio (sem detalhe técnico: o motivo vai para o registro) e será tentado de novo;
+ * - `procurando`: só com `conferirAoAbrir`, nos primeiros segundos: o programa pergunta ao servidor se há versão nova
+ *   antes de deixar entrar.
+ * `obrigatoria`: a versão nova foi achada AO ABRIR (com `conferirAoAbrir`); a tela não deixa entrar antes de atualizar.
  */
 export type AvisoDeAtualizacao =
   | { estado: 'nenhuma' }
-  | { estado: 'baixando'; percentual: number }
-  | { estado: 'pronta'; versao: string }
+  | { estado: 'procurando' }
+  | { estado: 'baixando'; percentual: number; obrigatoria?: true }
+  | { estado: 'pronta'; versao: string; obrigatoria?: true }
   | { estado: 'erro' };
 
 export interface Relogio {
@@ -41,6 +45,7 @@ export interface AtualizadorDoElectron {
   quitAndInstall(isSilent?: boolean, isForceRunAfter?: boolean): void;
   on(evento: 'update-downloaded', ouvinte: (info: { version?: string }) => void): unknown;
   on(evento: 'update-available', ouvinte: (info: { version?: string }) => void): unknown;
+  on(evento: 'update-not-available', ouvinte: (info: { version?: string }) => void): unknown;
   on(evento: 'download-progress', ouvinte: (progresso: { percent?: number }) => void): unknown;
   on(evento: 'error', ouvinte: (erro: Error) => void): unknown;
 }
@@ -57,6 +62,11 @@ interface Opcoes {
   registrar?: (mensagem: string) => void;
   /** Roda antes de o instalador abrir (o Corona Vendas termina o envio e fecha o banco). Falha não impede de instalar. */
   antesDeInstalar?: () => Promise<unknown>;
+  /**
+   * Corona Gestão: procura versão nova logo ao abrir e, se houver, a tela só deixa entrar depois de atualizar.
+   * Sem resposta do servidor em 10 segundos, sem internet ou com o download parado, a pessoa entra normalmente.
+   */
+  conferirAoAbrir?: boolean;
 }
 
 const SEGUNDOS = 1_000;
@@ -66,6 +76,10 @@ const ESPERA_AO_ABRIR = 20 * SEGUNDOS;
 /** Depois, a cada 2 a 6 horas (o sorteio evita que todas as máquinas batam juntas no servidor). */
 const INTERVALO_MINIMO = 2 * HORAS;
 const INTERVALO_MAXIMO = 6 * HORAS;
+/** Com `conferirAoAbrir`: quanto esperar a resposta do servidor antes de deixar a pessoa entrar. */
+const LIMITE_AO_ABRIR = 10 * SEGUNDOS;
+/** Com a atualização obrigatória: download sem andamento por este tempo libera a entrada (não prende ninguém). */
+const LIMITE_SEM_ANDAMENTO = 120 * SEGUNDOS;
 
 /**
  * O electron-updater baixa por uma sessão PRÓPRIA do Chromium (partição "electron-updater", sem cache), não
@@ -88,6 +102,11 @@ export class ServicoDeAtualizacao {
   private atual: AvisoDeAtualizacao = { estado: 'nenhuma' };
   private conferindo = false;
   private instalando: Promise<boolean> | null = null;
+  /** Ainda na abertura (com `conferirAoAbrir`): versão achada agora é obrigatória. */
+  private abrindo = false;
+  /** A versão em andamento foi achada na abertura: a tela não deixa entrar antes de atualizar. */
+  private obrigatoria = false;
+  private cancelarVigia: (() => void) | null = null;
 
   constructor(private readonly opcoes: Opcoes) {}
 
@@ -124,7 +143,14 @@ export class ServicoDeAtualizacao {
       channel: 'latest',
     });
 
+    a.on('update-not-available', () => {
+      if (this.abrindo) this.liberarAbertura();
+    });
     a.on('update-available', (info) => {
+      if (this.abrindo) {
+        this.abrindo = false;
+        this.obrigatoria = true;
+      }
       // O download começa sozinho; já mostra 0 % para a pessoa saber que não deve fechar. Com uma versão já pronta,
       // só a versão diferente (mais nova: o atualizador nunca volta versão) vira download; a mesma fica como está
       // (o atualizador reaproveita o instalador guardado). Issue 381.
@@ -139,16 +165,73 @@ export class ServicoDeAtualizacao {
       const versao = versaoValida(info.version);
       const atual = this.atual;
       if (atual.estado === 'pronta' && atual.versao === versao) return;
-      this.mudar({ estado: 'pronta', versao });
+      // Versão guardada de antes: o atualizador já a dá por baixada, sem passar por "update-available".
+      if (this.abrindo) {
+        this.abrindo = false;
+        this.obrigatoria = true;
+      }
+      this.pararVigia();
+      this.mudar(
+        this.obrigatoria
+          ? { estado: 'pronta', versao, obrigatoria: true }
+          : { estado: 'pronta', versao },
+      );
     });
     // Falha de rede, certificado diferente ou hash errado. No meio de um download, a tela avisa em português simples
     // e tenta de novo na próxima conferência; ao só procurar versão (sem rede), nada de tela de erro.
     a.on('error', (erro) => {
       this.opcoes.registrar?.(`Falha na atualização: ${erro.message}`);
-      if (this.atual.estado === 'baixando') this.mudar({ estado: 'erro' });
+      if (this.abrindo) {
+        this.liberarAbertura();
+        return;
+      }
+      if (this.atual.estado === 'baixando') this.falharDownload();
     });
 
-    this.agendar(ESPERA_AO_ABRIR);
+    if (this.opcoes.conferirAoAbrir) {
+      this.abrindo = true;
+      this.mudar({ estado: 'procurando' });
+      this.opcoes.relogio.agendar(LIMITE_AO_ABRIR, () => {
+        if (this.abrindo) {
+          this.opcoes.registrar?.(
+            'O servidor não respondeu a tempo; a pessoa entra sem atualizar.',
+          );
+          this.liberarAbertura();
+        }
+      });
+      this.agendar(0);
+    } else {
+      this.agendar(ESPERA_AO_ABRIR);
+    }
+  }
+
+  /** Abertura sem versão nova (ou sem resposta): a tela deixa entrar. */
+  private liberarAbertura(): void {
+    this.abrindo = false;
+    if (this.atual.estado === 'procurando') this.mudar({ estado: 'nenhuma' });
+  }
+
+  private falharDownload(): void {
+    this.obrigatoria = false;
+    this.pararVigia();
+    this.mudar({ estado: 'erro' });
+  }
+
+  private pararVigia(): void {
+    this.cancelarVigia?.();
+    this.cancelarVigia = null;
+  }
+
+  /** Download obrigatório sem andamento por 2 minutos: libera a entrada (o download segue tentando depois). */
+  private vigiarDownload(): void {
+    if (!this.obrigatoria) return;
+    this.pararVigia();
+    this.cancelarVigia = this.opcoes.relogio.agendar(LIMITE_SEM_ANDAMENTO, () => {
+      this.cancelarVigia = null;
+      if (this.atual.estado !== 'baixando') return;
+      this.opcoes.registrar?.('Download parado por 2 minutos; a pessoa entra sem atualizar.');
+      this.falharDownload();
+    });
   }
 
   /**
@@ -184,7 +267,12 @@ export class ServicoDeAtualizacao {
     const a = this.atual;
     // Só avisa a tela quando o número inteiro muda: o download manda centenas de eventos.
     if (a.estado === 'baixando' && a.percentual === percentual) return;
-    this.mudar({ estado: 'baixando', percentual });
+    this.vigiarDownload();
+    this.mudar(
+      this.obrigatoria
+        ? { estado: 'baixando', percentual, obrigatoria: true }
+        : { estado: 'baixando', percentual },
+    );
   }
 
   /** Função à parte: o estado muda por evento do atualizador, e o TypeScript não enxerga isso no meio de um método. */

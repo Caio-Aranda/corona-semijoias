@@ -1235,3 +1235,11 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 - No fim, tela "Pronto" com o número da maleta nova, o aviso de que a folha antiga não vale e os botões da nota. A senha temporária do Corona Vendas aparece na mesma janela da ficha.
 - **Depende do servidor:** publicar o servidor junto com o Corona Gestão; com o servidor antigo o resumo não mostra o valor de hoje. Versões não mudaram.
 - Não feito: praça, endereço e outras abas continuam só na ficha do representante.
+
+## Corona Gestão: atualizar antes de entrar (21/12/2026)
+
+- Pedido do Caio: a Lucia ficava em versões antigas (na última vez vista, 15/12, estava na 1.2.25; a publicada era a 1.2.30). Agora, ao abrir, o Corona Gestão pergunta ao servidor se há versão nova antes de mostrar qualquer tela. Havendo, só deixa entrar depois de atualizar: tela com a barra do download e, ao terminar, um único botão "Atualizar" (fecha, instala e abre sozinho). No canto, "Fechar o programa" fecha tudo (com download em andamento, a pergunta de sempre aparece antes).
+- Nunca prende ninguém do lado de fora: sem internet, sem resposta em 10 segundos, erro no download ou download parado por 2 minutos, a pessoa entra e a faixa segue como antes. Versão achada depois de entrar continua só na faixa. A tela também desiste sozinha depois de 15 segundos procurando.
+- `ServicoDeAtualizacao` (`packages/conexao-segura`) ganhou a opção `conferirAoAbrir` (estado `procurando` e a marca `obrigatoria`); o Corona Vendas não usa a opção e não muda de comportamento. Ponte do Gestão: canal `corona:fechar-programa`. Tela `PortaDaAtualizacao`. Glossário atualizado.
+- Corona Gestão 1.2.31. Só vale a partir da versão seguinte a esta: a Lucia ainda recebe a 1.2.31 do jeito antigo (faixa ou ao fechar).
+- Verificação local: typecheck, lint, format:check, testes do Corona Gestão (1.381), do Corona Vendas (988) e de `conexao-segura` (70).

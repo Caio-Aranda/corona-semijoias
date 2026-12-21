@@ -116,8 +116,10 @@ export interface AvisoDeSessao {
 /** Estado da atualização automática do aplicativo (ADR-0009). Só o processo principal decide. */
 export type AvisoDeAtualizacao =
   | { estado: 'nenhuma' }
-  | { estado: 'baixando'; percentual: number }
-  | { estado: 'pronta'; versao: string }
+  /** O Corona Vendas não procura versão ao abrir: este estado nunca chega aqui. */
+  | { estado: 'procurando' }
+  | { estado: 'baixando'; percentual: number; obrigatoria?: true }
+  | { estado: 'pronta'; versao: string; obrigatoria?: true }
   | { estado: 'erro' };
 
 /**
