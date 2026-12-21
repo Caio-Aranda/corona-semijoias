@@ -125,6 +125,12 @@ export const ES_TEXTOS: NoMesmoFormato<typeof PT_TEXTOS> = {
     pronta: 'Actualización lista. Cierre y abra el programa para usarla.',
     atualizarAgora: 'Actualizar ahora',
     erro: 'No se pudo descargar la actualización. Se intentará de nuevo más tarde.',
+    procurando: 'Buscando actualización…',
+    tituloObrigatoria: 'Hay una versión nueva del programa.',
+    textoObrigatoria: 'Para seguir, actualice. Tarda solo unos minutos.',
+    prontaObrigatoria: 'La versión nueva está lista.',
+    atualizar: 'Actualizar',
+    fechar: 'Cerrar el programa',
   },
   senhaNova: {
     titulo: 'Cree su contraseña nueva.',

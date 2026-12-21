@@ -130,6 +130,55 @@ describe('atualização automática na ponte', () => {
     expect(servico.instalarAgora).not.toHaveBeenCalled();
   });
 
+  it('a seta de fechar: a ponte só pede, e o processo principal só fecha a pedido da janela do app', async () => {
+    await import('../preload/index');
+    invocar.mockResolvedValue(undefined);
+    const ponte = exposto['corona'] as { fecharPrograma: () => Promise<void> };
+    await ponte.fecharPrograma();
+    expect(invocar).toHaveBeenCalledWith(CANAIS.fecharPrograma);
+
+    const { registrarAtualizacao } = await import('./ipc');
+    const fechar = vi.fn();
+    const servico = { estado: () => ({ estado: 'nenhuma' }) };
+    registrarAtualizacao(servico as never, () => true, fechar);
+    await manipuladores.get(CANAIS.fecharPrograma)!({} as IpcMainInvokeEvent);
+    expect(fechar).toHaveBeenCalledTimes(1);
+
+    manipuladores.clear();
+    fechar.mockClear();
+    registrarAtualizacao(servico as never, () => false, fechar);
+    await expect(
+      Promise.resolve(manipuladores.get(CANAIS.fecharPrograma)!({} as IpcMainInvokeEvent)),
+    ).rejects.toThrow('Chamada recusada.');
+    expect(fechar).not.toHaveBeenCalled();
+  });
+
+  it('a ponte entrega "procurando" e a marca de obrigatória, e nada além disso', async () => {
+    await import('../preload/index');
+    const ponte = exposto['corona'] as {
+      aoMudarAAtualizacao: (f: (a: unknown) => void) => () => void;
+    };
+    const recebido = vi.fn();
+    invocar.mockResolvedValue({ estado: 'procurando' });
+    ponte.aoMudarAAtualizacao(recebido);
+    await vi.waitFor(() => expect(recebido).toHaveBeenCalledWith({ estado: 'procurando' }));
+    const escuta = ouvintes.get(CANAIS.atualizacaoMudou)!;
+    escuta({}, { estado: 'baixando', percentual: 12, obrigatoria: true, extra: 'x' });
+    expect(recebido).toHaveBeenLastCalledWith({
+      estado: 'baixando',
+      percentual: 12,
+      obrigatoria: true,
+    });
+    escuta({}, { estado: 'pronta', versao: '1.2.31', obrigatoria: 'sim' });
+    expect(recebido).toHaveBeenLastCalledWith({ estado: 'pronta', versao: '1.2.31' });
+    escuta({}, { estado: 'pronta', versao: '1.2.31', obrigatoria: true });
+    expect(recebido).toHaveBeenLastCalledWith({
+      estado: 'pronta',
+      versao: '1.2.31',
+      obrigatoria: true,
+    });
+  });
+
   it('o processo principal só responde o estado da atualização para a janela do app', async () => {
     const { registrarAtualizacao } = await import('./ipc');
     const servico = { estado: () => ({ estado: 'nenhuma' }) };
@@ -280,6 +329,7 @@ describe('ponte (processo principal)', () => {
       CANAIS.atualizacaoMudou,
       CANAIS.atualizacaoEstado,
       CANAIS.atualizacaoInstalar,
+      CANAIS.fecharPrograma,
       // Copiar é registrado à parte (registrarCopia) e tem teste próprio.
       CANAIS.copiarTexto,
       // Imprimir também (registrarImpressao), com teste próprio.

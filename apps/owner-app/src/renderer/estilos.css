@@ -1713,3 +1713,46 @@ dl.gestao-totais {
   justify-content: flex-end;
   margin-top: var(--espaco-3);
 }
+
+/* Atualizar antes de entrar: a tela que segura a entrada até a versão nova ser instalada. */
+.gestao-porta-da-atualizacao {
+  max-width: 34rem;
+  margin: 2rem auto;
+  text-align: center;
+}
+
+.gestao-porta-da-atualizacao__titulo {
+  font-size: 1.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.gestao-porta-da-atualizacao__procurando {
+  margin-top: 3rem;
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+.gestao-porta-da-atualizacao__barra {
+  height: 0.9rem;
+  margin: 1.25rem 0 0.5rem;
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: 999px;
+  background: var(--cor-fundo-suave);
+  overflow: hidden;
+}
+
+.gestao-porta-da-atualizacao__barra > span {
+  display: block;
+  height: 100%;
+  background: var(--cor-vinho-2);
+  transition: width 0.3s ease;
+}
+
+.gestao-porta-da-atualizacao__aviso {
+  font-weight: 600;
+}
+
+.gestao-porta-da-atualizacao__fechar {
+  min-width: 2.75rem;
+  font-size: 1.1rem;
+}

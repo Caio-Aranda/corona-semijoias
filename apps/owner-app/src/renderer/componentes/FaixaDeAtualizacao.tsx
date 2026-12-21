@@ -15,7 +15,9 @@ export function FaixaDeAtualizacao({ ponte }: { ponte: PonteDoCorona }) {
 
   useEffect(() => ponte.aoMudarAAtualizacao(setAviso), [ponte]);
 
-  if (aviso.estado === 'nenhuma') return null;
+  // "Procurando" e a versão obrigatória têm a tela inteira (PortaDaAtualizacao); a faixa não repete o aviso.
+  if (aviso.estado === 'nenhuma' || aviso.estado === 'procurando') return null;
+  if ((aviso.estado === 'baixando' || aviso.estado === 'pronta') && aviso.obrigatoria) return null;
   const T = TEXTOS.atualizacao;
   return (
     <div className="gestao-faixa-de-atualizacao">

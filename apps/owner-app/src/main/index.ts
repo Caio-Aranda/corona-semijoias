@@ -215,8 +215,10 @@ function iniciar(): void {
     aoMudar: avisarAtualizacao,
     // O motivo técnico das falhas fica num arquivo da pasta do programa, para o suporte (nunca na tela).
     registrar: criarRegistroEmArquivo(join(app.getPath('userData'), 'registro-atualizacao.txt')),
+    // Ao abrir, procura versão nova na hora e só deixa entrar depois de atualizar (sem internet, entra normal).
+    conferirAoAbrir: true,
   });
-  registrarAtualizacao(atualizacao, daJanelaDoApp);
+  registrarAtualizacao(atualizacao, daJanelaDoApp, () => app.quit());
   guardaDoDownload = new GuardaDoDownload(
     () => atualizacao.baixando(),
     async () => {

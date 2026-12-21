@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AvisoDeSessao, EstadoDaSessao, PonteDoCorona } from '../shared/ponte';
 import { FaixaDeAtualizacao } from './componentes/FaixaDeAtualizacao';
+import { PortaDaAtualizacao } from './componentes/PortaDaAtualizacao';
 import { TelaAppDesatualizado } from './telas/TelaAppDesatualizado';
 import { TelaEntrar } from './telas/TelaEntrar';
 import { ProvedorDaCotacao } from './nucleo/cotacao';
@@ -48,7 +49,7 @@ export function App({ ponte }: AppProps) {
   return (
     <>
       <FaixaDeAtualizacao ponte={ponte} />
-      {telaAtual()}
+      <PortaDaAtualizacao ponte={ponte}>{telaAtual()}</PortaDaAtualizacao>
     </>
   );
 

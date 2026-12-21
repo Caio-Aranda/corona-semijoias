@@ -503,3 +503,125 @@ describe('registro técnico em arquivo (issue 367)', () => {
     }
   });
 });
+
+describe('atualizar antes de entrar (Corona Gestão)', () => {
+  function abrir() {
+    const { atualizador, emitir } = atualizadorDeMentira();
+    const { relogio, tarefas } = relogioDeMentira();
+    const avisos: AvisoDeAtualizacao[] = [];
+    const servico = new ServicoDeAtualizacao({
+      atualizador,
+      endereco: 'https://203.0.113.10',
+      relogio,
+      aoMudar: (a) => avisos.push(a),
+      conferirAoAbrir: true,
+    });
+    servico.iniciar();
+    const rodar = (ms: number) =>
+      tarefas
+        .filter((t) => t.ativa && t.ms === ms)
+        .forEach((t) => {
+          t.ativa = false;
+          t.fn();
+        });
+    return { atualizador, emitir, tarefas, avisos, servico, rodar };
+  }
+
+  it('ao abrir, procura na hora e avisa a tela que está procurando', async () => {
+    const { atualizador, servico, rodar } = abrir();
+    expect(servico.estado()).toEqual({ estado: 'procurando' });
+    rodar(0);
+    await Promise.resolve();
+    expect(atualizador.checkForUpdates).toHaveBeenCalledTimes(1);
+  });
+
+  it('sem versão nova, libera a entrada', () => {
+    const { emitir, servico } = abrir();
+    emitir('update-not-available', { version: '1.2.30' });
+    expect(servico.estado()).toEqual({ estado: 'nenhuma' });
+  });
+
+  it('sem internet (erro ao procurar), libera a entrada', () => {
+    const { emitir, servico } = abrir();
+    emitir('error', new Error('net::ERR_INTERNET_DISCONNECTED'));
+    expect(servico.estado()).toEqual({ estado: 'nenhuma' });
+  });
+
+  it('servidor que não responde em 10 segundos não prende a dona do lado de fora', () => {
+    const { servico, rodar } = abrir();
+    rodar(10_000);
+    expect(servico.estado()).toEqual({ estado: 'nenhuma' });
+  });
+
+  it('com versão nova ao abrir, o download e a versão pronta são obrigatórios', () => {
+    const { emitir, avisos, rodar } = abrir();
+    emitir('update-available', { version: '1.2.31' });
+    emitir('download-progress', { percent: 35 });
+    rodar(10_000); // o limite dos 10 segundos não solta um download que já começou
+    emitir('update-downloaded', { version: '1.2.31' });
+    expect(avisos).toEqual([
+      { estado: 'procurando' },
+      { estado: 'baixando', percentual: 0, obrigatoria: true },
+      { estado: 'baixando', percentual: 35, obrigatoria: true },
+      { estado: 'pronta', versao: '1.2.31', obrigatoria: true },
+    ]);
+  });
+
+  it('versão já baixada antes (guardada no computador) aparece pronta e obrigatória', () => {
+    const { emitir, servico } = abrir();
+    emitir('update-downloaded', { version: '1.2.31' });
+    expect(servico.estado()).toEqual({ estado: 'pronta', versao: '1.2.31', obrigatoria: true });
+  });
+
+  it('erro no meio do download obrigatório libera a entrada (com o aviso de erro)', () => {
+    const { emitir, servico } = abrir();
+    emitir('update-available', { version: '1.2.31' });
+    emitir('error', new Error('falhou'));
+    expect(servico.estado()).toEqual({ estado: 'erro' });
+  });
+
+  it('download parado por 2 minutos libera a entrada', () => {
+    const { emitir, servico, rodar } = abrir();
+    emitir('update-available', { version: '1.2.31' });
+    emitir('download-progress', { percent: 10 });
+    rodar(120_000);
+    expect(servico.estado()).toEqual({ estado: 'erro' });
+  });
+
+  it('download andando não é dado como parado', () => {
+    const { emitir, servico, tarefas, rodar } = abrir();
+    emitir('update-available', { version: '1.2.31' });
+    emitir('download-progress', { percent: 10 });
+    emitir('download-progress', { percent: 20 });
+    // Cada andamento troca o vigia: só o último continua valendo.
+    expect(tarefas.filter((t) => t.ativa && t.ms === 120_000)).toHaveLength(1);
+    emitir('update-downloaded', { version: '1.2.31' });
+    rodar(120_000);
+    expect(servico.estado()).toEqual({ estado: 'pronta', versao: '1.2.31', obrigatoria: true });
+  });
+
+  it('versão achada DEPOIS de entrar não é obrigatória (só a faixa, como antes)', () => {
+    const { emitir, servico } = abrir();
+    emitir('update-not-available', {});
+    emitir('update-available', { version: '1.2.31' });
+    expect(servico.estado()).toEqual({ estado: 'baixando', percentual: 0 });
+    emitir('update-downloaded', { version: '1.2.31' });
+    expect(servico.estado()).toEqual({ estado: 'pronta', versao: '1.2.31' });
+  });
+
+  it('sem a opção (Corona Vendas), nada muda: confere depois de uns segundos e nunca obriga', () => {
+    const { atualizador, emitir } = atualizadorDeMentira();
+    const { relogio, tarefas } = relogioDeMentira();
+    const servico = new ServicoDeAtualizacao({
+      atualizador,
+      endereco: 'https://203.0.113.10',
+      relogio,
+      aoMudar: () => undefined,
+    });
+    servico.iniciar();
+    expect(servico.estado()).toEqual({ estado: 'nenhuma' });
+    expect(tarefas[0]!.ms).toBe(20_000);
+    emitir('update-available', { version: '1.2.31' });
+    expect(servico.estado()).toEqual({ estado: 'baixando', percentual: 0 });
+  });
+});

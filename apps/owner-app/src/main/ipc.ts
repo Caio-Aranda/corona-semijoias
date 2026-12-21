@@ -67,7 +67,14 @@ export function registrarPonte(
 export function registrarAtualizacao(
   servico: ServicoDeAtualizacao,
   remetenteConfiavel: (e: IpcMainInvokeEvent) => boolean,
+  fecharPrograma: () => void = () => undefined,
 ): void {
+  // A seta da tela de atualização: fecha tudo (com download em andamento, a guarda do download pergunta antes).
+  ipcMain.handle(CANAIS.fecharPrograma, (e: IpcMainInvokeEvent) => {
+    if (!remetenteConfiavel(e)) return Promise.reject(new Error('Chamada recusada.'));
+    fecharPrograma();
+    return Promise.resolve();
+  });
   ipcMain.handle(CANAIS.atualizacaoEstado, (e: IpcMainInvokeEvent) => {
     if (!remetenteConfiavel(e)) return Promise.reject(new Error('Chamada recusada.'));
     return Promise.resolve(servico.estado());
