@@ -63,7 +63,7 @@ interface Opcoes {
   /** Roda antes de o instalador abrir (o Corona Vendas termina o envio e fecha o banco). Falha não impede de instalar. */
   antesDeInstalar?: () => Promise<unknown>;
   /**
-   * Corona Gestão: procura versão nova logo ao abrir e, se houver, a tela só deixa entrar depois de atualizar.
+   * Para o programa da loja: procura versão nova logo ao abrir e, se houver, a tela só deixa entrar depois de atualizar.
    * Sem resposta do servidor em 10 segundos, sem internet ou com o download parado, a pessoa entra normalmente.
    */
   conferirAoAbrir?: boolean;
