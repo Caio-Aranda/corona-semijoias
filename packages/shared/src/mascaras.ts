@@ -50,7 +50,8 @@ function telefone(nucleo: string, completo: boolean): string | null {
   const d = mais ? nucleo.slice(1) : nucleo;
   const paraguaio = (resto: string) => agrupar(`595${resto}`, [3, 3, 3, 3], [' ', ' ', ' ']);
   if (mais) {
-    if (/^595(9\d{0,8})?$/.test(d) && (!completo || d.length === 12)) return `+${paraguaio(d.slice(3))}`;
+    if (/^595(9\d{0,8})?$/.test(d) && (!completo || d.length === 12))
+      return `+${paraguaio(d.slice(3))}`;
   } else {
     if (/^09\d{0,8}$/.test(d) && (!completo || d.length === 10))
       return agrupar(d, [4, 3, 3], [' ', ' ']);

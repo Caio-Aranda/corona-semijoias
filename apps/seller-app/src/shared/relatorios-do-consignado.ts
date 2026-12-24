@@ -45,6 +45,8 @@ export interface CabecalhoDoRelatorio {
 export interface ClienteDoRelatorio {
   nome: string;
   documento: string | null;
+  /** Só para a máscara do documento na folha. */
+  documentoTipo: string | null;
   telefone: string | null;
   endereco: string | null;
 }

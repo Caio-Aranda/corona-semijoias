@@ -1063,7 +1063,7 @@ describe('Notas, semanas, clientes e avisos do consignado (só leitura)', () => 
       await screen.findByRole('heading', { name: 'Ficha de Maria Cliente' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Rua A, 10, Centro, Ponta Porã - MS')).toBeInTheDocument();
-    expect(screen.getByText('CI: 1234567')).toBeInTheDocument();
+    expect(screen.getByText('CI: 1.234.567')).toBeInTheDocument();
     expect(screen.getByText('Ana')).toBeInTheDocument();
     expect(screen.getByText('Pela feira')).toBeInTheDocument();
     expect(screen.queryByText('Comissão do cliente')).not.toBeInTheDocument();

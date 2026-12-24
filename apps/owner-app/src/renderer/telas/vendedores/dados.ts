@@ -1,7 +1,7 @@
 import { ESTADOS_DO_BRASIL } from '@corona/ui';
 /** Formatos que a API de vendedores devolve, lidos com cuidado, e as conversões entre tela e API. */
 import type { LarguraDoCampo } from '@corona/ui';
-import type { TipoDeMascara } from '@corona/shared/mascaras';
+import { paraTela, type TipoDeMascara } from '@corona/shared/mascaras';
 import type { CampoDaApi } from '../../../shared/cadastros';
 import { centavosDeTexto, formatarReais, lerReaisDigitados } from '../../nucleo/moedas';
 import { TEXTOS } from '../../textos';
@@ -218,7 +218,10 @@ export function limiteDaLista(v: Vendedor): string {
 }
 
 export function telefoneDaLista(v: Vendedor): string {
-  return texto(v, 'telefone1') || texto(v, 'whatsapp') || texto(v, 'telefone2');
+  return paraTela(
+    'telefone',
+    texto(v, 'telefone1') || texto(v, 'whatsapp') || texto(v, 'telefone2'),
+  );
 }
 
 /** O acesso que acabou de nascer (ou a senha nova): a senha só existe nesta resposta. */

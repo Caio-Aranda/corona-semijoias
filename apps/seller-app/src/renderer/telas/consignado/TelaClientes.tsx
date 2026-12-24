@@ -7,7 +7,7 @@ import {
   classeDaCelula,
   RodapeDeAcoes,
 } from '@corona/ui';
-import { mascaraDoDocumento } from '@corona/shared/mascaras';
+import { mascaraDoDocumento, paraTela } from '@corona/shared/mascaras';
 import { useEffect, useState } from 'react';
 import type { ClienteCompleto, ClienteDaLista } from '../../../shared/dados-do-consignado';
 import {
@@ -169,7 +169,7 @@ export function TelaClientes({
                       {c.nome}
                     </span>
                   </td>
-                  <td data-rotulo={T.colunas.telefone}>{c.telefone ?? ''}</td>
+                  <td data-rotulo={T.colunas.telefone}>{paraTela('telefone', c.telefone)}</td>
                   <td data-rotulo={T.colunas.cidade}>{c.cidade ?? ''}</td>
                   <td data-rotulo={T.colunas.pendencia} className="cs-numero">
                     {/[1-9]/.test(c.pendencia) ? reais(c.pendencia) : T.naoDeve}
@@ -229,7 +229,10 @@ function FichaDoCliente({
           <section className="vendas-cartao vendas-cartao--larga" aria-label={T.sobreOCliente}>
             <h2 className="vendas-subtitulo">{T.sobreOCliente}</h2>
             <p className="vendas-texto">
-              {[c.telefone, c.whatsapp].filter(Boolean).join(' · ')}
+              {[c.telefone, c.whatsapp]
+                .filter(Boolean)
+                .map((t) => paraTela('telefone', t))
+                .join(' · ')}
               <br />
               {[
                 c.enderecoLogradouro,
@@ -241,7 +244,9 @@ function FichaDoCliente({
                 .filter(Boolean)
                 .join(', ')}
               <br />
-              {c.documento ? `${TEXTOS.consignado.cadastro.documento}: ${c.documento}` : ''}
+              {c.documento
+                ? `${TEXTOS.consignado.cadastro.documento}: ${paraTela(mascaraDoDocumento(c.documentoTipo), c.documento)}`
+                : ''}
             </p>
             <div className="consignado-fotos">
               <figure>

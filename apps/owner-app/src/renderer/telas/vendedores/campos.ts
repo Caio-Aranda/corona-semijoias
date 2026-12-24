@@ -184,7 +184,9 @@ const ORDEM_DO_CADASTRO = [
 ];
 
 export const CAMPOS_DO_CADASTRO: CampoDaFicha[] = arrumar(
-  comMascaras(comAjustes(daApi(CAMPOS_DO_VENDEDOR))).filter((c) => ORDEM_DO_CADASTRO.includes(c.nome)),
+  comMascaras(comAjustes(daApi(CAMPOS_DO_VENDEDOR))).filter((c) =>
+    ORDEM_DO_CADASTRO.includes(c.nome),
+  ),
   ARRUMACAO_DO_CADASTRO,
 );
 

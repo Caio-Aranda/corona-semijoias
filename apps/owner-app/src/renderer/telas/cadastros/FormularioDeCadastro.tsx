@@ -266,9 +266,7 @@ export function FormularioDeCadastro({
               key={id}
               rotulo={c.rotulo}
               mascara={
-                c.mascara === 'documento'
-                  ? mascaraDoDocumento(valores.documentoTipo)
-                  : c.mascara
+                c.mascara === 'documento' ? mascaraDoDocumento(valores.documentoTipo) : c.mascara
               }
               value={valor}
               autoFocus={primeiro}

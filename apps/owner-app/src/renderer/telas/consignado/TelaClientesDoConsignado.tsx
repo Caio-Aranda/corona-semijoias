@@ -1,3 +1,4 @@
+import { mascaraDoDocumento, paraTela } from '@corona/shared/mascaras';
 import { Aviso, Botao, Campo, Tabela } from '@corona/ui';
 import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useEffect, useState } from 'react';
@@ -126,7 +127,7 @@ export function TelaClientesDoConsignado({
           ]}
           linhas={clientes.map((c) => ({
             nome: nome(c),
-            telefone: typeof c.telefone === 'string' ? c.telefone : '',
+            telefone: paraTela('telefone', typeof c.telefone === 'string' ? c.telefone : ''),
             acoes: (
               <Botao aria-label={T.abrirDe(nome(c))} onClick={() => setAberto(c.id)}>
                 {T.abrir}
@@ -215,13 +216,20 @@ function Ficha({
         <dt>{F.representante}</dt>
         <dd>{semInfo(c.representante)}</dd>
         <dt>{F.telefone}</dt>
-        <dd>{semInfo(c.telefone)}</dd>
+        <dd>{semInfo(paraTela('telefone', c.telefone))}</dd>
         <dt>{F.whatsapp}</dt>
-        <dd>{semInfo(c.whatsapp)}</dd>
+        <dd>{semInfo(paraTela('telefone', c.whatsapp))}</dd>
         <dt>{F.endereco}</dt>
         <dd>{semInfo(c.endereco)}</dd>
         <dt>{F.documento}</dt>
-        <dd>{c.documento ? F.documentoDe(c.documentoTipo, c.documento) : F.naoInformado}</dd>
+        <dd>
+          {c.documento
+            ? F.documentoDe(
+                c.documentoTipo,
+                paraTela(mascaraDoDocumento(c.documentoTipo), c.documento),
+              )
+            : F.naoInformado}
+        </dd>
         <dt>{F.indicadoPor}</dt>
         <dd>{semInfo(c.indicadoPor)}</dd>
         <dt>{F.comoConheceu}</dt>

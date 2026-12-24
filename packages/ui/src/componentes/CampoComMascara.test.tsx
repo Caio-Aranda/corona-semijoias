@@ -141,7 +141,9 @@ describe('campo com máscara', () => {
       <CampoComMascara rotulo="Celular" mascara="cedula" value="1234567" aoMudar={() => {}} />,
     );
     expect(campo().value).toBe('1.234.567');
-    rerender(<CampoComMascara rotulo="Celular" mascara={null} value="1234567" aoMudar={() => {}} />);
+    rerender(
+      <CampoComMascara rotulo="Celular" mascara={null} value="1234567" aoMudar={() => {}} />,
+    );
     expect(campo().value).toBe('1234567');
   });
 });

@@ -1,3 +1,4 @@
+import { paraTela } from '@corona/shared/mascaras';
 import { Aviso, Botao, Tabela } from '@corona/ui';
 import { useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -99,7 +100,7 @@ export function TelaEnviosComProblema({ ponte }: { ponte: PonteDoCorona }) {
           ]}
           linhas={repetidos.map((e) => ({
             nome: textoDe(e.dados, 'nome'),
-            cpf: textoDe(e.dados, 'cpf'),
+            cpf: paraTela('cpf', textoDe(e.dados, 'cpf')),
             vendedor: e.vendedorNome,
             quando: dataEHora(e.recebidoEm),
             acoes: acoes(e, true),

@@ -1,5 +1,5 @@
 import type { LarguraDoCampo } from '@corona/ui';
-import type { TipoDeMascara } from '@corona/shared/mascaras';
+import { mascaraDoDocumento, paraTela, type TipoDeMascara } from '@corona/shared/mascaras';
 import type { NomeDoCadastro } from '../../../shared/cadastros';
 import { TEXTOS } from '../../textos';
 
@@ -150,7 +150,11 @@ export const DEFINICOES: Record<NomeDoCadastro, Definicao> = {
     nome: (r) => texto(r, 'razaoSocial'),
     colunas: [
       { chave: 'nome', titulo: T.fornecedores.colunas.nome, valor: (r) => texto(r, 'razaoSocial') },
-      { chave: 'cnpj', titulo: T.fornecedores.colunas.cnpj, valor: (r) => texto(r, 'cnpj') },
+      {
+        chave: 'cnpj',
+        titulo: T.fornecedores.colunas.cnpj,
+        valor: (r) => paraTela('cnpj', texto(r, 'cnpj')),
+      },
       {
         chave: 'contato',
         titulo: T.fornecedores.colunas.contato,
@@ -159,7 +163,7 @@ export const DEFINICOES: Record<NomeDoCadastro, Definicao> = {
       {
         chave: 'telefone',
         titulo: T.fornecedores.colunas.telefone,
-        valor: (r) => texto(r, 'telefone'),
+        valor: (r) => paraTela('telefone', texto(r, 'telefone')),
       },
     ],
     campos: [
@@ -272,17 +276,21 @@ export const DEFINICOES: Record<NomeDoCadastro, Definicao> = {
       {
         chave: 'documento',
         titulo: T.clientes.colunas.documento,
-        valor: (r) => texto(r, 'documento') || texto(r, 'cpf'),
+        valor: (r) =>
+          paraTela(
+            mascaraDoDocumento(texto(r, 'documentoTipo') || 'CPF'),
+            texto(r, 'documento') || texto(r, 'cpf'),
+          ),
       },
       {
         chave: 'telefone',
         titulo: T.clientes.colunas.telefone,
-        valor: (r) => texto(r, 'telefone'),
+        valor: (r) => paraTela('telefone', texto(r, 'telefone')),
       },
       {
         chave: 'whatsapp',
         titulo: T.clientes.colunas.whatsapp,
-        valor: (r) => texto(r, 'whatsapp'),
+        valor: (r) => paraTela('telefone', texto(r, 'whatsapp')),
       },
     ],
     campos: [
