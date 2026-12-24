@@ -395,6 +395,12 @@ describe('clientes', () => {
     expect(pedir<Cliente[]>({ operacao: 'clientes.listar', busca: '(67) 99999' })).toHaveLength(1);
     expect(pedir<Cliente[]>({ operacao: 'clientes.listar', busca: '1112223' })).toHaveLength(1);
     expect(pedir<Cliente[]>({ operacao: 'clientes.listar', busca: 'zzz' })).toEqual([]);
+    // Só por dígitos quando não há letra: a máscara na busca não atrapalha, e um número no meio de um nome não traz outro.
+    expect(pedir<Cliente[]>({ operacao: 'clientes.listar', busca: '111.222.333-44' })).toHaveLength(
+      1,
+    );
+    expect(pedir<Cliente[]>({ operacao: 'clientes.listar', busca: 'zzz 67999' })).toEqual([]);
+    expect(pedir<Cliente[]>({ operacao: 'clientes.listar', busca: '---' })).toEqual([]);
     expect(todos.every((c) => !c.meu)).toBe(true);
   });
 

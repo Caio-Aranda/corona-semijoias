@@ -1,3 +1,4 @@
+import { digitosDaBusca } from '@corona/shared/mascaras';
 import { cotacaoVigenteEm } from '../sync/consignado-comum';
 import type { BancoAberto } from '../banco/banco-local';
 import { centavosDe, exigirCentavos, textoDeCentavos } from '../../shared/dinheiro';
@@ -858,7 +859,7 @@ export class ConsultasLocais {
 
   private clientes(busca: string): Cliente[] {
     const texto = busca.trim().toLowerCase();
-    const digitos = texto.replace(/\D/g, '');
+    const digitos = digitosDaBusca(busca);
     const todos = (
       this.db()
         .prepare(

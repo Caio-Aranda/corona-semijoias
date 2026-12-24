@@ -256,6 +256,19 @@ describe('A dona registra a cliente de um representante (§23.5)', () => {
     expect(m.de('consignado.clienteRegistrar')).toHaveLength(1);
   });
 
+  it('a cédula repetida é reconhecida com ou sem pontos', async () => {
+    const m = montar({
+      'consignado.clientesDoRepresentante': () => ({
+        ok: true,
+        dados: [{ id: ID_OUTRA, nome: 'Maria Antiga', documento: '1.234.567' }],
+      }),
+    });
+    const u = await abrirFormularioNovo(m);
+    await u.selectOptions(await screen.findByLabelText(`${F.representante} *`), ID_VEND);
+    await u.type(campo(F.documento), '1234567');
+    expect(await screen.findByText(F.documentoRepetido('Maria Antiga'))).toBeInTheDocument();
+  });
+
   it('arquivo que não é imagem é avisado na hora', async () => {
     const m = montar();
     const u = userEvent.setup({ applyAccept: false });

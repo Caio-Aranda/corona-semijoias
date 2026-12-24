@@ -1,5 +1,6 @@
 package br.com.coronasemijoias.api.cadastros;
 
+import br.com.coronasemijoias.api.comum.Buscas;
 import br.com.coronasemijoias.api.auditoria.ServicoDeAuditoria;
 import java.time.Clock;
 import java.math.BigDecimal;
@@ -50,7 +51,8 @@ public class ServicoDeClientes extends ServicoDeCadastroAtivavel<Cliente> {
 
     @Transactional(readOnly = true)
     public Page<Cliente> listar(String busca, String situacao, Integer pagina, Integer tamanho) {
-        return clientes.buscar(padraoDeTexto(busca), padraoDeDocumento(busca), Situacao.ler(situacao).valores(), pagina(pagina, tamanho));
+        return clientes.buscar(padraoDeTexto(busca), padraoDeDocumento(busca), Buscas.padraoDeDigitos(busca),
+                Situacao.ler(situacao).valores(), pagina(pagina, tamanho));
     }
 
     @Transactional

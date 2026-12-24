@@ -215,6 +215,29 @@ class ClientesDaDonaNoConsignadoTest extends ApoioDoConsignado {
     }
 
     @Test
+    void cedulaRepetidaEReconhecidaComOuSemPontos() throws Exception {
+        UsuarioDeTeste v = usuarios.criarVendedor();
+        Map<String, Object> primeira = pedido(UUID.randomUUID(), v);
+        primeira.put("documento", "6.666.666");
+        postar(ROTA, dona(), primeira).andExpect(status().isCreated());
+        UUID segunda = UUID.randomUUID();
+        Map<String, Object> outra = pedido(segunda, v);
+        outra.put("documento", "6666666");
+        postar(ROTA, dona(), outra).andExpect(status().isCreated());
+        assertThat(contar("SELECT count(*) FROM corona.alertas_consignado WHERE tipo = 'DOCUMENTO_REPETIDO' AND registro_id = ?",
+                segunda)).isEqualTo(1);
+        // Documento só de pontuação não é "igual" a outro só de pontuação.
+        for (int i = 0; i < 2; i++) {
+            UUID semNumero = UUID.randomUUID();
+            Map<String, Object> pedido = pedido(semNumero, v);
+            pedido.put("documento", "---");
+            postar(ROTA, dona(), pedido).andExpect(status().isCreated());
+            assertThat(contar("SELECT count(*) FROM corona.alertas_consignado WHERE tipo = 'DOCUMENTO_REPETIDO' AND registro_id = ?",
+                    semNumero)).isZero();
+        }
+    }
+
+    @Test
     void aListaDeClientesDoRepresentanteTrazNomeEDocumento() throws Exception {
         UsuarioDeTeste v = usuarios.criarVendedor();
         UsuarioDeTeste outro = usuarios.criarVendedor();

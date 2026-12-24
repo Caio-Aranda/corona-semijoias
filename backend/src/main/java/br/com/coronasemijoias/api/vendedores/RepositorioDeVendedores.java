@@ -19,8 +19,12 @@ interface RepositorioDeVendedores extends RepositorioDeCadastro<Vendedor> {
             where v.deletedAt is null and v.ativo in :situacoes
               and (lower(v.nome) like :texto or v.cpfCnpj like :documento or cast(v.codigo as string) = :codigo
                    or lower(coalesce(v.telefone1, '')) like :texto or lower(coalesce(v.telefone2, '')) like :texto
-                   or lower(coalesce(v.whatsapp, '')) like :texto)
+                   or lower(coalesce(v.whatsapp, '')) like :texto
+                   or cast(function('regexp_replace', coalesce(v.telefone1, ''), '[^0-9]', '', 'g') as string) like :digitos
+                   or cast(function('regexp_replace', coalesce(v.telefone2, ''), '[^0-9]', '', 'g') as string) like :digitos
+                   or cast(function('regexp_replace', coalesce(v.whatsapp, ''), '[^0-9]', '', 'g') as string) like :digitos)
             order by v.codigo, v.id""")
     Page<Vendedor> buscar(@Param("texto") String texto, @Param("documento") String documento,
+            @Param("digitos") String digitos,
             @Param("codigo") String codigo, @Param("situacoes") List<Boolean> situacoes, Pageable pagina);
 }

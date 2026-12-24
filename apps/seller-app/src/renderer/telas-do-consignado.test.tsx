@@ -1224,6 +1224,37 @@ describe('Clientes e Lançar pagamento', () => {
     expect(screen.queryByText(/comiss/i)).not.toBeInTheDocument();
   });
 
+  it('a cédula repetida é reconhecida com ou sem pontos, e só quando é o mesmo documento', async () => {
+    const outro = (id: string, nome: string, documento: string) => ({
+      id,
+      nome,
+      documento,
+      telefone: null,
+      cidade: null,
+      pendencia: '0.00',
+      fotoHash: null,
+    });
+    // A busca também acha pelo telefone: o primeiro resultado não tem o documento digitado.
+    const { ponte } = criarPonte({
+      'consignado.clientes': () =>
+        ok([outro('c1', 'Só o Telefone', '999'), outro('c2', 'Maria Antiga', '1.234.567')]),
+    });
+    render(
+      <TelaClientes ponte={ponte} aoVoltar={() => undefined} aoAbrirPedido={() => undefined} />,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Novo cliente' }));
+    await userEvent.type(
+      await screen.findByLabelText(/^(C[ée]dula|Documento|N[úu]mero do doc)/),
+      '1234567',
+    );
+    const aviso = await screen.findByText(
+      /já existe um cliente com este documento/,
+      {},
+      { timeout: 2000 },
+    );
+    expect(aviso).toHaveTextContent('Maria Antiga');
+  });
+
   it('o cadastro do cliente fica em grade, com blocos, larguras pelo conteúdo e a barra presa no pé (revisão 3, G)', async () => {
     const { ponte } = criarPonte({ 'consignado.clientes': () => ok([]) });
     render(

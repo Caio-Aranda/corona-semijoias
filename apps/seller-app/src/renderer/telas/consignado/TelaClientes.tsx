@@ -7,7 +7,7 @@ import {
   classeDaCelula,
   RodapeDeAcoes,
 } from '@corona/ui';
-import { mascaraDoDocumento, paraTela } from '@corona/shared/mascaras';
+import { mascaraDoDocumento, paraTela, chaveDoDocumento } from '@corona/shared/mascaras';
 import { useEffect, useState } from 'react';
 import type { ClienteCompleto, ClienteDaLista } from '../../../shared/dados-do-consignado';
 import {
@@ -715,7 +715,11 @@ function FormularioDoCliente({
       void chamar<ClienteDaLista[]>(ponte, { operacao: 'consignado.clientes', busca: doc }).then(
         (r) => {
           if (!ativo || !r.ok) return;
-          const outro = r.dados.find((c) => c.id !== id);
+          // A busca também acha por nome e telefone: só vale o mesmo documento.
+          const chave = chaveDoDocumento(doc);
+          const outro = r.dados.find(
+            (c) => c.id !== id && chaveDoDocumento(c.documento ?? '') === chave,
+          );
           setRepetido(outro ? outro.nome : null);
         },
       );

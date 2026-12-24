@@ -70,6 +70,8 @@ export interface PainelDaSemana {
 export interface ClienteDaLista {
   id: string;
   nome: string;
+  /** Para o aviso de documento repetido no cadastro. */
+  documento?: string | null;
   telefone: string | null;
   cidade: string | null;
   /** O que ele deve agora. */

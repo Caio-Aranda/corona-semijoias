@@ -1,5 +1,6 @@
 package br.com.coronasemijoias.api.relatorios;
 
+import br.com.coronasemijoias.api.comum.Buscas;
 import br.com.coronasemijoias.api.cadastros.Validacoes;
 import br.com.coronasemijoias.api.cotacoes.CotacaoVigente;
 import br.com.coronasemijoias.api.relatorios.RelatorioDeCadastro.Total;
@@ -106,6 +107,11 @@ class MotorDeRelatorio {
 
         /** Busca no texto de uma ou mais colunas (sem diferenciar maiúsculas), se a pessoa digitou algo. */
         Consulta busca(String busca, String... expressoes) {
+            return busca(busca, List.of(), expressoes);
+        }
+
+        /** Além do texto, compara só os dígitos nas expressões de {@code numeros} (telefone e documento). */
+        Consulta busca(String busca, List<String> numeros, String... expressoes) {
             String limpo = limparBusca(busca);
             if (limpo.isEmpty()) {
                 return this;
@@ -114,6 +120,13 @@ class MotorDeRelatorio {
             List<String> partes = new ArrayList<>();
             for (String e : expressoes) {
                 partes.add("lower(coalesce(" + e + ", '')) LIKE :texto");
+            }
+            String digitos = Buscas.digitos(busca);
+            if (!digitos.isEmpty()) {
+                parametros.addValue("digitos", "%" + digitos + "%");
+                for (String e : numeros) {
+                    partes.add("regexp_replace(coalesce(" + e + ", ''), '[^0-9]', '', 'g') LIKE :digitos");
+                }
             }
             return onde("(" + String.join(" OR ", partes) + ")");
         }

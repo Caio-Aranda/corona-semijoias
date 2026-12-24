@@ -1,4 +1,4 @@
-import { mascaraDoDocumento, type TipoDeMascara } from '@corona/shared/mascaras';
+import { mascaraDoDocumento, type TipoDeMascara, chaveDoDocumento } from '@corona/shared/mascaras';
 import { DEPARTAMENTOS_E_ESTADOS, Aviso, Botao, CampoComMascara } from '@corona/ui';
 import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
@@ -163,10 +163,8 @@ export function FormularioDaCliente({
     .map(objeto)
     .map((c) => ({ id: texto(c.id), nome: texto(c.nome), documento: texto(c.documento) }))
     .filter((c) => c.id && c.id !== id);
-  const normal = (d: string) => d.trim().toLowerCase();
-  const repetido = normal(v.documento)
-    ? outros.find((c) => normal(c.documento) === normal(v.documento))
-    : undefined;
+  const chave = chaveDoDocumento(v.documento);
+  const repetido = chave ? outros.find((c) => chaveDoDocumento(c.documento) === chave) : undefined;
 
   const mudar = (campo: CampoDaCliente) => (e: { target: { value: string } }) => {
     setV((x) => ({ ...x, [campo]: e.target.value }));
