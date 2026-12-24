@@ -1,6 +1,7 @@
 import { ESTADOS_DO_BRASIL } from '@corona/ui';
 /** Formatos que a API de vendedores devolve, lidos com cuidado, e as conversões entre tela e API. */
 import type { LarguraDoCampo } from '@corona/ui';
+import type { TipoDeMascara } from '@corona/shared/mascaras';
 import type { CampoDaApi } from '../../../shared/cadastros';
 import { centavosDeTexto, formatarReais, lerReaisDigitados } from '../../nucleo/moedas';
 import { TEXTOS } from '../../textos';
@@ -104,6 +105,8 @@ export interface CampoDaFicha {
   listaFixa?: 'estadosDoRg' | 'escolaridade';
   /** Campo de texto livre com sugestões ao digitar. */
   sugestoes?: readonly string[];
+  /** Máscara de celular, documento, CNPJ ou CEP (só de tela). */
+  mascara?: TipoDeMascara;
 }
 
 /** As escolhas de uma lista fixa, no idioma de agora (lido a cada desenho, não ao carregar o programa). */

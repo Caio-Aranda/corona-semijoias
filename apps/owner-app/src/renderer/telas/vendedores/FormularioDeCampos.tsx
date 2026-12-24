@@ -5,6 +5,7 @@ import {
   Botao,
   CaixaDeMarcar,
   Campo,
+  CampoComMascara,
   GradeDeCampos,
   classeDaCelula,
   useLevarAteOPrimeiroCampoComErro,
@@ -244,7 +245,27 @@ export function FormularioDeCampos({
             {msg ? <ErroDeCampo>{msg}</ErroDeCampo> : null}
           </div>
         );
-      default:
+      default: {
+        if (c.mascara) {
+          return (
+            <CampoComMascara
+              key={id}
+              id={id}
+              rotulo={rotulo}
+              // O RG com estado escolhido é brasileiro e muda de estado para estado: sem máscara.
+              mascara={c.nome === 'rgIe' && valores.rgUf ? null : c.mascara}
+              value={valor}
+              autoFocus={foco}
+              autoComplete="off"
+              {...(c.largura ? { largura: c.largura } : {})}
+              maxLength={c.max}
+              {...marca}
+              aoMudar={(v) => mudar(c.nome, v)}
+              {...comAjuda}
+              {...comErro}
+            />
+          );
+        }
         return (
           <Campo
             key={id}
@@ -263,6 +284,7 @@ export function FormularioDeCampos({
             {...comErro}
           />
         );
+      }
     }
   }
 

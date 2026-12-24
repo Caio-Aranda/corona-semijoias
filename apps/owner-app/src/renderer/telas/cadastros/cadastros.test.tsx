@@ -538,7 +538,7 @@ describe('Cadastros: cliente do consignado (tarefa 9.7)', () => {
     expect(m.chamadas.find((c) => c.operacao === 'clientes.criar')?.parametros).toMatchObject({
       nome: 'Ana',
       documentoTipo: 'CI',
-      documento: '1.234.567',
+      documento: '1234567',
       indicadoPorNome: 'Dona Rosa',
       comoConheceu: 'Feira do bairro',
     });
@@ -560,7 +560,7 @@ describe('Cadastros: cliente do consignado (tarefa 9.7)', () => {
     });
     const u = await abrir(m, 'Clientes', 'Ana');
     await u.click(screen.getByRole('button', { name: 'Editar' }));
-    expect(await screen.findByLabelText('Número do documento')).toHaveValue('52998224725');
+    expect(await screen.findByLabelText('Número do documento')).toHaveValue('529.982.247-25');
   });
 
   it('D10: com representante já definido ele aparece travado; sem representante dá para escolher', async () => {

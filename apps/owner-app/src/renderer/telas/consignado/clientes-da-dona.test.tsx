@@ -210,7 +210,7 @@ describe('A dona registra a cliente de um representante (§23.5)', () => {
     expect(pedido).toMatchObject({
       vendedorId: ID_VEND,
       nome: 'Lucía Gómez',
-      telefone: '0983 222 333',
+      telefone: '0983222333',
       enderecoLogradouro: 'Calle Brasil',
       enderecoNumero: '50',
       enderecoBairro: 'Centro',

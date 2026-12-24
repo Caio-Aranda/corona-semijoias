@@ -1,4 +1,5 @@
 import type { LarguraDoCampo } from '@corona/ui';
+import type { TipoDeMascara } from '@corona/shared/mascaras';
 import type { NomeDoCadastro } from '../../../shared/cadastros';
 import { TEXTOS } from '../../textos';
 
@@ -30,6 +31,8 @@ export interface CampoDaTela {
   fixoDepoisDeDefinido?: boolean;
   /** Largura na grade de 12 colunas, pelo que se digita; sem ela vale a do LARGURAS abaixo ou a linha inteira. */
   largura?: LarguraDoCampo;
+  /** Máscara só de tela; `documento` segue o tipo de documento escolhido. */
+  mascara?: TipoDeMascara | 'documento';
 }
 
 export interface ColunaDaDefinicao {
@@ -129,6 +132,7 @@ const CAMPOS_DE_ENDERECO: CampoDaTela[] = (
   tipo: 'texto',
   max,
   endereco: true,
+  ...(nome === 'cep' ? { mascara: 'cep' as const } : {}),
 }));
 
 const soNome = (rotulo: string): CampoDaTela => ({
@@ -172,9 +176,16 @@ export const DEFINICOES: Record<NomeDoCadastro, Definicao> = {
         tipo: 'texto',
         max: 30,
         ajuda: T.fornecedores.campos.cnpjAjuda,
+        mascara: 'cnpj',
       },
       { nome: 'contatoNome', rotulo: T.fornecedores.campos.contatoNome, tipo: 'texto', max: 100 },
-      { nome: 'telefone', rotulo: T.fornecedores.campos.telefone, tipo: 'texto', max: 30 },
+      {
+        nome: 'telefone',
+        rotulo: T.fornecedores.campos.telefone,
+        tipo: 'texto',
+        max: 30,
+        mascara: 'telefone',
+      },
       { nome: 'email', rotulo: T.fornecedores.campos.email, tipo: 'texto', max: 200 },
       ...CAMPOS_DE_ENDERECO,
     ],
@@ -290,6 +301,7 @@ export const DEFINICOES: Record<NomeDoCadastro, Definicao> = {
         max: 40,
         ajuda: T.clientes.campos.documentoAjuda,
         alternativa: 'cpf',
+        mascara: 'documento',
       },
       {
         nome: 'indicadoPorNome',
@@ -312,8 +324,20 @@ export const DEFINICOES: Record<NomeDoCadastro, Definicao> = {
         tipo: 'data',
         ajuda: T.clientes.campos.dataNascimentoAjuda,
       },
-      { nome: 'telefone', rotulo: T.clientes.campos.telefone, tipo: 'texto', max: 30 },
-      { nome: 'whatsapp', rotulo: T.clientes.campos.whatsapp, tipo: 'texto', max: 30 },
+      {
+        nome: 'telefone',
+        rotulo: T.clientes.campos.telefone,
+        tipo: 'texto',
+        max: 30,
+        mascara: 'telefone',
+      },
+      {
+        nome: 'whatsapp',
+        rotulo: T.clientes.campos.whatsapp,
+        tipo: 'texto',
+        max: 30,
+        mascara: 'telefone',
+      },
       {
         nome: 'vendedorResponsavelId',
         rotulo: T.clientes.campos.vendedorResponsavelId,

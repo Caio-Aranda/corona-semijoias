@@ -3,9 +3,11 @@ import {
   Aviso,
   BlocoDoFormulario,
   Botao,
+  CampoComMascara,
   classeDaCelula,
   RodapeDeAcoes,
 } from '@corona/ui';
+import { mascaraDoDocumento } from '@corona/shared/mascaras';
 import { useEffect, useState } from 'react';
 import type { ClienteCompleto, ClienteDaLista } from '../../../shared/dados-do-consignado';
 import {
@@ -721,6 +723,8 @@ function FormularioDoCliente({
 
   const set = (campo: keyof Campos) => (e: { target: { value: string } }) =>
     setV((x) => ({ ...x, [campo]: e.target.value }));
+  const definir = (campo: keyof Campos) => (valor: string) =>
+    setV((x) => ({ ...x, [campo]: valor }));
   const faltaObrigatorio =
     !v.nome.trim() ||
     !v.enderecoLogradouro.trim() ||
@@ -841,29 +845,32 @@ function FormularioDoCliente({
             ))}
           </select>
         </div>
-        <Campo
+        <CampoComMascara
           rotulo={T.documento}
+          mascara={mascaraDoDocumento(v.documentoTipo)}
           largura="metade"
           ajuda={T.documentoAjuda}
           value={v.documento}
-          onChange={set('documento')}
+          aoMudar={definir('documento')}
         />
         {repetido ? <Aviso tipo="atencao">{T.documentoRepetido(repetido)}</Aviso> : null}
       </BlocoDoFormulario>
       <BlocoDoFormulario titulo={T.blocos.contato}>
-        <Campo
+        <CampoComMascara
           rotulo={`${T.telefone} *`}
+          mascara="telefone"
           largura="metade"
           value={v.telefone}
           inputMode="tel"
-          onChange={set('telefone')}
+          aoMudar={definir('telefone')}
         />
-        <Campo
+        <CampoComMascara
           rotulo={T.whatsapp}
+          mascara="telefone"
           largura="metade"
           value={v.whatsapp}
           inputMode="tel"
-          onChange={set('whatsapp')}
+          aoMudar={definir('whatsapp')}
         />
       </BlocoDoFormulario>
       <BlocoDoFormulario titulo={T.blocos.endereco}>
@@ -904,11 +911,12 @@ function FormularioDoCliente({
           sugestoes={DEPARTAMENTOS_E_ESTADOS}
           onChange={set('enderecoUf')}
         />
-        <Campo
+        <CampoComMascara
           rotulo={T.enderecoCep}
+          mascara="cep"
           largura="estreita"
           value={v.enderecoCep}
-          onChange={set('enderecoCep')}
+          aoMudar={definir('enderecoCep')}
         />
       </BlocoDoFormulario>
       <BlocoDoFormulario titulo={T.blocos.consignado}>
