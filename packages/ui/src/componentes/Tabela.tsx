@@ -10,8 +10,16 @@ export interface ColunaDaTabela {
 /** As colunas dos botões da linha são reconhecidas pela chave; a tela pode fixá-las à direita pelo CSS. */
 const CHAVES_DE_ACOES: readonly string[] = ['acoes', '_abrir'];
 
-/** Colunas de código (peça, nota, maleta): o texto não quebra no meio ("EJ-" numa linha e "002" na outra). */
-const CHAVES_DE_CODIGO: readonly string[] = ['codigo', 'nota', 'numero'];
+/** Colunas de código, telefone e documento: o texto não quebra no meio ("EJ-" numa linha e "002" na outra). */
+const CHAVES_DE_CODIGO: readonly string[] = [
+  'codigo',
+  'nota',
+  'numero',
+  'telefone',
+  'whatsapp',
+  'cnpj',
+  'documento',
+];
 
 function classeDaColuna(c: ColunaDaTabela): string | undefined {
   if (CHAVES_DE_ACOES.includes(c.chave)) return 'cs-acoes';
