@@ -37,6 +37,8 @@ test.describe.configure({ mode: 'serial' });
 const SEMANA = 68;
 const NOTA = '0000068-01';
 const TELEFONE = '0900 000000';
+/** O mesmo número com a máscara, como sai na folha. */
+const TELEFONE_NA_FOLHA = '0900 000 000';
 
 let m: MassaDoVendas;
 let vendas: VendasAberto;
@@ -132,7 +134,7 @@ test('nota de saída e relatório do acerto em PDF', async () => {
   await relatorio('Nota de saída', 'Nota de saída', [
     NOTA,
     m.nomeDaCliente,
-    TELEFONE,
+    TELEFONE_NA_FOLHA,
     `Saída${hoje()}`,
     `Data do retorno${retorno}`,
     m.codigoDoColar,
