@@ -894,7 +894,9 @@ describe('Cobrança e acerto', () => {
     // Foi para a aba Forma de Pagamento.
     const dinheiro = await screen.findByLabelText('Dinheiro');
     await u.type(dinheiro, '1.000,00');
+    await irEVoltar(u, dinheiro);
     await u.type(screen.getByLabelText('Pix'), '198,10');
+    await irEVoltar(u, screen.getByLabelText('Pix'));
     expect((await screen.findAllByText('R$ 498,10')).length).toBeGreaterThan(0); // pendência anterior (nota 0000063-32)
     expect((await screen.findAllByText('R$ 1.198,10')).length).toBeGreaterThan(0); // total a receber
     await u.click(screen.getByRole('button', { name: 'Salvar acerto' }));
@@ -1123,6 +1125,7 @@ describe('Clientes e Lançar pagamento', () => {
     expect(screen.getByText(/Algumas fotos ainda vão ser enviadas/)).toBeInTheDocument();
     await u.click(screen.getByRole('button', { name: 'Lançar pagamento' }));
     await u.type(screen.getByLabelText('Pix'), '300');
+    await irEVoltar(u, screen.getByLabelText('Pix'));
     await u.click(
       screen.getAllByRole('button', { name: 'Lançar pagamento' }).at(-1) as HTMLElement,
     );
@@ -1557,3 +1560,10 @@ describe('Troca mostra o valor da diferença (defeito 7 do 9.10)', () => {
     );
   });
 });
+
+/** Sai do campo, volta e sai de novo (a máscara de dinheiro aparece ao sair): o que se envia não pode mudar. */
+async function irEVoltar(u: ReturnType<typeof userEvent.setup>, campo: HTMLElement): Promise<void> {
+  await u.tab();
+  await u.click(campo);
+  await u.tab();
+}

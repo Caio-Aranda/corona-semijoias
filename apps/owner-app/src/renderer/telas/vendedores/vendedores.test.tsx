@@ -212,6 +212,7 @@ describe('Representantes: ficha, aba Cadastro', () => {
 
     await u.type(screen.getByLabelText('Nome do representante'), 'Joana Souza');
     await u.type(screen.getByLabelText('Limite de consignação'), '1.500,00');
+    await irEVoltar(u, screen.getByLabelText('Limite de consignação'));
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
 
     // Volta para a lista com a confirmação no alto (revisão 2, §3.3).
@@ -775,6 +776,7 @@ describe('Representantes: outras abas', () => {
     expect(await screen.findByLabelText('Cidade')).toHaveValue('Foz');
     expect(ultima(m, 'vendedores.aba.ver')).toEqual({ id: ID_V, aba: 'endereco' });
     expect(screen.getByLabelText('Valor da moradia')).toHaveValue('800,00');
+    await irEVoltar(u, screen.getByLabelText('Valor da moradia'));
     await u.type(screen.getByLabelText('Rua'), 'Rua das Flores');
     await u.click(
       within(screen.getByRole('tabpanel', { name: /Endereço/ })).getByRole('button', {
@@ -1110,3 +1112,10 @@ describe('Representantes: maletas em aberto na ficha (issue 406)', () => {
     ).toBeInTheDocument();
   });
 });
+
+/** Sai do campo, volta e sai de novo (a máscara de dinheiro aparece ao sair): o que se envia não pode mudar. */
+async function irEVoltar(u: ReturnType<typeof userEvent.setup>, campo: HTMLElement): Promise<void> {
+  await u.tab();
+  await u.click(campo);
+  await u.tab();
+}

@@ -218,3 +218,46 @@ describe('coluna Meta nas notas', () => {
     expect(screen.getByText('Bateu')).toBeInTheDocument();
   });
 });
+
+describe('meta: o valor enviado não muda ao sair do campo (máscara)', () => {
+  it.each([
+    ['1500', 1500],
+    ['5000000', 5000000],
+    ['5.000.000', 5000000],
+    ['1500,5', 15005],
+    ['1.500,00', 150000],
+    ['1500.00', 150000],
+    ['1000000000', 1000000000],
+  ])('%s vai como %d, saindo do campo e salvando com Enter', async (digitado, enviado) => {
+    const m = servidor();
+    const u = await abrirTela(m);
+    await u.clear(campoMeta());
+    await u.type(campoMeta(), digitado);
+    await irEVoltar(u, campoMeta());
+    await u.type(campoMeta(), '{Enter}');
+    await waitFor(() => expect(chamadasDe(m, 'consignado.configuracaoAlterar')).toHaveLength(1));
+    expect(ultima(m, 'consignado.configuracaoAlterar')).toEqual({
+      metaGuarani: enviado,
+      percentualAbaixoDaMeta: 30,
+      percentualNaMeta: 40,
+      diasDoRetorno: 45,
+    });
+  });
+
+  it.each(['0', '', 'abc'])('"%s" continua recusado, sem chamar o sistema', async (digitado) => {
+    const m = servidor();
+    const u = await abrirTela(m);
+    await u.clear(campoMeta());
+    if (digitado) await u.type(campoMeta(), digitado);
+    await irEVoltar(u, campoMeta());
+    await u.click(salvar());
+    expect(chamadasDe(m, 'consignado.configuracaoAlterar')).toHaveLength(0);
+  });
+});
+
+/** Sai do campo, volta e sai de novo (a máscara de dinheiro aparece ao sair): o que se envia não pode mudar. */
+async function irEVoltar(u: ReturnType<typeof userEvent.setup>, campo: HTMLElement): Promise<void> {
+  await u.tab();
+  await u.click(campo);
+  await u.tab();
+}

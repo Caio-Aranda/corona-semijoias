@@ -187,6 +187,7 @@ describe('Caixa', () => {
     fireEvent.change(screen.getByLabelText('Data'), { target: { value: '2026-11-10' } });
     await u.type(screen.getByLabelText('Descrição'), ' Aluguel de dezembro ');
     await u.type(screen.getByLabelText('Valor'), '1.150,50');
+    await irEVoltar(u, screen.getByLabelText('Valor'));
     await u.click(screen.getByRole('button', { name: 'Lançar' }));
     await waitFor(() => expect(chamadasDe(m, 'caixa.lancar')).toHaveLength(1));
     const p = ultima(m, 'caixa.lancar');
@@ -373,3 +374,10 @@ describe('Categorias do caixa', () => {
     ).toBeInTheDocument();
   });
 });
+
+/** Sai do campo, volta e sai de novo (a máscara de dinheiro aparece ao sair): o que se envia não pode mudar. */
+async function irEVoltar(u: ReturnType<typeof userEvent.setup>, campo: HTMLElement): Promise<void> {
+  await u.tab();
+  await u.click(campo);
+  await u.tab();
+}

@@ -336,10 +336,12 @@ describe('Receber compra: cadastro rápido', () => {
     await u.type(screen.getByLabelText('Nome'), 'Colar Novo');
     await u.selectOptions(screen.getByLabelText('Categoria'), 'Anéis');
     await u.type(screen.getByLabelText('Preço de venda'), '30');
+    await irEVoltar(u, screen.getByLabelText('Preço de venda'));
     await u.type(screen.getByLabelText('Custo de cada peça'), '45');
     expect(screen.getByText(/o custo é maior que o preço de venda/)).toBeInTheDocument();
     await u.clear(screen.getByLabelText('Custo de cada peça'));
     await u.type(screen.getByLabelText('Custo de cada peça'), '4,50');
+    await irEVoltar(u, screen.getByLabelText('Custo de cada peça'));
     expect(screen.queryByText(/^Confira:/)).not.toBeInTheDocument();
     await u.click(screen.getByRole('button', { name: 'Cadastrar e pôr na compra' }));
 
@@ -640,6 +642,7 @@ describe('Receber compra: confirmar', () => {
     await ler(u, 'B-7');
     await screen.findByRole('row', { name: /Brinco de Argola/ });
     await u.type(screen.getByLabelText('Custo de cada peça de Brinco de Argola'), '5');
+    await irEVoltar(u, screen.getByLabelText('Custo de cada peça de Brinco de Argola'));
     await u.click(screen.getByRole('button', { name: 'Confirmar compra' }));
     await u.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: 'Confirmar compra' }),
@@ -1035,3 +1038,10 @@ describe('Atalho da tela inicial', () => {
     ).toBeInTheDocument();
   });
 });
+
+/** Sai do campo, volta e sai de novo (a máscara de dinheiro aparece ao sair): o que se envia não pode mudar. */
+async function irEVoltar(u: ReturnType<typeof userEvent.setup>, campo: HTMLElement): Promise<void> {
+  await u.tab();
+  await u.click(campo);
+  await u.tab();
+}

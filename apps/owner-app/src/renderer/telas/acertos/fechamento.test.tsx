@@ -172,6 +172,7 @@ describe('o pagamento', () => {
     const m = servidor();
     const u = await aberta(m);
     await u.type(screen.getByLabelText('Dinheiro'), '50,00');
+    await irEVoltar(u, screen.getByLabelText('Dinheiro'));
     await u.type(screen.getByLabelText('Transferência (PIX)'), '30');
     await waitFor(() =>
       expect(
@@ -206,6 +207,7 @@ describe('o pagamento', () => {
     const u = await aberta(m);
     await u.selectOptions(screen.getByLabelText('Moeda (Dinheiro)'), 'GUARANI');
     await u.type(screen.getByLabelText('Dinheiro em Guarani'), '100.000');
+    await irEVoltar(u, screen.getByLabelText('Dinheiro em Guarani'));
     // Gs. 100.000 x 0,0009 = R$ 90,00; 90 / 5 = US$ 18,00.
     expect(await screen.findByText('US$ 18,00 · Gs. 100.000')).toBeInTheDocument();
     await waitFor(() =>
@@ -238,6 +240,7 @@ describe('o pagamento', () => {
     const m = servidor();
     const u = await aberta(m);
     await u.type(screen.getByLabelText('Boleto: valor'), '40,00');
+    await irEVoltar(u, screen.getByLabelText('Boleto: valor'));
     expect(await screen.findByText('Escolha o vencimento do boleto.')).toBeInTheDocument();
     expect(botaoFechar()).toBeDisabled();
     expect(chamadasDe(m, 'acertos.previaComDecisoes')).toHaveLength(0);
@@ -288,6 +291,7 @@ describe('o pagamento', () => {
     const u = await aberta(m);
     expect(screen.getByText(/não entra no valor deste acerto/i)).toBeInTheDocument();
     await u.type(screen.getByLabelText('Pagar agora a parcela 1 de 2'), '100');
+    await irEVoltar(u, screen.getByLabelText('Pagar agora a parcela 1 de 2'));
     await waitFor(() =>
       expect(ultima(m, 'acertos.previaComDecisoes')).toMatchObject({
         pedido: {
@@ -324,6 +328,7 @@ describe('o pagamento', () => {
     const u = await aberta(m);
     await u.selectOptions(screen.getByLabelText('Moeda (Pagar agora a parcela 1 de 2)'), 'GUARANI');
     await u.type(screen.getByLabelText('Pagar agora a parcela 1 de 2 em Guarani'), '100.000');
+    await irEVoltar(u, screen.getByLabelText('Pagar agora a parcela 1 de 2 em Guarani'));
     expect(await screen.findByText('US$ 18,00 · Gs. 100.000')).toBeInTheDocument();
     await waitFor(() =>
       expect(
@@ -562,3 +567,10 @@ describe('fechar o acerto', () => {
     await waitFor(() => expect(botaoFechar()).toBeDisabled());
   });
 });
+
+/** Sai do campo, volta e sai de novo (a máscara de dinheiro aparece ao sair): o que se envia não pode mudar. */
+async function irEVoltar(u: ReturnType<typeof userEvent.setup>, campo: HTMLElement): Promise<void> {
+  await u.tab();
+  await u.click(campo);
+  await u.tab();
+}

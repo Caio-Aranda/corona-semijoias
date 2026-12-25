@@ -559,6 +559,7 @@ describe('Fechamento da maleta (§23.10)', () => {
       expect(await screen.findByText(R.pagoRotulo)).toBeInTheDocument();
       await u.click(screen.getByRole('button', { name: R.registrarDe('Anel Solitário') }));
       expect(screen.getByLabelText(R.valor)).toHaveValue('200,00');
+      await irEVoltar(u, screen.getByLabelText(R.valor));
       await u.selectOptions(screen.getByLabelText(R.forma), 'PIX');
       await u.click(screen.getByRole('button', { name: R.confirmar }));
       await waitFor(() =>
@@ -1162,3 +1163,10 @@ describe('Tela inicial em espanhol (tarefa 9.7)', () => {
     }
   });
 });
+
+/** Sai do campo, volta e sai de novo (a máscara de dinheiro aparece ao sair): o que se envia não pode mudar. */
+async function irEVoltar(u: ReturnType<typeof userEvent.setup>, campo: HTMLElement): Promise<void> {
+  await u.tab();
+  await u.click(campo);
+  await u.tab();
+}
