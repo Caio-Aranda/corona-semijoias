@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type userEvent from '@testing-library/user-event';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
@@ -207,6 +208,7 @@ describe('Recebimentos do representante', () => {
     ]);
     await u.selectOptions(screen.getByLabelText('Forma'), 'PIX');
     await u.type(screen.getByLabelText('Valor recebido'), '1.250,5');
+    await irEVoltar(u, screen.getByLabelText('Valor recebido'));
     await u.click(screen.getByRole('button', { name: 'Registrar recebimento' }));
     await waitFor(() => expect(chamadasDe(m, 'recebimentos.receber')).toHaveLength(1));
     const p = ultima(m, 'recebimentos.receber');
@@ -222,8 +224,7 @@ describe('Recebimentos do representante', () => {
     await u.click(screen.getByRole('button', { name: 'Registrar recebimento' }));
     await u.selectOptions(screen.getByLabelText('Representante'), ID_VENDEDOR);
     await u.selectOptions(await screen.findByLabelText('Conta a baixar'), ID_CONTA);
-    await u.type(screen.getByLabelText('Valor recebido'), '10');
-    await u.click(screen.getByRole('button', { name: 'Registrar recebimento' }));
+    await u.type(screen.getByLabelText('Valor recebido'), '10{Enter}');
     await waitFor(() => expect(chamadasDe(m, 'recebimentos.receber')).toHaveLength(1));
     expect(ultima(m, 'recebimentos.receber')).toMatchObject({ contaId: ID_CONTA, valor: '10.00' });
   });
@@ -508,3 +509,10 @@ describe('Recebimentos do representante', () => {
     ).toBeInTheDocument();
   });
 });
+
+/** Sai do campo, volta e sai de novo (a máscara de dinheiro aparece ao sair): o que se envia não pode mudar. */
+async function irEVoltar(u: ReturnType<typeof userEvent.setup>, campo: HTMLElement): Promise<void> {
+  await u.tab();
+  await u.click(campo);
+  await u.tab();
+}

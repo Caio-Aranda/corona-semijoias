@@ -693,6 +693,10 @@ describe('Garantia e limites (tarefa 6.9)', () => {
       screen.getByLabelText('Devolução em dinheiro por semana, por representante'),
       '1.234,50',
     );
+    await irEVoltar(
+      u,
+      screen.getByLabelText('Devolução em dinheiro por semana, por representante'),
+    );
     await u.click(screen.getByLabelText('Não aprovar antes'));
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     await waitFor(() => expect(ultima(m, 'garantia.alterar')).toBeDefined());
@@ -741,3 +745,10 @@ describe('palavras da loja (tarefa 6.9)', () => {
     expect(document.body.textContent).not.toMatch(PROIBIDAS);
   });
 });
+
+/** Sai do campo, volta e sai de novo (a máscara de dinheiro aparece ao sair): o que se envia não pode mudar. */
+async function irEVoltar(u: ReturnType<typeof userEvent.setup>, campo: HTMLElement): Promise<void> {
+  await u.tab();
+  await u.click(campo);
+  await u.tab();
+}

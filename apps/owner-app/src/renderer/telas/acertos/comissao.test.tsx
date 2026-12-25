@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type userEvent from '@testing-library/user-event';
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { abrir, chamadasDe, montar, ultima, type Manipulador } from './apoio-de-teste';
@@ -21,7 +22,7 @@ function servidor(extra: Record<string, Manipulador> = {}) {
 async function abrirComissao(m: ReturnType<typeof servidor>) {
   const u = await abrir(m, 'Comissão e meta');
   await screen.findByRole('heading', { name: 'Comissão e meta', level: 1 });
-  await screen.findByDisplayValue('700000');
+  await screen.findByDisplayValue('700.000');
   return u;
 }
 
@@ -113,3 +114,57 @@ describe('comissão e meta', () => {
     expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
   });
 });
+
+describe('meta: o valor enviado não muda ao sair do campo (máscara)', () => {
+  it.each([
+    ['1500', 1500],
+    ['5000000', 5000000],
+    ['5.000.000', 5000000],
+    ['1500,5', 15005],
+    ['1.500,00', 150000],
+    ['1500.00', 150000],
+    ['1000000000', 1000000000],
+  ])('%s vai como %d, saindo do campo e salvando com Enter', async (digitado, enviado) => {
+    const m = servidor();
+    const u = await abrirComissao(m);
+    await u.clear(campoMeta());
+    await u.type(campoMeta(), digitado);
+    await irEVoltar(u, campoMeta());
+    await u.type(campoMeta(), '{Enter}');
+    await waitFor(() => expect(chamadasDe(m, 'comissao.alterar')).toHaveLength(1));
+    expect(ultima(m, 'comissao.alterar')).toEqual({
+      metaGuarani: enviado,
+      percentualAbaixoDaMeta: 30,
+      percentualNaMeta: 40,
+    });
+  });
+
+  // Esta tela aceita meta zero (a do consignado não): comportamento de hoje, preservado.
+  it('"0" é aceito e vai como 0', async () => {
+    const m = servidor();
+    const u = await abrirComissao(m);
+    await u.clear(campoMeta());
+    await u.type(campoMeta(), '0');
+    await irEVoltar(u, campoMeta());
+    await u.click(salvar());
+    await waitFor(() => expect(chamadasDe(m, 'comissao.alterar')).toHaveLength(1));
+    expect(ultima(m, 'comissao.alterar')).toMatchObject({ metaGuarani: 0 });
+  });
+
+  it.each(['', 'abc'])('"%s" continua recusado, sem chamar o sistema', async (digitado) => {
+    const m = servidor();
+    const u = await abrirComissao(m);
+    await u.clear(campoMeta());
+    if (digitado) await u.type(campoMeta(), digitado);
+    await irEVoltar(u, campoMeta());
+    await u.click(salvar());
+    expect(chamadasDe(m, 'comissao.alterar')).toHaveLength(0);
+  });
+});
+
+/** Sai do campo, volta e sai de novo (a máscara de dinheiro aparece ao sair): o que se envia não pode mudar. */
+async function irEVoltar(u: ReturnType<typeof userEvent.setup>, campo: HTMLElement): Promise<void> {
+  await u.tab();
+  await u.click(campo);
+  await u.tab();
+}

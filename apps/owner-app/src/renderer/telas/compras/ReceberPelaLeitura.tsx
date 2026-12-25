@@ -1,3 +1,4 @@
+import { formatarDinheiro } from '@corona/shared/mascaras';
 import {
   Aviso,
   Botao,
@@ -5,6 +6,7 @@ import {
   Tabela,
   ValorTresMoedas,
   ErroDeCampo,
+  useValorFormatado,
 } from '@corona/ui';
 import { useMemo, useRef, useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -48,6 +50,32 @@ const custoSugerido = (p: Produto): string => {
   const c = p.precoCusto === null ? null : centavosDeTexto(p.precoCusto);
   return c === null || c === 0n ? '' : centavosParaCampo(c);
 };
+
+/** O custo de uma linha da tabela, com a máscara de dinheiro fora de uso. */
+function CustoDaLinha({
+  rotulo,
+  valor,
+  invalido,
+  aoMudar,
+}: {
+  rotulo: string;
+  valor: string;
+  invalido: boolean;
+  aoMudar: (valor: string) => void;
+}) {
+  const exibicao = useValorFormatado(valor, (v) => formatarDinheiro(v, 'REAL'));
+  return (
+    <input
+      className="gestao-campo-da-tabela"
+      aria-label={rotulo}
+      inputMode="decimal"
+      autoComplete="off"
+      {...exibicao}
+      aria-invalid={invalido ? true : undefined}
+      onChange={(e) => aoMudar(e.target.value)}
+    />
+  );
+}
 
 /** Receber compra: leitor (ou nome), linhas com foto, quantidade e custo, total e confirmação. */
 export function ReceberPelaLeitura({ ponte, aoVerLista }: ReceberPelaLeituraProps) {
@@ -219,14 +247,11 @@ export function ReceberPelaLeitura({ ponte, aoVerLista }: ReceberPelaLeituraProp
       ),
       custo: (
         <>
-          <input
-            className="gestao-campo-da-tabela"
-            aria-label={T.custoDe(l.nome)}
-            inputMode="decimal"
-            autoComplete="off"
-            value={l.custo}
-            aria-invalid={mostrarProblema && p.custo ? true : undefined}
-            onChange={(e) => mudarLinha(l.produtoId, { custo: e.target.value })}
+          <CustoDaLinha
+            rotulo={T.custoDe(l.nome)}
+            valor={l.custo}
+            invalido={Boolean(mostrarProblema && p.custo)}
+            aoMudar={(custo) => mudarLinha(l.produtoId, { custo })}
           />
           {mostrarProblema && p.custo ? (
             <ErroDeCampo className="gestao-erro-da-linha">{p.custo}</ErroDeCampo>

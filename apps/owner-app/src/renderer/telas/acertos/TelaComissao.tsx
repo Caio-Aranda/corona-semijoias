@@ -1,4 +1,5 @@
-import { Aviso, Botao, Campo } from '@corona/ui';
+import { formatarDinheiro } from '@corona/shared/mascaras';
+import { Aviso, Botao, Campo, CampoFormatado } from '@corona/ui';
 import { useEffect, useState, type FormEvent } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
 import { AvisoDeErro } from '../../componentes/AvisoDeErro';
@@ -75,8 +76,9 @@ export function TelaComissao({ ponte }: { ponte: PonteDoCorona }) {
           className="gestao-formulario gestao-formulario--larga"
           onSubmit={(e) => void salvar(e)}
         >
-          <Campo
+          <CampoFormatado
             rotulo={T.meta}
+            formatar={(v) => formatarDinheiro(v, 'GUARANI')}
             inputMode="numeric"
             autoComplete="off"
             value={meta}

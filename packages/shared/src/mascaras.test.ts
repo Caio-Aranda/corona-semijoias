@@ -1,3 +1,4 @@
+import { lerReaisDigitados, lerValorNaMoeda } from './moedas';
 import { describe, expect, it } from 'vitest';
 import {
   chaveDoDocumento,
@@ -6,6 +7,7 @@ import {
   mascaraDoDocumento,
   paraTela,
   posicaoDoCursor,
+  formatarDinheiro,
 } from './mascaras';
 
 describe('celular e telefone na tela', () => {
@@ -193,4 +195,42 @@ describe('comparações por dígitos', () => {
       expect(digitosDaBusca(busca)).toBe('');
     },
   );
+});
+
+describe('formatarDinheiro (só de tela)', () => {
+  const casos: [string, string, string, string][] = [
+    // digitado, Real, Dólar, Guarani
+    ['1500', '1.500,00', '1.500,00', '1.500'],
+    ['1500,5', '1.500,50', '1.500,50', '1500,5'],
+    ['1.500', '1.500,00', '1.500,00', '1.500'],
+    ['1.500,00', '1.500,00', '1.500,00', '1.500,00'],
+    ['1500.00', '1.500,00', '1.500,00', '1500.00'],
+    ['100.50', '100,50', '100,50', '100.50'],
+    ['0', '0,00', '0,00', '0'],
+    ['007', '7,00', '7,00', '7'],
+    ['', '', '', ''],
+    ['abc', 'abc', 'abc', 'abc'],
+    ['-5', '-5', '-5', '-5'],
+    ['1,234', '1,234', '1,234', '1,234'],
+    ['999999999999', '999.999.999.999,00', '999.999.999.999,00', '999.999.999.999'],
+    ['1000000000000', '1000000000000', '1000000000000', '1000000000000'],
+  ];
+
+  it.each(casos)('"%s" nas três moedas', (digitado, real, dolar, guarani) => {
+    expect(formatarDinheiro(digitado, 'REAL')).toBe(real);
+    expect(formatarDinheiro(digitado, 'DOLAR')).toBe(dolar);
+    expect(formatarDinheiro(digitado, 'GUARANI')).toBe(guarani);
+  });
+
+  it.each(casos)('formatar e reler "%s" dá sempre o mesmo valor', (digitado) => {
+    for (const moeda of ['REAL', 'DOLAR', 'GUARANI'] as const) {
+      const um = formatarDinheiro(digitado, moeda);
+      expect(formatarDinheiro(um, moeda)).toBe(um);
+      // Mesmo número: "007" lido é "007.00" e a máscara mostra 7,00.
+      const numero = (t: string) => lerReaisDigitados(t)?.replace(/^0+(?=\d)/, '');
+      if (moeda !== 'GUARANI') expect(numero(um)).toBe(numero(digitado));
+      const semZeros = (v: string | null) => v?.replace(/^0+(?=\d)/, '');
+      expect(semZeros(lerValorNaMoeda(um, moeda))).toBe(semZeros(lerValorNaMoeda(digitado, moeda)));
+    }
+  });
 });

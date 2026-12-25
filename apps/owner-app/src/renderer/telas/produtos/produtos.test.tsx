@@ -246,7 +246,9 @@ describe('Produtos: cadastro e códigos', () => {
     await u.type(screen.getByLabelText('Nome'), 'Colar');
     await u.selectOptions(screen.getByLabelText('Categoria'), 'Anéis');
     await u.type(screen.getByLabelText('Preço de venda'), '70,00');
+    await irEVoltar(u, screen.getByLabelText('Preço de venda'));
     await u.type(screen.getByLabelText('Preço de custo'), '10');
+    await irEVoltar(u, screen.getByLabelText('Preço de custo'));
     await u.click(screen.getByRole('button', { name: 'Salvar' }));
     await screen.findByText('Colar foi cadastrado.');
     expect(ultima(m, 'produtos.criar')).toMatchObject({
@@ -1019,3 +1021,10 @@ describe('Produtos: consulta', () => {
     });
   });
 });
+
+/** Sai do campo, volta e sai de novo (a máscara de dinheiro aparece ao sair): o que se envia não pode mudar. */
+async function irEVoltar(u: ReturnType<typeof userEvent.setup>, campo: HTMLElement): Promise<void> {
+  await u.tab();
+  await u.click(campo);
+  await u.tab();
+}

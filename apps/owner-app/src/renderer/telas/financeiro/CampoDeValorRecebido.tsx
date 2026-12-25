@@ -1,4 +1,5 @@
-import { Campo, ValorTresMoedas } from '@corona/ui';
+import { formatarDinheiro } from '@corona/shared/mascaras';
+import { Campo, ValorTresMoedas, useValorFormatado } from '@corona/ui';
 import { CampoDeDinheiro } from '../../componentes/CampoDeDinheiro';
 import {
   lerValorNaMoeda,
@@ -58,6 +59,7 @@ export function CampoDeValorRecebido({
   ajuda,
 }: CampoDeValorRecebidoProps) {
   const emMoeda = cotacao ? moeda : 'REAL';
+  const exibicao = useValorFormatado(digitado, (v) => formatarDinheiro(v, emMoeda));
   const escolha = cotacao ? (
     <CampoDeEscolha
       id={`${id}-moeda`}
@@ -103,7 +105,7 @@ export function CampoDeValorRecebido({
         <Campo
           id={id}
           rotulo={`${rotulo} ${T.valorEm[emMoeda] ?? ''}`.trim()}
-          value={digitado}
+          {...exibicao}
           inputMode={emMoeda === 'GUARANI' ? 'numeric' : 'decimal'}
           autoComplete="off"
           ajuda={ajuda ?? T.ajuda}

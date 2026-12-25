@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type userEvent from '@testing-library/user-event';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
@@ -141,6 +142,7 @@ describe('Contas a pagar', () => {
     expect(formas.map((o) => o.textContent)).toEqual(['Dinheiro', 'Transferência (PIX)', 'Boleto']);
     await u.selectOptions(screen.getByLabelText('Forma'), 'BOLETO');
     await u.type(screen.getByLabelText('Valor pago'), '80,5');
+    await irEVoltar(u, screen.getByLabelText('Valor pago'));
     await u.click(screen.getByRole('button', { name: 'Registrar pagamento' }));
     await waitFor(() => expect(chamadasDe(m, 'contasAPagar.pagar')).toHaveLength(1));
     const p = ultima(m, 'contasAPagar.pagar');
@@ -159,8 +161,7 @@ describe('Contas a pagar', () => {
     fireEvent.change(screen.getByLabelText('Data do pagamento'), {
       target: { value: '2026-11-10' },
     });
-    await u.type(screen.getByLabelText('Valor pago'), '10');
-    await u.click(screen.getByRole('button', { name: 'Registrar pagamento' }));
+    await u.type(screen.getByLabelText('Valor pago'), '10{Enter}');
     await waitFor(() => expect(chamadasDe(m, 'contasAPagar.pagar')).toHaveLength(1));
     expect(ultima(m, 'contasAPagar.pagar')).toMatchObject({ data: '2026-11-10', valor: '10.00' });
   });
@@ -284,3 +285,10 @@ describe('Contas a pagar', () => {
     expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
   });
 });
+
+/** Sai do campo, volta e sai de novo (a máscara de dinheiro aparece ao sair): o que se envia não pode mudar. */
+async function irEVoltar(u: ReturnType<typeof userEvent.setup>, campo: HTMLElement): Promise<void> {
+  await u.tab();
+  await u.click(campo);
+  await u.tab();
+}
