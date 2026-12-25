@@ -1,4 +1,11 @@
-import { Campo, ValorTresMoedas, classeDaCelula, type LarguraDoCampo } from '@corona/ui';
+import { formatarDinheiro } from '@corona/shared/mascaras';
+import {
+  Campo,
+  ValorTresMoedas,
+  classeDaCelula,
+  type LarguraDoCampo,
+  useValorFormatado,
+} from '@corona/ui';
 import { useCotacao } from '../nucleo/cotacao';
 import { lerReaisDigitados, tresMoedas } from '../nucleo/moedas';
 import { TEXTOS } from '../textos';
@@ -42,13 +49,14 @@ export function CampoDeDinheiro({
   const invalido = valor.trim() !== '' && decimal === null;
   const mostrado = decimal === null ? null : tresMoedas(decimal, taxas);
   const mensagem = erro ?? (invalido ? TEXTOS.dinheiro.invalido : undefined);
+  const exibicao = useValorFormatado(valor, (v) => formatarDinheiro(v, 'REAL'));
   return (
     <div className={classeDaCelula(largura) || undefined}>
       <Campo
         prefixo="R$"
         {...(id ? { id } : {})}
         rotulo={rotulo}
-        value={valor}
+        {...exibicao}
         inputMode="decimal"
         autoComplete="off"
         disabled={desabilitado}

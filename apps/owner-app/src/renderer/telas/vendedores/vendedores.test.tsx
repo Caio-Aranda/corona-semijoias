@@ -352,7 +352,7 @@ describe('Representantes: ficha, aba Cadastro', () => {
       }),
     });
     const u = await abrirFicha(m);
-    expect(screen.getByLabelText('Limite de consignação')).toHaveValue('1500,00');
+    expect(screen.getByLabelText('Limite de consignação')).toHaveValue('1.500,00');
     await u.clear(screen.getByLabelText('Limite de consignação'));
     await u.type(screen.getByLabelText('Limite de consignação'), '500');
     expect(await screen.findByText(/US\$/)).toBeInTheDocument();

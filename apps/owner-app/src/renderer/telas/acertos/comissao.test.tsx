@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type userEvent from '@testing-library/user-event';
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { abrir, chamadasDe, montar, ultima, type Manipulador } from './apoio-de-teste';
@@ -21,7 +22,7 @@ function servidor(extra: Record<string, Manipulador> = {}) {
 async function abrirComissao(m: ReturnType<typeof servidor>) {
   const u = await abrir(m, 'Comissão e meta');
   await screen.findByRole('heading', { name: 'Comissão e meta', level: 1 });
-  await screen.findByDisplayValue('700000');
+  await screen.findByDisplayValue('700.000');
   return u;
 }
 

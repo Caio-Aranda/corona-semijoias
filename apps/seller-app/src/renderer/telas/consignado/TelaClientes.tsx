@@ -6,8 +6,14 @@ import {
   CampoComMascara,
   classeDaCelula,
   RodapeDeAcoes,
+  CampoFormatado,
 } from '@corona/ui';
-import { mascaraDoDocumento, paraTela, chaveDoDocumento } from '@corona/shared/mascaras';
+import {
+  mascaraDoDocumento,
+  paraTela,
+  chaveDoDocumento,
+  formatarDinheiro,
+} from '@corona/shared/mascaras';
 import { useEffect, useState } from 'react';
 import type { ClienteCompleto, ClienteDaLista } from '../../../shared/dados-do-consignado';
 import {
@@ -558,10 +564,11 @@ function LancarPagamento({
         {...(dataInvalida ? { erro: T.lancarDataAjuda } : {})}
       />
       {FORMAS_DO_CONSIGNADO.map((f) => (
-        <Campo
+        <CampoFormatado
           key={f}
           rotulo={TEXTOS.consignado.formas[f] ?? f}
           inputMode="decimal"
+          formatar={(v) => formatarDinheiro(v, 'REAL')}
           placeholder="0,00"
           value={valores[f]}
           {...(valores[f].trim() !== '' && dinheiroDigitado(valores[f]) === null

@@ -1,3 +1,4 @@
+import { lerReaisDigitados, type MoedaDoRecebimento } from './moedas';
 /**
  * Máscaras de celular, documento, CNPJ e CEP. São só de tela: o que se grava são os dígitos (e o "+", se digitado) quando o
  * valor é reconhecido; o que não é reconhecido (outro país, fixo paraguaio, documento com letra) fica exatamente como foi
@@ -166,4 +167,26 @@ export function chaveDoDocumento(valor: unknown): string {
  */
 export function digitosDaBusca(busca: string): string {
   return /\p{L}/u.test(busca) ? '' : busca.replace(/\D/g, '');
+}
+
+/** "1500" → "1.500", sem número fracionário: só mexe no texto. */
+const comPontosDeMilhar = (inteiro: string): string =>
+  inteiro.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+$)/g, '.');
+
+/**
+ * Como o dinheiro digitado aparece fora do campo em uso: "1.500,00" em Real e Dólar, "5.000.000" em Guarani (sem
+ * centavos). Lê como a tela já lê hoje; o que não é um valor volta como está. É só de tela: o que se guarda não muda.
+ */
+export function formatarDinheiro(digitado: string, moeda: MoedaDoRecebimento): string {
+  if (moeda === 'GUARANI') {
+    const limpo = digitado.trim().replace(/^Gs\.?\s*/i, '');
+    if (!/^(\d{1,3}(?:\.\d{3})+|\d+)$/.test(limpo)) return digitado;
+    const inteiro = limpo.replace(/\./g, '').replace(/^0+(?=\d)/, '');
+    return inteiro.length <= 12 ? comPontosDeMilhar(inteiro) : digitado;
+  }
+  const texto = moeda === 'DOLAR' ? digitado.trim().replace(/^US\$\s*/i, '') : digitado;
+  const valor = lerReaisDigitados(texto);
+  if (valor === null) return digitado;
+  const [inteiro = '', centavos = ''] = valor.split('.');
+  return `${comPontosDeMilhar(inteiro)},${centavos}`;
 }

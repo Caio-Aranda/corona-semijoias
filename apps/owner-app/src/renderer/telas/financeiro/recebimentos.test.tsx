@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type userEvent from '@testing-library/user-event';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {

@@ -1,4 +1,5 @@
-import { Aviso, Botao, RodapeDeAcoes } from '@corona/ui';
+import { formatarDinheiro } from '@corona/shared/mascaras';
+import { Aviso, Botao, RodapeDeAcoes, CampoFormatado } from '@corona/ui';
 import { useEffect, useMemo, useState } from 'react';
 import type {
   DetalheDaNota,
@@ -603,10 +604,11 @@ function AcertoDoPedido({
               <h2 className="vendas-subtitulo">{T.pagamentoTitulo}</h2>
               <div className="consignado-formas">
                 {FORMAS_DO_CONSIGNADO.map((f) => (
-                  <Campo
+                  <CampoFormatado
                     key={f}
                     rotulo={TEXTOS.consignado.formas[f] ?? f}
                     inputMode="decimal"
+                    formatar={(v) => formatarDinheiro(v, 'REAL')}
                     placeholder="0,00"
                     value={valores[f]}
                     {...(valores[f].trim() !== '' && dinheiroDigitado(valores[f]) === null
