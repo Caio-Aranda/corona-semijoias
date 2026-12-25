@@ -376,12 +376,14 @@ public class ClientesDoConsignado {
 
     /** Outro cliente do mesmo representante com o mesmo documento: aceita e avisa a dona ("possível cadastro repetido"). */
     private void alertarDocumentoRepetido(UUID vendedorId, UUID clienteId, String documento) {
-        if (documento == null) {
+        // "1.234.567" e "1234567" são o mesmo documento: compara só letras e números (vazio não compara).
+        String chave = documento == null ? "" : documento.toUpperCase(java.util.Locale.ROOT).replaceAll("[^0-9A-Z]", "");
+        if (chave.isEmpty()) {
             return;
         }
         List<UUID> outros = jdbc.queryForList("""
                 SELECT id FROM corona.clientes WHERE id <> ? AND deleted_at IS NULL AND vendedor_responsavel_id = ?
-                   AND lower(btrim(documento)) = lower(btrim(?))""", UUID.class, clienteId, vendedorId, documento);
+                   AND regexp_replace(upper(coalesce(documento, '')), '[^0-9A-Z]', '', 'g') = ?""", UUID.class, clienteId, vendedorId, chave);
         if (!outros.isEmpty()) {
             alertas.registrar("DOCUMENTO_REPETIDO", vendedorId, "clientes", clienteId, Map.of("outro_cliente_id", outros.get(0).toString()));
         }

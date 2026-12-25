@@ -3,9 +3,11 @@ import {
   Aviso,
   BlocoDoFormulario,
   Botao,
+  CampoComMascara,
   classeDaCelula,
   RodapeDeAcoes,
 } from '@corona/ui';
+import { mascaraDoDocumento, paraTela, chaveDoDocumento } from '@corona/shared/mascaras';
 import { useEffect, useState } from 'react';
 import type { ClienteCompleto, ClienteDaLista } from '../../../shared/dados-do-consignado';
 import {
@@ -167,7 +169,7 @@ export function TelaClientes({
                       {c.nome}
                     </span>
                   </td>
-                  <td data-rotulo={T.colunas.telefone}>{c.telefone ?? ''}</td>
+                  <td data-rotulo={T.colunas.telefone}>{paraTela('telefone', c.telefone)}</td>
                   <td data-rotulo={T.colunas.cidade}>{c.cidade ?? ''}</td>
                   <td data-rotulo={T.colunas.pendencia} className="cs-numero">
                     {/[1-9]/.test(c.pendencia) ? reais(c.pendencia) : T.naoDeve}
@@ -227,7 +229,10 @@ function FichaDoCliente({
           <section className="vendas-cartao vendas-cartao--larga" aria-label={T.sobreOCliente}>
             <h2 className="vendas-subtitulo">{T.sobreOCliente}</h2>
             <p className="vendas-texto">
-              {[c.telefone, c.whatsapp].filter(Boolean).join(' · ')}
+              {[c.telefone, c.whatsapp]
+                .filter(Boolean)
+                .map((t) => paraTela('telefone', t))
+                .join(' · ')}
               <br />
               {[
                 c.enderecoLogradouro,
@@ -239,7 +244,9 @@ function FichaDoCliente({
                 .filter(Boolean)
                 .join(', ')}
               <br />
-              {c.documento ? `${TEXTOS.consignado.cadastro.documento}: ${c.documento}` : ''}
+              {c.documento
+                ? `${TEXTOS.consignado.cadastro.documento}: ${paraTela(mascaraDoDocumento(c.documentoTipo), c.documento)}`
+                : ''}
             </p>
             <div className="consignado-fotos">
               <figure>
@@ -708,7 +715,11 @@ function FormularioDoCliente({
       void chamar<ClienteDaLista[]>(ponte, { operacao: 'consignado.clientes', busca: doc }).then(
         (r) => {
           if (!ativo || !r.ok) return;
-          const outro = r.dados.find((c) => c.id !== id);
+          // A busca também acha por nome e telefone: só vale o mesmo documento.
+          const chave = chaveDoDocumento(doc);
+          const outro = r.dados.find(
+            (c) => c.id !== id && chaveDoDocumento(c.documento ?? '') === chave,
+          );
           setRepetido(outro ? outro.nome : null);
         },
       );
@@ -721,6 +732,8 @@ function FormularioDoCliente({
 
   const set = (campo: keyof Campos) => (e: { target: { value: string } }) =>
     setV((x) => ({ ...x, [campo]: e.target.value }));
+  const definir = (campo: keyof Campos) => (valor: string) =>
+    setV((x) => ({ ...x, [campo]: valor }));
   const faltaObrigatorio =
     !v.nome.trim() ||
     !v.enderecoLogradouro.trim() ||
@@ -841,29 +854,32 @@ function FormularioDoCliente({
             ))}
           </select>
         </div>
-        <Campo
+        <CampoComMascara
           rotulo={T.documento}
+          mascara={mascaraDoDocumento(v.documentoTipo)}
           largura="metade"
           ajuda={T.documentoAjuda}
           value={v.documento}
-          onChange={set('documento')}
+          aoMudar={definir('documento')}
         />
         {repetido ? <Aviso tipo="atencao">{T.documentoRepetido(repetido)}</Aviso> : null}
       </BlocoDoFormulario>
       <BlocoDoFormulario titulo={T.blocos.contato}>
-        <Campo
+        <CampoComMascara
           rotulo={`${T.telefone} *`}
+          mascara="telefone"
           largura="metade"
           value={v.telefone}
           inputMode="tel"
-          onChange={set('telefone')}
+          aoMudar={definir('telefone')}
         />
-        <Campo
+        <CampoComMascara
           rotulo={T.whatsapp}
+          mascara="telefone"
           largura="metade"
           value={v.whatsapp}
           inputMode="tel"
-          onChange={set('whatsapp')}
+          aoMudar={definir('whatsapp')}
         />
       </BlocoDoFormulario>
       <BlocoDoFormulario titulo={T.blocos.endereco}>
@@ -904,11 +920,12 @@ function FormularioDoCliente({
           sugestoes={DEPARTAMENTOS_E_ESTADOS}
           onChange={set('enderecoUf')}
         />
-        <Campo
+        <CampoComMascara
           rotulo={T.enderecoCep}
+          mascara="cep"
           largura="estreita"
           value={v.enderecoCep}
-          onChange={set('enderecoCep')}
+          aoMudar={definir('enderecoCep')}
         />
       </BlocoDoFormulario>
       <BlocoDoFormulario titulo={T.blocos.consignado}>

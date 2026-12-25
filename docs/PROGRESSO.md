@@ -1243,3 +1243,12 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 - `ServicoDeAtualizacao` (`packages/conexao-segura`) ganhou a opção `conferirAoAbrir` (estado `procurando` e a marca `obrigatoria`); o Corona Vendas não usa a opção e não muda de comportamento. Ponte do Gestão: canal `corona:fechar-programa`. Tela `PortaDaAtualizacao`. Glossário atualizado.
 - Corona Gestão 1.2.31. Só vale a partir da versão seguinte a esta: a Lucia ainda recebe a 1.2.31 do jeito antigo (faixa ou ao fechar).
 - Verificação local: typecheck, lint, format:check, testes do Corona Gestão (1.381), do Corona Vendas (988) e de `conexao-segura` (70).
+
+## Máscaras nos campos, PR 1 (24/12/2026)
+
+- Celular, cédula, CPF, CNPJ e CEP ganham pontos e espaços enquanto se digita, no Corona Gestão e no Corona Vendas, e aparecem assim nas listas, fichas, relatórios e PDF. A planilha exportada continua como era.
+- A máscara é só de tela: valor reconhecido é gravado só com dígitos (e o `+`, se digitado); valor não reconhecido fica como foi digitado; campo não tocado vai igual ao que veio. A máscara nunca impede salvar.
+- Busca de telefone, WhatsApp e documento e o aviso de cédula repetida comparam só os dígitos (servidor e programas, inclusive sem internet). Só quando o texto buscado não tem letra. Sem migração.
+- Funções em `packages/shared/src/mascaras.ts`; componente `CampoComMascara` em `packages/ui`.
+- **Depende do servidor:** publicar o servidor para a busca e o aviso valerem com os programas online. Versões não mudaram.
+- Ficou para o PR 2: máscaras de dinheiro e de metas. Fora da tarefa: cotação, datas, porcentagens e o link de WhatsApp sem o zero.

@@ -254,7 +254,7 @@ export class RelatoriosDoConsignado {
   private clienteDoRelatorio(clienteId: string): ClienteDoRelatorio {
     const c = this.db()
       .prepare(
-        `SELECT nome, documento, cpf, telefone, whatsapp, endereco_logradouro, endereco_numero, endereco_complemento,
+        `SELECT nome, documento, documento_tipo, cpf, telefone, whatsapp, endereco_logradouro, endereco_numero, endereco_complemento,
                 endereco_bairro, endereco_cidade, endereco_uf FROM clientes WHERE id = ?`,
       )
       .get(clienteId) as Record<string, string | null> | undefined;
@@ -274,6 +274,7 @@ export class RelatoriosDoConsignado {
     return {
       nome: parte('nome'),
       documento: parte('documento') || parte('cpf') || null,
+      documentoTipo: parte('documento') ? parte('documento_tipo') || null : 'CPF',
       telefone: parte('whatsapp') || parte('telefone') || null,
       endereco: endereco || null,
     };

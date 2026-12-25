@@ -504,7 +504,7 @@ describe('registro técnico em arquivo (issue 367)', () => {
   });
 });
 
-describe('atualizar antes de entrar (Corona Gestão)', () => {
+describe('atualizar antes de entrar (programa da loja)', () => {
   function abrir() {
     const { atualizador, emitir } = atualizadorDeMentira();
     const { relogio, tarefas } = relogioDeMentira();

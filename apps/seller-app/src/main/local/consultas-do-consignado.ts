@@ -1,3 +1,4 @@
+import { chaveDoDocumento, digitosDaBusca } from '@corona/shared/mascaras';
 import { ordenarPorCodigo } from '@corona/shared/ordem';
 import { percentualDe, situacaoDaNota, textoDePorcentagem } from '@corona/shared/consignado';
 import { diaEmBrasilia } from '../../shared/garantia';
@@ -815,7 +816,11 @@ export class ConsultasDoConsignado {
     // Sem diferenciar acento nem maiúscula ("jose" acha "José"): o filtro é feito aqui, não no SQL (o LIKE do SQLite não
     // conhece acento).
     const t = semAcento(busca.trim());
-    const digitos = t.replace(/\D/g, '');
+    // Por dígitos só quando a busca não tem letra (a máscara na busca, ou um valor antigo com pontos, não atrapalha).
+    const digitos = digitosDaBusca(busca);
+    const chave = chaveDoDocumento(busca);
+    const temDigitos = (valor: string | null): boolean =>
+      digitos !== '' && (valor ?? '').replace(/\D/g, '').includes(digitos);
     const todas = db
       .prepare(
         `SELECT id, nome, documento, telefone, whatsapp, endereco_cidade, foto_hash FROM clientes
@@ -837,13 +842,16 @@ export class ConsultasDoConsignado {
           t === '' ||
           semAcento(c.nome).includes(t) ||
           semAcento(c.documento ?? '').includes(t) ||
-          (digitos !== '' &&
-            `${c.telefone ?? ''}${c.whatsapp ?? ''}`.replace(/[ \-(]/g, '').includes(digitos)),
+          (chave !== '' && chaveDoDocumento(c.documento ?? '') === chave) ||
+          temDigitos(c.documento) ||
+          temDigitos(c.telefone) ||
+          temDigitos(c.whatsapp),
       )
       .slice(0, 200);
     return linhas.map((c) => ({
       id: c.id,
       nome: c.nome,
+      documento: c.documento,
       telefone: c.telefone ?? c.whatsapp,
       cidade: c.endereco_cidade,
       pendencia: dinheiro(pendenciaDoCliente(db, c.id)),

@@ -740,6 +740,34 @@ describe('Reposição, Troca e Remarcar', () => {
   });
 });
 
+describe('busca de cliente por dígitos (máscaras)', () => {
+  const achados = (busca: string) =>
+    chamar<{ id: string; documento: string | null }[]>({ operacao: 'consignado.clientes', busca });
+  const gravar = (documento: string, telefone: string) =>
+    b.db
+      .prepare('UPDATE clientes SET documento = ?, telefone = ?, whatsapp = NULL WHERE id = ?')
+      .run(documento, telefone, cliente);
+
+  it('acha com ou sem pontos, no documento e no telefone, e devolve o documento', () => {
+    gravar('1234567', '0983.222.333');
+    expect(achados('1.234.567')).toMatchObject([{ id: cliente, documento: '1234567' }]);
+    expect(achados('0983 222 333')).toHaveLength(1);
+    gravar('7.654.321', '0983222333');
+    expect(achados('7654321')).toHaveLength(1);
+  });
+
+  it('com letra ou sem dígito na busca não compara por dígitos', () => {
+    gravar('1234567', '0983222333');
+    expect(achados('zzz 0983')).toEqual([]);
+    expect(achados('..')).toEqual([]);
+  });
+
+  it('documento com letras é achado com outra pontuação', () => {
+    gravar('12.ABC.345/01DE-35', '0983222333');
+    expect(achados('12ABC34501DE35')).toHaveLength(1);
+  });
+});
+
 describe('cliente do representante', () => {
   const fotos = {
     fotoHash: 'a'.repeat(64),

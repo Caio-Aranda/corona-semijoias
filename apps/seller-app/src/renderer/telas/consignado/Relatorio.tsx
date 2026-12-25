@@ -1,3 +1,4 @@
+import { mascaraDoDocumento, paraTela } from '@corona/shared/mascaras';
 import { Aviso, Botao, ValorTresMoedas } from '@corona/ui';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -206,8 +207,14 @@ function DadosDoCliente({ cliente }: { cliente: NotaDeSaida['cliente'] }) {
   return (
     <dl className="relatorio-dados">
       <Linha rotulo={T.cliente}>{cliente.nome}</Linha>
-      {cliente.documento ? <Linha rotulo={T.documento}>{cliente.documento}</Linha> : null}
-      {cliente.telefone ? <Linha rotulo={T.telefone}>{cliente.telefone}</Linha> : null}
+      {cliente.documento ? (
+        <Linha rotulo={T.documento}>
+          {paraTela(mascaraDoDocumento(cliente.documentoTipo), cliente.documento)}
+        </Linha>
+      ) : null}
+      {cliente.telefone ? (
+        <Linha rotulo={T.telefone}>{paraTela('telefone', cliente.telefone)}</Linha>
+      ) : null}
       {cliente.endereco ? <Linha rotulo={T.endereco}>{cliente.endereco}</Linha> : null}
     </dl>
   );

@@ -6,6 +6,7 @@ import {
   type AbaDoVendedor,
 } from '../../../shared/vendedores';
 import { DEPARTAMENTOS_E_ESTADOS, type LarguraDoCampo } from '@corona/ui';
+import type { TipoDeMascara } from '@corona/shared/mascaras';
 import { TEXTOS } from '../../textos';
 import { daApi, type CampoDaFicha } from './dados';
 import { TEXTOS_SOLTOS as SOLTOS } from '../../textos-soltos';
@@ -28,6 +29,21 @@ const AJUSTES: Record<string, Partial<CampoDaFicha>> = {
     mensagemObrigatorio: T.limiteObrigatorio,
     desabilitaSe: 'semLimite',
   },
+};
+
+/** Os campos com máscara, pelo nome que têm na API (o mesmo nome em abas diferentes é o mesmo tipo de dado). */
+const MASCARAS: Partial<Record<string, TipoDeMascara>> = {
+  telefone: 'telefone',
+  telefone1: 'telefone',
+  telefone2: 'telefone',
+  whatsapp: 'telefone',
+  contatoTelefone: 'telefone',
+  cpfCnpj: 'cpfCnpj',
+  cpf: 'cpf',
+  cnpj: 'cnpj',
+  cep: 'cep',
+  rgIe: 'cedula',
+  rg: 'cedula',
 };
 
 type Largura = LarguraDoCampo;
@@ -137,6 +153,13 @@ function comAjustes(campos: readonly CampoDaFicha[]): CampoDaFicha[] {
   return campos.map((c) => ({ ...c, ...(AJUSTES[c.nome] ?? {}) }));
 }
 
+function comMascaras(campos: readonly CampoDaFicha[]): CampoDaFicha[] {
+  return campos.map((c) => {
+    const mascara = MASCARAS[c.nome];
+    return mascara ? { ...c, mascara } : c;
+  });
+}
+
 /** Aba "Cadastro": na ordem em que a pessoa preenche. */
 const ORDEM_DO_CADASTRO = [
   'nome',
@@ -161,7 +184,9 @@ const ORDEM_DO_CADASTRO = [
 ];
 
 export const CAMPOS_DO_CADASTRO: CampoDaFicha[] = arrumar(
-  comAjustes(daApi(CAMPOS_DO_VENDEDOR)).filter((c) => ORDEM_DO_CADASTRO.includes(c.nome)),
+  comMascaras(comAjustes(daApi(CAMPOS_DO_VENDEDOR))).filter((c) =>
+    ORDEM_DO_CADASTRO.includes(c.nome),
+  ),
   ARRUMACAO_DO_CADASTRO,
 );
 
@@ -177,7 +202,7 @@ export const CAMPOS_DA_TELA_DAS_ABAS: Record<AbaDoVendedor, CampoDaFicha[]> = Ob
     aba === 'observacoes'
       ? [{ nome: 'texto', tipo: 'area', max: 4000 } satisfies CampoDaFicha]
       : arrumar(
-          daApi(CAMPOS_DAS_ABAS[aba]).map((c) => {
+          comMascaras(daApi(CAMPOS_DAS_ABAS[aba])).map((c) => {
             const rotulo = ROTULOS_DAS_ABAS[aba]?.[c.nome];
             return rotulo ? { ...c, rotulo } : c;
           }),
@@ -187,7 +212,7 @@ export const CAMPOS_DA_TELA_DAS_ABAS: Record<AbaDoVendedor, CampoDaFicha[]> = Ob
 ) as Record<AbaDoVendedor, CampoDaFicha[]>;
 
 export const CAMPOS_DA_TELA_DA_REFERENCIA: CampoDaFicha[] = arrumar(
-  daApi(CAMPOS_DA_REFERENCIA).map((c) =>
+  comMascaras(daApi(CAMPOS_DA_REFERENCIA)).map((c) =>
     c.nome === 'nome'
       ? { ...c, obrigatorio: true, rotulo: SOLTOS.vendedores.nomeDaPessoa }
       : c.nome === 'observacao'

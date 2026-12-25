@@ -37,6 +37,7 @@ const cabecalho = {
 const cliente = {
   nome: 'Vendedora Ana',
   documento: '123.456.789-00',
+  documentoTipo: 'CPF',
   telefone: '(67) 99999-1234',
   endereco: 'Rua das Flores, 10 · Centro',
 };

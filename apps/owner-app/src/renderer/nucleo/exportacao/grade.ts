@@ -4,6 +4,7 @@
  * e os totais no fim. Os totais em Dólar e em Guarani são a SOMA das linhas já convertidas, igual à
  * tela, para o detalhamento sempre fechar. Tudo em inteiros (BigInt): dinheiro nunca passa por float.
  */
+import { paraTela } from '@corona/shared/mascaras';
 import {
   centavosDeTexto,
   dataParaTela,
@@ -22,6 +23,9 @@ export type TipoDeColuna =
   | 'sinal'
   | 'dinheiro'
   | 'percentual'
+  /** Celular e CNPJ: com máscara na tela e no PDF; a planilha leva como está gravado. */
+  | 'telefone'
+  | 'cnpj'
   | 'data'
   | 'dataHora'
   | 'simNao'
@@ -92,6 +96,8 @@ export interface Celula {
   moeda?: 'US$' | 'Gs.';
   /** Dinheiro numa coluna sem "(R$)" no título (as tabelas a mais): o Excel mostra com 2 casas. */
   centavos?: boolean;
+  /** Como sai no PDF, quando é diferente do que vai para a planilha. */
+  folha?: string;
 }
 
 export interface Grade {
@@ -187,6 +193,9 @@ function celula(tipo: TipoDeColuna, valor: unknown): Celula[] {
     case 'sinal':
     case 'percentual':
       return [numero(v)];
+    case 'telefone':
+    case 'cnpj':
+      return [{ v, folha: paraTela(tipo, v) }];
     case 'data':
       return [texto(dataParaTela(v))];
     case 'dataHora':

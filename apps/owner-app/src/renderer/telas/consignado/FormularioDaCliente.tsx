@@ -1,4 +1,5 @@
-import { DEPARTAMENTOS_E_ESTADOS, Aviso, Botao, Campo } from '@corona/ui';
+import { mascaraDoDocumento, type TipoDeMascara, chaveDoDocumento } from '@corona/shared/mascaras';
+import { DEPARTAMENTOS_E_ESTADOS, Aviso, Botao, CampoComMascara } from '@corona/ui';
 import { EstadoDaLista } from '../../componentes/EstadoDaLista';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type {
@@ -20,6 +21,12 @@ const T = TEXTOS_DE_CONSIGNADO.clientes.formulario;
 const TIPOS_DE_DOCUMENTO = ['CPF', 'RG', 'CI', 'OUTRO'] as const;
 
 type Campos = Record<CampoDaCliente, string>;
+
+function mascaraDoCampo(campo: CampoDaCliente, documentoTipo: string): TipoDeMascara | null {
+  if (campo === 'telefone' || campo === 'whatsapp') return 'telefone';
+  if (campo === 'enderecoCep') return 'cep';
+  return campo === 'documento' ? mascaraDoDocumento(documentoTipo) : null;
+}
 
 const VAZIO: Campos = {
   nome: '',
@@ -156,10 +163,8 @@ export function FormularioDaCliente({
     .map(objeto)
     .map((c) => ({ id: texto(c.id), nome: texto(c.nome), documento: texto(c.documento) }))
     .filter((c) => c.id && c.id !== id);
-  const normal = (d: string) => d.trim().toLowerCase();
-  const repetido = normal(v.documento)
-    ? outros.find((c) => normal(c.documento) === normal(v.documento))
-    : undefined;
+  const chave = chaveDoDocumento(v.documento);
+  const repetido = chave ? outros.find((c) => chaveDoDocumento(c.documento) === chave) : undefined;
 
   const mudar = (campo: CampoDaCliente) => (e: { target: { value: string } }) => {
     setV((x) => ({ ...x, [campo]: e.target.value }));
@@ -251,12 +256,13 @@ export function FormularioDaCliente({
     rotulo: string,
     extra: { obrigatorio?: boolean; ajuda?: string; inputMode?: 'tel' | 'decimal' } = {},
   ) => (
-    <Campo
+    <CampoComMascara
       id={`cliente-${nome}`}
       rotulo={extra.obrigatorio ? `${rotulo} *` : rotulo}
+      mascara={mascaraDoCampo(nome, v.documentoTipo)}
       value={v[nome]}
       autoComplete="off"
-      onChange={mudar(nome)}
+      aoMudar={(valor) => mudar(nome)({ target: { value: valor } })}
       {...(nome === 'enderecoUf' ? { sugestoes: DEPARTAMENTOS_E_ESTADOS } : {})}
       {...(extra.ajuda ? { ajuda: extra.ajuda } : {})}
       {...(extra.inputMode ? { inputMode: extra.inputMode } : {})}

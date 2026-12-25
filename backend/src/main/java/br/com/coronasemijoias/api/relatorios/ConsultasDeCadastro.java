@@ -206,7 +206,7 @@ public class ConsultasDeCadastro {
                 soma("limite", "Limite de consignação somado", "v.limite_consignacao")));
         c.onde("v.deleted_at IS NULL");
         porSituacao(c, f.situacao(), "v.ativo");
-        c.busca(f.busca(), "v.nome", "cast(v.codigo as text)", "v.cpf_cnpj", "v.telefone1", "v.telefone2", "v.whatsapp");
+        c.busca(f.busca(), List.of("v.telefone1", "v.telefone2", "v.whatsapp"), "v.nome", "cast(v.codigo as text)", "v.cpf_cnpj", "v.telefone1", "v.telefone2", "v.whatsapp");
         filtroDeUuid(c, f.pracaId(), "praca", "v.praca_id = :praca");
         filtroDeUuid(c, f.restricaoId(), "restricao", "v.restricao_id = :restricao");
         periodo(c, "v.created_at", f);
@@ -236,7 +236,7 @@ public class ConsultasDeCadastro {
                 contagem("sem-vendedor", "Sem vendedor responsável", "c.vendedor_responsavel_id IS NULL")));
         c.onde("c.deleted_at IS NULL");
         porSituacao(c, f.situacao(), "c.ativo");
-        c.busca(f.busca(), "c.nome", "c.cpf", "c.telefone", "c.whatsapp");
+        c.busca(f.busca(), List.of("c.telefone", "c.whatsapp", "c.documento"), "c.nome", "c.cpf", "c.telefone", "c.whatsapp");
         filtroDeUuid(c, f.vendedorId(), "vendedor", "c.vendedor_responsavel_id = :vendedor");
         filtroDeUuid(c, f.pracaId(), "praca", "v.praca_id = :praca");
         periodo(c, "c.created_at", f);
@@ -264,7 +264,7 @@ public class ConsultasDeCadastro {
                 contagem("sem-produtos", "Sem produtos ativos", "NOT " + comProdutos)));
         c.onde("f.deleted_at IS NULL");
         porSituacao(c, f.situacao(), "f.ativo");
-        c.busca(f.busca(), "f.razao_social", "f.cnpj", "f.contato_nome", "f.telefone");
+        c.busca(f.busca(), List.of("f.telefone"), "f.razao_social", "f.cnpj", "f.contato_nome", "f.telefone");
         periodo(c, "f.created_at", f);
         existencia(c, simNao(f.mais().comProdutos(), "comProdutos"), comProdutos);
         return motor.executar(c, f.recorte(), f.pagina(), f.tamanho(),
@@ -416,7 +416,7 @@ public class ConsultasDeCadastro {
             c.onde("a.tipo = '" + (quem.equals("VENDEDORES") ? "VENDEDOR" : "CLIENTE") + "'");
         }
         porSituacao(c, f.situacao(), "a.ativo");
-        c.busca(f.busca(), "a.nome", "a.telefone", "a.whatsapp");
+        c.busca(f.busca(), List.of("a.telefone", "a.whatsapp"), "a.nome", "a.telefone", "a.whatsapp");
         filtroDeUuid(c, f.pracaId(), "praca", "a.praca_id = :praca");
         return motor.executar(c, f.recorte(), f.pagina(), f.tamanho(),
                 (rs, n) -> new LinhaDeAniversariante(rs.getObject("id", UUID.class), rs.getString("tipo"),

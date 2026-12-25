@@ -1,5 +1,6 @@
 package br.com.coronasemijoias.api.vendedores;
 
+import br.com.coronasemijoias.api.comum.Buscas;
 import br.com.coronasemijoias.api.auditoria.ServicoDeAuditoria;
 import br.com.coronasemijoias.api.auditoria.ServicoDeAuditoria.Ator;
 import br.com.coronasemijoias.api.cadastros.Documentos;
@@ -65,7 +66,8 @@ public class ServicoDeVendedores extends ServicoDeCadastro<Vendedor> {
         String codigo = busca == null ? "" : busca.strip();
         // Só números e curto (até 6 dígitos) é busca pelo código do vendedor; telefones e CPF têm mais dígitos.
         boolean soCodigo = codigo.matches("[0-9]{1,6}");
-        return vendedores.buscar(soCodigo ? "-" : padraoDeTexto(busca), soCodigo ? "-" : padraoDeDocumento(busca), codigo, filtro.valores,
+        return vendedores.buscar(soCodigo ? "-" : padraoDeTexto(busca), soCodigo ? "-" : padraoDeDocumento(busca),
+                soCodigo ? "-" : Buscas.padraoDeDigitos(busca), codigo, filtro.valores,
                 pagina(pagina, tamanho));
     }
 

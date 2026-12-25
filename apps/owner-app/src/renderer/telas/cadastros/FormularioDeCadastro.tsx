@@ -4,6 +4,7 @@ import {
   Botao,
   CaixaDeMarcar,
   Campo,
+  CampoComMascara,
   DEPARTAMENTOS_E_ESTADOS,
   GradeDeCampos,
   RodapeDeAcoes,
@@ -11,6 +12,7 @@ import {
   useLevarAteOPrimeiroCampoComErro,
   ErroDeCampo,
 } from '@corona/ui';
+import { mascaraDoDocumento } from '@corona/shared/mascaras';
 import { useState, type FormEvent } from 'react';
 import { ACEITA_ID_NO_APP } from '../../../shared/cadastros';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -257,7 +259,27 @@ export function FormularioDeCadastro({
             {msg ? <ErroDeCampo>{msg}</ErroDeCampo> : null}
           </div>
         );
-      default:
+      default: {
+        if (c.mascara) {
+          return (
+            <CampoComMascara
+              key={id}
+              rotulo={c.rotulo}
+              mascara={
+                c.mascara === 'documento' ? mascaraDoDocumento(valores.documentoTipo) : c.mascara
+              }
+              value={valor}
+              autoFocus={primeiro}
+              autoComplete="off"
+              maxLength={c.max}
+              {...(c.obrigatorio ? { 'aria-required': true } : {})}
+              {...(c.largura ? { largura: c.largura } : {})}
+              aoMudar={(v) => mudar(c, v)}
+              {...comAjuda}
+              {...comErro}
+            />
+          );
+        }
         return (
           <Campo
             key={id}
@@ -278,6 +300,7 @@ export function FormularioDeCadastro({
             {...comErro}
           />
         );
+      }
     }
   }
 

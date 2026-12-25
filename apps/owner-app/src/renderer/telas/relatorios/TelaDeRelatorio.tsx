@@ -1,3 +1,4 @@
+import { paraTela } from '@corona/shared/mascaras';
 import { Aviso, Botao, Campo, EscolhaEmBotoes, Tabela, ValorTresMoedas } from '@corona/ui';
 import { Paginacao } from '../../componentes/Paginacao';
 import { EstadoDaLista } from '../../componentes/EstadoDaLista';
@@ -365,6 +366,9 @@ function valorNaTela(
     }
     case 'percentual':
       return `${v.replace('.', ',')}%`;
+    case 'telefone':
+    case 'cnpj':
+      return paraTela(coluna.tipo, v);
     case 'data':
       return dataParaTela(v);
     case 'dataHora':

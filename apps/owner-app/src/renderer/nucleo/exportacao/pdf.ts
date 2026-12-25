@@ -94,6 +94,7 @@ export function quebrarTitulo(titulo: string): string[] {
 }
 
 function textoDaCelula(celula: Celula): string {
+  if (celula.folha !== undefined) return celula.folha;
   const n = celula.numero ? formatarNumero(celula.v) : celula.v;
   return celula.moeda ? `${celula.moeda} ${n}` : n;
 }

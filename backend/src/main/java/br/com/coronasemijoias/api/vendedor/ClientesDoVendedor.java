@@ -1,5 +1,6 @@
 package br.com.coronasemijoias.api.vendedor;
 
+import br.com.coronasemijoias.api.comum.Buscas;
 import br.com.coronasemijoias.api.auditoria.ServicoDeAuditoria;
 import br.com.coronasemijoias.api.auditoria.ServicoDeAuditoria.Ator;
 import br.com.coronasemijoias.api.cadastros.CpfDeCliente;
@@ -250,7 +251,7 @@ public class ClientesDoVendedor {
      */
     public List<Cliente> listar(UUID vendedorId, String busca) {
         String texto = busca == null ? "" : busca.strip().toLowerCase(java.util.Locale.ROOT);
-        String digitos = texto.replaceAll("\\D", "");
+        String digitos = Buscas.digitos(texto);
         return jdbc.query(COLUNAS + """
 
                  WHERE deleted_at IS NULL AND ativo AND vendedor_responsavel_id = ?

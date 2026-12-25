@@ -1,3 +1,4 @@
+import { paraTela } from '@corona/shared/mascaras';
 import { Aviso, Botao, JanelaDeConfirmacao, Tabela } from '@corona/ui';
 import { useState } from 'react';
 import type { PonteDoCorona } from '../../../shared/ponte';
@@ -85,7 +86,7 @@ export function AbaReferencias({ ponte, vendedorId, aoMudarSujo }: AbaReferencia
   const linhas = (itens ?? []).map((r) => ({
     nome: texto(r, 'nome'),
     parentesco: texto(r, 'parentesco'),
-    telefone: texto(r, 'telefone'),
+    telefone: paraTela('telefone', texto(r, 'telefone')),
     acoes: (
       <span className="gestao-acoes-da-linha">
         <Botao

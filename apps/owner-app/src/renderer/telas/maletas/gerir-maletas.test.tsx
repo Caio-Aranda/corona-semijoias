@@ -834,7 +834,7 @@ describe('Passar para outro representante', () => {
     );
     expect(ultima(m, 'vendedores.criar')).toMatchObject({
       nome: 'Lina Exemplo',
-      rgIe: '1.234.567',
+      rgIe: '1234567',
       limiteConsignacao: '500.00',
       semLimite: false,
     });
