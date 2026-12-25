@@ -1252,3 +1252,11 @@ Electron e API de teste, só com dados de teste. Sem mudança de versão nem de 
 - Funções em `packages/shared/src/mascaras.ts`; componente `CampoComMascara` em `packages/ui`.
 - **Depende do servidor:** publicar o servidor para a busca e o aviso valerem com os programas online. Versões não mudaram.
 - Ficou para o PR 2: máscaras de dinheiro e de metas. Fora da tarefa: cotação, datas, porcentagens e o link de WhatsApp sem o zero.
+
+## Máscaras nos campos, PR 2: dinheiro e metas (24/12/2026)
+
+- Campos de dinheiro e as duas metas em Guarani aparecem formatados ao abrir e ao sair do campo: Real e Dólar `1.500,00`, Guarani `5.000.000`. Com o cursor no campo aparece o texto de sempre; o que a tela guarda e envia não mudou. Sem mudança no servidor.
+- O ponto é interpretado como antes (PR 433). Texto que não é valor fica como digitado.
+- Diferença mantida: a meta de Comissão e meta do acerto aceita `0`; a do consignado não.
+- Testes do valor enviado, campo a campo, escritos e rodados no código anterior antes da máscara.
+- Corona Gestão 1.2.32 e Corona Vendas 1.3.13.
